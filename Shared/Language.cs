@@ -1117,6 +1117,14 @@ public enum ClientTextKeys
     BadHostFormat,
     WarWizTao,
     WarWizTao_Assassin_Archer,
+    ConfigTitle,
+    Fullscreen,
+    AlwaysOnTop,
+    FpsCap,
+    Graphics,
+    Game,
+    AccountDetails,
+    LauncherTitle,
     Max
 }
 

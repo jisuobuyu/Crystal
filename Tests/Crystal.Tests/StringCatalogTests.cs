@@ -221,7 +221,7 @@ namespace Crystal.Tests
             }
 
             Assert.Empty(captured);
-            Assert.Equal(1093, GameLanguage.ClientTextMap.Text.Count);
+            Assert.Equal(1101, GameLanguage.ClientTextMap.Text.Count);
             Assert.Equal("Skills", GameLanguage.ClientTextMap.GetLocalization(ClientTextKeys.Skills));
         }
 

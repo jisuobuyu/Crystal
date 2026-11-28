@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Net;
 using Client;
 using Microsoft.Web.WebView2.Core;
@@ -378,6 +378,8 @@ namespace Launcher
 
         private void AMain_Load(object sender, EventArgs e)
         {
+            Text = GameLanguage.ClientTextMap.GetLocalization(ClientTextKeys.LauncherTitle);
+
             var envir = CoreWebView2Environment.CreateAsync(null, Settings.ResourcePath).Result;
             Main_browser.EnsureCoreWebView2Async(envir);
 

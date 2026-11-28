@@ -1,4 +1,4 @@
-﻿using Client;
+using Client;
 using System.Resources;
 using System.Reflection;
 using Client.Resolution;
@@ -15,10 +15,17 @@ namespace Launcher
 
         private void Config_Load(object sender, EventArgs e)
         {
+            Text = GameLanguage.ClientTextMap.GetLocalization(ClientTextKeys.ConfigTitle);
             this.label10.Text = GameLanguage.ClientTextMap.GetLocalization(ClientTextKeys.Resolution) ;
             this.AutoStart_label.Text = GameLanguage.ClientTextMap.GetLocalization(ClientTextKeys.Autostart);
             this.ID_l.Text = GameLanguage.ClientTextMap.GetLocalization(ClientTextKeys.Usrname);
             this.Password_l.Text = GameLanguage.ClientTextMap.GetLocalization(ClientTextKeys.Password);
+            this.Fullscreen_label.Text = GameLanguage.ClientTextMap.GetLocalization(ClientTextKeys.Fullscreen);
+            this.OnTop_label.Text = GameLanguage.ClientTextMap.GetLocalization(ClientTextKeys.AlwaysOnTop);
+            this.FPScap_label.Text = GameLanguage.ClientTextMap.GetLocalization(ClientTextKeys.FpsCap);
+            this.label9.Text = GameLanguage.ClientTextMap.GetLocalization(ClientTextKeys.Graphics);
+            this.label11.Text = GameLanguage.ClientTextMap.GetLocalization(ClientTextKeys.Game);
+            this.label12.Text = GameLanguage.ClientTextMap.GetLocalization(ClientTextKeys.AccountDetails);
 
             DrawSupportedResolutions();
         }
