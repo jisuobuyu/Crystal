@@ -33,6 +33,16 @@ namespace Crystal.Tests
         public ItemInfo GetItemInfo(int index) => null;
 
         public ItemInfo GetItemInfo(string name) => null;
+
+        public CharacterInfo GetCharacterInfo(string name) => null;
+
+        public CharacterInfo GetCharacterInfo(int index) => null;
+
+        public Map GetMap(int index) => null;
+
+        public Map GetMap(string name, bool strict = true) => null;
+
+        public Map GetMapByNameAndInstance(string name, int instanceValue = 0) => null;
     }
 
     /// <summary>

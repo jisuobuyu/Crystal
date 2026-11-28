@@ -250,7 +250,7 @@ namespace Server.MirObjects
 
                 if (Info.PKPoints >= 200)
                 {
-                    Map temp = Envir.GetMapByNameAndInstance(Settings.PKTownMapName, 1);
+                    Map temp = Context.GetMapByNameAndInstance(Settings.PKTownMapName, 1);
                     Point tempLocation = new Point(Settings.PKTownPositionX, Settings.PKTownPositionY);
 
                     if (temp != null && temp.ValidPoint(tempLocation))
@@ -825,7 +825,7 @@ namespace Server.MirObjects
             {
                 if (HasBuff(BuffType.Lover, out Buff buff))
                 {
-                    CharacterInfo lover = Envir.GetCharacterInfo(Info.Married);
+                    CharacterInfo lover = Context.GetCharacterInfo(Info.Married);
                     PlayerObject loverPlayer = Context.GetPlayer(lover.Name);
                     if (loverPlayer != null && loverPlayer.CurrentMap == CurrentMap && Functions.InRange(loverPlayer.CurrentLocation, CurrentLocation, Globals.DataRange) && !loverPlayer.Dead)
                     {
@@ -838,7 +838,7 @@ namespace Server.MirObjects
             {
                 if (HasBuff(BuffType.Mentee, out _))
                 {
-                    CharacterInfo mentor = Envir.GetCharacterInfo(Info.Mentor);
+                    CharacterInfo mentor = Context.GetCharacterInfo(Info.Mentor);
                     PlayerObject mentorPlayer = Context.GetPlayer(mentor.Name);
                     if (mentorPlayer != null && mentorPlayer.CurrentMap == CurrentMap && Functions.InRange(mentorPlayer.CurrentLocation, CurrentLocation, Globals.DataRange) && !mentorPlayer.Dead)
                     {
@@ -909,7 +909,7 @@ namespace Server.MirObjects
 
             if (Info.Mentor != 0 && !Info.IsMentor)
             {
-                CharacterInfo Mentor = Envir.GetCharacterInfo(Info.Mentor);
+                CharacterInfo Mentor = Context.GetCharacterInfo(Info.Mentor);
                 if ((Mentor != null) && ((Info.Level + Settings.MentorLevelGap) > Mentor.Level))
                     MentorBreak();
             }
@@ -986,7 +986,7 @@ namespace Server.MirObjects
 
             if (Connection.SentMapInfo.Contains(mapInfo)) return;
 
-            var map = Envir.GetMap(mapInfo.Index);
+            var map = Context.GetMap(mapInfo.Index);
             if (map == null) return;
 
             var info = new ClientMapInfo()
@@ -999,7 +999,7 @@ namespace Server.MirObjects
 
             foreach (MovementInfo mInfo in mapInfo.Movements.Where(x => x.ShowOnBigMap))
             {
-                Map destMap = Envir.GetMap(mInfo.MapIndex);
+                Map destMap = Context.GetMap(mInfo.MapIndex);
                 if (destMap is null)
                     continue;
                 var cmInfo = new ClientMovementInfo()
@@ -1038,11 +1038,11 @@ namespace Server.MirObjects
         }
         public void StartGame()
         {
-            Map temp = Envir.GetMap(CurrentMapIndex);
+            Map temp = Context.GetMap(CurrentMapIndex);
 
             if (temp != null && temp.Info.NoReconnect)
             {
-                Map temp1 = Envir.GetMapByNameAndInstance(temp.Info.NoReconnectMap);
+                Map temp1 = Context.GetMapByNameAndInstance(temp.Info.NoReconnectMap);
                 if (temp1 != null)
                 {
                     temp = temp1;
@@ -1053,12 +1053,12 @@ namespace Server.MirObjects
 
             if (temp == null || !temp.ValidPoint(CurrentLocation))
             {
-                temp = Envir.GetMap(BindMapIndex);
+                temp = Context.GetMap(BindMapIndex);
 
                 if (temp == null || !temp.ValidPoint(BindLocation))
                 {
                     SetBind();
-                    temp = Envir.GetMap(BindMapIndex);
+                    temp = Context.GetMap(BindMapIndex);
 
                     if (temp == null || !temp.ValidPoint(BindLocation))
                     {
@@ -1363,17 +1363,17 @@ namespace Server.MirObjects
         {
             if (!Dead) return;
 
-            Map temp = Envir.GetMap(BindMapIndex);
+            Map temp = Context.GetMap(BindMapIndex);
             Point bindLocation = BindLocation;
 
             if (Info.PKPoints >= 200)
             {
-                temp = Envir.GetMapByNameAndInstance(Settings.PKTownMapName, 1);
+                temp = Context.GetMapByNameAndInstance(Settings.PKTownMapName, 1);
                 bindLocation = new Point(Settings.PKTownPositionX, Settings.PKTownPositionY);
 
                 if (temp == null)
                 {
-                    temp = Envir.GetMap(BindMapIndex);
+                    temp = Context.GetMap(BindMapIndex);
                     bindLocation = BindLocation;
                 }
             }
@@ -1999,7 +1999,7 @@ namespace Server.MirObjects
 
                 if (Info.Mentor == 0) return;
 
-                CharacterInfo Mentor = Envir.GetCharacterInfo(Info.Mentor);
+                CharacterInfo Mentor = Context.GetCharacterInfo(Info.Mentor);
                 PlayerObject player = Context.GetPlayer(Mentor.Name);
 
                 if (player == null)
@@ -2089,7 +2089,7 @@ namespace Server.MirObjects
 
                 if (Info.Married == 0) return;
 
-                CharacterInfo Lover = Envir.GetCharacterInfo(Info.Married);
+                CharacterInfo Lover = Context.GetCharacterInfo(Info.Married);
                 PlayerObject player = Context.GetPlayer(Lover.Name);
 
                 if (player == null)
@@ -2203,7 +2203,7 @@ namespace Server.MirObjects
                     case "CHANGEGENDER":
                         if (!IsGM && !Settings.TestServer) return;
 
-                        data = parts.Length < 2 ? Info : Envir.GetCharacterInfo(parts[1]);
+                        data = parts.Length < 2 ? Info : Context.GetCharacterInfo(parts[1]);
 
                         if (data == null) return;
 
@@ -2568,7 +2568,7 @@ namespace Server.MirObjects
 
                         if (Info.Equipment[(int)EquipmentSlot.RingL].WeddingRing == Info.Married)
                         {
-                            CharacterInfo Lover = Envir.GetCharacterInfo(Info.Married);
+                            CharacterInfo Lover = Context.GetCharacterInfo(Info.Married);
 
                             if (Lover == null) return;
 
@@ -2657,7 +2657,7 @@ namespace Server.MirObjects
                         {
                             if (!IsGM || parts.Length < 2) return;
 
-                            var info = Envir.GetCharacterInfo(parts[1]);
+                            var info = Context.GetCharacterInfo(parts[1]);
 
                             if (info == null)
                             {
@@ -2676,7 +2676,7 @@ namespace Server.MirObjects
                         {
                             if (!IsGM || parts.Length < 2) return;
 
-                            data = Envir.GetCharacterInfo(parts[1]);
+                            data = Context.GetCharacterInfo(parts[1]);
 
                             if (data == null)
                             {
@@ -2722,7 +2722,7 @@ namespace Server.MirObjects
                                 return;
                             }
 
-                            var info = Envir.GetCharacterInfo(bak.Name);
+                            var info = Context.GetCharacterInfo(bak.Name);
 
                             if (info == null)
                             {
@@ -2766,7 +2766,7 @@ namespace Server.MirObjects
                                 }
                             }
 
-                            data = Envir.GetCharacterInfo(parts[1]);
+                            data = Context.GetCharacterInfo(parts[1]);
 
                             if (data == null)
                             {
@@ -2844,7 +2844,7 @@ namespace Server.MirObjects
 
                         if (instanceID < 1) instanceID = 1;
 
-                        var map = Envir.GetMapByNameAndInstance(parts[1], instanceID);
+                        var map = Context.GetMapByNameAndInstance(parts[1], instanceID);
                         if (map == null)
                         {
                             ReceiveChat((GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.MapCouldNotBeFound), parts[1], instanceID)), ChatType.System);
@@ -3367,7 +3367,7 @@ namespace Server.MirObjects
 
                         if (parts.Length > 1)
                         {
-                            map = Envir.GetMapByNameAndInstance(parts[1]);
+                            map = Context.GetMapByNameAndInstance(parts[1]);
 
                             if (map == null) return;
 
@@ -3398,7 +3398,7 @@ namespace Server.MirObjects
                     case "CHANGECLASS": //@changeclass [Player] [Class]
                         if (!IsGM && !Settings.TestServer) return;
 
-                        data = parts.Length <= 2 || !IsGM ? Info : Envir.GetCharacterInfo(parts[1]);
+                        data = parts.Length <= 2 || !IsGM ? Info : Context.GetCharacterInfo(parts[1]);
 
                         if (data == null) return;
 
@@ -4460,12 +4460,12 @@ namespace Server.MirObjects
 
                 if (info.NeedMove) //use with ENTERMAP npc command
                 {
-                    NPCData["NPCMoveMap"] = Envir.GetMap(info.MapIndex);
+                    NPCData["NPCMoveMap"] = Context.GetMap(info.MapIndex);
                     NPCData["NPCMoveCoord"] = info.Destination;
                     continue;
                 }
 
-                Map temp = Envir.GetMap(info.MapIndex);
+                Map temp = Context.GetMap(info.MapIndex);
 
                 if (temp == null || !temp.ValidPoint(info.Destination)) continue;
 
@@ -4575,7 +4575,7 @@ namespace Server.MirObjects
             // Relationship & conquest hooks
             if (Info.Married != 0)
             {
-                CharacterInfo lover = Envir.GetCharacterInfo(Info.Married);
+                CharacterInfo lover = Context.GetCharacterInfo(Info.Married);
                 PlayerObject ply = Context.GetPlayer(lover.Name);
                 if (ply != null) ply.GetRelationship(false);
             }
@@ -4584,7 +4584,7 @@ namespace Server.MirObjects
         }
         public bool TeleportEscape(int attempts)
         {
-            Map temp = Envir.GetMap(BindMapIndex);
+            Map temp = Context.GetMap(BindMapIndex);
 
             for (int i = 0; i < attempts; i++)
             {
@@ -4598,7 +4598,7 @@ namespace Server.MirObjects
         }
         public override bool MagicTeleport(UserMagic magic)
         {
-            Map temp = Envir.GetMap(BindMapIndex);
+            Map temp = Context.GetMap(BindMapIndex);
             int mapSizeX = temp.Width / (magic.Level + 1);
             int mapSizeY = temp.Height / (magic.Level + 1);
 
@@ -5919,7 +5919,7 @@ namespace Server.MirObjects
                             }
                             break;
                         case 1: //TT
-                            if (!Teleport(Envir.GetMap(BindMapIndex), BindLocation))
+                            if (!Teleport(Context.GetMap(BindMapIndex), BindLocation))
                             {
                                 Enqueue(p);
                                 return;
@@ -8728,7 +8728,7 @@ namespace Server.MirObjects
 
         public void RequestUserName(uint id)
         {
-            CharacterInfo Character = Envir.GetCharacterInfo((int)id);
+            CharacterInfo Character = Context.GetCharacterInfo((int)id);
             if (Character != null)
                 Enqueue(new S.UserName { Id = (uint)Character.Index, Name = Character.Name });
         }
@@ -9496,14 +9496,14 @@ namespace Server.MirObjects
         {
             if (IsGM || Node == null) return;
 
-            Map targetMap = LastValidMap ?? Envir.GetMap(BindMapIndex);
+            Map targetMap = LastValidMap ?? Context.GetMap(BindMapIndex);
             Point targetLocation = LastValidLocation != Point.Empty ? LastValidLocation : BindLocation;
 
             // Fallbacks to ensure non-RG and valid point
             if (targetMap == null || targetMap.Info == null || targetMap.Info.RequiredGroup)
             {
                 SetBind(); // ensures a sane, non-RG bind for your server
-                targetMap = Envir.GetMap(BindMapIndex);
+                targetMap = Context.GetMap(BindMapIndex);
                 targetLocation = BindLocation;
             }
             if (targetMap == null || !targetMap.ValidPoint(targetLocation))
@@ -11635,7 +11635,7 @@ namespace Server.MirObjects
                 return;
             }
 
-            CharacterInfo player = Envir.GetCharacterInfo(name);
+            CharacterInfo player = Context.GetCharacterInfo(name);
 
             if (player == null)
             {
@@ -11688,7 +11688,7 @@ namespace Server.MirObjects
                 return;
             }
 
-            CharacterInfo player = Envir.GetCharacterInfo(name);
+            CharacterInfo player = Context.GetCharacterInfo(name);
 
             if (player == null)
             {
@@ -12379,7 +12379,7 @@ namespace Server.MirObjects
         #region Friends
         public void AddFriend(string name, bool blocked = false)
         {
-            CharacterInfo info = Envir.GetCharacterInfo(name);
+            CharacterInfo info = Context.GetCharacterInfo(name);
 
             if (info == null)
             {
@@ -12937,7 +12937,7 @@ namespace Server.MirObjects
                 return;
             }
 
-            CharacterInfo lover = Envir.GetCharacterInfo(Info.Married);
+            CharacterInfo lover = Context.GetCharacterInfo(Info.Married);
             PlayerObject player = Context.GetPlayer(lover.Name);
 
             Info.Married = 0;
@@ -13361,7 +13361,7 @@ namespace Server.MirObjects
             }
             else
             {
-                CharacterInfo Lover = Envir.GetCharacterInfo(Info.Married);
+                CharacterInfo Lover = Context.GetCharacterInfo(Info.Married);
 
                 PlayerObject player = Context.GetPlayer(Lover.Name);
 
@@ -13381,7 +13381,7 @@ namespace Server.MirObjects
         public void LogoutRelationship()
         {
             if (Info.Married == 0) return;
-            CharacterInfo lover = Envir.GetCharacterInfo(Info.Married);
+            CharacterInfo lover = Context.GetCharacterInfo(Info.Married);
 
             if (lover == null)
             {
@@ -13409,7 +13409,7 @@ namespace Server.MirObjects
                 return;
             }
 
-            CharacterInfo partner = Envir.GetCharacterInfo(Info.Mentor);
+            CharacterInfo partner = Context.GetCharacterInfo(Info.Mentor);
             PlayerObject partnerP = Context.GetPlayer(partner.Name);
 
             if (force)
@@ -13610,7 +13610,7 @@ namespace Server.MirObjects
             }
             else
             {
-                CharacterInfo mentor = Envir.GetCharacterInfo(Info.Mentor);
+                CharacterInfo mentor = Context.GetCharacterInfo(Info.Mentor);
 
                 PlayerObject player = Context.GetPlayer(mentor.Name);
 
@@ -13628,7 +13628,7 @@ namespace Server.MirObjects
         {
             if (Info.Mentor == 0) return;
 
-            CharacterInfo mentor = Envir.GetCharacterInfo(Info.Mentor);
+            CharacterInfo mentor = Context.GetCharacterInfo(Info.Mentor);
 
             if (mentor == null)
             {

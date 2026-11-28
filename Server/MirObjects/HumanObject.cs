@@ -569,7 +569,7 @@ namespace Server.MirObjects
 
             if (Info.Mentor != 0 && !mentor)
             {
-                CharacterInfo partnerC = Envir.GetCharacterInfo(Info.Mentor);
+                CharacterInfo partnerC = Context.GetCharacterInfo(Info.Mentor);
                 PlayerObject partnerP = partnerC != null ? Context.GetPlayer(partnerC.Name) : null;
 
                 if (partnerP != null)
@@ -587,7 +587,7 @@ namespace Server.MirObjects
 
             if (Info.Married != 0 && !lover)
             {
-                CharacterInfo loverC = Envir.GetCharacterInfo(Info.Married);
+                CharacterInfo loverC = Context.GetCharacterInfo(Info.Married);
                 PlayerObject loverP = loverC != null ? Context.GetPlayer(loverC.Name) : null;
 
                 if (loverP != null)
@@ -6984,7 +6984,7 @@ namespace Server.MirObjects
             {
                 if (HasBuff(BuffType.Mentee, out _))
                 {
-                    CharacterInfo mentor = Envir.GetCharacterInfo(Info.Mentor);
+                    CharacterInfo mentor = Context.GetCharacterInfo(Info.Mentor);
                     PlayerObject player = Context.GetPlayer(mentor.Name);
                     if (player.CurrentMap == CurrentMap && Functions.InRange(player.CurrentLocation, CurrentLocation, Globals.DataRange) && !player.Dead)
                     {

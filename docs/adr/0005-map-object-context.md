@@ -8,7 +8,9 @@ This is deliberately one step, not the destination. `Envir` itself is unchanged:
 
 `GetMonsterInfo` was the first lookup to move: sixty-three call sites now ask the context, and the interface carries both the index and the name overloads. Thirteen calls that use the other overloads — the `(ai, effect)` pair and the strict-id form — stayed on `Envir`, because adding every overload to a narrow interface defeats the point.
 
-`GetPlayer` and `GetItemInfo` followed: 59 of their 68 call sites now ask the context. The nine that did not are exactly the ones the compiler rejected — static context, field initializer, or a call shape the interface does not carry. `Envir.*` inside `Server/MirObjects` went from 2,949 to 512 across these steps.
+`GetPlayer` and `GetItemInfo` followed: 59 of their 68 call sites now ask the context. The nine that did not are exactly the ones the compiler rejected — static context, field initializer, or a call shape the interface does not carry.
+
+`GetCharacterInfo`, `GetMap` and `GetMapByNameAndInstance` came next and behaved differently: 46 of 73 moved. The 21 that stayed are almost all in `NPCSegment`, which is a script surface built out of static methods — there is no instance to hold a context, so those calls keep reading the server until the script evaluator is given one. `Envir.*` inside `Server/MirObjects` went from 2,949 to 466 across these steps.
 
 The 30 holdouts are not laziness: a static method has no instance to hold a context, and a field initializer runs before the constructor assigns one. They are listed by name in a test, so the migration cannot regress and the list can only shrink.
 

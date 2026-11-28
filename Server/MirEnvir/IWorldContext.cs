@@ -35,5 +35,20 @@ namespace Server.MirEnvir
 
         /// <inheritdoc cref="GetItemInfo(int)"/>
         ItemInfo GetItemInfo(string name);
+
+        /// <summary>Character records, for the code that has to look at another character's data.</summary>
+        CharacterInfo GetCharacterInfo(string name);
+
+        /// <inheritdoc cref="GetCharacterInfo(string)"/>
+        CharacterInfo GetCharacterInfo(int index);
+
+        /// <summary>Maps, by index or by file name.</summary>
+        Map GetMap(int index);
+
+        /// <inheritdoc cref="GetMap(int)"/>
+        Map GetMap(string name, bool strict = true);
+
+        /// <summary>A named map instance, which is how dungeons are addressed.</summary>
+        Map GetMapByNameAndInstance(string name, int instanceValue = 0);
     }
 }
