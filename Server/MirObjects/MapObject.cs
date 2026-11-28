@@ -485,8 +485,21 @@ namespace Server.MirObjects
             }
         }
 
-        public abstract bool IsAttackTarget(HumanObject attacker);
-        public abstract bool IsAttackTarget(MonsterObject attacker);
+        /// <summary>
+        /// Nothing that relies on this default can be aimed at. Items, decorations and spells used
+        /// to throw from both overloads; they are leaves that can never be a target, so `false` is
+        /// the answer they meant. See docs/adr/0003-damage-arithmetic-as-a-pure-module.md.
+        /// </summary>
+        public virtual bool IsAttackTarget(HumanObject attacker)
+        {
+            return false;
+        }
+
+        /// <inheritdoc cref="IsAttackTarget(HumanObject)"/>
+        public virtual bool IsAttackTarget(MonsterObject attacker)
+        {
+            return false;
+        }
         /// <summary>
         /// Nothing that relies on this default can be hit, so no damage lands and the caller's
         /// attack loop stops. The decorative types that used to throw here — items, spells,

@@ -45,8 +45,6 @@ namespace Crystal.Tests
 
         public override void SetOperateTime() { }
         public override void Process(DelayedAction action) { }
-        public override bool IsAttackTarget(HumanObject attacker) => false;
-        public override bool IsAttackTarget(MonsterObject attacker) => false;
         public override int Struck(int damage, DefenceType type = DefenceType.ACAgility) => 0;
         public override bool IsFriendlyTarget(HumanObject ally) => false;
         public override bool IsFriendlyTarget(MonsterObject ally) => false;
@@ -111,6 +109,16 @@ namespace Crystal.Tests
 
             Assert.Equal(0, mapObject.Attacked((HumanObject)null, 500));
             Assert.Equal(0, mapObject.Attacked((MonsterObject)null, 500));
+        }
+
+        /// <summary>Nothing that inherits the default can be aimed at, so it says so.</summary>
+        [Fact]
+        public void IsAttackTarget_ByDefault_IsFalseForEitherAttackerType()
+        {
+            var mapObject = new TestMapObject(new FakeWorldContext());
+
+            Assert.False(mapObject.IsAttackTarget((HumanObject)null));
+            Assert.False(mapObject.IsAttackTarget((MonsterObject)null));
         }
     }
 }
