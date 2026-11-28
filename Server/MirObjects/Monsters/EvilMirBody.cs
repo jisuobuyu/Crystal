@@ -7,7 +7,7 @@ namespace Server.MirObjects.Monsters
         private bool _dragonlink;
         public bool DragonLink
         {
-            get { return _dragonlink && Envir.DragonSystem != null; }
+            get { return _dragonlink && Context.DragonActive; }
             set
             {
                 if (_dragonlink == value) return;
@@ -39,7 +39,7 @@ namespace Server.MirObjects.Monsters
         {
             if (DragonLink)
             {
-                if (Envir.DragonSystem.LinkedMonster != null)
+                if (Context.DragonLinkedMonster != null)
                 {
                     MonsterObject ob = Envir.DragonSystem.LinkedMonster;
                     if (attacker.Info.AI == 6)
@@ -65,7 +65,7 @@ namespace Server.MirObjects.Monsters
 
                     }
                 }
-                Envir.DragonSystem.GainExp(Context.Random.Next(1, 40));
+                Context.DragonGainExp(Context.Random.Next(1, 40));
                 return 1;
             }
 
@@ -76,7 +76,7 @@ namespace Server.MirObjects.Monsters
         {
             if (DragonLink)
             {
-                if (Envir.DragonSystem.LinkedMonster != null)
+                if (Context.DragonLinkedMonster != null)
                 {
                     MonsterObject ob = Envir.DragonSystem.LinkedMonster;
                     if (ob.EXPOwner == null || ob.EXPOwner.Dead)
@@ -89,7 +89,7 @@ namespace Server.MirObjects.Monsters
                 if (damageWeapon)
                     attacker.DamageWeapon();
 
-                Envir.DragonSystem.GainExp(Context.Random.Next(1, 40));
+                Context.DragonGainExp(Context.Random.Next(1, 40));
                 return 1;
             }
 

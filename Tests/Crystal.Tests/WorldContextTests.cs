@@ -83,6 +83,48 @@ namespace Crystal.Tests
         public UserItem CreateFreshItem(ItemInfo info) => null;
 
         public UserItem CreateDropItem(ItemInfo info) => null;
+
+        public bool DragonActive => false;
+
+        public MapObject DragonLinkedMonster => null;
+
+        public void DragonGainExp(int amount) { }
+
+        public long DragonDeLevelTime { get; set; }
+
+        public long DragonDeLevelDelay => 0;
+
+        public bool HasMonsterScript => false;
+
+        public void CallMonsterScript(MonsterObject monster, string call) { }
+
+        public int GuildCount => 0;
+
+        public GuildObject GuildAt(int index) => null;
+
+        public bool GuildExists(int index) => false;
+
+        public void AddGuildWar(GuildObject guild, GuildObject enemyGuild) { }
+
+        public int GuildTerritoryCount => 0;
+
+        public GTMap GuildTerritoryAt(int position) => null;
+
+        public GTMap GuildTerritoryByIndex(int index) => null;
+
+        public AuctionInfo FirstAuction => null;
+
+        public void AddAuction(AuctionInfo auction) { }
+
+        public void RemoveAuction(AuctionInfo auction) { }
+
+        public bool HasAuction(AuctionInfo auction) => false;
+
+        public System.Collections.Generic.IReadOnlyList<ItemInfo> Items => System.Array.Empty<ItemInfo>();
+
+        public void AddPlayer(PlayerObject player) { }
+
+        public PlayerObject PlayerAt(int index) => null;
     }
 
     /// <summary>

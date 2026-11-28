@@ -230,6 +230,87 @@ namespace Server.MirEnvir
             Broadcast(packet);
         }
 
+        public bool DragonActive => DragonSystem != null;
+
+        public MapObject DragonLinkedMonster => DragonSystem?.LinkedMonster;
+
+        public void DragonGainExp(int amount)
+        {
+            DragonSystem?.GainExp(amount);
+        }
+
+        public long DragonDeLevelTime
+        {
+            get { return DragonSystem?.DeLevelTime ?? 0; }
+            set { if (DragonSystem != null) DragonSystem.DeLevelTime = value; }
+        }
+
+        public long DragonDeLevelDelay => DragonSystem?.DeLevelDelay ?? 0;
+
+        public bool HasMonsterScript => MonsterNPC != null;
+
+        public void CallMonsterScript(MonsterObject monster, string call)
+        {
+            MonsterNPC?.Call(monster, call);
+        }
+
+        int IWorldContext.GuildCount => Guilds.Count;
+
+        public GuildObject GuildAt(int index)
+        {
+            return Guilds[index];
+        }
+
+        public bool GuildExists(int index)
+        {
+            return Guilds.Any(guild => guild.Guildindex == index);
+        }
+
+        public void AddGuildWar(GuildObject guild, GuildObject enemyGuild)
+        {
+            GuildsAtWar.Add(new GuildAtWar(guild, enemyGuild));
+        }
+
+        public int GuildTerritoryCount => GTMapList.Count;
+
+        public GTMap GuildTerritoryAt(int position)
+        {
+            return GTMapList[position];
+        }
+
+        public GTMap GuildTerritoryByIndex(int index)
+        {
+            return GTMapList.FirstOrDefault(territory => territory.Index == index);
+        }
+
+        public AuctionInfo FirstAuction => Auctions.First?.Value;
+
+        public void AddAuction(AuctionInfo auction)
+        {
+            Auctions.AddFirst(auction);
+        }
+
+        public void RemoveAuction(AuctionInfo auction)
+        {
+            Auctions.Remove(auction);
+        }
+
+        public bool HasAuction(AuctionInfo auction)
+        {
+            return Auctions.Contains(auction);
+        }
+
+        public System.Collections.Generic.IReadOnlyList<ItemInfo> Items => ItemInfoList;
+
+        public void AddPlayer(PlayerObject player)
+        {
+            Players.Add(player);
+        }
+
+        public PlayerObject PlayerAt(int index)
+        {
+            return Players[index];
+        }
         public int CountMapObjects(Func<MapObject, bool> match)
         {
             return Objects.Count(match);

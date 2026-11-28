@@ -16,14 +16,14 @@ namespace Server.MirObjects.Monsters
                 if (_target == value) return;
                 _target = value;
 
-                if (value == null && DragonLink) Envir.DragonSystem.DeLevelTime = Context.Time + Envir.DragonSystem.DeLevelDelay;
+                if (value == null && DragonLink) Context.DragonDeLevelTime = Context.Time + Context.DragonDeLevelDelay;
             }
         }
 
         private bool _dragonlink;
         public bool DragonLink
         {
-            get { return _dragonlink && Envir.DragonSystem != null; }
+            get { return _dragonlink && Context.DragonActive; }
             set
             {
                 if (_dragonlink == value) return;
@@ -110,9 +110,9 @@ namespace Server.MirObjects.Monsters
             if (DragonLink)
             {
                 if (Envir.DragonSystem.Info.Level < Globals.MaxDragonLevel)
-                    Envir.DragonSystem.DeLevelTime = Context.Time + Envir.DragonSystem.DeLevelDelay;
+                    Context.DragonDeLevelTime = Context.Time + Context.DragonDeLevelDelay;
                 else
-                    Envir.DragonSystem.DeLevelTime = Context.Time + (6 * Envir.DragonSystem.DeLevelDelay);
+                    Context.DragonDeLevelTime = Context.Time + (6 * Context.DragonDeLevelDelay);
             }
 
             byte random = DragonLink ? (byte)(Envir.DragonSystem.MaxLevel + 3 - Envir.DragonSystem.Info.Level) : (byte)8;
@@ -166,7 +166,7 @@ namespace Server.MirObjects.Monsters
 
         public override void ChangeHP(int amount)
         {
-            if (DragonLink && amount < 0) Envir.DragonSystem.GainExp(Context.Random.Next(1, 40));
+            if (DragonLink && amount < 0) Context.DragonGainExp(Context.Random.Next(1, 40));
             base.ChangeHP(amount);
         }
 
@@ -177,11 +177,11 @@ namespace Server.MirObjects.Monsters
             if (!DragonLink) base.Die();
             else
             {
-                if (Info.HasDieScript && (Envir.MonsterNPC != null))
+                if (Info.HasDieScript && (Context.HasMonsterScript))
                 {
-                    Envir.MonsterNPC.Call(this,string.Format("[@_DIE({0})]", Info.Index));
+                    Context.CallMonsterScript(this,string.Format("[@_DIE({0})]", Info.Index));
                 }
-                Envir.DragonSystem.GainExp(250);//why would hitting em give you so little 'points', while hitting them gives so much
+                Context.DragonGainExp(250);//why would hitting em give you so little 'points', while hitting them gives so much
                 Sleeping = true;
                 WakeUpTime = Context.Time + 5 * (60 * 1000);
             }

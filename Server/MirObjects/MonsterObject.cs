@@ -734,9 +734,9 @@ namespace Server.MirObjects
         {
             ActionTime = Context.Time + 2000;
 
-            if (Info.HasSpawnScript && (Envir.MonsterNPC != null))
+            if (Info.HasSpawnScript && (Context.HasMonsterScript))
             {
-                Envir.MonsterNPC.Call(this,string.Format("[@_SPAWN({0})]",Info.Index));
+                Context.CallMonsterScript(this,string.Format("[@_SPAWN({0})]",Info.Index));
             }
 
             base.Spawned();
@@ -954,9 +954,9 @@ namespace Server.MirObjects
 
             Broadcast(new S.ObjectDied { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
 
-            if (Info.HasDieScript && (Envir.MonsterNPC != null))
+            if (Info.HasDieScript && (Context.HasMonsterScript))
             {
-                Envir.MonsterNPC.Call(this, string.Format("[@_DIE({0})]", Info.Index));
+                Context.CallMonsterScript(this, string.Format("[@_DIE({0})]", Info.Index));
             }
 
             if (EXPOwner != null && EXPOwner.Node != null && Master == null && (EXPOwner.Race == ObjectType.Player || EXPOwner.Race == ObjectType.Hero))

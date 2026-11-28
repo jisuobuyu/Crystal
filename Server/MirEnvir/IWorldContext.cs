@@ -105,5 +105,68 @@ namespace Server.MirEnvir
 
         /// <inheritdoc cref="CreateFreshItem"/>
         UserItem CreateDropItem(ItemInfo info);
+
+        /// <summary>Whether a dragon system is running at all.</summary>
+        bool DragonActive { get; }
+
+        /// <summary>The monster the dragon is currently linked to, or null.</summary>
+        MapObject DragonLinkedMonster { get; }
+
+        /// <summary>Feeds the dragon experience.</summary>
+        void DragonGainExp(int amount);
+
+        /// <summary>When the dragon de-levels; scripts push it forward, they do not read it.</summary>
+        long DragonDeLevelTime { get; set; }
+
+        /// <inheritdoc cref="DragonDeLevelTime"/>
+        long DragonDeLevelDelay { get; }
+
+        /// <summary>Whether the world has a monster script to call at all.</summary>
+        bool HasMonsterScript { get; }
+
+        /// <summary>Calls a monster script hook, e.g. <c>[@_DIE(12)]</c>.</summary>
+        void CallMonsterScript(MonsterObject monster, string call);
+
+        /// <summary>Guilds, counted and indexed rather than handed out as a list.</summary>
+        int GuildCount { get; }
+
+        /// <inheritdoc cref="GuildCount"/>
+        GuildObject GuildAt(int index);
+
+        /// <summary>Whether a guild with this index exists.</summary>
+        bool GuildExists(int index);
+
+        /// <summary>Records a war between two guilds.</summary>
+        void AddGuildWar(GuildObject guild, GuildObject enemyGuild);
+
+        /// <summary>Guild territories, counted and indexed.</summary>
+        int GuildTerritoryCount { get; }
+
+        /// <inheritdoc cref="GuildTerritoryCount"/>
+        GTMap GuildTerritoryAt(int position);
+
+        /// <summary>The territory with this index, or null.</summary>
+        GTMap GuildTerritoryByIndex(int index);
+
+        /// <summary>The auctions, last first, and the few operations the object model performs on them.</summary>
+        AuctionInfo FirstAuction { get; }
+
+        /// <inheritdoc cref="FirstAuction"/>
+        void AddAuction(AuctionInfo auction);
+
+        /// <inheritdoc cref="FirstAuction"/>
+        void RemoveAuction(AuctionInfo auction);
+
+        /// <inheritdoc cref="FirstAuction"/>
+        bool HasAuction(AuctionInfo auction);
+
+        /// <summary>The item definitions, as a read-only view.</summary>
+        System.Collections.Generic.IReadOnlyList<ItemInfo> Items { get; }
+
+        /// <summary>Adds a player to the online roster.</summary>
+        void AddPlayer(PlayerObject player);
+
+        /// <inheritdoc cref="OnlinePlayers"/>
+        PlayerObject PlayerAt(int index);
     }
 }

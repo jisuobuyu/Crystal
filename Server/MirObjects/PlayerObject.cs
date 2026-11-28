@@ -261,7 +261,7 @@ namespace Server.MirObjects
                 }
             }
 
-            Info.LastLoginDate = Envir.Now;
+            Info.LastLoginDate = Context.Now;
         }
 
         public void StopGame(byte reason)
@@ -418,7 +418,7 @@ namespace Server.MirObjects
             Fishing = false;
 
             Info.LastIP = Connection.IPAddress;
-            Info.LastLogoutDate = Envir.Now;
+            Info.LastLogoutDate = Context.Now;
 
             Report.Disconnected(logReason);
             Connection.WorldMapSetupSent = false;
@@ -504,7 +504,7 @@ namespace Server.MirObjects
                 GetMail();
             }
 
-            if (Account.HasExpandedStorage && Envir.Now > Account.ExpandedStorageExpiryDate)
+            if (Account.HasExpandedStorage && Context.Now > Account.ExpandedStorageExpiryDate)
             {
                 Account.HasExpandedStorage = false;
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ExpandedStorageExpired), ChatType.System);
@@ -653,7 +653,7 @@ namespace Server.MirObjects
                     if ((item.WeddingRing != -1) && (Info.Equipment[(int)EquipmentSlot.RingL].UniqueID == item.UniqueID))
                         continue;
 
-                    if (item.SealedInfo != null && item.SealedInfo.ExpiryDate > Envir.Now)
+                    if (item.SealedInfo != null && item.SealedInfo.ExpiryDate > Context.Now)
                         continue;
 
                     if (item.Info.Bind.HasFlag(BindMode.BreakOnDeath))
@@ -730,7 +730,7 @@ namespace Server.MirObjects
                 if (item.WeddingRing != -1)
                     continue;
 
-                if (item.SealedInfo != null && item.SealedInfo.ExpiryDate > Envir.Now)
+                if (item.SealedInfo != null && item.SealedInfo.ExpiryDate > Context.Now)
                     continue;
 
                 if (Envir.ReturnRentalItem(item, item.RentalInformation?.OwnerName, Info))
@@ -1072,7 +1072,7 @@ namespace Server.MirObjects
             CurrentMapIndex = temp.Info.Index;
             temp.AddObject(this);
             CurrentMap = temp;
-            Envir.Players.Add(this);
+            Context.AddPlayer(this);
 
             StartGameSuccess();
 
@@ -1161,7 +1161,7 @@ namespace Server.MirObjects
             GetFriends();
             GetRelationship();
 
-            if (Info.Mentor != 0 && Info.MentorDate.AddDays(Settings.MentorLength) < Envir.Now)
+            if (Info.Mentor != 0 && Info.MentorDate.AddDays(Settings.MentorLength) < Context.Now)
             {
                 MentorBreak();
             }
@@ -1183,7 +1183,7 @@ namespace Server.MirObjects
 
             SendBaseStats();
             GetObjectsPassive();
-            Enqueue(new S.TimeOfDay { Lights = Envir.Lights });
+            Enqueue(new S.TimeOfDay { Lights = Context.Lights });
             Enqueue(new S.ChangeAMode { Mode = AMode });
             Enqueue(new S.ChangePMode { Mode = PMode });
             Enqueue(new S.SwitchGroup { AllowGroup = AllowGroup });
@@ -1294,7 +1294,7 @@ namespace Server.MirObjects
 
             if (InSafeZone && Info.LastLogoutDate > DateTime.MinValue)
             {
-                double totalMinutes = (Envir.Now - Info.LastLogoutDate).TotalMinutes;
+                double totalMinutes = (Context.Now - Info.LastLogoutDate).TotalMinutes;
                 _restedCounter = (int)(totalMinutes * 60);
             }
 
@@ -1652,7 +1652,7 @@ namespace Server.MirObjects
                 QuestInventory = new UserItem[Info.QuestInventory.Length],
                 Gold = Account.Gold,
                 Credit = Account.Credit,
-                HasExpandedStorage = Account.ExpandedStorageExpiryDate > Envir.Now ? true : false,
+                HasExpandedStorage = Account.ExpandedStorageExpiryDate > Context.Now ? true : false,
                 HasStoragePassword = Account.HasStoragePassword,
                 RequireStoragePassword = Settings.RequireStoragePassword,
                 StoragePasswordLastSet = Account.StoragePasswordLastSet,
@@ -1882,9 +1882,9 @@ namespace Server.MirObjects
 
             if (Info.ChatBanned)
             {
-                if (Info.ChatBanExpiryDate > Envir.Now)
+                if (Info.ChatBanExpiryDate > Context.Now)
                 {
-                    TimeSpan chatBanRemaining = Info.ChatBanExpiryDate - Envir.Now;
+                    TimeSpan chatBanRemaining = Info.ChatBanExpiryDate - Context.Now;
 
                     if (chatBanRemaining.Days > 0)
                         ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.ChatBanRemainingTimeByDay), chatBanRemaining.Days, chatBanRemaining.Hours, chatBanRemaining.Minutes, chatBanRemaining.Seconds), ChatType.System);
@@ -1906,7 +1906,7 @@ namespace Server.MirObjects
                     if (ChatTick >= 5 & !IsGM)
                     {
                         Info.ChatBanned = true;
-                        Info.ChatBanExpiryDate = Envir.Now.AddMinutes(5);
+                        Info.ChatBanExpiryDate = Context.Now.AddMinutes(5);
                         ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ChatBanDuration5Minutes), ChatType.System);
                         return;
                     }
@@ -2050,9 +2050,9 @@ namespace Server.MirObjects
                     p = new S.Chat { Message = message, Type = ChatType.Shout3 };
                     HasServerShout = false;
 
-                    for (int i = 0; i < Envir.Players.Count; i++)
+                    for (int i = 0; i < Context.OnlinePlayerCount; i++)
                     {
-                        Envir.Players[i].Enqueue(p);
+                        Context.PlayerAt(i).Enqueue(p);
                     }
                     return;
                 }
@@ -2632,7 +2632,7 @@ namespace Server.MirObjects
                         }
                         break;
                     case "TIME":
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.TheTimeIs), Envir.Now.ToString("hh:mm tt")), ChatType.System);
+                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.TheTimeIs), Context.Now.ToString("hh:mm tt")), ChatType.System);
                         break;
 
                     case "ROLL":
@@ -2788,7 +2788,7 @@ namespace Server.MirObjects
                                     data.Deleted = false;
                                     data.DeleteDate = DateTime.MinValue;
 
-                                    data.LastLoginDate = Envir.Now;
+                                    data.LastLoginDate = Context.Now;
                                 }
                                 else
                                 {
@@ -3638,14 +3638,14 @@ namespace Server.MirObjects
                                 Account.Gold -= cost;
                                 Account.HasExpandedStorage = true;
 
-                                if (Account.ExpandedStorageExpiryDate > Envir.Now)
+                                if (Account.ExpandedStorageExpiryDate > Context.Now)
                                 {
                                     Account.ExpandedStorageExpiryDate = Account.ExpandedStorageExpiryDate + addedTime;
                                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ExpandedStorageExpiresOn) + Account.ExpandedStorageExpiryDate.ToString(), ChatType.System);
                                 }
                                 else
                                 {
-                                    Account.ExpandedStorageExpiryDate = Envir.Now + addedTime;
+                                    Account.ExpandedStorageExpiryDate = Context.Now + addedTime;
                                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ExpandedStorageExpiresOn) + Account.ExpandedStorageExpiryDate.ToString(), ChatType.System);
                                 }
 
@@ -6762,14 +6762,14 @@ namespace Server.MirObjects
                     {
                         return OperationResult.Fail(ItemActionReason.RentalRestricted);
                     }
-                    if (tempTo.SealedInfo != null && tempTo.SealedInfo.ExpiryDate > Envir.Now)
+                    if (tempTo.SealedInfo != null && tempTo.SealedInfo.ExpiryDate > Context.Now)
                     {
                         return OperationResult.Fail(ItemActionReason.AlreadySealed,
                             ItemEffect.Hint(ServerTextKeys.ItemAlreadySealed));
                     }
-                    if (tempTo.SealedInfo != null && tempTo.SealedInfo.NextSealDate > Envir.Now)
+                    if (tempTo.SealedInfo != null && tempTo.SealedInfo.NextSealDate > Context.Now)
                     {
-                        double remainingSeconds = (tempTo.SealedInfo.NextSealDate - Envir.Now).TotalSeconds;
+                        double remainingSeconds = (tempTo.SealedInfo.NextSealDate - Context.Now).TotalSeconds;
 
                         return OperationResult.Fail(ItemActionReason.ResealTooSoon,
                             ItemEffect.Hint(ServerTextKeys.ItemCannotBeResealedFor, Functions.PrintTimeSpanFromSeconds(remainingSeconds, false)));
@@ -7069,8 +7069,8 @@ namespace Server.MirObjects
                 var minutes = tempFrom.CurrentDura;
                 tempTo.SealedInfo = new SealedInfo
                 {
-                    ExpiryDate = Envir.Now.AddMinutes(minutes),
-                    NextSealDate = Envir.Now.AddMinutes(minutes).AddMinutes(Settings.ItemSealDelay)
+                    ExpiryDate = Context.Now.AddMinutes(minutes),
+                    NextSealDate = Context.Now.AddMinutes(minutes).AddMinutes(Settings.ItemSealDelay)
                 };
 
                 effects.Add(ItemEffect.Sealed(tempTo, (ushort)minutes));
@@ -7997,7 +7997,7 @@ namespace Server.MirObjects
                         if (Settings.GoodsBuyBackMaxStored > 0 && callingNPC.BuyBack[Name].Count >= Settings.GoodsBuyBackMaxStored)
                             callingNPC.BuyBack[Name].RemoveAt(0);
 
-                        temp.BuybackExpiryDate = Envir.Now;
+                        temp.BuybackExpiryDate = Context.Now;
                         callingNPC.BuyBack[Name].Add(temp);
                     }
                 }
@@ -8233,7 +8233,7 @@ namespace Server.MirObjects
                 AuctionInfo auction = new AuctionInfo(Info, temp, price, type);
 
                 Account.Auctions.AddLast(auction);
-                Envir.Auctions.AddFirst(auction);
+                Context.AddAuction(auction);
 
                 p.Success = true;
                 Enqueue(p);
@@ -8450,7 +8450,7 @@ namespace Server.MirObjects
                             return;
                         }
 
-                        if (!Envir.Auctions.Contains(auction))
+                        if (!Context.HasAuction(auction))
                         {
                             Enqueue(new S.MarketFail { Reason = 3 });
                             return;
@@ -8563,7 +8563,7 @@ namespace Server.MirObjects
                         return;
                     }
 
-                    if (auction.Expired || auction.Sold || Envir.Now >= auction.ConsignmentDate.AddDays(Globals.ConsignmentLength))
+                    if (auction.Expired || auction.Sold || Context.Now >= auction.ConsignmentDate.AddDays(Globals.ConsignmentLength))
                     {
                         Enqueue(new S.MarketFail { Reason = 10 });
                         return;
@@ -8587,7 +8587,7 @@ namespace Server.MirObjects
                     Envir.MessageAccount(auction.CurrentBuyerInfo.AccountInfo, GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.YouBoughtItemForGold), auction.Item.FriendlyName, auction.CurrentBid), ChatType.Hint);
 
                     Account.Auctions.Remove(auction);
-                    Envir.Auctions.Remove(auction);
+                    Context.RemoveAuction(auction);
                     GainGold(gold);
                     Enqueue(new S.MarketSuccess { Message = GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.YouSoldItemGoldEarningsCommission), auction.Item.FriendlyName, cost, gold, cost - gold) });
                     MarketSearch(MatchName, MatchType);
@@ -8688,7 +8688,7 @@ namespace Server.MirObjects
                         if (TakeAuction(auction))
                         {
                             Account.Auctions.Remove(auction);
-                            Envir.Auctions.Remove(auction);
+                            Context.RemoveAuction(auction);
                             MarketSearch(MatchName, MatchType);
                             return;
                         }
@@ -8708,7 +8708,7 @@ namespace Server.MirObjects
                             if (TakeAuction(auction))
                             {
                                 Account.Auctions.Remove(node);
-                                Envir.Auctions.Remove(auction);
+                                Context.RemoveAuction(auction);
                                 count++;
                             }
                         }
@@ -9007,7 +9007,7 @@ namespace Server.MirObjects
 
                         ItemInfo[] materials = new ItemInfo[2];
 
-                        foreach (ItemInfo info in Envir.ItemInfoList)
+                        foreach (ItemInfo info in Context.Items)
                         {
                             if (item.Info.Grade == info.Grade &&
                                 info.Type == ItemType.Awakening)
@@ -10386,13 +10386,13 @@ namespace Server.MirObjects
 
             if (page < 0) return;
 
-            var max = Math.Min(Envir.GTMapList.Count, (page + 1) * 7);
+            var max = Math.Min(Context.GuildTerritoryCount, (page + 1) * 7);
             for (int i = page * 7; i < max; i++)
             {
-                tempList.Add(Envir.GTMapList[i].ToClientGTMap());
+                tempList.Add(Context.GuildTerritoryAt(i).ToClientGTMap());
             }
 
-            Enqueue(new S.GuildTerritoryPage { Listings = tempList, length = Envir.GTMapList.Count });
+            Enqueue(new S.GuildTerritoryPage { Listings = tempList, length = Context.GuildTerritoryCount });
         }
 
         public void PurchaseGuildTerritory(string owner)
@@ -10463,8 +10463,8 @@ namespace Server.MirObjects
                 gt.Leader = MyGuild.Ranks[0].Members[1].Name;
             gt.Price = 0;
             gt.Key = MyGuild.GTKey;
-            gt.Days = (Envir.Now - MyGuild.GTRent).Days;
-            gt.Begin = (MyGuild.GTBegin - Envir.Now).Seconds;
+            gt.Days = (Context.Now - MyGuild.GTRent).Days;
+            gt.Begin = (MyGuild.GTBegin - Context.Now).Seconds;
         }
         #endregion
 
@@ -11803,7 +11803,7 @@ namespace Server.MirObjects
 
             if (mail == null) return;
 
-            mail.DateOpened = Envir.Now;
+            mail.DateOpened = Context.Now;
 
             GetMail();
         }
@@ -12104,7 +12104,7 @@ namespace Server.MirObjects
                 {
                     if (Info.IntelligentCreatures[i].Expire == DateTime.MinValue) continue; //permanent
 
-                    if (Info.IntelligentCreatures[i].Expire < Envir.Now)
+                    if (Info.IntelligentCreatures[i].Expire < Context.Now)
                     {
                         //Info.IntelligentCreatures[i].ExpireTime = 0;
 
@@ -12941,7 +12941,7 @@ namespace Server.MirObjects
             PlayerObject player = Context.GetPlayer(lover.Name);
 
             Info.Married = 0;
-            Info.MarriedDate = Envir.Now;
+            Info.MarriedDate = Context.Now;
 
             if (Info.Equipment[(int)EquipmentSlot.RingL] != null)
             {
@@ -12952,7 +12952,7 @@ namespace Server.MirObjects
             GetRelationship(false);
 
             lover.Married = 0;
-            lover.MarriedDate = Envir.Now;
+            lover.MarriedDate = Context.Now;
             if (lover.Equipment[(int)EquipmentSlot.RingL] != null)
                 lover.Equipment[(int)EquipmentSlot.RingL].WeddingRing = -1;
 
@@ -13091,7 +13091,7 @@ namespace Server.MirObjects
                 return;
             }
 
-            if (Info.MarriedDate.AddDays(Settings.MarriageCooldown) > Envir.Now)
+            if (Info.MarriedDate.AddDays(Settings.MarriageCooldown) > Context.Now)
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.MarriageCooldownAfterDivorce), Settings.MarriageCooldown), ChatType.System);
                 return;
@@ -13137,7 +13137,7 @@ namespace Server.MirObjects
                     return;
                 }
 
-                if (player.Info.MarriedDate.AddDays(Settings.MarriageCooldown) > Envir.Now)
+                if (player.Info.MarriedDate.AddDays(Settings.MarriageCooldown) > Context.Now)
                 {
                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.MarriageCooldownAfterDivorceOther), player.Name, Settings.MarriageCooldown), ChatType.System);
                     return;
@@ -13220,10 +13220,10 @@ namespace Server.MirObjects
 
 
             MarriageProposal.Info.Married = Info.Index;
-            MarriageProposal.Info.MarriedDate = Envir.Now;
+            MarriageProposal.Info.MarriedDate = Context.Now;
 
             Info.Married = MarriageProposal.Info.Index;
-            Info.MarriedDate = Envir.Now;
+            Info.MarriedDate = Context.Now;
 
             GetRelationship(false);
             MarriageProposal.GetRelationship(false);
@@ -13330,7 +13330,7 @@ namespace Server.MirObjects
             }
 
             DivorceProposal.Info.Married = 0;
-            DivorceProposal.Info.MarriedDate = Envir.Now;
+            DivorceProposal.Info.MarriedDate = Context.Now;
             if (DivorceProposal.Info.Equipment[(int)EquipmentSlot.RingL] != null)
             {
                 DivorceProposal.Info.Equipment[(int)EquipmentSlot.RingL].WeddingRing = -1;
@@ -13338,7 +13338,7 @@ namespace Server.MirObjects
             }
 
             Info.Married = 0;
-            Info.MarriedDate = Envir.Now;
+            Info.MarriedDate = Context.Now;
             if (Info.Equipment[(int)EquipmentSlot.RingL] != null)
             {
                 Info.Equipment[(int)EquipmentSlot.RingL].WeddingRing = -1;
@@ -13366,10 +13366,10 @@ namespace Server.MirObjects
                 PlayerObject player = Context.GetPlayer(Lover.Name);
 
                 if (player == null)
-                    Enqueue(new S.LoverUpdate { Name = Lover.Name, Date = Info.MarriedDate, MapName = "", MarriedDays = (short)(Envir.Now - Info.MarriedDate).TotalDays });
+                    Enqueue(new S.LoverUpdate { Name = Lover.Name, Date = Info.MarriedDate, MapName = "", MarriedDays = (short)(Context.Now - Info.MarriedDate).TotalDays });
                 else
                 {
-                    Enqueue(new S.LoverUpdate { Name = Lover.Name, Date = Info.MarriedDate, MapName = player.CurrentMap.Info.Title, MarriedDays = (short)(Envir.Now - Info.MarriedDate).TotalDays });
+                    Enqueue(new S.LoverUpdate { Name = Lover.Name, Date = Info.MarriedDate, MapName = player.CurrentMap.Info.Title, MarriedDays = (short)(Context.Now - Info.MarriedDate).TotalDays });
                     if (CheckOnline)
                     {
                         player.GetRelationship(false);
@@ -13392,7 +13392,7 @@ namespace Server.MirObjects
             PlayerObject player = Context.GetPlayer(lover.Name);
             if (player != null)
             {
-                player.Enqueue(new S.LoverUpdate { Name = Info.Name, Date = player.Info.MarriedDate, MapName = "", MarriedDays = (short)(Envir.Now - Info.MarriedDate).TotalDays });
+                player.Enqueue(new S.LoverUpdate { Name = Info.Name, Date = player.Info.MarriedDate, MapName = "", MarriedDays = (short)(Context.Now - Info.MarriedDate).TotalDays });
                 player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerHasGoneOffline), Info.Name), ChatType.System);
             }
         }
@@ -13414,7 +13414,7 @@ namespace Server.MirObjects
 
             if (force)
             {
-                Info.MentorDate = Envir.Now.AddDays(Settings.MentorLength);
+                Info.MentorDate = Context.Now.AddDays(Settings.MentorLength);
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.YouHaveMentorshipCooldown), Settings.MentorLength), ChatType.System);
             }
             else
@@ -13489,7 +13489,7 @@ namespace Server.MirObjects
                 return;
             }
 
-            if (Info.MentorDate > Envir.Now)
+            if (Info.MentorDate > Context.Now)
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YouCantStartNewMentorship), ChatType.System);
                 return;
@@ -13511,7 +13511,7 @@ namespace Server.MirObjects
                     return;
                 }
 
-                if (mentor.Info.MentorDate > Envir.Now)
+                if (mentor.Info.MentorDate > Context.Now)
                 {
                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerCantStartMentorshipYet), mentor.Info.Name), ChatType.System);
                     return;
@@ -13592,8 +13592,8 @@ namespace Server.MirObjects
                 student.Info.IsMentor = false;
                 Info.Mentor = student.Info.Index;
                 Info.IsMentor = true;
-                student.Info.MentorDate = Envir.Now;
-                Info.MentorDate = Envir.Now;
+                student.Info.MentorDate = Context.Now;
+                Info.MentorDate = Context.Now;
 
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.YouAreMentorOf), student.Info.Name), ChatType.System);
                 student.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.YouAreMentoredBy), Info.Name), ChatType.System);
@@ -14382,7 +14382,7 @@ namespace Server.MirObjects
             item.RentalInformation = new RentalInformation
             {
                 OwnerName = Name,
-                ExpiryDate = Envir.Now.AddDays(ItemRentalPeriodLength),
+                ExpiryDate = Context.Now.AddDays(ItemRentalPeriodLength),
                 BindingFlags = BindMode.DontDrop | BindMode.DontStore | BindMode.DontSell | BindMode.DontTrade | BindMode.UnableToRent | BindMode.DontUpgrade | BindMode.UnableToDisassemble
             };
 
