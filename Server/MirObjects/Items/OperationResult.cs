@@ -1,0 +1,108 @@
+namespace Server.MirObjects.Items
+{
+    /// <summary>
+    /// Why an item operation was refused. One member per rule the domain actually enforces,
+    /// so a test can assert which rule said no. Never sent to the client; the wire protocol
+    /// still carries only a success flag.
+    /// </summary>
+    public enum ItemActionReason
+    {
+        None = 0,
+
+        SameItem,
+        InvalidGrid,
+        PlayerDead,
+
+        StorageNotOpen,
+        StorageOutOfRange,
+        StorageNoAccess,
+        InvalidStorageSlot,
+        RentalRestricted,
+        SealedRestricted,
+
+        ItemNotFound,
+        InvalidCount,
+        ItemNotStackable,
+        NotSameItem,
+        StackFull,
+        NotCompatible,
+        BindRestricted,
+
+        AmuletOnly,
+        BaitOnly,
+        FishingRodRequired,
+        HeroRequired,
+
+        NoBagSpace,
+        CannotSplit,
+
+        NotAGem,
+        TargetNotUpgradable,
+        CannotRepair,
+        DurabilityFull,
+        SlotsFull,
+        InvalidGemForItem,
+        AlreadySealed,
+        ResealTooSoon,
+        MaxAddedStats
+    }
+
+    public enum ItemEffectKind
+    {
+        Split,
+        Repaired,
+        Upgraded,
+        SlotIncreased,
+        Sealed,
+        Destroyed,
+        Hint
+    }
+
+    /// <summary>
+    /// What an operation did, in domain terms. The adapter turns these into packets and chat;
+    /// the object model never names an outgoing packet type.
+    /// </summary>
+    public sealed class ItemEffect
+    {
+        public ItemEffectKind Kind { get; init; }
+        public UserItem Item { get; init; }
+        public MirGridType Grid { get; init; }
+        public ushort Minutes { get; init; }
+        public ServerTextKeys TextKey { get; init; }
+        public object[] FormatArgs { get; init; } = Array.Empty<object>();
+
+        public static ItemEffect Split(UserItem item, MirGridType grid) =>
+            new ItemEffect { Kind = ItemEffectKind.Split, Item = item, Grid = grid };
+
+        public static ItemEffect Repaired(UserItem item) =>
+            new ItemEffect { Kind = ItemEffectKind.Repaired, Item = item };
+
+        public static ItemEffect Upgraded(UserItem item) =>
+            new ItemEffect { Kind = ItemEffectKind.Upgraded, Item = item };
+
+        public static ItemEffect SlotIncreased(UserItem item) =>
+            new ItemEffect { Kind = ItemEffectKind.SlotIncreased, Item = item };
+
+        public static ItemEffect Sealed(UserItem item, ushort minutes) =>
+            new ItemEffect { Kind = ItemEffectKind.Sealed, Item = item, Minutes = minutes };
+
+        public static ItemEffect Destroyed() =>
+            new ItemEffect { Kind = ItemEffectKind.Destroyed };
+
+        public static ItemEffect Hint(ServerTextKeys key, params object[] args) =>
+            new ItemEffect { Kind = ItemEffectKind.Hint, TextKey = key, FormatArgs = args };
+    }
+
+    public sealed class OperationResult
+    {
+        public bool Success { get; init; }
+        public ItemActionReason Reason { get; init; }
+        public IReadOnlyList<ItemEffect> Effects { get; init; } = Array.Empty<ItemEffect>();
+
+        public static OperationResult Ok(params ItemEffect[] effects) =>
+            new OperationResult { Success = true, Reason = ItemActionReason.None, Effects = effects ?? Array.Empty<ItemEffect>() };
+
+        public static OperationResult Fail(ItemActionReason reason, params ItemEffect[] effects) =>
+            new OperationResult { Success = false, Reason = reason, Effects = effects ?? Array.Empty<ItemEffect>() };
+    }
+}

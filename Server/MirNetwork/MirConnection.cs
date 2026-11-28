@@ -1,8 +1,9 @@
-﻿using System.Collections.Concurrent;
+using System.Collections.Concurrent;
 using System.Net.Sockets;
 using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirObjects;
+using Server.MirObjects.Items;
 using C = ClientPackets;
 using S = ServerPackets;
 using System.Text.RegularExpressions;
@@ -1292,7 +1293,18 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            Player.MergeItem(p.GridFrom, p.GridTo, p.IDFrom, p.IDTo);
+            var result = Player.MergeItem(p.GridFrom, p.GridTo, p.IDFrom, p.IDTo);
+
+            Player.Enqueue(new S.MergeItem
+            {
+                GridFrom = p.GridFrom,
+                GridTo = p.GridTo,
+                IDFrom = p.IDFrom,
+                IDTo = p.IDTo,
+                Success = result.Success
+            });
+
+            ApplyItemEffects(result);
         }
         private void EquipItem(C.EquipItem p)
         {
@@ -1316,7 +1328,67 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            Player.SplitItem(p.Grid, p.UniqueID, p.Count);
+            var result = Player.SplitItem(p.Grid, p.UniqueID, p.Count);
+
+            Player.Enqueue(new S.SplitItem1
+            {
+                Grid = p.Grid,
+                UniqueID = p.UniqueID,
+                Count = p.Count,
+                Success = result.Success
+            });
+
+            ApplyItemEffects(result);
+        }
+
+        // The packet seam for item operations: domain methods report what happened, and this is
+        // the only place that turns it into packets and hint text.
+        private void ApplyItemEffects(OperationResult result)
+        {
+            foreach (var effect in result.Effects)
+            {
+                switch (effect.Kind)
+                {
+                    case ItemEffectKind.Split:
+                        Player.Enqueue(new S.SplitItem { Item = effect.Item, Grid = effect.Grid });
+                        break;
+                    case ItemEffectKind.Repaired:
+                        Player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemRepaired), ChatType.Hint);
+                        Player.Enqueue(new S.ItemRepaired
+                        {
+                            UniqueID = effect.Item.UniqueID,
+                            MaxDura = effect.Item.MaxDura,
+                            CurrentDura = effect.Item.CurrentDura
+                        });
+                        break;
+                    case ItemEffectKind.Upgraded:
+                        Player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemUpgraded), ChatType.Hint);
+                        Player.Enqueue(new S.ItemUpgraded { Item = effect.Item });
+                        break;
+                    case ItemEffectKind.SlotIncreased:
+                        Player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemSocketsIncreased), ChatType.Hint);
+                        Player.Enqueue(new S.ItemSlotSizeChanged
+                        {
+                            UniqueID = effect.Item.UniqueID,
+                            SlotSize = effect.Item.Slots.Length
+                        });
+                        break;
+                    case ItemEffectKind.Sealed:
+                        Player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemSealedFor, Functions.PrintTimeSpanFromSeconds(effect.Minutes * 60)), ChatType.Hint);
+                        Player.Enqueue(new S.ItemSealChanged
+                        {
+                            UniqueID = effect.Item.UniqueID,
+                            ExpiryDate = effect.Item.SealedInfo.ExpiryDate
+                        });
+                        break;
+                    case ItemEffectKind.Destroyed:
+                        Player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemHasBeenDestroyed), ChatType.Hint);
+                        break;
+                    case ItemEffectKind.Hint:
+                        Player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(effect.TextKey, effect.FormatArgs), ChatType.Hint);
+                        break;
+                }
+            }
         }
         private void UseItem(C.UseItem p)
         {
@@ -1962,7 +2034,18 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            Player.CombineItem(p.Grid, p.IDFrom, p.IDTo);
+            var result = Player.CombineItem(p.Grid, p.IDFrom, p.IDTo);
+
+            Player.Enqueue(new S.CombineItem
+            {
+                Grid = p.Grid,
+                IDFrom = p.IDFrom,
+                IDTo = p.IDTo,
+                Success = result.Success,
+                Destroy = result.Effects.Any(effect => effect.Kind == ItemEffectKind.Destroyed)
+            });
+
+            ApplyItemEffects(result);
         }
 
         private void Awakening(C.Awakening p)

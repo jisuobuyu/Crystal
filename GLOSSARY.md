@@ -15,3 +15,14 @@ _Avoid_: translation file, resource file, language pack, language file
 **Diagnostic**:
 A disagreement between a **key list** and a **locale file** — a value missing, a value nothing asks for, or placeholders that do not line up across languages — reported without stopping the process. A missing value falls back to showing its own name.
 _Avoid_: error, warning, exception
+
+## Item operations
+
+**Operation outcome**:
+What an item operation did: whether it succeeded, which rule refused it when it did not, and which **item effects** followed. Returned by the operation rather than sent to the client.
+_Avoid_: result code, status, response
+
+**Item effect**:
+A visible consequence of an item operation — an item was split, repaired, upgraded, given a socket, sealed or destroyed. Named in domain terms; the connection turns it into packets and hint text.
+_Avoid_: packet, event, message
+

@@ -1,6 +1,7 @@
 using System.Drawing;
 using C = ClientPackets;
 using Server.MirDatabase;
+using Server.MirObjects.Items;
 using Server.MirEnvir;
 using Server.MirNetwork;
 using S = ServerPackets;
@@ -6389,9 +6390,75 @@ namespace Server.MirObjects
                 return;
             Hero.UseItem(id);
         }
-        public void SplitItem(MirGridType grid, ulong id, ushort count)
+        // The one place that answers "may this grid be read or written right now", used by every
+        // item operation. Storage access used to be checked twice in MergeItem and again in SplitItem.
+        private OperationResult ResolveStorageAccess()
         {
-            S.SplitItem1 p = new S.SplitItem1 { Grid = grid, UniqueID = id, Count = count, Success = false };
+            if (NPCPage == null || !String.Equals(NPCPage.Key, NPCScript.StorageKey, StringComparison.CurrentCultureIgnoreCase))
+            {
+                return OperationResult.Fail(ItemActionReason.StorageNotOpen);
+            }
+
+            NPCObject ob = null;
+            for (int i = 0; i < CurrentMap.NPCs.Count; i++)
+            {
+                if (CurrentMap.NPCs[i].ObjectID != NPCObjectID) continue;
+                ob = CurrentMap.NPCs[i];
+                break;
+            }
+
+            if (ob == null || !Functions.InRange(ob.CurrentLocation, CurrentLocation, Globals.DataRange))
+            {
+                return OperationResult.Fail(ItemActionReason.StorageOutOfRange);
+            }
+
+            if (!CanAccessStorage())
+            {
+                return OperationResult.Fail(ItemActionReason.StorageNoAccess);
+            }
+
+            return OperationResult.Ok();
+        }
+
+        private OperationResult ResolveItemGrid(MirGridType grid, out UserItem[] array)
+        {
+            array = null;
+
+            switch (grid)
+            {
+                case MirGridType.Inventory:
+                    array = Info.Inventory;
+                    return OperationResult.Ok();
+                case MirGridType.Storage:
+                    var access = ResolveStorageAccess();
+                    if (!access.Success) return access;
+                    array = Account.Storage;
+                    return OperationResult.Ok();
+                case MirGridType.Equipment:
+                    array = Info.Equipment;
+                    return OperationResult.Ok();
+                case MirGridType.Fishing:
+                    if (Info.Equipment[(int)EquipmentSlot.Weapon] == null || !Info.Equipment[(int)EquipmentSlot.Weapon].Info.IsFishingRod)
+                    {
+                        return OperationResult.Fail(ItemActionReason.FishingRodRequired);
+                    }
+                    array = Info.Equipment[(int)EquipmentSlot.Weapon].Slots;
+                    return OperationResult.Ok();
+                case MirGridType.HeroInventory:
+                    if (!HasHero || !HeroSpawned) return OperationResult.Fail(ItemActionReason.HeroRequired);
+                    array = CurrentHero.Inventory;
+                    return OperationResult.Ok();
+                case MirGridType.HeroEquipment:
+                    if (!HasHero || !HeroSpawned) return OperationResult.Fail(ItemActionReason.HeroRequired);
+                    array = CurrentHero.Equipment;
+                    return OperationResult.Ok();
+                default:
+                    return OperationResult.Fail(ItemActionReason.InvalidGrid);
+            }
+        }
+
+        public OperationResult SplitItem(MirGridType grid, ulong id, ushort count)
+        {
             UserItem[] array;
             switch (grid)
             {
@@ -6399,38 +6466,15 @@ namespace Server.MirObjects
                     array = Info.Inventory;
                     break;
                 case MirGridType.Storage:
-                    if (NPCPage == null || !String.Equals(NPCPage.Key, NPCScript.StorageKey, StringComparison.CurrentCultureIgnoreCase))
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-                    NPCObject ob = null;
-                    for (int i = 0; i < CurrentMap.NPCs.Count; i++)
-                    {
-                        if (CurrentMap.NPCs[i].ObjectID != NPCObjectID) continue;
-                        ob = CurrentMap.NPCs[i];
-                        break;
-                    }
-
-                    if (ob == null || !Functions.InRange(ob.CurrentLocation, CurrentLocation, Globals.DataRange))
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-                    if (!CanAccessStorage())
-                    {
-                        Enqueue(p);
-                        return;
-                    }
+                    var access = ResolveStorageAccess();
+                    if (!access.Success) return access;
                     array = Account.Storage;
                     break;
                 default:
-                    Enqueue(p);
-                    return;
+                    return OperationResult.Fail(ItemActionReason.InvalidGrid);
             }
 
             UserItem temp = null;
-
 
             var index = -1;
             for (int i = 0; i < array.Length; i++)
@@ -6441,12 +6485,8 @@ namespace Server.MirObjects
                 break;
             }
 
-            if (temp == null || index == -1 || count >= temp.Count || FreeSpace(array) == 0 || count < 1 ||
-                temp.RentalInformation != null || (temp.Slots != null && temp.Slots.Any(slot => slot != null)))
-            {
-                Enqueue(p);
-                return;
-            }
+            var reason = ItemSplitRules.Check(temp, count, FreeSpace(array));
+            if (reason != ItemActionReason.None) return OperationResult.Fail(reason);
 
             if (grid == MirGridType.Storage)
             {
@@ -6460,8 +6500,7 @@ namespace Server.MirObjects
 
                 if (!Account.IsValidStorageIndex(index) || !Account.IsValidStorageIndex(nindex))
                 {
-                    Enqueue(p);
-                    return;
+                    return OperationResult.Fail(ItemActionReason.InvalidStorageSlot);
                 }
             }
 
@@ -6475,9 +6514,7 @@ namespace Server.MirObjects
 
             Report.ItemSplit(originalItem, temp, grid);
 
-            p.Success = true;
-            Enqueue(p);
-            Enqueue(new S.SplitItem { Item = temp, Grid = grid });
+            var result = OperationResult.Ok(ItemEffect.Split(temp, grid));
 
             if (grid == MirGridType.Inventory && (temp.Info.Type == ItemType.Potion || temp.Info.Type == ItemType.Scroll || temp.Info.Type == ItemType.Amulet || (temp.Info.Type == ItemType.Script && temp.Info.Effect == 1)))
             {
@@ -6488,7 +6525,7 @@ namespace Server.MirObjects
                         if (array[i] != null || (grid == MirGridType.Storage && !Account.IsValidStorageIndex(i))) continue;
                         array[i] = temp;
                         RefreshBagWeight();
-                        return;
+                        return result;
                     }
                 }
                 else if (temp.Info.Type == ItemType.Amulet)
@@ -6498,7 +6535,7 @@ namespace Server.MirObjects
                         if (array[i] != null || (grid == MirGridType.Storage && !Account.IsValidStorageIndex(i))) continue;
                         array[i] = temp;
                         RefreshBagWeight();
-                        return;
+                        return result;
                     }
                 }
             }
@@ -6508,7 +6545,7 @@ namespace Server.MirObjects
                 if (array[i] != null || (grid == MirGridType.Storage && !Account.IsValidStorageIndex(i))) continue;
                 array[i] = temp;
                 RefreshBagWeight();
-                return;
+                return result;
             }
 
             for (int i = 0; i < BeltSize; i++)
@@ -6516,147 +6553,20 @@ namespace Server.MirObjects
                 if (array[i] != null || (grid == MirGridType.Storage && !Account.IsValidStorageIndex(i))) continue;
                 array[i] = temp;
                 RefreshBagWeight();
-                return;
+                return result;
             }
+
+            return result;
         }
-        public void MergeItem(MirGridType gridFrom, MirGridType gridTo, ulong fromID, ulong toID)
+        public OperationResult MergeItem(MirGridType gridFrom, MirGridType gridTo, ulong fromID, ulong toID)
         {
-            S.MergeItem p = new S.MergeItem { GridFrom = gridFrom, GridTo = gridTo, IDFrom = fromID, IDTo = toID, Success = false };
+            if (fromID == toID) return OperationResult.Fail(ItemActionReason.SameItem);
 
-            if (fromID == toID)
-            {
-                Enqueue(p);
-                return;
-            }
+            var fromResolved = ResolveItemGrid(gridFrom, out var arrayFrom);
+            if (!fromResolved.Success) return fromResolved;
 
-            UserItem[] arrayFrom;
-
-            switch (gridFrom)
-            {
-                case MirGridType.Inventory:
-                    arrayFrom = Info.Inventory;
-                    break;
-                case MirGridType.Storage:
-                    if (NPCPage == null || !String.Equals(NPCPage.Key, NPCScript.StorageKey, StringComparison.CurrentCultureIgnoreCase))
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-                    NPCObject ob = null;
-                    for (int i = 0; i < CurrentMap.NPCs.Count; i++)
-                    {
-                        if (CurrentMap.NPCs[i].ObjectID != NPCObjectID) continue;
-                        ob = CurrentMap.NPCs[i];
-                        break;
-                    }
-
-                    if (ob == null || !Functions.InRange(ob.CurrentLocation, CurrentLocation, Globals.DataRange))
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-                    if (!CanAccessStorage())
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-                    arrayFrom = Account.Storage;
-                    break;
-                case MirGridType.Equipment:
-                    arrayFrom = Info.Equipment;
-                    break;
-                case MirGridType.Fishing:
-                    if (Info.Equipment[(int)EquipmentSlot.Weapon] == null || !Info.Equipment[(int)EquipmentSlot.Weapon].Info.IsFishingRod)
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-                    arrayFrom = Info.Equipment[(int)EquipmentSlot.Weapon].Slots;
-                    break;
-                case MirGridType.HeroInventory:
-                    if (!HasHero || !HeroSpawned)
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-                    arrayFrom = CurrentHero.Inventory;
-                    break;
-                case MirGridType.HeroEquipment:
-                    if (!HasHero || !HeroSpawned)
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-                    arrayFrom = CurrentHero.Equipment;
-                    break;
-                default:
-                    Enqueue(p);
-                    return;
-            }
-
-            UserItem[] arrayTo;
-            switch (gridTo)
-            {
-                case MirGridType.Inventory:
-                    arrayTo = Info.Inventory;
-                    break;
-                case MirGridType.Storage:
-                    if (NPCPage == null || !String.Equals(NPCPage.Key, NPCScript.StorageKey, StringComparison.CurrentCultureIgnoreCase))
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-                    NPCObject ob = null;
-                    for (int i = 0; i < CurrentMap.NPCs.Count; i++)
-                    {
-                        if (CurrentMap.NPCs[i].ObjectID != NPCObjectID) continue;
-                        ob = CurrentMap.NPCs[i];
-                        break;
-                    }
-
-                    if (ob == null || !Functions.InRange(ob.CurrentLocation, CurrentLocation, Globals.DataRange))
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-                    if (!CanAccessStorage())
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-                    arrayTo = Account.Storage;
-                    break;
-                case MirGridType.Equipment:
-                    arrayTo = Info.Equipment;
-                    break;
-                case MirGridType.Fishing:
-                    if (Info.Equipment[(int)EquipmentSlot.Weapon] == null || !Info.Equipment[(int)EquipmentSlot.Weapon].Info.IsFishingRod)
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-                    arrayTo = Info.Equipment[(int)EquipmentSlot.Weapon].Slots;
-                    break;
-                case MirGridType.HeroInventory:
-                    if (!HasHero || !HeroSpawned)
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-                    arrayTo = CurrentHero.Inventory;
-                    break;
-                case MirGridType.HeroEquipment:
-                    if (!HasHero || !HeroSpawned)
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-                    arrayTo = CurrentHero.Equipment;
-                    break;
-                default:
-                    Enqueue(p);
-                    return;
-            }
+            var toResolved = ResolveItemGrid(gridTo, out var arrayTo);
+            if (!toResolved.Success) return toResolved;
 
             UserItem tempFrom = null;
             int index = -1;
@@ -6669,21 +6579,13 @@ namespace Server.MirObjects
                 break;
             }
 
-            if (tempFrom == null || tempFrom.Info.StackSize == 1 || index == -1)
-            {
-                Enqueue(p);
-                return;
-            }
+            if (tempFrom == null || index == -1) return OperationResult.Fail(ItemActionReason.ItemNotFound);
+            if (tempFrom.Info.StackSize == 1) return OperationResult.Fail(ItemActionReason.ItemNotStackable);
 
-            if (gridFrom == MirGridType.Storage)
+            if (gridFrom == MirGridType.Storage && !Account.IsValidStorageIndex(index))
             {
-                if (!Account.IsValidStorageIndex(index))
-                {
-                    Enqueue(p);
-                    return;
-                }
+                return OperationResult.Fail(ItemActionReason.InvalidStorageSlot);
             }
-
 
             UserItem tempTo = null;
             int toIndex = -1;
@@ -6696,42 +6598,15 @@ namespace Server.MirObjects
                 break;
             }
 
-            if (tempTo == null || tempTo.Info != tempFrom.Info || tempTo.Count >= tempTo.Info.StackSize || tempFrom.Count < 1)
+            if (tempTo == null) return OperationResult.Fail(ItemActionReason.ItemNotFound);
+
+            if (gridTo == MirGridType.Storage && !Account.IsValidStorageIndex(toIndex))
             {
-                Enqueue(p);
-                return;
+                return OperationResult.Fail(ItemActionReason.InvalidStorageSlot);
             }
 
-            if (gridTo == MirGridType.Storage)
-            {
-                if (!Account.IsValidStorageIndex(toIndex))
-                {
-                    Enqueue(p);
-                    return;
-                }
-            }
-
-            if (tempTo.Info.Type != ItemType.Amulet && (gridFrom == MirGridType.Equipment || gridTo == MirGridType.Equipment))
-            {
-                Enqueue(p);
-                return;
-            }
-
-            if (tempTo.Info.Type != ItemType.Bait && (gridFrom == MirGridType.Fishing || gridTo == MirGridType.Fishing))
-            {
-                Enqueue(p);
-                return;
-            }
-
-            // A merge must not launder binding, rental, or expiry restrictions.
-            if (!tempFrom.CanStackWith(tempTo) ||
-                (gridTo == MirGridType.Storage && tempFrom.Info.Bind.HasFlag(BindMode.DontStore)) ||
-                ((gridTo == MirGridType.HeroInventory || gridTo == MirGridType.HeroEquipment) &&
-                 tempFrom.Info.Bind.HasFlag(BindMode.NoHero)))
-            {
-                Enqueue(p);
-                return;
-            }
+            var reason = ItemMergeRules.Check(tempFrom, tempTo, gridFrom, gridTo);
+            if (reason != ItemActionReason.None) return OperationResult.Fail(reason);
 
             if (tempFrom.Count <= tempTo.Info.StackSize - tempTo.Count)
             {
@@ -6748,14 +6623,12 @@ namespace Server.MirObjects
 
             TradeUnlock();
 
-            p.Success = true;
-            Enqueue(p);
             RefreshStats();
-        }
-        public void CombineItem(MirGridType grid, ulong fromID, ulong toID)
-        {
-            S.CombineItem p = new S.CombineItem { Grid = grid, IDFrom = fromID, IDTo = toID, Success = false };
 
+            return OperationResult.Ok();
+        }
+        public OperationResult CombineItem(MirGridType grid, ulong fromID, ulong toID)
+        {
             UserItem[] array = null;
             switch (grid)
             {
@@ -6763,15 +6636,19 @@ namespace Server.MirObjects
                     array = Info.Inventory;
                     break;
                 case MirGridType.HeroInventory:
-                    if (HasHero && HeroSpawned)
-                        array = CurrentHero.Inventory;
+                    if (!HasHero || !HeroSpawned)
+                    {
+                        return OperationResult.Fail(ItemActionReason.HeroRequired);
+                    }
+                    array = CurrentHero.Inventory;
                     break;
+                default:
+                    return OperationResult.Fail(ItemActionReason.InvalidGrid);
             }
 
             if (array == null)
             {
-                Enqueue(p);
-                return;
+                return OperationResult.Fail(ItemActionReason.InvalidGrid);
             }
 
             UserItem tempFrom = null;
@@ -6781,8 +6658,7 @@ namespace Server.MirObjects
 
             if (Dead)
             {
-                Enqueue(p);
-                return;
+                return OperationResult.Fail(ItemActionReason.PlayerDead);
             }
 
             for (int i = 0; i < array.Length; i++)
@@ -6793,11 +6669,19 @@ namespace Server.MirObjects
                 break;
             }
 
-            if (tempFrom == null || indexFrom == -1 || tempFrom.Count < 1 ||
-                (tempFrom.RentalInformation != null && tempFrom.RentalInformation.BindingFlags != BindMode.None))
+            if (tempFrom == null || indexFrom == -1)
             {
-                Enqueue(p);
-                return;
+                return OperationResult.Fail(ItemActionReason.ItemNotFound);
+            }
+
+            if (tempFrom.Count < 1)
+            {
+                return OperationResult.Fail(ItemActionReason.InvalidCount);
+            }
+
+            if (tempFrom.RentalInformation != null && tempFrom.RentalInformation.BindingFlags != BindMode.None)
+            {
+                return OperationResult.Fail(ItemActionReason.RentalRestricted);
             }
 
             for (int i = 0; i < array.Length; i++)
@@ -6810,23 +6694,22 @@ namespace Server.MirObjects
 
             if (tempTo == null || indexTo == -1)
             {
-                Enqueue(p);
-                return;
+                return OperationResult.Fail(ItemActionReason.ItemNotFound);
             }
 
             if ((byte)tempTo.Info.Type < 1 || (byte)tempTo.Info.Type > 11)
             {
-                Enqueue(p);
-                return;
+                return OperationResult.Fail(ItemActionReason.TargetNotUpgradable);
             }
 
             bool canRepair = false, canUpgrade = false, canSlotUpgrade = false, canSeal = false;
 
             if (tempFrom.Info.Type != ItemType.Gem)
             {
-                Enqueue(p);
-                return;
+                return OperationResult.Fail(ItemActionReason.NotAGem);
             }
+
+            var effects = new List<ItemEffect>();
 
             switch (tempFrom.Info.Shape)
             {
@@ -6837,8 +6720,7 @@ namespace Server.MirObjects
 
                     if (tempTo.Info.Bind.HasFlag(BindMode.DontRepair))
                     {
-                        Enqueue(p);
-                        return;
+                        return OperationResult.Fail(ItemActionReason.BindRestricted);
                     }
 
                     switch (tempTo.Info.Type)
@@ -6864,96 +6746,95 @@ namespace Server.MirObjects
 
                     if (canRepair != true)
                     {
-                        Enqueue(p);
-                        return;
+                        return OperationResult.Fail(ItemActionReason.CannotRepair);
                     }
 
                     if (tempTo.CurrentDura == tempTo.MaxDura)
                     {
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemNoRepairNeeded), ChatType.Hint);
-                        Enqueue(p);
-                        return;
+                        return OperationResult.Fail(ItemActionReason.DurabilityFull,
+                            ItemEffect.Hint(ServerTextKeys.ItemNoRepairNeeded));
                     }
                     break;
                 case 7: //slots
-                    if (tempTo.Info.Bind.HasFlag(BindMode.DontUpgrade) || tempTo.Info.Unique != SpecialItemMode.None)
+                    if (tempTo.Info.Bind.HasFlag(BindMode.DontUpgrade))
                     {
-                        Enqueue(p);
-                        return;
+                        return OperationResult.Fail(ItemActionReason.BindRestricted);
+                    }
+                    if (tempTo.Info.Unique != SpecialItemMode.None)
+                    {
+                        return OperationResult.Fail(ItemActionReason.TargetNotUpgradable);
                     }
                     if (tempTo.RentalInformation != null && tempTo.RentalInformation.BindingFlags.HasFlag(BindMode.DontUpgrade))
                     {
-                        Enqueue(p);
-                        return;
+                        return OperationResult.Fail(ItemActionReason.RentalRestricted);
                     }
                     if (!ValidGemForItem(tempFrom, (byte)tempTo.Info.Type))
                     {
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.InvalidCombination), ChatType.Hint);
-                        Enqueue(p);
-                        return;
+                        return OperationResult.Fail(ItemActionReason.InvalidGemForItem,
+                            ItemEffect.Hint(ServerTextKeys.InvalidCombination));
                     }
                     if (tempTo.Info.RandomStats == null)
                     {
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemMaxSockets), ChatType.Hint);
-                        Enqueue(p);
-                        return;
+                        return OperationResult.Fail(ItemActionReason.SlotsFull,
+                            ItemEffect.Hint(ServerTextKeys.ItemMaxSockets));
                     }
                     if (tempTo.Info.RandomStats.SlotMaxStat <= tempTo.Slots.Length)
                     {
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemMaxSockets), ChatType.Hint);
-                        Enqueue(p);
-                        return;
+                        return OperationResult.Fail(ItemActionReason.SlotsFull,
+                            ItemEffect.Hint(ServerTextKeys.ItemMaxSockets));
                     }
 
                     canSlotUpgrade = true;
                     break;
                 case 8: //Seal
-                    if (tempTo.Info.Bind.HasFlag(BindMode.DontUpgrade) || tempTo.Info.Unique != SpecialItemMode.None)
+                    if (tempTo.Info.Bind.HasFlag(BindMode.DontUpgrade))
                     {
-                        Enqueue(p);
-                        return;
+                        return OperationResult.Fail(ItemActionReason.BindRestricted);
+                    }
+                    if (tempTo.Info.Unique != SpecialItemMode.None)
+                    {
+                        return OperationResult.Fail(ItemActionReason.TargetNotUpgradable);
                     }
                     if (tempTo.RentalInformation != null && tempTo.RentalInformation.BindingFlags.HasFlag(BindMode.DontUpgrade))
                     {
-                        Enqueue(p);
-                        return;
+                        return OperationResult.Fail(ItemActionReason.RentalRestricted);
                     }
                     if (tempTo.SealedInfo != null && tempTo.SealedInfo.ExpiryDate > Envir.Now)
                     {
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemAlreadySealed), ChatType.Hint);
-                        Enqueue(p);
-                        return;
+                        return OperationResult.Fail(ItemActionReason.AlreadySealed,
+                            ItemEffect.Hint(ServerTextKeys.ItemAlreadySealed));
                     }
                     if (tempTo.SealedInfo != null && tempTo.SealedInfo.NextSealDate > Envir.Now)
                     {
                         double remainingSeconds = (tempTo.SealedInfo.NextSealDate - Envir.Now).TotalSeconds;
 
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.ItemCannotBeResealedFor), Functions.PrintTimeSpanFromSeconds(remainingSeconds, false)), ChatType.Hint);
-                        Enqueue(p);
-                        return;
+                        return OperationResult.Fail(ItemActionReason.ResealTooSoon,
+                            ItemEffect.Hint(ServerTextKeys.ItemCannotBeResealedFor, Functions.PrintTimeSpanFromSeconds(remainingSeconds, false)));
                     }
 
                     canSeal = true;
                     break;
                 case 3: //gems
                 case 4: //orbs
-                    if (tempTo.Info.Bind.HasFlag(BindMode.DontUpgrade) || tempTo.Info.Unique != SpecialItemMode.None)
+                    if (tempTo.Info.Bind.HasFlag(BindMode.DontUpgrade))
                     {
-                        Enqueue(p);
-                        return;
+                        return OperationResult.Fail(ItemActionReason.BindRestricted);
+                    }
+
+                    if (tempTo.Info.Unique != SpecialItemMode.None)
+                    {
+                        return OperationResult.Fail(ItemActionReason.TargetNotUpgradable);
                     }
 
                     if (tempTo.RentalInformation != null && tempTo.RentalInformation.BindingFlags.HasFlag(BindMode.DontUpgrade))
                     {
-                        Enqueue(p);
-                        return;
+                        return OperationResult.Fail(ItemActionReason.RentalRestricted);
                     }
 
                     if ((tempTo.GemCount >= tempFrom.Info.Stats[Stat.CriticalDamage]) || (GetCurrentStatCount(tempFrom, tempTo) >= tempFrom.Info.Stats[Stat.HPDrainRatePercent]))
                     {
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemMaxAddedStats), ChatType.Hint);
-                        Enqueue(p);
-                        return;
+                        return OperationResult.Fail(ItemActionReason.MaxAddedStats,
+                            ItemEffect.Hint(ServerTextKeys.ItemMaxAddedStats));
                     }
 
                     int successchance = tempFrom.Info.Stats[Stat.Reflect];
@@ -7077,9 +6958,8 @@ namespace Server.MirObjects
 
                     if (!ValidGemForItem(tempFrom, itemType))
                     {
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.InvalidCombination), ChatType.Hint);
-                        Enqueue(p);
-                        return;
+                        return OperationResult.Fail(ItemActionReason.InvalidGemForItem,
+                            ItemEffect.Hint(ServerTextKeys.InvalidCombination));
                     }
 
                     if (tempFrom.GetTotal(Stat.MaxDC) > 0)
@@ -7152,9 +7032,8 @@ namespace Server.MirObjects
                     }
                     else
                     {
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CannotCombineItems), ChatType.Hint);
-                        Enqueue(p);
-                        return;
+                        return OperationResult.Fail(ItemActionReason.NotCompatible,
+                            ItemEffect.Hint(ServerTextKeys.CannotCombineItems));
                     }
 
                     if (!succeeded)
@@ -7162,24 +7041,22 @@ namespace Server.MirObjects
                         if ((tempFrom.Info.Shape == 3) && (Envir.Random.Next(15) < 3))
                         {
                             //item destroyed
-                            ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemHasBeenDestroyed), ChatType.Hint);
+                            effects.Add(ItemEffect.Destroyed());
                             Report.ItemChanged(array[indexTo], 1, 1, "CombineItem (Item Destroyed)");
 
                             array[indexTo] = null;
-                            p.Destroy = true;
                         }
                         else
                         {
                             //upgrade has no effect
-                            ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.UpgradeNoEffect), ChatType.Hint);
+                            effects.Add(ItemEffect.Hint(ServerTextKeys.UpgradeNoEffect));
                         }
 
                         canUpgrade = false;
                     }
                     break;
                 default:
-                    Enqueue(p);
-                    return;
+                    return OperationResult.Fail(ItemActionReason.NotCompatible);
             }
 
 
@@ -7209,22 +7086,19 @@ namespace Server.MirObjects
                 tempTo.CurrentDura = tempTo.MaxDura;
                 tempTo.DuraChanged = false;
 
-                ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemRepaired), ChatType.Hint);
-                Enqueue(new S.ItemRepaired { UniqueID = tempTo.UniqueID, MaxDura = tempTo.MaxDura, CurrentDura = tempTo.CurrentDura });
+                effects.Add(ItemEffect.Repaired(tempTo));
             }
 
             if (canUpgrade && array[indexTo] != null)
             {
                 tempTo.GemCount++;
-                ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemUpgraded), ChatType.Hint);
-                Enqueue(new S.ItemUpgraded { Item = tempTo });
+                effects.Add(ItemEffect.Upgraded(tempTo));
             }
 
             if (canSlotUpgrade && array[indexTo] != null)
             {
                 tempTo.SetSlotSize(tempTo.Slots.Length + 1);
-                ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemSocketsIncreased), ChatType.Hint);
-                Enqueue(new S.ItemSlotSizeChanged { UniqueID = tempTo.UniqueID, SlotSize = tempTo.Slots.Length });
+                effects.Add(ItemEffect.SlotIncreased(tempTo));
             }
 
             if (canSeal && array[indexTo] != null)
@@ -7236,9 +7110,7 @@ namespace Server.MirObjects
                     NextSealDate = Envir.Now.AddMinutes(minutes).AddMinutes(Settings.ItemSealDelay)
                 };
 
-                ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.ItemSealedFor), Functions.PrintTimeSpanFromSeconds(minutes * 60)), ChatType.Hint);
-
-                Enqueue(new S.ItemSealChanged { UniqueID = tempTo.UniqueID, ExpiryDate = tempTo.SealedInfo.ExpiryDate });
+                effects.Add(ItemEffect.Sealed(tempTo, (ushort)minutes));
             }
 
             if (tempFrom.Count > 1) tempFrom.Count--;
@@ -7249,8 +7121,7 @@ namespace Server.MirObjects
             //item merged ok
             TradeUnlock();
 
-            p.Success = true;
-            Enqueue(p);
+            return OperationResult.Ok(effects.ToArray());
         }
         private bool ValidGemForItem(UserItem Gem, byte itemtype)
         {
