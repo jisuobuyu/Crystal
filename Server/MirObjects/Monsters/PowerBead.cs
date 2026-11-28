@@ -149,15 +149,15 @@ namespace Server.MirObjects.Monsters
             return packet;
         }
 
-        public static bool SpawnRandom(MonsterObject owner, Point spawn)
+        public static bool SpawnRandom(MonsterObject owner, Point spawn, IWorldContext context)
         {
-            var beads = Envir.MonsterInfoList.Where(x => x.AI == 149).ToList();
+            var beads = context.MonsterInfos.Where(x => x.AI == 149).ToList();
 
             if (beads.Count > 0)
             {
-                var randomBead = beads[Envir.Random.Next(beads.Count)];
+                var randomBead = beads[context.Random.Next(beads.Count)];
 
-                var mob = GetMonster(Envir.GetMonsterInfo(randomBead.Name));
+                var mob = GetMonster(context.GetMonsterInfo(randomBead.Name));
 
                 if (mob.Spawn(owner.CurrentMap, spawn))
                 {

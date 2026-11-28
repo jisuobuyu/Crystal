@@ -1,4 +1,4 @@
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using Server.MirEnvir;
 
 namespace Server.MirObjects.Monsters
@@ -53,7 +53,7 @@ namespace Server.MirObjects.Monsters
                 82  // Wall
             };
 
-            var validMonsters = Envir.MonsterInfoList
+            var validMonsters = Context.MonsterInfos
                 .Where(x => x.Level <= Level && x.Level >= (Level - 10) && !x.IsBoss && !conquestAIs.Contains(x.AI))
                 .ToList();
 

@@ -8,31 +8,37 @@ namespace Server.MirObjects
 {
     public class NPCScript
     {
-        protected static Envir Envir
-        {
-            get { return Envir.Main; }
-        }
-
         protected static MessageQueue MessageQueue
         {
             get { return MessageQueue.Instance; }
         }
 
-        public static NPCScript Get(int index)
+        private readonly IWorldContext _context;
+
+        /// <summary>
+        /// The slice of the world this script needs. Injected so a script can be evaluated against a
+        /// context instead of the running server. See docs/adr/0005-map-object-context.md.
+        /// </summary>
+        protected IWorldContext Context
         {
-            return Envir.Scripts[index];
+            get { return _context; }
         }
 
-        public static NPCScript GetOrAdd(uint loadedObjectID, string fileName, NPCScriptType type)
+        public static NPCScript Get(IWorldContext context, int index)
         {
-            var script = Envir.Scripts.SingleOrDefault(x => x.Value.FileName.Equals(fileName, StringComparison.OrdinalIgnoreCase) && x.Value.LoadedObjectID == loadedObjectID).Value;
+            return context.ScriptAt(index);
+        }
+
+        public static NPCScript GetOrAdd(IWorldContext context, uint loadedObjectID, string fileName, NPCScriptType type)
+        {
+            var script = context.FindScript(loadedObjectID, fileName);
 
             if (script != null)
             {
                 return script;
             }
 
-            return new NPCScript(loadedObjectID, fileName, type);
+            return new NPCScript(loadedObjectID, fileName, type, context);
         }
 
         public readonly int ScriptID;
@@ -89,9 +95,10 @@ namespace Server.MirObjects
         public List<NPCPage> NPCSections = new List<NPCPage>();
         public List<NPCPage> NPCPages = new List<NPCPage>();
 
-        private NPCScript(uint loadedObjectID, string fileName, NPCScriptType type)
+        private NPCScript(uint loadedObjectID, string fileName, NPCScriptType type, IWorldContext context)
         {
-            ScriptID = ++Envir.ScriptIndex;
+            _context = context;
+            ScriptID = context.NextScriptId();
 
             LoadedObjectID = loadedObjectID;
             FileName = fileName;
@@ -99,7 +106,7 @@ namespace Server.MirObjects
 
             Load();
 
-            Envir.Scripts.Add(ScriptID, this);
+            context.RegisterScript(ScriptID, this);
         }
 
         public void Load()
@@ -110,7 +117,7 @@ namespace Server.MirObjects
 
         public float PriceRate(PlayerObject player, bool baseRate = false)
         {
-            var callingNPC = Envir.NPCs.SingleOrDefault(x => x.ObjectID == player.NPCObjectID);
+            var callingNPC = Context.NPCByObjectId(player.NPCObjectID);
 
             if (callingNPC == null)
             {
@@ -174,12 +181,12 @@ namespace Server.MirObjects
 
             if (Type == NPCScriptType.AutoPlayer)
             {
-                Envir.CustomCommands.Clear();
+                Context.ClearCustomCommands();
             }
         }
         public void LoadGoods()
         {
-            var loadedNPC = NPCObject.Get(LoadedObjectID);
+            var loadedNPC = Context.NPCByObjectId(LoadedObjectID);
 
             if (loadedNPC != null)
             {
@@ -195,7 +202,7 @@ namespace Server.MirObjects
                     {
                         int version = reader.ReadInt32();
                         int count = version;
-                        int customversion = Envir.LoadCustomVersion;
+                        int customversion = Context.LoadCustomVersion;
                         if (version == 9999)//the only real way to tell if the file was made before or after version code got added: assuming nobody had a config option to save more then 10000 sold items
                         {
                             version = reader.ReadInt32();
@@ -203,12 +210,12 @@ namespace Server.MirObjects
                             count = reader.ReadInt32();
                         }
                         else
-                            version = Envir.LoadVersion;
+                            version = Context.LoadVersion;
 
                         for (int k = 0; k < count; k++)
                         {
                             UserItem item = new UserItem(reader, version, customversion);
-                            if (Envir.BindItem(item))
+                            if (Context.BindItem(item))
                                 loadedNPC.UsedGoods.Add(item);
                         }
                     }
@@ -231,7 +238,7 @@ namespace Server.MirObjects
 
                         if (!match.Success) continue;
 
-                        Map map = Envir.MapList.FirstOrDefault(m => m.Info.FileName == match.Groups[1].Value);
+                        Map map = Context.GetMapByFileName(match.Groups[1].Value);
 
                         if (map == null) continue;
 
@@ -250,7 +257,7 @@ namespace Server.MirObjects
 
                         if (!match.Success) continue;
 
-                        Envir.CustomCommands.Add(match.Groups[1].Value);
+                        Context.AddCustomCommand(match.Groups[1].Value);
                     }
                 }
                 else if (Type == NPCScriptType.AutoMonster)
@@ -262,7 +269,7 @@ namespace Server.MirObjects
                         Match match = regex.Match(lines[i]);
 
                         if (!match.Success) continue;
-                        MobInfo = Envir.GetMonsterInfo(Convert.ToInt16(match.Groups[1].Value));
+                        MobInfo = Context.GetMonsterInfo(Convert.ToInt16(match.Groups[1].Value));
                         if (MobInfo == null) continue;
                         MobInfo.HasSpawnScript = true;
                     }
@@ -272,7 +279,7 @@ namespace Server.MirObjects
                         Match match = regex.Match(lines[i]);
 
                         if (!match.Success) continue;
-                        MobInfo = Envir.GetMonsterInfo(Convert.ToInt16(match.Groups[1].Value));
+                        MobInfo = Context.GetMonsterInfo(Convert.ToInt16(match.Groups[1].Value));
                         if (MobInfo == null) continue;
                         MobInfo.HasDieScript = true;
                     }
@@ -600,7 +607,7 @@ namespace Server.MirObjects
                 currentSay.Add(lines[i].TrimEnd());
             }
 
-            NPCSegment segment = new NPCSegment(page, say, buttons, elseSay, elseButtons, gotoButtons);
+            NPCSegment segment = new NPCSegment(page, say, buttons, elseSay, elseButtons, gotoButtons, Context);
 
             for (int i = 0; i < checks.Count; i++)
                 segment.ParseCheck(checks[i]);
@@ -660,11 +667,11 @@ namespace Server.MirObjects
 
                     var data = lines[i].Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
 
-                    ItemInfo info = Envir.GetItemInfo(data[0]);
+                    ItemInfo info = Context.GetItemInfo(data[0]);
                     if (info == null)
                         continue;
 
-                    UserItem goods = Envir.CreateShopItem(info, (uint)i);
+                    UserItem goods = Context.CreateShopItem(info, (uint)i);
 
                     if (goods == null || Goods.Contains(goods))
                     {
@@ -688,7 +695,7 @@ namespace Server.MirObjects
             {
                 if (!lines[i].ToUpper().StartsWith(QuestKey)) continue;
 
-                var loadedNPC = NPCObject.Get(LoadedObjectID);
+                var loadedNPC = Context.NPCByObjectId(LoadedObjectID);
 
                 if (loadedNPC == null)
                 {
@@ -704,7 +711,7 @@ namespace Server.MirObjects
 
                     if (index == 0) continue;
 
-                    QuestInfo info = Envir.GetQuestInfo(Math.Abs(index));
+                    QuestInfo info = Context.GetQuestInfo(Math.Abs(index));
 
                     if (info == null) return;
 
@@ -723,7 +730,7 @@ namespace Server.MirObjects
 
         private void ParseSpeech(IList<string> lines)
         {
-            var loadedNPC = NPCObject.Get(LoadedObjectID);
+            var loadedNPC = Context.NPCByObjectId(LoadedObjectID);
 
             if (loadedNPC == null)
             {
@@ -759,11 +766,11 @@ namespace Server.MirObjects
 
                     var data = lines[i].Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
 
-                    ItemInfo info = Envir.GetItemInfo(data[0]);
+                    ItemInfo info = Context.GetItemInfo(data[0]);
                     if (info == null)
                         continue;
 
-                    RecipeInfo recipe = Envir.RecipeInfoList.SingleOrDefault(x => x.MatchItem(info.Index));
+                    RecipeInfo recipe = Context.Recipes.SingleOrDefault(x => x.MatchItem(info.Index));
 
                     if (recipe == null)
                     {
@@ -848,7 +855,7 @@ namespace Server.MirObjects
 
                     if (!found)
                     {
-                        var npc = NPCObject.Get(objectID);
+                        var npc = Context.NPCByObjectId(objectID);
                         string npcName = npc?.Info?.GameName ?? npc?.Name ?? "Unknown";
                         MessageQueue.Enqueue(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerPreventedNpcAccess), player.Name, key, npcName));
                         return;
@@ -933,7 +940,7 @@ namespace Server.MirObjects
 
                     if (Settings.GoodsOn)
                     {
-                        var callingNPC = NPCObject.Get(player.NPCObjectID);
+                        var callingNPC = Context.NPCByObjectId(player.NPCObjectID);
 
                         if (callingNPC != null)
                         {
@@ -1008,7 +1015,7 @@ namespace Server.MirObjects
                     {
                         if (Settings.GoodsOn)
                         {
-                            var callingNPC = NPCObject.Get(player.NPCObjectID);
+                            var callingNPC = Context.NPCByObjectId(player.NPCObjectID);
 
                             if (callingNPC != null)
                             {
@@ -1028,7 +1035,7 @@ namespace Server.MirObjects
                     {
                         if (Settings.GoodsOn)
                         {
-                            var callingNPC = NPCObject.Get(player.NPCObjectID);
+                            var callingNPC = Context.NPCByObjectId(player.NPCObjectID);
 
                             if (callingNPC != null)
                             {
@@ -1149,7 +1156,7 @@ namespace Server.MirObjects
             bool isUsed = false;
             bool isBuyBack = false;
 
-            var callingNPC = NPCObject.Get(player.NPCObjectID);
+            var callingNPC = Context.NPCByObjectId(player.NPCObjectID);
 
             if (callingNPC != null)
             {
@@ -1199,9 +1206,9 @@ namespace Server.MirObjects
             }
             else if (cost > player.Account.Gold) return;
 
-            UserItem item = (isBuyBack || isUsed) ? pricedItem : Envir.CreateFreshItem(goods.Info);
+            UserItem item = (isBuyBack || isUsed) ? pricedItem : Context.CreateFreshItem(goods.Info);
             if ((isBuyBack || isUsed) && count < goods.Count)
-                item.UniqueID = Envir.CreateFreshItem(goods.Info).UniqueID;
+                item.UniqueID = Context.CreateFreshItem(goods.Info).UniqueID;
             item.Count = count;
 
             if (!player.CanGainItem(item)) return;
@@ -1383,7 +1390,7 @@ namespace Server.MirObjects
                 return;
             }
 
-            UserItem craftedItem = Envir.CreateFreshItem(goods.Info);
+            UserItem craftedItem = Context.CreateFreshItem(goods.Info);
             craftedItem.Count = (ushort)(goods.Count * count);
 
             if (!player.CanGainItem(craftedItem))
@@ -1457,7 +1464,7 @@ namespace Server.MirObjects
             player.Account.Gold -= (uint)totalCost;
             player.Enqueue(new S.LoseGold { Gold = (uint)totalCost });
 
-            if (Envir.Random.Next(100) >= recipe.Chance + player.Stats[Stat.CraftRatePercent])
+            if (Context.Random.Next(100) >= recipe.Chance + player.Stats[Stat.CraftRatePercent])
             {
                 player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CraftingAttemptFailed), ChatType.System);
             }

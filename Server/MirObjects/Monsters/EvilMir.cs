@@ -1,4 +1,4 @@
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using S = ServerPackets;
 
 namespace Server.MirObjects.Monsters
@@ -109,13 +109,13 @@ namespace Server.MirObjects.Monsters
             ShockTime = 0;
             if (DragonLink)
             {
-                if (Envir.DragonSystem.Info.Level < Globals.MaxDragonLevel)
+                if (Context.DragonLevel < Context.DragonMaxLevel)
                     Context.DragonDeLevelTime = Context.Time + Context.DragonDeLevelDelay;
                 else
                     Context.DragonDeLevelTime = Context.Time + (6 * Context.DragonDeLevelDelay);
             }
 
-            byte random = DragonLink ? (byte)(Envir.DragonSystem.MaxLevel + 3 - Envir.DragonSystem.Info.Level) : (byte)8;
+            byte random = DragonLink ? (byte)(Context.DragonMaxLevel + 3 - Context.DragonLevel) : (byte)8;
 
             if (Context.Random.Next(random) > 0 /*&& Target.CurrentLocation.Y >= CurrentLocation.Y - 1*/)//in theory it shouldnt fire 'behind' it, but it should shoot at stuff in it's top left corner (and this code made it only hit below him not 'infront' of him)
             {
@@ -138,7 +138,7 @@ namespace Server.MirObjects.Monsters
 
         protected override void Attack()
         {
-            int damage = GetAttackPower(Stats[Stat.MinDC], DragonLink ? Stats[Stat.MaxDC] + (Envir.DragonSystem.Info.Level - 1 * 10) : Stats[Stat.MaxDC]);
+            int damage = GetAttackPower(Stats[Stat.MinDC], DragonLink ? Stats[Stat.MaxDC] + (Context.DragonLevel - 1 * 10) : Stats[Stat.MaxDC]);
             if (!MassAttack)
                 damage = (int)(damage * 0.75);//make mass attacking do slightly more dmg then targeted
             if (damage == 0) return;

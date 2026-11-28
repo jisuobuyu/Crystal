@@ -12,19 +12,6 @@ namespace Server.MirObjects
             get { return ObjectType.Merchant; }
         }
 
-        public static NPCObject Get(uint objectID)
-        {
-            if (objectID == 0) return null;
-
-            var obj = Envir.NPCs.SingleOrDefault(x => x.ObjectID == objectID);
-
-            if (obj != null && obj is NPCObject)
-            {
-                return obj as NPCObject;
-            }
-
-            return null;
-        }
 
         public int ScriptID { get; set; }
 
@@ -52,7 +39,7 @@ namespace Server.MirObjects
             Direction = (MirDirection)Context.Random.Next(3);
             TurnTime = Context.Time + Context.Random.Next(100);
 
-            Envir.NPCs.Add(this);
+            Context.RegisterNPC(this);
 
             Spawned();
             LoadScript();
@@ -60,7 +47,7 @@ namespace Server.MirObjects
 
         private void LoadScript()
         {
-            var script = NPCScript.GetOrAdd(ObjectID, Info.FileName, NPCScriptType.Normal);
+            var script = NPCScript.GetOrAdd(Context, ObjectID, Info.FileName, NPCScriptType.Normal);
 
             ScriptID = script.ScriptID;
         }
@@ -69,7 +56,7 @@ namespace Server.MirObjects
         {
             if (!Settings.GoodsOn) return;
 
-            var script = NPCScript.Get(ScriptID);
+            var script = NPCScript.Get(Context, ScriptID);
 
             List<UserItem> deleteList = new List<UserItem>();
             List<string> emptyBuyBackKeys = null;

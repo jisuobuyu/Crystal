@@ -1,4 +1,4 @@
-﻿using Server.MirEnvir;
+using Server.MirEnvir;
 
 namespace Server.MirObjects
 {
@@ -26,21 +26,14 @@ namespace Server.MirObjects
 
     public class DelayedAction
     {
-        protected static Envir Envir
-        {
-            get { return Envir.Main; }
-        }
-
         public DelayedType Type;
         public long Time;
-        public long StartTime;
         public object[] Params;
 
         public bool FlaggedToRemove;
 
         public DelayedAction(DelayedType type, long time, params object[] p)
         {
-            StartTime = Envir.Time;
             Type = type;
             Time = time;
             Params = p;

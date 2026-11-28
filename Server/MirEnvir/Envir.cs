@@ -232,7 +232,11 @@ namespace Server.MirEnvir
 
         public bool DragonActive => DragonSystem != null;
 
-        public MapObject DragonLinkedMonster => DragonSystem?.LinkedMonster;
+        public MonsterObject DragonLinkedMonster => DragonSystem?.LinkedMonster;
+
+        public int DragonLevel => DragonSystem?.Info.Level ?? 0;
+
+        public int DragonMaxLevel => DragonSystem?.MaxLevel ?? (int)Globals.MaxDragonLevel;
 
         public void DragonGainExp(int amount)
         {
@@ -283,6 +287,8 @@ namespace Server.MirEnvir
             return GTMapList.FirstOrDefault(territory => territory.Index == index);
         }
 
+        public int AuctionCount => Auctions.Count;
+
         public AuctionInfo FirstAuction => Auctions.First?.Value;
 
         public void AddAuction(AuctionInfo auction)
@@ -300,6 +306,14 @@ namespace Server.MirEnvir
             return Auctions.Contains(auction);
         }
 
+        public void MatchAuctions(Func<AuctionInfo, bool> match, System.Collections.Generic.List<AuctionInfo> results)
+        {
+            for (var node = Auctions.First; node != null; node = node.Next)
+            {
+                if (match(node.Value)) results.Add(node.Value);
+            }
+        }
+
         public System.Collections.Generic.IReadOnlyList<ItemInfo> Items => ItemInfoList;
 
         public void AddPlayer(PlayerObject player)
@@ -311,9 +325,265 @@ namespace Server.MirEnvir
         {
             return Players[index];
         }
+
+        public void RemovePlayer(PlayerObject player)
+        {
+            Players.Remove(player);
+        }
+
+        public void RegisterSpawned(MapObject obj)
+        {
+            obj.Node = Objects.AddLast(obj);
+
+            if (obj.Race == ObjectType.Monster && Settings.Multithreaded)
+            {
+                obj.SpawnThread = obj.CurrentMap.Thread;
+                obj.NodeThreaded = MobThreads[obj.SpawnThread].ObjectsList.AddLast(obj);
+            }
+        }
+
+        public void UnregisterSpawned(MapObject obj)
+        {
+            Objects.Remove(obj.Node);
+
+            if (Settings.Multithreaded && obj.Race == ObjectType.Monster)
+            {
+                MobThreads[obj.SpawnThread].ObjectsList.Remove(obj.NodeThreaded);
+            }
+        }
+
+        public void RegisterSpell(SpellObject spell)
+        {
+            Spells.Add(spell);
+        }
+
+        public void UnregisterSpell(SpellObject spell)
+        {
+            Spells.Remove(spell);
+        }
+
+        public SpellObject OtherPortal(SpellObject portal)
+        {
+            return Spells.SingleOrDefault(spell => spell != portal
+                && spell.Node != null
+                && spell.Spell == Spell.Portal
+                && spell.Caster == portal.Caster);
+        }
+
+        public int CountPortals(MapObject caster)
+        {
+            return Spells.Count(spell => spell.Spell == Spell.Portal && spell.Caster == caster);
+        }
+
+        public void RegisterHero(HeroObject hero)
+        {
+            Heroes.Add(hero);
+        }
+
+        public void UnregisterHero(HeroObject hero)
+        {
+            Heroes.Remove(hero);
+        }
+
+        public HeroObject FindHero(int heroIndex)
+        {
+            return Heroes.FirstOrDefault(hero => hero.Info.Index == heroIndex);
+        }
+
+        public void RegisterNPC(NPCObject npc)
+        {
+            NPCs.Add(npc);
+        }
+
+        public NPCObject NPCByObjectId(uint objectID)
+        {
+            if (objectID == 0) return null;
+
+            return NPCs.SingleOrDefault(npc => npc.ObjectID == objectID);
+        }
+
+        public System.Collections.Generic.IEnumerable<NPCObject> BigMapNPCs(Map map)
+        {
+            return NPCs.Where(npc => npc.CurrentMap == map && npc.Info.ShowOnBigMap)
+                       .OrderBy(npc => npc.Info.BigMapIcon);
+        }
+
+        public System.Collections.Generic.IReadOnlyList<MonsterInfo> MonsterInfos => MonsterInfoList;
+
+        System.Collections.Generic.IReadOnlyList<ItemInfo> IWorldContext.StartItems => StartItems;
+
+        public MonsterInfo GetMonsterInfoByAI(int ai, int effect = -1)
+        {
+            return GetMonsterInfo(ai, effect);
+        }
+
+        public ItemInfo GetRealItem(ItemInfo info, ushort level, MirClass mirClass)
+        {
+            return Functions.GetRealItem(info, level, mirClass, ItemInfoList);
+        }
+
+        public System.Collections.Generic.IReadOnlyList<QuestInfo> Quests => QuestInfoList;
+
+        public System.Collections.Generic.IReadOnlyList<RecipeInfo> Recipes => RecipeInfoList;
+
+        public uint DefaultNPCObjectID => DefaultNPC?.LoadedObjectID ?? 0;
+
+        public int DefaultNPCScriptID => DefaultNPC?.ScriptID ?? 0;
+
+        public long ElapsedMilliseconds => Stopwatch.ElapsedMilliseconds;
+
+        public Map GetMapByFileName(string fileName)
+{
+            return MapList.FirstOrDefault(map => map.Info.FileName == fileName);
+}
+
+        int IWorldContext.LoadVersion => Envir.LoadVersion;
+
+        int IWorldContext.LoadCustomVersion => Envir.LoadCustomVersion;
+
+        public int NextScriptId()
+{
+            return ++ScriptIndex;
+}
+
+        public void RegisterScript(int scriptId, NPCScript script)
+{
+            Scripts.Add(scriptId, script);
+}
+
+        public void ClearCustomCommands()
+{
+            CustomCommands.Clear();
+}
+
+        public void AddCustomCommand(string command)
+{
+            CustomCommands.Add(command);
+}
+
+        public NPCScript ScriptAt(int scriptId)
+{
+            return Scripts[scriptId];
+}
+
+        public NPCScript FindScript(uint loadedObjectID, string fileName)
+{
+            return Scripts.SingleOrDefault(script =>
+                script.Value.FileName.Equals(fileName, StringComparison.OrdinalIgnoreCase) &&
+                script.Value.LoadedObjectID == loadedObjectID).Value;
+}
+
+        public bool HasStartPoints => StartPoints.Count > 0;
+
+        public SafeZoneInfo RandomStartPoint()
+        {
+            return StartPoints[Random.Next(StartPoints.Count)];
+        }
+
+        public void UpdateRanking(CharacterInfo character)
+        {
+            CheckRankUpdate(character);
+        }
+
+        public void RemoveFromRanking(CharacterInfo character)
+        {
+            RemoveRank(character);
+        }
+
+        public void PlayerCameOnline(PlayerObject player)
+        {
+            CheckRankUpdate(player.Info);
+
+            OnlineRankingCount[0]++;
+            OnlineRankingCount[(int)player.Class + 1]++;
+        }
+
+        public void PlayerWentOffline(PlayerObject player)
+        {
+            OnlineRankingCount[0]--;
+            OnlineRankingCount[(int)player.Class + 1]--;
+        }
+
+        public void AddCharacter(CharacterInfo character)
+        {
+            CharacterList.Add(character);
+        }
+
+        public void RemoveCharacter(CharacterInfo character)
+        {
+            CharacterList.Remove(character);
+        }
+
+        public uint NextMailId()
+        {
+            return (uint)++NextMailID;
+        }
+
+        public void RegisterHeroInfo(HeroInfo hero)
+        {
+            hero.Index = ++NextHeroID;
+
+            HeroList.Add(hero);
+        }
+
+        public void RegisterGuildInfo(GuildInfo guild)
+        {
+            guild.GuildIndex = ++NextGuildID;
+
+            GuildList.Add(guild);
+        }
+
+        public void RegisterGuild(GuildObject guild)
+        {
+            Guilds.Add(guild);
+        }
+
+        public bool HasGuildWar(GuildObject guild, GuildObject enemyGuild)
+        {
+            return GuildsAtWar.Any(war =>
+                (war.GuildA == guild && war.GuildB == enemyGuild) ||
+                (war.GuildA == enemyGuild && war.GuildB == guild));
+        }
+
+        public void ClearIpBlocks()
+        {
+            IPBlocks.Clear();
+        }
+
+        System.Collections.Generic.IReadOnlyList<DropInfo> IWorldContext.AwakeningDrops => AwakeningDrops;
+
+        System.Collections.Generic.IReadOnlyList<DropInfo> IWorldContext.FishingDrops => FishingDrops;
+
+        System.Collections.Generic.IReadOnlyList<DropInfo> IWorldContext.StrongboxDrops => StrongboxDrops;
+
+        System.Collections.Generic.IReadOnlyList<DropInfo> IWorldContext.BlackstoneDrops => BlackstoneDrops;
+
+        System.Collections.Generic.IReadOnlyList<string> IWorldContext.CustomCommands => CustomCommands;
+
+        public System.Collections.Generic.IReadOnlyList<GameShopItem> GameShop => GameShopList;
+
+        public int GameshopPurchases(int gameShopIndex)
+        {
+            return GameshopLog.TryGetValue(gameShopIndex, out int purchased) ? purchased : 0;
+        }
+
+        public void SetGameshopPurchases(int gameShopIndex, int quantity)
+        {
+            GameshopLog[gameShopIndex] = quantity;
+        }
+
+        public void AddGameshopPurchases(int gameShopIndex, int quantity)
+        {
+            GameshopLog[gameShopIndex] += quantity;
+        }
         public int CountMapObjects(Func<MapObject, bool> match)
         {
             return Objects.Count(match);
+        }
+
+        public System.Collections.Generic.IEnumerable<MapObject> MapObjects(int mapIndex, ObjectType race)
+        {
+            return GetObjects(mapIndex, race);
         }
 
         public GuildObject GuildByIndex(int index)
@@ -3248,7 +3518,7 @@ namespace Server.MirEnvir
 
                     GuildList.Add(guildInfo);
 
-                    new GuildObject(guildInfo);
+                    new GuildObject(guildInfo, this);
 
                     count++;
                 }
@@ -3280,7 +3550,7 @@ namespace Server.MirEnvir
                             conquestGuildInfo = new ConquestGuildInfo(reader) { Info = ConquestInfoList[i] };
                         }
 
-                        newConquest = new ConquestObject(conquestGuildInfo)
+                        newConquest = new ConquestObject(conquestGuildInfo, this)
                         {
                             ConquestMap = tempMap
                         };
@@ -3295,7 +3565,7 @@ namespace Server.MirEnvir
                     else
                     {
                         conquestGuildInfo = new ConquestGuildInfo { Info = ConquestInfoList[i], NeedSave = true };
-                        newConquest = new ConquestObject(conquestGuildInfo)
+                        newConquest = new ConquestObject(conquestGuildInfo, this)
                         {
                             ConquestMap = tempMap
                         };
@@ -3542,9 +3812,9 @@ namespace Server.MirEnvir
                 MessageQueue.Enqueue(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.DragonLoaded));
             }
 
-            DefaultNPC = NPCScript.GetOrAdd((uint)Random.Next(1000000, 1999999), Settings.DefaultNPCFilename, NPCScriptType.AutoPlayer);
-            MonsterNPC = NPCScript.GetOrAdd((uint)Random.Next(2000000, 2999999), Settings.MonsterNPCFilename, NPCScriptType.AutoMonster);
-            RobotNPC = NPCScript.GetOrAdd((uint)Random.Next(3000000, 3999999), Settings.RobotNPCFilename, NPCScriptType.Robot);
+            DefaultNPC = NPCScript.GetOrAdd(this, (uint)Random.Next(1000000, 1999999), Settings.DefaultNPCFilename, NPCScriptType.AutoPlayer);
+            MonsterNPC = NPCScript.GetOrAdd(this, (uint)Random.Next(2000000, 2999999), Settings.MonsterNPCFilename, NPCScriptType.AutoMonster);
+            RobotNPC = NPCScript.GetOrAdd(this, (uint)Random.Next(3000000, 3999999), Settings.RobotNPCFilename, NPCScriptType.Robot);
 
             MessageQueue.Enqueue(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.EnvirStarted));           
 

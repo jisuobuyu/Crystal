@@ -196,7 +196,7 @@ namespace Server.MirObjects
             CurrentLocation = p;
             map.AddObject(this);
             CurrentMap = map;            
-            Envir.Heroes.Add(this);
+            Context.RegisterHero(this);
             Spawned();
         }
 
@@ -210,7 +210,7 @@ namespace Server.MirObjects
 
         public override void Despawn()
         {
-            Envir.Heroes.Remove(this);
+            Context.UnregisterHero(this);
             
             if (Node != null)
             {

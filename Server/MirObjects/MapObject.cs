@@ -14,11 +14,6 @@ namespace Server.MirObjects
             get { return MessageQueue.Instance; }
         }
 
-        protected static Envir Envir
-        {
-            get { return Envir.Main; }
-        }
-
         public readonly uint ObjectID;
 
         /// <summary>
@@ -44,7 +39,7 @@ namespace Server.MirObjects
         public long ExplosionInflictedTime;
         public int ExplosionInflictedStage;
 
-        private int SpawnThread;
+        internal int SpawnThread;
 
         private Map _currentMap;
         public Map CurrentMap
@@ -361,12 +356,7 @@ namespace Server.MirObjects
             if (Node != null)
                 throw new InvalidOperationException("Node is not null, Object already spawned");
 
-            Node = Envir.Objects.AddLast(this);
-            if ((Race == ObjectType.Monster) && Settings.Multithreaded)
-            {
-                SpawnThread = CurrentMap.Thread;
-                NodeThreaded = Envir.MobThreads[SpawnThread].ObjectsList.AddLast(this);
-            }
+            Context.RegisterSpawned(this);
 
             OperateTime = Context.Time + Context.Random.Next(OperateDelay);
 
@@ -381,11 +371,7 @@ namespace Server.MirObjects
                 throw new InvalidOperationException("Node is null, Object already Despawned");
             
             BroadcastRemove();
-            Envir.Objects.Remove(Node);
-            if (Settings.Multithreaded && (Race == ObjectType.Monster))
-            {
-                Envir.MobThreads[SpawnThread].ObjectsList.Remove(NodeThreaded);
-            }
+            Context.UnregisterSpawned(this);
 
             ActionList.Clear();
 
@@ -442,7 +428,6 @@ namespace Server.MirObjects
         public virtual void BroadcastInfo()
         {
             Broadcast(GetInfo());
-            return;
         }
 
         /// <summary>
@@ -453,13 +438,26 @@ namespace Server.MirObjects
         /// <param name="type">Attack animation index; 0 means the default swing.</param>
         protected void BroadcastAttack(byte type = 0)
         {
-            Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = type });
+            Broadcast(new S.ObjectAttack
+            {
+                ObjectID = ObjectID,
+                Direction = Direction,
+                Location = CurrentLocation,
+                Type = type,
+            });
         }
 
         /// <summary>Announces a ranged attack. <paramref name="targetId"/> 0 means "animation only".</summary>
         protected void BroadcastRangeAttack(uint targetId = 0, byte type = 0)
         {
-            Broadcast(new S.ObjectRangeAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, TargetID = targetId, Type = type });
+            Broadcast(new S.ObjectRangeAttack
+            {
+                ObjectID = ObjectID,
+                Direction = Direction,
+                Location = CurrentLocation,
+                TargetID = targetId,
+                Type = type,
+            });
         }
 
         public bool IsAttackTarget(MapObject attacker)

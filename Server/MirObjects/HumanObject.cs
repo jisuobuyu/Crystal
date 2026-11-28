@@ -237,9 +237,11 @@ namespace Server.MirObjects
             Level = 1;
             Hair = (byte)Context.Random.Next(0, 9);
 
-            for (int i = 0; i < Envir.StartItems.Count; i++)
+            var startItems = Context.StartItems;
+
+            for (int i = 0; i < startItems.Count; i++)
             {
-                ItemInfo info = Envir.StartItems[i];
+                ItemInfo info = startItems[i];
                 if (!CorrectStartItem(info)) continue;
 
                 AddItem(Context.CreateFreshItem(info));
@@ -1289,7 +1291,7 @@ namespace Server.MirObjects
                                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YouMustBeGuildLeaderToUseSkill), ChatType.Hint);
                                     return false;
                                 }
-                                GuildBuffInfo buffInfo = Envir.FindGuildBuffInfo(skillId);
+                                GuildBuffInfo buffInfo = Context.FindGuildBuffInfo(skillId);
 
                                 if (buffInfo == null) return false;
 
@@ -1513,7 +1515,7 @@ namespace Server.MirObjects
 
                     if (item.Count > 1)
                     {
-                        var percent = Envir.RandomomRange(10, 8);
+                        var percent = Context.RandomomRange(10, 8);
                         var count = (ushort)Math.Ceiling(item.Count / 10F * percent);
 
                         if (count > item.Count)
@@ -1535,7 +1537,7 @@ namespace Server.MirObjects
                     }
                     else if (Context.Random.Next(30) == 0)
                     {
-                        if (Envir.ReturnRentalItem(item, item.RentalInformation?.OwnerName, Info))
+                        if (Context.ReturnRentalItem(item, item.RentalInformation?.OwnerName, Info))
                         {
                             Info.Equipment[i] = null;
                             Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
@@ -1586,7 +1588,7 @@ namespace Server.MirObjects
 
                 if (item.Count > 1)
                 {
-                    var percent = Envir.RandomomRange(10, 8);
+                    var percent = Context.RandomomRange(10, 8);
 
                     if (percent == 0)
                         continue;
@@ -1612,7 +1614,7 @@ namespace Server.MirObjects
                 }
                 else if (Context.Random.Next(10) == 0)
                 {
-                    if (Envir.ReturnRentalItem(item, item.RentalInformation?.OwnerName, Info))
+                    if (Context.ReturnRentalItem(item, item.RentalInformation?.OwnerName, Info))
                     {
                         Info.Inventory[i] = null;
                         Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
@@ -1902,7 +1904,7 @@ namespace Server.MirObjects
             {
                 UserItem temp = Info.Equipment[i];
                 if (temp == null) continue;
-                ItemInfo realItem = Functions.GetRealItem(temp.Info, Info.Level, Info.Class, Envir.ItemInfoList);
+                ItemInfo realItem = Context.GetRealItem(temp.Info, Info.Level, Info.Class);
 
                 if (realItem.Type == ItemType.Weapon || realItem.Type == ItemType.Torch)
                     CurrentHandWeight = (int)Math.Min(int.MaxValue, CurrentHandWeight + temp.Weight);
@@ -2029,7 +2031,7 @@ namespace Server.MirObjects
                 UserItem temp = equipItem.Slots[j];
                 if (temp == null) continue;
 
-                ItemInfo RealItem = Functions.GetRealItem(temp.Info, Info.Level, Info.Class, Envir.ItemInfoList);
+                ItemInfo RealItem = Context.GetRealItem(temp.Info, Info.Level, Info.Class);
 
                 if (RealItem.Type == ItemType.Weapon || RealItem.Type == ItemType.Torch)
                     CurrentHandWeight = (int)Math.Min(int.MaxValue, CurrentHandWeight + temp.Weight);
@@ -2823,7 +2825,7 @@ namespace Server.MirObjects
             LogTime = Context.Time + Globals.LogDelay;
 
             if (Info.Equipment[(int)EquipmentSlot.Weapon] == null) return;
-            ItemInfo RealItem = Functions.GetRealItem(Info.Equipment[(int)EquipmentSlot.Weapon].Info, Info.Level, Info.Class, Envir.ItemInfoList);
+            ItemInfo RealItem = Context.GetRealItem(Info.Equipment[(int)EquipmentSlot.Weapon].Info, Info.Level, Info.Class);
 
             if ((RealItem.Shape / Globals.ClassWeaponCount) != 2) return;
             if (Functions.InRange(CurrentLocation, location, Globals.MaxAttackRange) == false) return;
@@ -4227,8 +4229,8 @@ namespace Server.MirObjects
             List<SpellObject> activeFireWalls = null;
             if (CurrentMap.Info.FireWallLimit && CurrentMap.Info.FireWallCount > 0)
             {
-                activeFireWalls = Envir
-                    .GetObjects(CurrentMapIndex, ObjectType.Spell)
+                activeFireWalls = Context
+                    .MapObjects(CurrentMapIndex, ObjectType.Spell)
                     .OfType<SpellObject>()
                     .Where(so => so.Spell == Spell.FireWall && so.Caster == this)
                     .ToList();
@@ -5869,7 +5871,7 @@ namespace Server.MirObjects
 
             if (!CurrentMap.ValidPoint(location)) return;
 
-            var portalCount = Envir.Spells.Count(x => x.Spell == Spell.Portal && x.Caster == this);
+            var portalCount = Context.CountPortals(this);
 
             if (portalCount == 2) return;
 

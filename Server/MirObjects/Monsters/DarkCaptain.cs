@@ -78,7 +78,7 @@ namespace Server.MirObjects.Monsters
                     var location = new Point(CurrentLocation.X + Context.Random.Next(-distance, distance + 1),
                                          CurrentLocation.Y + Context.Random.Next(-distance, distance + 1));
 
-                    if (PowerBead.SpawnRandom(this, location)) break;
+                    if (PowerBead.SpawnRandom(this, location, Context)) break;
                 }           
 
                 return;

@@ -186,7 +186,7 @@ namespace Server.MirObjects
         public bool ItemRentalFeeLocked = false;
         public bool ItemRentalItemLocked = false;
 
-        private long LastRankUpdate = Envir.Time;
+        private long LastRankUpdate;
 
         private Map LastValidMap;
         private Point LastValidLocation;
@@ -217,6 +217,7 @@ namespace Server.MirObjects
             Connection = connection;
             Info = info;
             Account = Connection.Account;
+            LastRankUpdate = Context.Time;
 
             Stats = new Stats();
 
@@ -232,11 +233,11 @@ namespace Server.MirObjects
 
             if (Info.GuildIndex != -1)
             {
-                MyGuild = Envir.GetGuild(Info.GuildIndex);
+                MyGuild = Context.GuildByIndex(Info.GuildIndex);
             }
 
             if (info.CurrentHeroIndex > 0)
-                CurrentHero = Envir.GetHeroInfo(info.CurrentHeroIndex);
+                CurrentHero = Context.GetHeroInfo(info.CurrentHeroIndex);
 
             RefreshStats();
 
@@ -398,7 +399,7 @@ namespace Server.MirObjects
                 MyGuild.PlayerLogged(this, false);
             }
 
-            Envir.Players.Remove(this);
+            Context.RemovePlayer(this);
 
             CurrentMap.RemoveObject(this);
             BroadcastRemove();
@@ -425,8 +426,7 @@ namespace Server.MirObjects
 
             if (!IsGM)
             {
-                Envir.OnlineRankingCount[0]--;
-                Envir.OnlineRankingCount[(int)Class + 1]--;
+                Context.PlayerWentOffline(this);
             }
 
             CleanUp();
@@ -468,7 +468,7 @@ namespace Server.MirObjects
         }
         protected override void NewCharacter()
         {
-            if (Envir.StartPoints.Count == 0) return;
+            if (!Context.HasStartPoints) return;
 
             SetBind();
 
@@ -666,7 +666,7 @@ namespace Server.MirObjects
 
                     if (item.Count > 1)
                     {
-                        var percent = Envir.RandomomRange(10, 4);
+                        var percent = Context.RandomomRange(10, 4);
                         var count = (ushort)Math.Ceiling(item.Count / 10F * percent);
 
                         if (count > item.Count)
@@ -688,7 +688,7 @@ namespace Server.MirObjects
                     }
                     else if (Context.Random.Next(10) == 0)
                     {
-                        if (Envir.ReturnRentalItem(item, item.RentalInformation?.OwnerName, Info))
+                        if (Context.ReturnRentalItem(item, item.RentalInformation?.OwnerName, Info))
                         {
                             Info.Equipment[i] = null;
                             Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
@@ -733,7 +733,7 @@ namespace Server.MirObjects
                 if (item.SealedInfo != null && item.SealedInfo.ExpiryDate > Context.Now)
                     continue;
 
-                if (Envir.ReturnRentalItem(item, item.RentalInformation?.OwnerName, Info))
+                if (Context.ReturnRentalItem(item, item.RentalInformation?.OwnerName, Info))
                 {
                     Info.Inventory[i] = null;
                     Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
@@ -896,7 +896,7 @@ namespace Server.MirObjects
             if ((LastRankUpdate + 3600 * 1000) > Context.Time)
             {
                 LastRankUpdate = Context.Time;
-                Envir.CheckRankUpdate(Info);
+                Context.UpdateRanking(Info);
             }
         }
         public override void LevelUp()
@@ -922,7 +922,7 @@ namespace Server.MirObjects
             Report.Levelled(Level);
 
             if (IsGM) return;
-            Envir.CheckRankUpdate(Info);
+            Context.UpdateRanking(Info);
         }
         private void AddQuestItem(UserItem item)
         {
@@ -1014,7 +1014,7 @@ namespace Server.MirObjects
                 info.Movements.Add(cmInfo);
             }
 
-            foreach (NPCObject npc in Envir.NPCs.Where(x => x.CurrentMap == map && x.Info.ShowOnBigMap).OrderBy(x => x.Info.BigMapIcon))
+            foreach (NPCObject npc in Context.BigMapNPCs(map))
             {
                 ClientNPCInfo clientInfo = npc.Info.ClientInformation;
                 clientInfo.ObjectID = npc.ObjectID;
@@ -1026,7 +1026,7 @@ namespace Server.MirObjects
         }
         private void SetBind()
         {
-            SafeZoneInfo szi = Envir.StartPoints[Context.Random.Next(Envir.StartPoints.Count)];
+            SafeZoneInfo szi = Context.RandomStartPoint();
 
             BindMapIndex = szi.Info.Index;
             BindLocation = szi.Location;
@@ -1188,7 +1188,7 @@ namespace Server.MirObjects
             Enqueue(new S.ChangePMode { Mode = PMode });
             Enqueue(new S.SwitchGroup { AllowGroup = AllowGroup });
 
-            Enqueue(new S.DefaultNPC { ObjectID = Envir.DefaultNPC.LoadedObjectID });
+            Enqueue(new S.DefaultNPC { ObjectID = Context.DefaultNPCObjectID });
 
             Enqueue(new S.GuildBuffList() { GuildBuffs = Settings.Guild_BuffList });
             RequestedGuildBuffInfo = true;
@@ -1314,9 +1314,8 @@ namespace Server.MirObjects
             else
             {
                 LastRankUpdate = Context.Time;
-                Envir.CheckRankUpdate(Info);
-                Envir.OnlineRankingCount[0]++;
-                Envir.OnlineRankingCount[(int)Class + 1]++;
+                Context.UpdateRanking(Info);
+                Context.PlayerCameOnline(this);
             }
         }
 
@@ -1532,8 +1531,8 @@ namespace Server.MirObjects
                 DespawnHero();
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.HeroesNotAllowedOnMap), ChatType.System);
 
-                if (Hero != null && Envir.Heroes.Contains(Hero))
-                    Envir.Heroes.Remove(Hero);
+                if (Hero != null)
+                    Context.UnregisterHero(Hero);
             }
 
             // Party UI refresh
@@ -1698,16 +1697,20 @@ namespace Server.MirObjects
         }
         private void GetQuestInfo()
         {
-            for (int i = 0; i < Envir.QuestInfoList.Count; i++)
+            var quests = Context.Quests;
+
+            for (int i = 0; i < quests.Count; i++)
             {
-                CheckQuestInfo(Envir.QuestInfoList[i]);
+                CheckQuestInfo(quests[i]);
             }
         }
         private void GetRecipeInfo()
         {
-            for (int i = 0; i < Envir.RecipeInfoList.Count; i++)
+            var recipes = Context.Recipes;
+
+            for (int i = 0; i < recipes.Count; i++)
             {
-                CheckRecipeInfo(Envir.RecipeInfoList[i]);
+                CheckRecipeInfo(recipes[i]);
             }
         }
         private void GetObjects()
@@ -1869,7 +1872,7 @@ namespace Server.MirObjects
                     UpdateGMBuff();
                     MessageQueue.Enqueue(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.UserIsNowGM), Name));
                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YouHaveBeenMadeGM), ChatType.System);
-                    Envir.RemoveRank(Info);//remove gm chars from ranking to avoid causing bugs in rank list
+                    Context.RemoveFromRanking(Info);//remove gm chars from ranking to avoid causing bugs in rank list
                 }
                 else
                 {
@@ -2045,7 +2048,7 @@ namespace Server.MirObjects
                 }
                 else if (HasServerShout)
                 {
-                    message = ProcessChatItems(message, Envir.Players, linkedItems);
+                    message = ProcessChatItems(message, Context.OnlinePlayers.ToList(), linkedItems);
 
                     p = new S.Chat { Message = message, Type = ChatType.Shout3 };
                     HasServerShout = false;
@@ -2109,11 +2112,11 @@ namespace Server.MirObjects
 
                 message = String.Format("(*){0}:{1}", Name, message.Remove(0, 2));
 
-                message = ProcessChatItems(message, Envir.Players, linkedItems);
+                message = ProcessChatItems(message, Context.OnlinePlayers.ToList(), linkedItems);
 
                 p = new S.Chat { Message = message, Type = ChatType.Announcement };
 
-                Envir.Broadcast(p);
+                Context.BroadcastToAll(p);
             }
             else if (message.StartsWith("@"))
             {
@@ -2665,7 +2668,7 @@ namespace Server.MirObjects
                                 return;
                             }
 
-                            Envir.SaveArchivedCharacter(info);
+                            Context.SaveArchivedCharacter(info);
 
                             ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerHasBeenBackedUp), info.Name), ChatType.System);
                             MessageQueue.Enqueue(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerBackedUpBy), info.Name, Name));
@@ -2690,7 +2693,7 @@ namespace Server.MirObjects
                                 return;
                             }
 
-                            var account = Envir.GetAccountByCharacter(parts[1]);
+                            var account = Context.GetAccountByCharacter(parts[1]);
 
                             if (account == null)
                             {
@@ -2698,9 +2701,9 @@ namespace Server.MirObjects
                                 return;
                             }
 
-                            Envir.SaveArchivedCharacter(data);
+                            Context.SaveArchivedCharacter(data);
 
-                            Envir.CharacterList.Remove(data);
+                            Context.RemoveCharacter(data);
                             account.Characters.Remove(data);
 
                             ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerHasBeenArchived), data.Name), ChatType.System);
@@ -2714,7 +2717,7 @@ namespace Server.MirObjects
 
                             if (parts.Length < 2) return;
 
-                            var bak = Envir.GetArchivedCharacter(parts[1]);
+                            var bak = Context.GetArchivedCharacter(parts[1]);
 
                             if (bak == null)
                             {
@@ -2751,13 +2754,13 @@ namespace Server.MirObjects
 
                             if (parts.Length > 2)
                             {
-                                if (!Envir.AccountExists(parts[2]))
+                                if (!Context.AccountExists(parts[2]))
                                 {
                                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.AccountNotFound), parts[2]), ChatType.System);
                                     return;
                                 }
 
-                                account = Envir.GetAccount(parts[2]);
+                                account = Context.GetAccount(parts[2]);
 
                                 if (account.Characters.Count >= Globals.MaxCharacterCount)
                                 {
@@ -2772,7 +2775,7 @@ namespace Server.MirObjects
                             {
                                 if (account != null)
                                 {
-                                    data = Envir.GetArchivedCharacter(parts[1]);
+                                    data = Context.GetArchivedCharacter(parts[1]);
 
                                     if (data == null)
                                     {
@@ -2783,7 +2786,7 @@ namespace Server.MirObjects
                                     data.AccountInfo = account;
 
                                     account.Characters.Add(data);
-                                    Envir.CharacterList.Add(data);
+                                    Context.AddCharacter(data);
 
                                     data.Deleted = false;
                                     data.DeleteDate = DateTime.MinValue;
@@ -2902,7 +2905,7 @@ namespace Server.MirObjects
 
                         if (Int32.TryParse(parts[1], out monsterIndex))
                         {
-                            mInfo = Envir.GetMonsterInfo(monsterIndex, false);
+                            mInfo = Context.GetMonsterInfo(monsterIndex, false);
                         }
                         else
                         {
@@ -2963,7 +2966,7 @@ namespace Server.MirObjects
 
                         if (Int32.TryParse(parts[1], out monsterIndex2))
                         {
-                            mInfo2 = Envir.GetMonsterInfo(monsterIndex2, false);
+                            mInfo2 = Context.GetMonsterInfo(monsterIndex2, false);
                         }
                         else
                         {
@@ -3015,7 +3018,7 @@ namespace Server.MirObjects
                     case "RELOADDROPS":
                         if (!IsGM) return;
 
-                        Envir.ReloadDrops();
+                        Context.ReloadDrops();
 
                         ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.DropsReloaded), ChatType.Hint);
                         break;
@@ -3023,7 +3026,7 @@ namespace Server.MirObjects
                     case "RELOADNPCS":
                         if (!IsGM) return;
 
-                        Envir.ReloadNPCs();
+                        Context.ReloadNPCs();
 
                         ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.NpcScriptsReloaded), ChatType.Hint);
                         break;
@@ -3031,7 +3034,7 @@ namespace Server.MirObjects
                     case "CLEARIPBLOCKS":
                         if (!IsGM) return;
 
-                        Envir.IPBlocks.Clear();
+                        Context.ClearIpBlocks();
                         break;
 
                     case "GIVEGOLD":
@@ -3497,7 +3500,7 @@ namespace Server.MirObjects
                             {
                                 if (temp == null) continue;
 
-                                ItemInfo realItem = Functions.GetRealItem(temp.Info, Info.Level, Info.Class, Envir.ItemInfoList);
+                                ItemInfo realItem = Context.GetRealItem(temp.Info, Info.Level, Info.Class);
 
                                 if (realItem.Type == type)
                                 {
@@ -3536,7 +3539,7 @@ namespace Server.MirObjects
                             {
                                 if (temp == null) continue;
 
-                                ItemInfo realItem = Functions.GetRealItem(temp.Info, Info.Level, Info.Class, Envir.ItemInfoList);
+                                ItemInfo realItem = Context.GetRealItem(temp.Info, Info.Level, Info.Class);
 
                                 if (realItem.Type == type)
                                 {
@@ -4114,7 +4117,7 @@ namespace Server.MirObjects
                         break;
                 }
 
-                foreach (string command in Envir.CustomCommands)
+                foreach (string command in Context.CustomCommands)
                 {
                     if (string.Compare(parts[0], command, true) != 0) continue;
 
@@ -4367,7 +4370,7 @@ namespace Server.MirObjects
 
             if (page.Length > 0)
             {
-                var script = NPCScript.Get(scriptid);
+                var script = NPCScript.Get(Context, scriptid);
                 script.Call(this, npcid, page.ToUpper());
             }
         }
@@ -6327,7 +6330,7 @@ namespace Server.MirObjects
                     //TODO;
                     break;
                 case ItemType.SealedHero:
-                    HeroInfo heroInfo = Envir.GetHeroInfo(item.AddedStats[Stat.Hero]);
+                    HeroInfo heroInfo = Context.GetHeroInfo(item.AddedStats[Stat.Hero]);
                     if (heroInfo == null || !AddHero(heroInfo))
                     {
                         Enqueue(p);
@@ -7299,7 +7302,7 @@ namespace Server.MirObjects
             }
             else
             {
-                currentHero = Envir.Heroes.FirstOrDefault(h => h.Info.Index == Info.CurrentHeroIndex);
+                currentHero = Context.FindHero(Info.CurrentHeroIndex);
 
                 if (currentHero != null)
                 {
@@ -7472,7 +7475,7 @@ namespace Server.MirObjects
         {
             if (npcIndex <= 0 || Connection == null) return;
 
-            var info = Envir.GetNPCInfo(npcIndex);
+            var info = Context.GetNPCInfo(npcIndex);
             if (info == null) return;
 
             Connection.CheckNPCInfo(info);
@@ -7480,7 +7483,7 @@ namespace Server.MirObjects
 
         public void RequestMapInfo(int mapIndex)
         {
-            var info = Envir.GetMapInfo(mapIndex);
+            var info = Context.GetMapInfo(mapIndex);
             CheckMapInfo(info);
         }
         public void TeleportToNPC(uint objectID)
@@ -7521,7 +7524,7 @@ namespace Server.MirObjects
 
             S.SearchMapResult p = new S.SearchMapResult();
 
-            Map map = Envir.GetWorldMap(text);
+            Map map = Context.GetWorldMap(text);
             if (map != null)
             {
                 CheckMapInfo(map.Info);
@@ -7530,7 +7533,7 @@ namespace Server.MirObjects
                 return;
             }
 
-            NPCObject npc = Envir.GetWorldMapNPC(text);
+            NPCObject npc = Context.GetWorldMapNPC(text);
             if (npc != null)
             {
                 CheckMapInfo(npc.CurrentMap.Info);
@@ -7607,7 +7610,7 @@ namespace Server.MirObjects
         }
         public void GainItemMail(UserItem item, int reason)
         {
-            Envir.MailCharacter(Info, item: item, reason: reason);
+            Context.MailCharacter(Info, item: item, reason: reason);
         }
         public bool CanRemoveItem(MirGridType grid, UserItem item)
         {
@@ -7794,17 +7797,17 @@ namespace Server.MirObjects
 
             key = string.Format("[@_{0}]", key);
 
-            DelayedAction action = new DelayedAction(DelayedType.NPC, Context.Time, Envir.DefaultNPC.LoadedObjectID, Envir.DefaultNPC.ScriptID, key);
+            DelayedAction action = new DelayedAction(DelayedType.NPC, Context.Time, Context.DefaultNPCObjectID, Context.DefaultNPCScriptID, key);
             ActionList.Add(action);
 
-            Enqueue(new S.NPCUpdate { NPCID = Envir.DefaultNPC.LoadedObjectID });
+            Enqueue(new S.NPCUpdate { NPCID = Context.DefaultNPCObjectID });
         }
 
         public void CallDefaultNPC(string key)
         {
-            if (NPCObjectID != Envir.DefaultNPC.LoadedObjectID) return;
+            if (NPCObjectID != Context.DefaultNPCObjectID) return;
 
-            var script = NPCScript.Get(NPCScriptID);
+            var script = NPCScript.Get(Context, NPCScriptID);
             script.Call(this, NPCObjectID, key.ToUpper());
 
             CallNPCNextPage();
@@ -7832,7 +7835,7 @@ namespace Server.MirObjects
                     scriptID = ob.ScriptID;
                 }
 
-                var script = NPCScript.Get(scriptID);
+                var script = NPCScript.Get(Context, scriptID);
                 script.Call(this, objectID, key);
 
                 break;
@@ -7875,7 +7878,7 @@ namespace Server.MirObjects
 
                 if (type == PanelType.Buy)
                 {
-                    NPCScript script = NPCScript.Get(NPCScriptID);
+                    NPCScript script = NPCScript.Get(Context, NPCScriptID);
                     script.Buy(this, index, count);
                 }
             }
@@ -7892,7 +7895,7 @@ namespace Server.MirObjects
                 if (ob.ObjectID != NPCObjectID) continue;
                 if (!Functions.InRange(ob.CurrentLocation, CurrentLocation, Globals.DataRange)) return;
 
-                NPCScript script = NPCScript.Get(NPCScriptID);
+                NPCScript script = NPCScript.Get(Context, NPCScriptID);
                 script.Craft(this, index, count, slots);
             }
         }
@@ -7950,7 +7953,7 @@ namespace Server.MirObjects
                     return;
                 }
 
-                NPCScript script = NPCScript.Get(NPCScriptID);
+                NPCScript script = NPCScript.Get(Context, NPCScriptID);
 
                 if (script.Types.Count != 0 && !script.Types.Contains(temp.Info.Type))
                 {
@@ -7988,7 +7991,7 @@ namespace Server.MirObjects
 
                 if (Settings.GoodsOn)
                 {
-                    var callingNPC = NPCObject.Get(NPCObjectID);
+                    var callingNPC = Context.NPCByObjectId(NPCObjectID);
 
                     if (callingNPC != null)
                     {
@@ -8045,7 +8048,7 @@ namespace Server.MirObjects
                     return;
                 }
 
-                NPCScript script = NPCScript.Get(NPCScriptID);
+                NPCScript script = NPCScript.Get(Context, NPCScriptID);
 
                 if (script.Types.Count != 0 && !script.Types.Contains(temp.Info.Type))
                 {
@@ -8314,22 +8317,24 @@ namespace Server.MirObjects
             MatchType = type;
             PageSent = 0;
 
-            long start = Envir.Stopwatch.ElapsedMilliseconds;
+            long start = Context.ElapsedMilliseconds;
 
             if (MarketPanelType == MarketPanelType.GameShop)
             {
-                //Search = Envir.GameShopList.Where(x => (MatchType == ItemType.Nothing || x.Info.Type == MatchType)
-                //&& (x.Info.Shape >= MinShapes && x.Info.Shape <= MaxShapes)
-                //&& (string.IsNullOrWhiteSpace(MatchName) || x.Info.Name.Replace(" ", "").IndexOf(MatchName, StringComparison.OrdinalIgnoreCase) >= 0)).ToList();
+
             }
             else
             {
-                LinkedListNode<AuctionInfo> current = UserMatch ? Account.Auctions.First : Envir.Auctions.First;
-
-                while (current != null)
+                if (UserMatch)
                 {
-                    if (Match(current.Value)) Search.Add(current.Value);
-                    current = current.Next;
+                    for (var node = Account.Auctions.First; node != null; node = node.Next)
+                    {
+                        if (Match(node.Value)) Search.Add(node.Value);
+                    }
+                }
+                else
+                {
+                    Context.MatchAuctions(Match, Search);
                 }
             }
 
@@ -8352,7 +8357,7 @@ namespace Server.MirObjects
 
             Enqueue(new S.NPCMarket { Listings = clientListings, Pages = (Search.Count - 1) / 10 + 1, UserMode = UserMatch });
 
-            MessageQueue.EnqueueDebugging(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.MsToMatchItems), Envir.Stopwatch.ElapsedMilliseconds - start, MarketPanelType == MarketPanelType.GameShop ? Envir.GameShopList.Count : (UserMatch ? Account.Auctions.Count : Envir.Auctions.Count)));
+            MessageQueue.EnqueueDebugging(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.MsToMatchItems), Context.ElapsedMilliseconds - start, MarketPanelType == MarketPanelType.GameShop ? Context.GameShop.Count : (UserMatch ? Account.Auctions.Count : Context.AuctionCount)));
         }
 
         public void MarketSearch(string match, ItemType type)
@@ -8483,7 +8488,7 @@ namespace Server.MirObjects
                             Enqueue(new S.LoseGold { Gold = auction.Price });
                             GainItem(auction.Item);
 
-                            Envir.MessageAccount(auction.SellerInfo.AccountInfo, GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.SoldItemForGold), auction.Item.FriendlyName, auction.Price), ChatType.Hint);
+                            Context.MessageAccount(auction.SellerInfo.AccountInfo, GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.SoldItemForGold), auction.Item.FriendlyName, auction.Price), ChatType.Hint);
                             Enqueue(new S.MarketSuccess { Message = GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.BoughtItemForGold), auction.Item.FriendlyName, auction.Price) });
                             MarketSearch(MatchName, MatchType);
                         }
@@ -8499,7 +8504,7 @@ namespace Server.MirObjects
                             {
                                 string message = GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.OutbidRefundGold), auction.Item.FriendlyName, auction.CurrentBid);
 
-                                Envir.MailCharacter(auction.CurrentBuyerInfo, gold: auction.CurrentBid, customMessage: message);
+                                Context.MailCharacter(auction.CurrentBuyerInfo, gold: auction.CurrentBid, customMessage: message);
                             }
 
                             auction.CurrentBid = bidPrice;
@@ -8509,7 +8514,7 @@ namespace Server.MirObjects
                             Account.Gold -= bidPrice;
                             Enqueue(new S.LoseGold { Gold = bidPrice });
 
-                            Envir.MessageAccount(auction.SellerInfo.AccountInfo, GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.SomeoneBidGoldForItem), auction.Item.FriendlyName, auction.CurrentBid), ChatType.Hint);
+                            Context.MessageAccount(auction.SellerInfo.AccountInfo, GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.SomeoneBidGoldForItem), auction.Item.FriendlyName, auction.CurrentBid), ChatType.Hint);
                             Enqueue(new S.MarketSuccess { Message = GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.YouBidGoldForItem), auction.Item.FriendlyName, auction.CurrentBid) });
                             MarketSearch(MatchName, MatchType);
                         }
@@ -8583,8 +8588,8 @@ namespace Server.MirObjects
 
                     string message = GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.YouWonItemForGold), auction.Item.FriendlyName, auction.CurrentBid);
 
-                    Envir.MailCharacter(auction.CurrentBuyerInfo, item: auction.Item, customMessage: message);
-                    Envir.MessageAccount(auction.CurrentBuyerInfo.AccountInfo, GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.YouBoughtItemForGold), auction.Item.FriendlyName, auction.CurrentBid), ChatType.Hint);
+                    Context.MailCharacter(auction.CurrentBuyerInfo, item: auction.Item, customMessage: message);
+                    Context.MessageAccount(auction.CurrentBuyerInfo.AccountInfo, GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.YouBoughtItemForGold), auction.Item.FriendlyName, auction.CurrentBid), ChatType.Hint);
 
                     Account.Auctions.Remove(auction);
                     Context.RemoveAuction(auction);
@@ -8633,7 +8638,7 @@ namespace Server.MirObjects
                         {
                             string message = GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.AuctionOutbidRefund), auction.Item.FriendlyName, auction.CurrentBid);
 
-                            Envir.MailCharacter(auction.CurrentBuyerInfo, gold: auction.CurrentBid, customMessage: message);
+                            Context.MailCharacter(auction.CurrentBuyerInfo, gold: auction.CurrentBid, customMessage: message);
                         }
 
                         GainItem(auction.Item);
@@ -8885,7 +8890,7 @@ namespace Server.MirObjects
                 if (Info.AccountInfo.Gold >= item.DisassemblePrice())
                 {
                     List<ItemInfo> dropList = new List<ItemInfo>();
-                    foreach (DropInfo drop in Envir.AwakeningDrops)
+                    foreach (DropInfo drop in Context.AwakeningDrops)
                     {
                         if (drop.Item.Grade == item.Info.Grade - 1 ||
                             drop.Item.Grade == item.Info.Grade + 1)
@@ -9532,7 +9537,7 @@ namespace Server.MirObjects
         #region Heroes
         public void NewHero(C.NewHero p)
         {
-            if (!Envir.CanCreateHero(p, Connection, IsGM))
+            if (!Server.MirEnvir.Envir.Main.CanCreateHero(p, Connection, IsGM))
                 return;
 
             int heroCount = Info.Heroes.Count(x => x != null);
@@ -9553,8 +9558,8 @@ namespace Server.MirObjects
                 return;
             }
 
-            var info = new HeroInfo(p) { Index = ++Envir.NextHeroID };
-            Envir.HeroList.Add(info);
+            var info = new HeroInfo(p);
+            Context.RegisterHeroInfo(info);
 
             if (itemInfo != null)
             {
@@ -9761,10 +9766,10 @@ namespace Server.MirObjects
             }
 
             //make the guild
-            var guildInfo = new GuildInfo(this, guildName) { GuildIndex = ++Envir.NextGuildID };
-            Envir.GuildList.Add(guildInfo);
+            var guildInfo = new GuildInfo(this, guildName);
+            Context.RegisterGuildInfo(guildInfo);
 
-            GuildObject guild = new GuildObject(guildInfo);
+            GuildObject guild = new GuildObject(guildInfo, Context);
             Info.GuildIndex = guildInfo.GuildIndex;
 
             MyGuild = guild;
@@ -10307,7 +10312,7 @@ namespace Server.MirObjects
                         ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.NoCorrectGuildRank), ChatType.System);
                         return;
                     }
-                    GuildBuffInfo BuffInfo = Envir.FindGuildBuffInfo(id);
+                    GuildBuffInfo BuffInfo = Context.FindGuildBuffInfo(id);
                     if (BuffInfo == null)
                     {
                         ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.BuffNotExist), ChatType.System);
@@ -10964,7 +10969,7 @@ namespace Server.MirObjects
             {
                 if (temp == null) continue;
 
-                ItemInfo realItem = Functions.GetRealItem(temp.Info, Info.Level, Info.Class, Envir.ItemInfoList);
+                ItemInfo realItem = Context.GetRealItem(temp.Info, Info.Level, Info.Class);
 
                 switch (realItem.Type)
                 {
@@ -11058,7 +11063,7 @@ namespace Server.MirObjects
                         UserItem dropItem = null;
                         UserItem reel = rod.Slots[(int)FishingSlot.Reel];
 
-                        foreach (DropInfo drop in Envir.FishingDrops.Where(x => x.Type == fishingCell.FishingAttribute))
+                        foreach (DropInfo drop in Context.FishingDrops.Where(x => x.Type == fishingCell.FishingAttribute))
                         {
                             var reward = drop.AttemptDrop(EXPOwner?.Stats[Stat.ItemDropRatePercent] ?? 0, EXPOwner?.Stats[Stat.GoldDropRatePercent] ?? 0);
 
@@ -11201,7 +11206,7 @@ namespace Server.MirObjects
 
             if (CurrentQuests.Exists(e => e.Index == index)) return; //e.Info.NpcIndex == npcIndex && 
 
-            QuestInfo info = Envir.QuestInfoList.FirstOrDefault(d => d.Index == index);
+            QuestInfo info = Context.GetQuestInfo(index);
             if (info == null || Dead) return;
 
             NPCObject npc = null;
@@ -11243,7 +11248,7 @@ namespace Server.MirObjects
                     break;
                 }
 
-                tempInfo = Envir.QuestInfoList.FirstOrDefault(d => d.Index == tempInfo.RequiredQuest);
+                tempInfo = Context.GetQuestInfo(tempInfo.RequiredQuest);
             }
 
             if (!canAccept)
@@ -11784,7 +11789,7 @@ namespace Server.MirObjects
             //Create parcel
             MailInfo mail = new MailInfo(player.Index, true)
             {
-                MailID = ++Envir.NextMailID,
+                MailID = Context.NextMailId(),
                 Sender = Info.Name,
                 Message = message,
                 Gold = gold,
@@ -11974,7 +11979,7 @@ namespace Server.MirObjects
             {
                 if (Info.IntelligentCreatures[i].PetType != pType) continue;
 
-                MonsterInfo mInfo = Envir.GetMonsterInfo(64, (byte)pType);
+                MonsterInfo mInfo = Context.GetMonsterInfoByAI(64, (byte)pType);
                 if (mInfo == null) return;
 
                 MonsterObject monster = MonsterObject.GetMonster(mInfo);
@@ -12204,7 +12209,7 @@ namespace Server.MirObjects
             {
                 MailInfo mail = new MailInfo(Info.Index)
                 {
-                    MailID = ++Envir.NextMailID,
+                    MailID = Context.NextMailId(),
                     Sender = "BlackStone",
                     Message = GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.PetProducedBlackStoneInventoryFull),
                     Items = new List<UserItem> { item },
@@ -12240,7 +12245,7 @@ namespace Server.MirObjects
             int highRate = int.MaxValue;
             UserItem dropItem = null;
 
-            foreach (DropInfo drop in Envir.StrongboxDrops)
+            foreach (DropInfo drop in Context.StrongboxDrops)
             {
                 int rate = (int)(Context.Random.Next(0, drop.Chance) / Settings.DropRate);
                 if (rate < 1) rate = 1;
@@ -12278,7 +12283,7 @@ namespace Server.MirObjects
         {
             int highRate = int.MaxValue;
             UserItem dropItem = null;
-            foreach (DropInfo drop in Envir.BlackstoneDrops)
+            foreach (DropInfo drop in Context.BlackstoneDrops)
             {
                 int rate = (int)(Context.Random.Next(0, drop.Chance) / Settings.DropRate); if (rate < 1) rate = 1;
 
@@ -12577,7 +12582,7 @@ namespace Server.MirObjects
 
                         MailInfo mail = new MailInfo(Info.Index)
                         {
-                            MailID = ++Envir.NextMailID,
+                            MailID = Context.NextMailId(),
                             Sender = "Refiner",
                             Message = GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.RefiningCancelledItemNotReturned),
                             Items = new List<UserItem> { temp },
@@ -13665,7 +13670,7 @@ namespace Server.MirObjects
             }
             else //Server Stock
             {
-                Envir.GameshopLog.TryGetValue(item.GIndex, out purchased);
+                purchased = Context.GameshopPurchases(item.GIndex);
             }
 
             if (item.Stock - purchased >= 0)
@@ -13680,7 +13685,7 @@ namespace Server.MirObjects
         {
             if (Quantity < 1 || Quantity > 99) return;
 
-            List<GameShopItem> shopList = Envir.GameShopList;
+            var shopList = Context.GameShop;
             GameShopItem Product = null;
 
             int purchased;
@@ -13718,7 +13723,7 @@ namespace Server.MirObjects
                 }
                 else //Server Stock
                 {
-                    Envir.GameshopLog.TryGetValue(Product.GIndex, out purchased);
+                    purchased = Context.GameshopPurchases(Product.GIndex);
                 }
 
                 if (Product.Stock - purchased - Quantity >= 0)
@@ -13802,14 +13807,14 @@ namespace Server.MirObjects
                     }
                 }
 
-                Envir.GameshopLog.TryGetValue(Product.GIndex, out purchased);
+                purchased = Context.GameshopPurchases(Product.GIndex);
                 if (purchased == 0)
                 {
-                    Envir.GameshopLog[Product.GIndex] = Quantity;
+                    Context.SetGameshopPurchases(Product.GIndex, Quantity);
                 }
                 else
                 {
-                    Envir.GameshopLog[Product.GIndex] += Quantity;
+                    Context.AddGameshopPurchases(Product.GIndex, Quantity);
                 }
 
                 if (Product.Stock != 0) GameShopStock(Product);
@@ -13853,7 +13858,7 @@ namespace Server.MirObjects
 
             MailInfo mail = new MailInfo(Info.Index)
             {
-                MailID = ++Envir.NextMailID,
+                MailID = Context.NextMailId(),
                 Sender = "Gameshop",
                 Message = GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ThankYouPurchaseGameshop),
                 Items = mailItems,
@@ -13869,9 +13874,9 @@ namespace Server.MirObjects
             int purchased;
             int stockLevel;
 
-            for (int i = 0; i < Envir.GameShopList.Count; i++)
+            for (int i = 0; i < Context.GameShop.Count; i++)
             {
-                var item = Envir.GameShopList[i];
+                var item = Context.GameShop[i];
 
                 if (item.Stock != 0)
                 {
@@ -13881,7 +13886,7 @@ namespace Server.MirObjects
                     }
                     else //Server Stock
                     {
-                        Envir.GameshopLog.TryGetValue(item.GIndex, out purchased);
+                        purchased = Context.GameshopPurchases(item.GIndex);
                     }
 
                     if (item.Stock - purchased >= 0)
@@ -14421,12 +14426,7 @@ namespace Server.MirObjects
         {
             var timerKey = Name + "-" + key;
 
-            if (Envir.Timers.ContainsKey(timerKey))
-            {
-                return Envir.Timers[timerKey];
-            }
-
-            return null;
+            return Context.TimerAt(timerKey);
         }
         public void SetTimer(string key, int seconds, byte type = 0)
         {
@@ -14436,7 +14436,7 @@ namespace Server.MirObjects
 
             Timer t = new Timer(timerKey, seconds, type);
 
-            Envir.Timers[timerKey] = t;
+            Context.SetTimer(timerKey, t);
 
             Enqueue(new S.SetTimer { Key = t.Key, Seconds = t.Seconds, Type = t.Type });
         }
@@ -14444,10 +14444,7 @@ namespace Server.MirObjects
         {
             var timerKey = Name + "-" + key;
 
-            if (Envir.Timers.ContainsKey(timerKey))
-            {
-                Envir.Timers.Remove(timerKey);
-            }
+            Context.RemoveTimer(timerKey);
 
             Enqueue(new S.ExpireTimer { Key = timerKey });
         }

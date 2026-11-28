@@ -24,6 +24,14 @@ namespace Server.MirEnvir
 
         /// <inheritdoc cref="GetMonsterInfo(int)"/>
         MonsterInfo GetMonsterInfo(string name, bool strict = false);
+        /// <summary>
+        /// A monster definition by index, resolved through its name — which is how duplicate names
+        /// collapse. Distinct from <see cref="GetMonsterInfo(int)"/>, which matches the index directly.
+        /// </summary>
+        MonsterInfo GetMonsterInfo(int index, bool strict);
+
+        /// <summary>A monster definition by AI type, optionally narrowed by effect.</summary>
+        MonsterInfo GetMonsterInfoByAI(int ai, int effect = -1);
 
         /// <summary>Online players, for the code that has to find one by name or id.</summary>
         PlayerObject GetPlayer(string name);
@@ -91,6 +99,9 @@ namespace Server.MirEnvir
         /// <summary>How many live objects match, without handing out the object list.</summary>
         int CountMapObjects(Func<MapObject, bool> match);
 
+        /// <summary>The live objects of a race on one map.</summary>
+        System.Collections.Generic.IEnumerable<MapObject> MapObjects(int mapIndex, ObjectType race);
+
         /// <summary>A guild by its index, or null.</summary>
         GuildObject GuildByIndex(int index);
 
@@ -110,7 +121,7 @@ namespace Server.MirEnvir
         bool DragonActive { get; }
 
         /// <summary>The monster the dragon is currently linked to, or null.</summary>
-        MapObject DragonLinkedMonster { get; }
+        MonsterObject DragonLinkedMonster { get; }
 
         /// <summary>Feeds the dragon experience.</summary>
         void DragonGainExp(int amount);
@@ -148,6 +159,9 @@ namespace Server.MirEnvir
         /// <summary>The territory with this index, or null.</summary>
         GTMap GuildTerritoryByIndex(int index);
 
+        /// <summary>How many auctions are listed right now.</summary>
+        int AuctionCount { get; }
+
         /// <summary>The auctions, last first, and the few operations the object model performs on them.</summary>
         AuctionInfo FirstAuction { get; }
 
@@ -160,6 +174,12 @@ namespace Server.MirEnvir
         /// <inheritdoc cref="FirstAuction"/>
         bool HasAuction(AuctionInfo auction);
 
+        /// <summary>
+        /// Adds every auction the predicate accepts to the caller's list, newest first. The search
+        /// walks the world's own list; it does not get handed one.
+        /// </summary>
+        void MatchAuctions(Func<AuctionInfo, bool> match, System.Collections.Generic.List<AuctionInfo> results);
+
         /// <summary>The item definitions, as a read-only view.</summary>
         System.Collections.Generic.IReadOnlyList<ItemInfo> Items { get; }
 
@@ -168,5 +188,253 @@ namespace Server.MirEnvir
 
         /// <inheritdoc cref="OnlinePlayers"/>
         PlayerObject PlayerAt(int index);
+
+        /// <inheritdoc cref="AddPlayer"/>
+        void RemovePlayer(PlayerObject player);
+
+        // ---- Lifecycle: the world owns the lists, the object asks to be put in them ----
+
+        /// <summary>
+        /// Puts a spawned object into the update loop. Which thread it lands on is the world's
+        /// decision, not the object's.
+        /// </summary>
+        void RegisterSpawned(MapObject obj);
+
+        /// <inheritdoc cref="RegisterSpawned"/>
+        void UnregisterSpawned(MapObject obj);
+
+        /// <summary>Puts a live spell effect into the world's effect list.</summary>
+        void RegisterSpell(SpellObject spell);
+
+        /// <inheritdoc cref="RegisterSpell"/>
+        void UnregisterSpell(SpellObject spell);
+
+        /// <summary>
+        /// The caster's other live portal, or null. Two callers asked this same question while
+        /// walking the whole effect list; the answer belongs here.
+        /// </summary>
+        SpellObject OtherPortal(SpellObject portal);
+
+        /// <summary>How many live portals this caster has up. A caster may have at most two.</summary>
+        int CountPortals(MapObject caster);
+
+        /// <summary>Puts a hero on the world's hero list.</summary>
+        void RegisterHero(HeroObject hero);
+
+        /// <summary>Takes a hero off the list; does nothing when it is not on it.</summary>
+        void UnregisterHero(HeroObject hero);
+
+        /// <summary>The live hero for a hero index, or null.</summary>
+        HeroObject FindHero(int heroIndex);
+
+        /// <summary>Puts a merchant on the world's merchant list.</summary>
+        void RegisterNPC(NPCObject npc);
+
+        /// <summary>The merchant with this object id, or null.</summary>
+        NPCObject NPCByObjectId(uint objectID);
+
+        /// <summary>The merchants on a map that appear on the big map, in icon order.</summary>
+        System.Collections.Generic.IEnumerable<NPCObject> BigMapNPCs(Map map);
+
+        // ---- Definitions the object model reads, without the lists that hold them ----
+
+        /// <summary>Monster definitions, as a read-only view.</summary>
+        System.Collections.Generic.IReadOnlyList<MonsterInfo> MonsterInfos { get; }
+
+        /// <summary>The items every new character starts with.</summary>
+        System.Collections.Generic.IReadOnlyList<ItemInfo> StartItems { get; }
+
+        /// <summary>Resolves the concrete item a definition turns into for a given character.</summary>
+        ItemInfo GetRealItem(ItemInfo info, ushort level, MirClass mirClass);
+
+        /// <summary>Merchant definitions, by index.</summary>
+        NPCInfo GetNPCInfo(int index);
+
+        /// <summary>Map definitions, by index.</summary>
+        MapInfo GetMapInfo(int index);
+
+        /// <summary>The world map with this file name, or null.</summary>
+        Map GetWorldMap(string name);
+
+        /// <summary>The merchant called this on the world map, or null.</summary>
+        NPCObject GetWorldMapNPC(string name);
+
+        /// <summary>Hero records, by index.</summary>
+        HeroInfo GetHeroInfo(int index);
+
+        /// <summary>Quest definitions, by index.</summary>
+        QuestInfo GetQuestInfo(int index);
+
+        /// <summary>Every quest definition, as a read-only view.</summary>
+        System.Collections.Generic.IReadOnlyList<QuestInfo> Quests { get; }
+
+        /// <summary>Every crafting recipe, as a read-only view.</summary>
+        System.Collections.Generic.IReadOnlyList<RecipeInfo> Recipes { get; }
+
+        /// <summary>The object id the world's default (auto-player) merchant answers on.</summary>
+        uint DefaultNPCObjectID { get; }
+
+        /// <inheritdoc cref="DefaultNPCObjectID"/>
+        int DefaultNPCScriptID { get; }
+
+        /// <summary>Milliseconds the server has been up, for debug timing.</summary>
+        long ElapsedMilliseconds { get; }
+
+        /// <summary>The map whose file name is this, or null.</summary>
+        Map GetMapByFileName(string fileName);
+
+        /// <summary>How many times the world has loaded, and how many custom fields it carried.</summary>
+        int LoadVersion { get; }
+
+        /// <inheritdoc cref="LoadVersion"/>
+        int LoadCustomVersion { get; }
+
+        /// <summary>Fills in an item's definition from the item table.</summary>
+        bool BindItem(UserItem item);
+
+        /// <summary>Builds a shop's stock item, which carries its own id.</summary>
+        UserItem CreateShopItem(ItemInfo info, ulong id);
+
+        /// <summary>The next free script id.</summary>
+        int NextScriptId();
+
+        /// <summary>Puts a loaded script on the world's script table.</summary>
+        void RegisterScript(int scriptId, NPCScript script);
+
+        /// <summary>Forgets every chat command custom scripts registered.</summary>
+        void ClearCustomCommands();
+
+        /// <inheritdoc cref="ClearCustomCommands"/>
+        void AddCustomCommand(string command);
+
+        /// <summary>The script with this id.</summary>
+        NPCScript ScriptAt(int scriptId);
+
+        /// <summary>The script already loaded for this object and file, or null.</summary>
+        NPCScript FindScript(uint loadedObjectID, string fileName);
+
+        /// <summary>A random amount around <paramref name="count"/>, scaled by <paramref name="rate"/>.</summary>
+        int RandomomRange(int count, int rate);
+
+        /// <summary>The guild buff with this id, or null.</summary>
+        GuildBuffInfo FindGuildBuffInfo(int id);
+
+        /// <summary>Whether the world has anywhere to put a new character.</summary>
+        bool HasStartPoints { get; }
+
+        /// <summary>One of the world's start points, picked at random.</summary>
+        SafeZoneInfo RandomStartPoint();
+
+        /// <summary>Hands a rented item back to the character that owns it.</summary>
+        bool ReturnRentalItem(UserItem rentedItem, string ownerName, CharacterInfo rentingCharacter, bool removeNow = true);
+
+        // ---- Ranking: the object model reports what happened, the world keeps the tables ----
+
+        /// <summary>Recomputes a character's place in the ranking tables.</summary>
+        void UpdateRanking(CharacterInfo character);
+
+        /// <summary>Takes a character out of the ranking tables.</summary>
+        void RemoveFromRanking(CharacterInfo character);
+
+        /// <summary>Keeps the online tally right as a player arrives.</summary>
+        void PlayerCameOnline(PlayerObject player);
+
+        /// <summary>Keeps the online tally right as a player leaves.</summary>
+        void PlayerWentOffline(PlayerObject player);
+
+        // ---- The dragon ----
+
+        /// <inheritdoc cref="DragonActive"/>
+        int DragonLevel { get; }
+
+        /// <inheritdoc cref="DragonActive"/>
+        int DragonMaxLevel { get; }
+
+        // ---- Records the world keeps: characters, accounts, mail ----
+
+        /// <summary>The archived copy of a character, or null.</summary>
+        CharacterInfo GetArchivedCharacter(string name);
+
+        /// <summary>Writes an archived copy of a character.</summary>
+        void SaveArchivedCharacter(CharacterInfo character);
+
+        /// <summary>Puts a character back on the world's character list.</summary>
+        void AddCharacter(CharacterInfo character);
+
+        /// <summary>Takes a character off the world's character list.</summary>
+        void RemoveCharacter(CharacterInfo character);
+
+        /// <inheritdoc cref="AddPlayer"/>
+        AccountInfo GetAccount(string accountID);
+
+        /// <summary>The account a character belongs to, or null.</summary>
+        AccountInfo GetAccountByCharacter(string name);
+
+        /// <summary>Whether an account with this id exists.</summary>
+        bool AccountExists(string accountID);
+
+        /// <summary>A message to every character on an account.</summary>
+        void MessageAccount(AccountInfo account, string message, ChatType type);
+
+        /// <summary>Posts an item, gold or both to a character's mailbox.</summary>
+        void MailCharacter(CharacterInfo character, UserItem item = null, uint gold = 0, int reason = 0, string customMessage = null);
+
+        /// <summary>The next free mailbox id.</summary>
+        uint NextMailId();
+
+        /// <summary>Gives a new hero record its index and puts it on the hero list.</summary>
+        void RegisterHeroInfo(HeroInfo hero);
+
+        /// <summary>Gives a new guild record its index and puts it on the guild list.</summary>
+        void RegisterGuildInfo(GuildInfo guild);
+
+        // ---- Guild lifecycle ----
+
+        /// <summary>Puts a guild on the world's guild list.</summary>
+        void RegisterGuild(GuildObject guild);
+
+        /// <summary>Dissolves a guild and clears it off everything that referenced it.</summary>
+        void DeleteGuild(GuildObject guild);
+
+        /// <summary>Whether these two guilds are already at war, in either direction.</summary>
+        bool HasGuildWar(GuildObject guild, GuildObject enemyGuild);
+
+        // ---- Drop tables, custom commands, the game shop ----
+
+        /// <summary>What Awakening drops.</summary>
+        System.Collections.Generic.IReadOnlyList<DropInfo> AwakeningDrops { get; }
+
+        /// <inheritdoc cref="AwakeningDrops"/>
+        System.Collections.Generic.IReadOnlyList<DropInfo> FishingDrops { get; }
+
+        /// <inheritdoc cref="AwakeningDrops"/>
+        System.Collections.Generic.IReadOnlyList<DropInfo> StrongboxDrops { get; }
+
+        /// <inheritdoc cref="AwakeningDrops"/>
+        System.Collections.Generic.IReadOnlyList<DropInfo> BlackstoneDrops { get; }
+
+        /// <summary>Re-reads every drop table from disk.</summary>
+        void ReloadDrops();
+
+        /// <summary>Re-reads every merchant script from disk.</summary>
+        void ReloadNPCs();
+
+        /// <summary>Forgets every blocked address.</summary>
+        void ClearIpBlocks();
+
+        /// <summary>The chat commands custom scripts have registered.</summary>
+        System.Collections.Generic.IReadOnlyList<string> CustomCommands { get; }
+
+        /// <summary>The game shop catalogue.</summary>
+        System.Collections.Generic.IReadOnlyList<GameShopItem> GameShop { get; }
+
+        /// <summary>How many of a catalogue entry this account has already bought.</summary>
+        int GameshopPurchases(int gameShopIndex);
+
+        /// <inheritdoc cref="GameshopPurchases"/>
+        void SetGameshopPurchases(int gameShopIndex, int quantity);
+
+        /// <inheritdoc cref="GameshopPurchases"/>
+        void AddGameshopPurchases(int gameShopIndex, int quantity);
     }
 }

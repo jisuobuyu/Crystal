@@ -62,7 +62,7 @@ namespace Server.MirObjects.Monsters
 
                         if (location == CurrentLocation || location == Target.CurrentLocation) continue;
 
-                        if (PowerBead.SpawnRandom(this, location)) break;
+                        if (PowerBead.SpawnRandom(this, location, Context)) break;
                     }
                 }    
             }

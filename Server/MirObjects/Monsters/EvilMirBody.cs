@@ -1,4 +1,4 @@
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 
 namespace Server.MirObjects.Monsters
 {
@@ -41,7 +41,7 @@ namespace Server.MirObjects.Monsters
             {
                 if (Context.DragonLinkedMonster != null)
                 {
-                    MonsterObject ob = Envir.DragonSystem.LinkedMonster;
+                    MonsterObject ob = Context.DragonLinkedMonster;
                     if (attacker.Info.AI == 6)
                         EXPOwner = null;
 
@@ -78,7 +78,7 @@ namespace Server.MirObjects.Monsters
             {
                 if (Context.DragonLinkedMonster != null)
                 {
-                    MonsterObject ob = Envir.DragonSystem.LinkedMonster;
+                    MonsterObject ob = Context.DragonLinkedMonster;
                     if (ob.EXPOwner == null || ob.EXPOwner.Dead)
                         ob.EXPOwner = GetAttacker(attacker);
 

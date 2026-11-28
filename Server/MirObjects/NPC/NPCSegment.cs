@@ -13,11 +13,6 @@ namespace Server.MirObjects
 {
     public class NPCSegment
     {
-        protected static Envir Envir
-        {
-            get { return Envir.Main; }
-        }
-
         private readonly IWorldContext _context = Server.MirEnvir.Envir.Main;
 
         /// <summary>
@@ -585,7 +580,7 @@ namespace Server.MirObjects
 
                     if (!File.Exists(fileName)) return;
 
-                    var script = NPCScript.GetOrAdd(0, listPath, NPCScriptType.Called);
+                    var script = NPCScript.GetOrAdd(Context, 0, listPath, NPCScriptType.Called);
 
                     Page.ScriptCalls.Add(script.ScriptID);
 
@@ -1261,14 +1256,14 @@ namespace Server.MirObjects
             return speech;
         }
 
-        private static void EnsureLinkInfo(PlayerObject player, string linkType, int index)
+        private void EnsureLinkInfo(PlayerObject player, string linkType, int index)
         {
             if (player?.Connection == null) return;
 
             switch (linkType)
             {
                 case "ITEM":
-                    var itemInfo = Envir.GetItemInfo(index);
+                    var itemInfo = Context.GetItemInfo(index);
                     if (itemInfo != null)
                         player.Connection.CheckItemInfo(itemInfo);
                     break;

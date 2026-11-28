@@ -1,4 +1,4 @@
-﻿using Server.MirEnvir;
+using Server.MirEnvir;
 using Server.MirDatabase;
 using Server.Library.MirDatabase;
 
@@ -6,11 +6,6 @@ namespace Server.MirObjects
 {
     public sealed class GuildObject
     {
-        private static Envir Envir
-        {
-            get { return Envir.Main; }
-        }
-
         public GuildInfo Info;
 
         public int Guildindex
@@ -100,14 +95,32 @@ namespace Server.MirObjects
                 return GTRent > DateTime.Now;
             }
         }
-        public GuildObject(GuildInfo info)
+        private readonly IWorldContext _context;
+
+        /// <summary>
+        /// The slice of the world this guild needs. Injected so a guild can be built against a
+        /// context instead of the running server. See docs/adr/0005-map-object-context.md.
+        /// </summary>
+        private IWorldContext Context
+        {
+            get { return _context; }
+        }
+
+        public GuildObject(GuildInfo info) : this(info, Server.MirEnvir.Envir.Main)
+        {
+        }
+
+        public GuildObject(GuildInfo info, IWorldContext context)
         {
             Info = info;
 
-			if (!Envir.Guilds.Any(x => x.Guildindex == info.GuildIndex))
-			{
-				Envir.Guilds.Add(this);
-			}
+            _context = context;
+            Info = info;
+
+            if (!context.GuildExists(info.GuildIndex))
+            {
+                context.RegisterGuild(this);
+            }
 		}
 
         public void SendMessage(string message, ChatType Type = ChatType.Guild)
@@ -174,7 +187,7 @@ namespace Server.MirObjects
                         }
                         else
                         {
-                            Ranks[i].Members[j].LastLogin = Envir.Now;
+                            Ranks[i].Members[j].LastLogin = Context.Now;
                             Ranks[i].Members[j].Player = null;
                             Ranks[i].Members[j].Online = false;
                             NeedSave = true;
@@ -227,7 +240,7 @@ namespace Server.MirObjects
             }
 
             GuildRank lowestRank = Ranks[Ranks.Count - 1];
-            GuildMember member = new GuildMember() { Name = newMember.Info.Name, Player = newMember, Id = newMember.Info.Index, LastLogin = Envir.Now, Online = true };
+            GuildMember member = new GuildMember() { Name = newMember.Info.Name, Player = newMember, Id = newMember.Info.Index, LastLogin = Context.Now, Online = true };
             lowestRank.Members.Add(member);
 
             PlayerLogged(newMember, true, true);
@@ -253,7 +266,7 @@ namespace Server.MirObjects
             Found:
             if (Member == null) return false;
 
-            MirDatabase.CharacterInfo Character = Envir.GetCharacterInfo(memberName);
+            MirDatabase.CharacterInfo Character = Context.GetCharacterInfo(memberName);
             if (Character == null) return false;
             if ((rankIndex == 0) && (Character.Level < Settings.Guild_RequiredLevel))
             {
@@ -293,7 +306,7 @@ namespace Server.MirObjects
             if (HasGT)
             {
                 GTMap GTmap = null;
-                foreach (var gt in Envir.GTMapList)
+                foreach (var gt in Context.GuildTerritories)
                 {
                     if (gt.Index == GTIndex)
                     {
@@ -502,7 +515,7 @@ namespace Server.MirObjects
 
             MemberRank.Members.Remove(Member);
 
-            Envir.DeleteGuild(this);
+            Context.DeleteGuild(this);
             Kicker.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YouHaveDisbandedGuild), ChatType.System);
 
             return true;
@@ -680,7 +693,7 @@ namespace Server.MirObjects
                     Info.MemberCap = Settings.Guild_MembercapList[Info.Level];
                 }
 
-                NextExpUpdate = Envir.Time + 10000;
+                NextExpUpdate = Context.Time + 10000;
 
                 for (int i = 0; i < Ranks.Count; i++)
                 {
@@ -695,9 +708,9 @@ namespace Server.MirObjects
             }
             else
             {
-                if (NextExpUpdate < Envir.Time)
+                if (NextExpUpdate < Context.Time)
                 {
-                    NextExpUpdate = Envir.Time + 10000;
+                    NextExpUpdate = Context.Time + 10000;
                     SendServerPacket(new ServerPackets.GuildExpGain() { Amount = expAmount });
                 }
             }
@@ -713,12 +726,12 @@ namespace Server.MirObjects
                 return false;
             }
 
-            if (Envir.GuildsAtWar.Where(e => e.GuildA == this && e.GuildB == enemyGuild).Any() || Envir.GuildsAtWar.Where(e => e.GuildA == enemyGuild && e.GuildB == this).Any())
+            if (Context.HasGuildWar(this, enemyGuild))
             {
                 return false;
             }
 
-            Envir.GuildsAtWar.Add(new GuildAtWar(this, enemyGuild));
+            Context.AddGuildWar(this, enemyGuild);
             UpdatePlayersColours();
             enemyGuild.UpdatePlayersColours();
             return true;
@@ -826,14 +839,14 @@ namespace Server.MirObjects
 
             if (GTIndex > -1)
             {
-                GTMap gt = Envir.GTMapList.First(x => x.Index == GTIndex);
-                if (GTBegin > Envir.Now)
-                    gt.Begin = (GTBegin - Envir.Now).Seconds;
+                GTMap gt = Context.GuildTerritoryByIndex(GTIndex);
+                if (GTBegin > Context.Now)
+                    gt.Begin = (GTBegin - Context.Now).Seconds;
                 else
                     gt.Begin = 0;
 
 
-                if (Envir.Now > GTRent)
+                if (Context.Now > GTRent)
                 {
                     EndGT();
                     SendOutputMessage(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.GuildTerritoryExpired));
@@ -842,7 +855,7 @@ namespace Server.MirObjects
         }
         public void EndGT()
         {
-            GTMap gt = Envir.GTMapList.First(x => x.Index == GTIndex);
+            GTMap gt = Context.GuildTerritoryByIndex(GTIndex);
             gt.Owner = "None";
             gt.Price = Settings.BuyGTGold;
             gt.Leader = "None";
@@ -858,7 +871,7 @@ namespace Server.MirObjects
                     PlayerObject player = map.Players[j];
                     if (player == null) continue;
 
-                    player.Teleport(Envir.GetMap(player.BindMapIndex), player.BindLocation);
+                    player.Teleport(Context.GetMap(player.BindMapIndex), player.BindLocation);
                 }
             }
 
@@ -869,7 +882,7 @@ namespace Server.MirObjects
 
         public bool GTForSale(PlayerObject player, int price)
         {
-            GTMap gt = Envir.GTMapList.First(x => x.Index == GTIndex);
+            GTMap gt = Context.GuildTerritoryByIndex(GTIndex);
 
             if (gt.Price > 0)
             {
@@ -884,7 +897,7 @@ namespace Server.MirObjects
 
         public bool EndGTSale(PlayerObject player)
         {
-            GTMap gt = Envir.GTMapList.First(x => x.Index == GTIndex);
+            GTMap gt = Context.GuildTerritoryByIndex(GTIndex);
 
             if (gt.Price <= 0)
             {
@@ -911,7 +924,7 @@ namespace Server.MirObjects
 
         public bool NewBuff(int Id, bool charge = true)
         {
-            GuildBuffInfo info = Envir.FindGuildBuffInfo(Id);
+            GuildBuffInfo info = Context.FindGuildBuffInfo(Id);
 
             if (info == null)
             {

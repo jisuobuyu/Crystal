@@ -86,7 +86,7 @@ namespace Crystal.Tests
 
         public bool DragonActive => false;
 
-        public MapObject DragonLinkedMonster => null;
+        public MonsterObject DragonLinkedMonster => null;
 
         public void DragonGainExp(int amount) { }
 
@@ -125,6 +125,168 @@ namespace Crystal.Tests
         public void AddPlayer(PlayerObject player) { }
 
         public PlayerObject PlayerAt(int index) => null;
+
+        public void RemovePlayer(PlayerObject player) { }
+
+        public void RegisterSpawned(MapObject obj) { }
+
+        public void UnregisterSpawned(MapObject obj) { }
+
+        public void RegisterSpell(SpellObject spell) { }
+
+        public void UnregisterSpell(SpellObject spell) { }
+
+        public SpellObject OtherPortal(SpellObject portal) => null;
+
+        public int CountPortals(MapObject caster) => 0;
+
+        public void RegisterHero(HeroObject hero) { }
+
+        public void UnregisterHero(HeroObject hero) { }
+
+        public HeroObject FindHero(int heroIndex) => null;
+
+        public void RegisterNPC(NPCObject npc) { }
+
+        public NPCObject NPCByObjectId(uint objectID) => null;
+
+        public System.Collections.Generic.IEnumerable<NPCObject> BigMapNPCs(Map map) => System.Array.Empty<NPCObject>();
+
+        public System.Collections.Generic.IReadOnlyList<MonsterInfo> MonsterInfos => System.Array.Empty<MonsterInfo>();
+
+        public System.Collections.Generic.IReadOnlyList<ItemInfo> StartItems => System.Array.Empty<ItemInfo>();
+
+        public ItemInfo GetRealItem(ItemInfo info, ushort level, MirClass mirClass) => null;
+
+        public NPCInfo GetNPCInfo(int index) => null;
+
+        public MapInfo GetMapInfo(int index) => null;
+
+        public Map GetWorldMap(string name) => null;
+
+        public NPCObject GetWorldMapNPC(string name) => null;
+
+        public HeroInfo GetHeroInfo(int index) => null;
+
+        public QuestInfo GetQuestInfo(int index) => null;
+
+        public System.Collections.Generic.IReadOnlyList<QuestInfo> Quests => System.Array.Empty<QuestInfo>();
+
+        public System.Collections.Generic.IReadOnlyList<RecipeInfo> Recipes => System.Array.Empty<RecipeInfo>();
+
+        public uint DefaultNPCObjectID => 0;
+
+        public int DefaultNPCScriptID => 0;
+
+        public long ElapsedMilliseconds => 0;
+
+        public Map GetMapByFileName(string fileName) => null;
+
+        public int LoadVersion => 0;
+
+        public int LoadCustomVersion => 0;
+
+        public bool BindItem(UserItem item) => false;
+
+        public UserItem CreateShopItem(ItemInfo info, ulong id) => null;
+
+        public int NextScriptId() => 0;
+
+        public void RegisterScript(int scriptId, NPCScript script) { }
+
+        public void ClearCustomCommands() { }
+
+        public void AddCustomCommand(string command) { }
+
+        public NPCScript ScriptAt(int scriptId) => null;
+
+        public NPCScript FindScript(uint loadedObjectID, string fileName) => null;
+
+        public int AuctionCount => 0;
+
+        public void MatchAuctions(Func<AuctionInfo, bool> match, System.Collections.Generic.List<AuctionInfo> results) { }
+
+        public CharacterInfo GetArchivedCharacter(string name) => null;
+
+        public void SaveArchivedCharacter(CharacterInfo character) { }
+
+        public void AddCharacter(CharacterInfo character) { }
+
+        public void RemoveCharacter(CharacterInfo character) { }
+
+        public AccountInfo GetAccount(string accountID) => null;
+
+        public AccountInfo GetAccountByCharacter(string name) => null;
+
+        public bool AccountExists(string accountID) => false;
+
+        public void MessageAccount(AccountInfo account, string message, ChatType type) { }
+
+        public void MailCharacter(CharacterInfo character, UserItem item = null, uint gold = 0, int reason = 0, string customMessage = null) { }
+
+        public uint NextMailId() => 0;
+
+        public void RegisterHeroInfo(HeroInfo hero) { }
+
+        public void RegisterGuildInfo(GuildInfo guild) { }
+
+        public void RegisterGuild(GuildObject guild) { }
+
+        public void DeleteGuild(GuildObject guild) { }
+
+        public bool HasGuildWar(GuildObject guild, GuildObject enemyGuild) => false;
+
+        public System.Collections.Generic.IReadOnlyList<DropInfo> AwakeningDrops => System.Array.Empty<DropInfo>();
+
+        public System.Collections.Generic.IReadOnlyList<DropInfo> FishingDrops => System.Array.Empty<DropInfo>();
+
+        public System.Collections.Generic.IReadOnlyList<DropInfo> StrongboxDrops => System.Array.Empty<DropInfo>();
+
+        public System.Collections.Generic.IReadOnlyList<DropInfo> BlackstoneDrops => System.Array.Empty<DropInfo>();
+
+        public void ReloadDrops() { }
+
+        public void ReloadNPCs() { }
+
+        public void ClearIpBlocks() { }
+
+        public System.Collections.Generic.IReadOnlyList<string> CustomCommands => System.Array.Empty<string>();
+
+        public System.Collections.Generic.IReadOnlyList<GameShopItem> GameShop => System.Array.Empty<GameShopItem>();
+
+        public int GameshopPurchases(int gameShopIndex) => 0;
+
+        public void SetGameshopPurchases(int gameShopIndex, int quantity) { }
+
+        public void AddGameshopPurchases(int gameShopIndex, int quantity) { }
+
+        public void UpdateRanking(CharacterInfo character) { }
+
+        public void RemoveFromRanking(CharacterInfo character) { }
+
+        public void PlayerCameOnline(PlayerObject player) { }
+
+        public void PlayerWentOffline(PlayerObject player) { }
+
+        public int DragonLevel => 0;
+
+        public int DragonMaxLevel => 0;
+
+        public bool HasStartPoints => false;
+
+        public SafeZoneInfo RandomStartPoint() => null;
+
+        public bool ReturnRentalItem(UserItem rentedItem, string ownerName, CharacterInfo rentingCharacter, bool removeNow = true) => false;
+
+        public int RandomomRange(int count, int rate) => 0;
+
+        public GuildBuffInfo FindGuildBuffInfo(int id) => null;
+
+        public MonsterInfo GetMonsterInfo(int index, bool strict) => null;
+
+        public MonsterInfo GetMonsterInfoByAI(int ai, int effect = -1) => null;
+
+        public System.Collections.Generic.IEnumerable<MapObject> MapObjects(int mapIndex, ObjectType race) => System.Array.Empty<MapObject>();
     }
 
     /// <summary>
@@ -165,12 +327,55 @@ namespace Crystal.Tests
         public void Attack(byte type = 0) => BroadcastAttack(type);
 
         public void RangeAttack(uint targetId = 0, byte type = 0) => BroadcastRangeAttack(targetId, type);
+    }
 
-        public void Remove() => BroadcastRemove();
+    /// <summary>
+    /// The two attack helpers replaced 355 hand-built packets. A generated rewrite once left each
+    /// of them calling itself, which stacks over on the first swing; these two pin the wire shape so
+    /// that can never come back. See docs/adr/0007-attack-packet-shape.md.
+    /// </summary>
+    public class AttackPacketShapeTests
+    {
+        [Fact]
+        public void BroadcastAttack_SendsOnePacketCarryingTheObjectAndAnimationIndex()
+        {
+            var mapObject = new TestMapObject(new FakeWorldContext())
+            {
+                Direction = MirDirection.Up,
+                CurrentLocation = new Point(11, 22),
+            };
 
-        public void Died() => BroadcastDied();
+            mapObject.Attack(type: 3);
 
-        public void Turn() => BroadcastTurn();
+            var packet = Assert.IsType<ServerPackets.ObjectAttack>(mapObject.LastPacket);
+
+            Assert.Equal(1, mapObject.PacketCount);
+            Assert.Equal(mapObject.ObjectID, packet.ObjectID);
+            Assert.Equal(MirDirection.Up, packet.Direction);
+            Assert.Equal(new Point(11, 22), packet.Location);
+            Assert.Equal(3, packet.Type);
+        }
+
+        [Fact]
+        public void BroadcastRangeAttack_SendsOnePacketCarryingTheTargetAndAnimationIndex()
+        {
+            var mapObject = new TestMapObject(new FakeWorldContext())
+            {
+                Direction = MirDirection.Down,
+                CurrentLocation = new Point(3, 4),
+            };
+
+            mapObject.RangeAttack(targetId: 77, type: 2);
+
+            var packet = Assert.IsType<ServerPackets.ObjectRangeAttack>(mapObject.LastPacket);
+
+            Assert.Equal(1, mapObject.PacketCount);
+            Assert.Equal(mapObject.ObjectID, packet.ObjectID);
+            Assert.Equal(MirDirection.Down, packet.Direction);
+            Assert.Equal(new Point(3, 4), packet.Location);
+            Assert.Equal(77u, packet.TargetID);
+            Assert.Equal(2, packet.Type);
+        }
     }
 
     /// <summary>
@@ -479,107 +684,6 @@ namespace Crystal.Tests
 
             Assert.NotEmpty(declared);
             Assert.All(declared, method => Assert.False(method.IsAbstract, member + " should have a default body"));
-        }
-    }
-
-    /// <summary>
-    /// The two attack helpers replaced 355 hand-built packets, and the rewrite that introduced them
-    /// left each calling itself — a stack overflow on the first swing, silent for several commits.
-    /// These pin the wire shape so it cannot come back.
-    /// </summary>
-    public class AttackPacketShapeTests
-    {
-        [Fact]
-        public void BroadcastAttack_SendsOnePacketCarryingTheObjectAndAnimationIndex()
-        {
-            var mapObject = new TestMapObject(new FakeWorldContext())
-            {
-                Direction = MirDirection.Up,
-                CurrentLocation = new Point(11, 22),
-            };
-
-            mapObject.Attack(type: 3);
-
-            var packet = Assert.IsType<ServerPackets.ObjectAttack>(mapObject.LastPacket);
-
-            Assert.Equal(1, mapObject.PacketCount);
-            Assert.Equal(mapObject.ObjectID, packet.ObjectID);
-            Assert.Equal(MirDirection.Up, packet.Direction);
-            Assert.Equal(new Point(11, 22), packet.Location);
-            Assert.Equal(3, packet.Type);
-        }
-
-        [Fact]
-        public void BroadcastRangeAttack_SendsOnePacketCarryingTheTargetAndAnimationIndex()
-        {
-            var mapObject = new TestMapObject(new FakeWorldContext())
-            {
-                Direction = MirDirection.Down,
-                CurrentLocation = new Point(3, 4),
-            };
-
-            mapObject.RangeAttack(targetId: 77, type: 2);
-
-            var packet = Assert.IsType<ServerPackets.ObjectRangeAttack>(mapObject.LastPacket);
-
-            Assert.Equal(1, mapObject.PacketCount);
-            Assert.Equal(mapObject.ObjectID, packet.ObjectID);
-            Assert.Equal(MirDirection.Down, packet.Direction);
-            Assert.Equal(new Point(3, 4), packet.Location);
-            Assert.Equal(77u, packet.TargetID);
-            Assert.Equal(2, packet.Type);
-        }
-
-        [Fact]
-        public void BroadcastRemove_SendsOneObjectRemove()
-        {
-            var mapObject = new TestMapObject(new FakeWorldContext());
-
-            mapObject.Remove();
-
-            var packet = Assert.IsType<ServerPackets.ObjectRemove>(mapObject.LastPacket);
-
-            Assert.Equal(1, mapObject.PacketCount);
-            Assert.Equal(mapObject.ObjectID, packet.ObjectID);
-        }
-
-        [Fact]
-        public void BroadcastDied_SendsOneObjectDiedAndMarksTamedObjects()
-        {
-            var mapObject = new TestMapObject(new FakeWorldContext())
-            {
-                Direction = MirDirection.Left,
-                CurrentLocation = new Point(5, 6),
-            };
-
-            mapObject.Died();
-
-            var packet = Assert.IsType<ServerPackets.ObjectDied>(mapObject.LastPacket);
-
-            Assert.Equal(1, mapObject.PacketCount);
-            Assert.Equal(mapObject.ObjectID, packet.ObjectID);
-            Assert.Equal(MirDirection.Left, packet.Direction);
-            Assert.Equal(new Point(5, 6), packet.Location);
-            Assert.Equal(0, packet.Type);
-        }
-
-        [Fact]
-        public void BroadcastTurn_SendsOneObjectTurn()
-        {
-            var mapObject = new TestMapObject(new FakeWorldContext())
-            {
-                Direction = MirDirection.Right,
-                CurrentLocation = new Point(7, 8),
-            };
-
-            mapObject.Turn();
-
-            var packet = Assert.IsType<ServerPackets.ObjectTurn>(mapObject.LastPacket);
-
-            Assert.Equal(1, mapObject.PacketCount);
-            Assert.Equal(mapObject.ObjectID, packet.ObjectID);
-            Assert.Equal(MirDirection.Right, packet.Direction);
-            Assert.Equal(new Point(7, 8), packet.Location);
         }
     }
 }

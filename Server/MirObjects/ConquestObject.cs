@@ -6,11 +6,6 @@ namespace Server.MirObjects
 {
     public class ConquestObject
     {
-        protected static Envir Envir
-        {
-            get { return Envir.Main; }
-        }
-
         public ConquestGuildInfo GuildInfo;
 
         public ConquestInfo Info
@@ -79,8 +74,24 @@ namespace Server.MirObjects
         public List<SpellObject> WarEffects = new List<SpellObject>();
         public List<NPCObject> ConquestNPCs = new List<NPCObject>();
 
-        public ConquestObject(ConquestGuildInfo guildInfo)
+        private readonly IWorldContext _context;
+
+        /// <summary>
+        /// The slice of the world this conquest needs. Injected so a conquest can be built against a
+        /// context instead of the running server. See docs/adr/0005-map-object-context.md.
+        /// </summary>
+        protected IWorldContext Context
         {
+            get { return _context; }
+        }
+
+        public ConquestObject(ConquestGuildInfo guildInfo) : this(guildInfo, Server.MirEnvir.Envir.Main)
+        {
+        }
+
+        public ConquestObject(ConquestGuildInfo guildInfo, IWorldContext context)
+        {
+            _context = context;
             GuildInfo = guildInfo;
         }
 
@@ -273,7 +284,7 @@ namespace Server.MirObjects
                 }
             }
 
-            PalaceMap = Envir.GetMap(Info.PalaceIndex);
+            PalaceMap = Context.GetMap(Info.PalaceIndex);
 
             if (PalaceMap != null)
             {
@@ -290,7 +301,7 @@ namespace Server.MirObjects
             Map temp;
             for (int i = 0; i < Info.ExtraMaps.Count; i++)
             {
-                temp = Envir.GetMap(Info.ExtraMaps[i]);
+                temp = Context.GetMap(Info.ExtraMaps[i]);
                 if (temp == null) continue;
 
                 for (int j = 0; j < temp.NPCs.Count; j++)
@@ -319,7 +330,7 @@ namespace Server.MirObjects
             {
                 if (StartType == ConquestType.Forced)
                 {
-                    WarStartTime = Envir.Now;
+                    WarStartTime = Context.Now;
                     WarEndTime = WarStartTime.AddMinutes(Info.WarLength);
                     GameType = Info.Game;
                 }
@@ -380,7 +391,7 @@ namespace Server.MirObjects
                 ConquestMap.Players[j].CheckConquest();
             }
 
-            PalaceMap = Envir.GetMap(Info.PalaceIndex);
+            PalaceMap = Context.GetMap(Info.PalaceIndex);
             if (PalaceMap != null)
             {
                 if (show)
@@ -401,7 +412,7 @@ namespace Server.MirObjects
             Map temp;
             for (int i = 0; i < Info.ExtraMaps.Count; i++)
             {
-                temp = Envir.GetMap(Info.ExtraMaps[i]);
+                temp = Context.GetMap(Info.ExtraMaps[i]);
 
                 if (temp == null) continue;
 
@@ -441,7 +452,7 @@ namespace Server.MirObjects
 
         public bool CheckDay()
         {
-            switch (Envir.Now.DayOfWeek.ToString())
+            switch (Context.Now.DayOfWeek.ToString())
             {
                 case "Monday":
                     return Info.Monday;
@@ -466,9 +477,9 @@ namespace Server.MirObjects
         {
             int start = ((Info.StartHour * 60));
             int finish = ((Info.StartHour * 60) + Info.WarLength);
-            int now = ((Envir.Now.Hour * 60) + Envir.Now.Minute);
+            int now = ((Context.Now.Hour * 60) + Context.Now.Minute);
 
-            if (WarIsOn && StartType == ConquestType.Forced && WarEndTime <= Envir.Now)
+            if (WarIsOn && StartType == ConquestType.Forced && WarEndTime <= Context.Now)
             {
                 EndWar(Info.Game);
             }
@@ -502,12 +513,12 @@ namespace Server.MirObjects
                 }
             }
 
-            ScheduleTimer = Envir.Time + Settings.Minute;
+            ScheduleTimer = Context.Time + Settings.Minute;
         }
 
         public void Process()
         {
-            if (ScheduleTimer < Envir.Time) AutoSchedule();
+            if (ScheduleTimer < Context.Time) AutoSchedule();
             if (WarIsOn && (GameType == ConquestGame.KingOfHill || GameType == ConquestGame.Classic || GameType == ConquestGame.ControlPoints)) ScorePoints();
         }
 
@@ -772,16 +783,16 @@ namespace Server.MirObjects
                                 int tempInt;
 
                                 //Check Scores
-                                for (int i = 0; i < Envir.Guilds.Count; i++)
+                                for (int i = 0; i < Context.GuildCount; i++)
                                 {
-                                    controlFlagPoints.TryGetValue(Envir.Guilds[i], out points);
+                                    controlFlagPoints.TryGetValue(Context.GuildAt(i), out points);
                                     if (tempWinning != null)
                                         controlFlagPoints.TryGetValue(tempWinning, out tempInt);
                                     else tempInt = 0;
 
                                     if (points > tempInt)
                                     {
-                                        tempWinning = Envir.Guilds[i];
+                                        tempWinning = Context.GuildAt(i);
                                     }
                                 }
 
@@ -845,16 +856,16 @@ namespace Server.MirObjects
                             int tempInt;
 
                             //Check Scores
-                            for (int i = 0; i < Envir.Guilds.Count; i++)
+                            for (int i = 0; i < Context.GuildCount; i++)
                             {
-                                KingPoints.TryGetValue(Envir.Guilds[i], out points);
+                                KingPoints.TryGetValue(Context.GuildAt(i), out points);
                                 if (tempWinning != null)
                                     KingPoints.TryGetValue(tempWinning, out tempInt);
                                 else tempInt = 0;
 
                                 if (points > tempInt)
                                 {
-                                    tempWinning = Envir.Guilds[i];
+                                    tempWinning = Context.GuildAt(i);
                                 }
                             }
 
@@ -908,7 +919,7 @@ namespace Server.MirObjects
         {
             WarIsOn = true;
 
-            foreach (var pl in Envir.Players)
+            foreach (var pl in Context.OnlinePlayers)
                 pl.BroadcastInfo();
         }
 
@@ -962,7 +973,7 @@ namespace Server.MirObjects
                     break;
             }
 
-            foreach (var pl in Envir.Players)
+            foreach (var pl in Context.OnlinePlayers)
                 pl.BroadcastInfo();
         }
     }

@@ -306,9 +306,7 @@ namespace Server.MirObjects
                         if (ob.Race != ObjectType.Player) return;
                         if (Caster != ob && (Caster == null || (Caster.GroupMembers == null) || (!Caster.GroupMembers.Contains((HumanObject)ob)))) return;
 
-                        var portal = Envir.Spells.SingleOrDefault(ob => ob != this && ob.Node != null
-                            && ob.Spell == Spell.Portal
-                            && ob.Caster == Caster);
+                        var portal = Context.OtherPortal(this);
 
                         if (portal != null)
                         {
@@ -517,14 +515,14 @@ namespace Server.MirObjects
         {
             base.Spawned();
 
-            Envir.Spells.Add(this);
+            Context.RegisterSpell(this);
         }
 
         public override void Despawn()
         {
             base.Despawn();
 
-            Envir.Spells.Remove(this);
+            Context.UnregisterSpell(this);
 
             if (Spell == Spell.Reincarnation && Caster != null && Caster.Node != null)
             {
@@ -544,9 +542,7 @@ namespace Server.MirObjects
 
             if (Spell == Spell.Portal && Caster != null)
             {
-                var portal = Envir.Spells.SingleOrDefault(ob => ob.Node != null && ob != this
-                    && ob.Spell == Spell.Portal    
-                    && ob.Caster == Caster);
+                var portal = Context.OtherPortal(this);
 
                 if (portal != null)
                 {
