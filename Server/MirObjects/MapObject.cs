@@ -1133,7 +1133,13 @@ namespace Server.MirObjects
         /// </summary>
         protected void BroadcastDied()
         {
-            Broadcast(new S.ObjectDied { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = (byte)(Master != null ? 1 : 0) });
+            Broadcast(new S.ObjectDied
+            {
+                ObjectID = ObjectID,
+                Direction = Direction,
+                Location = CurrentLocation,
+                Type = (byte)(Master != null ? 1 : 0),
+            });
         }
 
         /// <summary>Tells everyone in range that this object turned on the spot.</summary>

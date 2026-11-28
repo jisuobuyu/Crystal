@@ -327,6 +327,12 @@ namespace Crystal.Tests
         public void Attack(byte type = 0) => BroadcastAttack(type);
 
         public void RangeAttack(uint targetId = 0, byte type = 0) => BroadcastRangeAttack(targetId, type);
+
+        public void Remove() => BroadcastRemove();
+
+        public void Died() => BroadcastDied();
+
+        public void Turn() => BroadcastTurn();
     }
 
     /// <summary>
@@ -375,6 +381,58 @@ namespace Crystal.Tests
             Assert.Equal(new Point(3, 4), packet.Location);
             Assert.Equal(77u, packet.TargetID);
             Assert.Equal(2, packet.Type);
+        }
+
+        [Fact]
+        public void BroadcastRemove_SendsOneObjectRemove()
+        {
+            var mapObject = new TestMapObject(new FakeWorldContext());
+
+            mapObject.Remove();
+
+            var packet = Assert.IsType<ServerPackets.ObjectRemove>(mapObject.LastPacket);
+
+            Assert.Equal(1, mapObject.PacketCount);
+            Assert.Equal(mapObject.ObjectID, packet.ObjectID);
+        }
+
+        [Fact]
+        public void BroadcastDied_SendsOneObjectDiedAndMarksTamedObjects()
+        {
+            var mapObject = new TestMapObject(new FakeWorldContext())
+            {
+                Direction = MirDirection.Left,
+                CurrentLocation = new Point(5, 6),
+            };
+
+            mapObject.Died();
+
+            var packet = Assert.IsType<ServerPackets.ObjectDied>(mapObject.LastPacket);
+
+            Assert.Equal(1, mapObject.PacketCount);
+            Assert.Equal(mapObject.ObjectID, packet.ObjectID);
+            Assert.Equal(MirDirection.Left, packet.Direction);
+            Assert.Equal(new Point(5, 6), packet.Location);
+            Assert.Equal(0, packet.Type);
+        }
+
+        [Fact]
+        public void BroadcastTurn_SendsOneObjectTurn()
+        {
+            var mapObject = new TestMapObject(new FakeWorldContext())
+            {
+                Direction = MirDirection.Right,
+                CurrentLocation = new Point(7, 8),
+            };
+
+            mapObject.Turn();
+
+            var packet = Assert.IsType<ServerPackets.ObjectTurn>(mapObject.LastPacket);
+
+            Assert.Equal(1, mapObject.PacketCount);
+            Assert.Equal(mapObject.ObjectID, packet.ObjectID);
+            Assert.Equal(MirDirection.Right, packet.Direction);
+            Assert.Equal(new Point(7, 8), packet.Location);
         }
     }
 
