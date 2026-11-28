@@ -7,6 +7,8 @@
     "LowMC": "你的魔法值不足。",
     "LowSC": "你的精神值不足。",
     "GameName": "传奇2",
+    "HeroDesummonCountdown": "你的英雄刚结束战斗，请等待 {0} 秒后再解除召唤。",
+    "StoragePasswordCleared": "{0} 的仓库密码已清除。",
     "ExpandedStorageExpiresOn": "扩展仓库到期时间",
     "NotFemale": "你不是女性角色。",
     "NotMale": "你不是男性角色。",

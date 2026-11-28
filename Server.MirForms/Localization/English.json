@@ -7,6 +7,8 @@
     "LowMC": "You do not have enough MC.",
     "LowSC": "You do not have enough SC.",
     "GameName": "Legend of Mir 2",
+    "HeroDesummonCountdown": "Your Hero recently left combat. Please wait {0} seconds before desummoning.",
+    "StoragePasswordCleared": "Storage password cleared for {0}.",
     "ExpandedStorageExpiresOn": "Expanded Storage Expires On",
     "NotFemale": "You are not Female.",
     "NotMale": "You are not Male.",

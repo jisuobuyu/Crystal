@@ -10,6 +10,7 @@ using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirScenes;
 using Client.MirSounds;
+using Client.Resolution;
 using SlimDX.Direct3D9;
 using SlimDX.Windows;
 using Font = System.Drawing.Font;
@@ -642,6 +643,21 @@ namespace Client
             catch
             {
             }
+        }
+
+        public static void CycleResolution()
+        {
+            eSupportedResolution next = SupportedResolution.GetNext(Settings.Resolution, Settings.FullScreen);
+
+            Settings.Resolution = (int)next;
+            Settings.Save();
+        }
+
+        public static string GetResolutionText()
+        {
+            Size size = SupportedResolution.GetSize(Settings.Resolution);
+
+            return $"{GameLanguage.ClientTextMap.GetLocalization(ClientTextKeys.Resolution)}: {size.Width}x{size.Height}";
         }
 
         public static void SetResolution(int width, int height)

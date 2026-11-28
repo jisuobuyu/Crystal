@@ -1,4 +1,5 @@
-﻿using Client.MirSounds;
+using Client.MirSounds;
+using Client.Resolution;
 
 namespace Client
 {
@@ -214,7 +215,7 @@ namespace Client
             MouseClip = Reader.ReadBoolean("Graphics", "MouseClip", MouseClip);
             TopMost = Reader.ReadBoolean("Graphics", "AlwaysOnTop", TopMost);
             FPSCap = Reader.ReadBoolean("Graphics", "FPSCap", FPSCap);
-            Resolution = Reader.ReadInt32("Graphics", "Resolution", Resolution);
+            Resolution = (int)SupportedResolution.Normalize(Reader.ReadInt32("Graphics", "Resolution", Resolution));
             DebugMode = Reader.ReadBoolean("Graphics", "DebugMode", DebugMode);
             UseMouseCursors = Reader.ReadBoolean("Graphics", "UseMouseCursors", UseMouseCursors);
 
@@ -323,6 +324,7 @@ namespace Client
                     Directory.CreateDirectory(languageDirectory);
                 }
                 string settingLanguageFile = Path.Combine(languageDirectory, Language + ".json");
+                GameLanguage.ProblemSink = CMain.SaveError;
                 GameLanguage.LoadClientLanguage(settingLanguageFile);
             }
             catch (Exception ex)

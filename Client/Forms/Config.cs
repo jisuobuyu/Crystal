@@ -44,7 +44,7 @@ namespace Launcher
                 case eSupportedResolution.w1366h768:
                     Res3_pb.Image = Client.Resources.Images.Config_Radio_On;
                     break;
-                case eSupportedResolution.w1280h720:
+                case eSupportedResolution.w1280h800:
                     Res4_pb.Image = Client.Resources.Images.Config_Radio_On;
                     break;
                 case eSupportedResolution.w1920h1080:
@@ -73,6 +73,7 @@ namespace Launcher
                 AccountLogin_txt.Text = Settings.AccountID;
                 AccountPass_txt.Text = Settings.Password;
                 resolutionChoice((eSupportedResolution)Settings.Resolution);
+                DrawSupportedResolutions();
 
                 Fullscreen_pb.Image = Settings.FullScreen
                     ? Client.Resources.Images.Config_Check_On
@@ -136,6 +137,11 @@ namespace Launcher
             Fullscreen_pb.Image = Settings.FullScreen
                     ? Client.Resources.Images.Config_Check_On
                     : Client.Resources.Images.Config_Check_Off1;
+
+            DrawSupportedResolutions();
+
+            if (!IsResolutionAvailable((eSupportedResolution)Settings.Resolution))
+                resolutionChoice(FirstAvailableResolution());
         }
 
         private void FPScap_pb_Click(object sender, EventArgs e)
@@ -198,7 +204,7 @@ namespace Launcher
 
         private void Res4_pb_Click(object sender, EventArgs e)
         {
-            resolutionChoice(eSupportedResolution.w1280h720);
+            resolutionChoice(eSupportedResolution.w1280h800);
         }
 
         private void Res5_pb_Click(object sender, EventArgs e)
@@ -217,15 +223,17 @@ namespace Launcher
             Res5_pb.Enabled = false;
             label1.ForeColor = Color.Red;
 
-            foreach (eSupportedResolution supportedResolution in DisplayResolutions.DisplaySupportedResolutions)
+            foreach (eSupportedResolution supportedResolution in Enum.GetValues(typeof(eSupportedResolution)))
             {
+                if (!IsResolutionAvailable(supportedResolution)) continue;
+
                 switch (supportedResolution)
                 {
                     case (eSupportedResolution.w1024h768):
                         Res2_pb.Enabled = true;
                         label2.ForeColor = Color.Gray;
                         break;
-                    case (eSupportedResolution.w1280h720):
+                    case (eSupportedResolution.w1280h800):
                         Res4_pb.Enabled = true;
                         label5.ForeColor = Color.Gray;
                         break;
@@ -239,6 +247,28 @@ namespace Launcher
                         break;
                 }
             }
+        }
+
+        private bool IsResolutionAvailable(eSupportedResolution resolution)
+        {
+            if (Settings.FullScreen)
+                return DisplayResolutions.DisplaySupportedResolutions.Contains(resolution);
+
+            Size size = SupportedResolution.GetSize(resolution);
+            Size limit = Screen.FromControl(this).WorkingArea.Size;
+
+            return size.Width <= limit.Width && size.Height <= limit.Height;
+        }
+
+        private eSupportedResolution FirstAvailableResolution()
+        {
+            foreach (eSupportedResolution resolution in Enum.GetValues(typeof(eSupportedResolution)))
+            {
+                if (IsResolutionAvailable(resolution))
+                    return resolution;
+            }
+
+            return eSupportedResolution.w1024h768;
         }
     }
 }

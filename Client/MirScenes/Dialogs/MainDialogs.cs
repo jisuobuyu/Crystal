@@ -2536,6 +2536,7 @@ namespace Client.MirScenes.Dialogs
         public MirButton ObserveOn, ObserveOff;
         public MirImageControl SoundBar, MusicSoundBar;
         public MirImageControl VolumeBar, MusicVolumeBar;
+        public MirLabel ResolutionLabel;
 
         public MirButton CloseButton;
 
@@ -2804,6 +2805,24 @@ namespace Client.MirScenes.Dialogs
                 PressedIndex = 460
             };
             ObserveOff.Click += (o, e) => ToggleObserve(false);
+
+            ResolutionLabel = new MirLabel
+            {
+                AutoSize = true,
+                BackColour = Color.FromArgb(160, 0, 0, 0),
+                Border = true,
+                BorderColour = Color.Gray,
+                Location = new Point(20, 322),
+                Parent = this,
+                Hint = GameLanguage.ClientTextMap.GetLocalization(ClientTextKeys.ResolutionClickToChange),
+                Text = CMain.GetResolutionText(),
+            };
+            ResolutionLabel.Click += (o, e) =>
+            {
+                CMain.CycleResolution();
+                ResolutionLabel.Text = CMain.GetResolutionText();
+                GameScene.Scene.ChatDialog.ReceiveChat(GameLanguage.ClientTextMap.GetLocalization(ClientTextKeys.ResolutionAppliesOnLogin), ChatType.Hint);
+            };
         }
 
         private void ToggleObserve(bool allow)

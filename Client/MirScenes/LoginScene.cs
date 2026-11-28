@@ -13,6 +13,7 @@ namespace Client.MirScenes
     {
         private MirAnimatedControl _background;
         public MirLabel Version;
+        public MirLabel ResolutionLabel;
 
         private LoginDialog _login;
         private NewAccountDialog _account;
@@ -70,6 +71,23 @@ namespace Client.MirScenes
                 Location = new Point(5, Settings.ScreenHeight - 20),
                 Parent = _background,
                 Text = string.Format("Build: {0}.{1}.{2}", Globals.ProductCodename, Settings.UseTestConfig ? "Debug" : "Release", Application.ProductVersion),
+            };
+
+            ResolutionLabel = new MirLabel
+            {
+                AutoSize = true,
+                BackColour = Color.FromArgb(200, 50, 50, 50),
+                Border = true,
+                BorderColour = Color.Black,
+                Location = new Point(Settings.ScreenWidth - 200, Settings.ScreenHeight - 20),
+                Parent = _background,
+                Hint = GameLanguage.ClientTextMap.GetLocalization(ClientTextKeys.ResolutionClickToChange),
+                Text = CMain.GetResolutionText(),
+            };
+            ResolutionLabel.Click += (o, e) =>
+            {
+                CMain.CycleResolution();
+                ResolutionLabel.Text = CMain.GetResolutionText();
             };
 
             TestLabel = new MirImageControl

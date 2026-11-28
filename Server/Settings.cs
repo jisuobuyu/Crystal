@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Security.Cryptography;
 using Server.MirDatabase;
 using Server.MirObjects;
@@ -624,6 +624,7 @@ namespace Server
                 Directory.CreateDirectory(languageDirectory);
             }
             string settingLanguageFile = Path.Combine(languageDirectory, Language + ".json");
+            GameLanguage.ProblemSink = message => Logger.GetLogger(LogType.Server).Error(message);
             GameLanguage.LoadServerLanguage(settingLanguageFile);
 
         }

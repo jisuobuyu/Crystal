@@ -3,6 +3,7 @@ using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirScenes.Dialogs;
 using Client.MirSounds;
+using Client.Resolution;
 using C = ClientPackets;
 using S = ServerPackets;
 namespace Client.MirScenes
@@ -469,23 +470,10 @@ namespace Client.MirScenes
 
                     if (p.Resolution < Settings.Resolution || Settings.Resolution == 0) Settings.Resolution = p.Resolution;
 
-                    switch (Settings.Resolution)
-                    {
-                        default:
-                        case 1024:
-                            Settings.Resolution = 1024;
-                            CMain.SetResolution(1024, 768);
-                            break;
-                        case 1280:
-                            CMain.SetResolution(1280, 800);
-                            break;
-                        case 1366:
-                            CMain.SetResolution(1366, 768);
-                            break;
-                        case 1920:
-                            CMain.SetResolution(1920, 1080);
-                            break;
-                    }
+                    Settings.Resolution = (int)SupportedResolution.Normalize(Settings.Resolution);
+
+                    Size resolutionSize = SupportedResolution.GetSize(Settings.Resolution);
+                    CMain.SetResolution(resolutionSize.Width, resolutionSize.Height);
 
                     ActiveScene = new GameScene();
                     Dispose();
