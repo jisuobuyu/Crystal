@@ -1,0 +1,14 @@
+namespace Server.MirEnvir
+{
+    /// <summary>
+    /// The part of the world a map object needs to exist: the clock it reads, the random source it
+    /// rolls against, and the id it is given at birth. Narrow on purpose — an object holding this
+    /// can be built without a running server. See docs/adr/0005-map-object-context.md.
+    /// </summary>
+    public interface IWorldContext
+    {
+        long Time { get; }
+        RandomProvider Random { get; }
+        uint NextObjectId();
+    }
+}

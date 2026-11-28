@@ -41,7 +41,7 @@ namespace Server.MirEnvir
             RandomWrapper.Value.Next(minValue, maxValue);
     }
 
-    public class Envir
+    public class Envir : IWorldContext
     {
         public static Envir Main { get; } = new Envir();
 
@@ -90,6 +90,10 @@ namespace Server.MirEnvir
 
         private static uint _objectID;
         public uint ObjectID => ++_objectID;
+
+        public uint NextObjectId() => ++_objectID;
+
+        RandomProvider IWorldContext.Random => Random;
 
         public static int _playerCount;
         public int PlayerCount => Players.Count;
