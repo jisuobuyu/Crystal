@@ -1,4 +1,5 @@
 ﻿using Server.MirEnvir;
+using Server.MirForms.Localization;
 
 namespace Server
 {
@@ -12,6 +13,7 @@ namespace Server
         public GameShop()
         {
             InitializeComponent();
+GuiText.Apply(this);
 
             LoadGameShopItems();
 
@@ -164,11 +166,11 @@ namespace Server
             }
             else if (SelectedItems[0].Stock == 0)
             {
-                LeftinStock_label.Text = "Infinite";
+                LeftinStock_label.Text = GuiText.T("Infinite");
             }
             else if (Individual_checkbox.Checked)
             {
-                LeftinStock_label.Text = "Can't calc individual levels";
+                LeftinStock_label.Text = GuiText.T("Can't calc individual levels");
             }
         }
 
@@ -230,7 +232,7 @@ namespace Server
         {
             if (SelectedItems.Count == 0) return;
 
-            if (MessageBox.Show("Are you sure you want to remove the selected Items?", "Remove Items?", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+            if (MessageBox.Show(GuiText.T("Are you sure you want to remove the selected Items?"), "Remove Items?", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
 
             for (int i = 0; i < SelectedItems.Count; i++) Envir.Remove(SelectedItems[i]);
 
@@ -355,12 +357,12 @@ namespace Server
         {
             if (SMain.Envir.Running)
             {
-                if (MessageBox.Show("Reseting purchase logs cannot be reverted and will set stock levels back to defaults, This will take effect instantly.", "Remove Logs?", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+                if (MessageBox.Show(GuiText.T("Reseting purchase logs cannot be reverted and will set stock levels back to defaults, This will take effect instantly."), "Remove Logs?", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
                 SMain.Envir.ClearGameshopLog();
             }
             else
             {
-                if (MessageBox.Show("Reseting purchase logs cannot be reverted and will set stock levels back to defaults, This will take effect when you start the server", "Remove Logs?", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+                if (MessageBox.Show(GuiText.T("Reseting purchase logs cannot be reverted and will set stock levels back to defaults, This will take effect when you start the server"), "Remove Logs?", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
                 SMain.Envir.ResetGS = true;
             }
         }
@@ -407,7 +409,7 @@ namespace Server
         {
             if (SMain.EditEnvir.ItemInfoList == null || SMain.EditEnvir.ItemInfoList.Count == 0)
             {
-                MessageBox.Show("No items available to add.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(GuiText.T("No items available to add."), GuiText.T("Error"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -498,7 +500,7 @@ namespace Server
         {
             if (GameShopListBox.Items.Count == 0)
             {
-                MessageBox.Show("No items to export.", "Export Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(GuiText.T("No items to export."), "Export Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -537,7 +539,7 @@ namespace Server
 
             File.WriteAllLines(saveDialog.FileName, lines);
 
-            MessageBox.Show("Export complete.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(GuiText.T("Export complete."), GuiText.T("Success"), MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
     }
 }

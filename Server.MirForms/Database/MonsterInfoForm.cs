@@ -1,5 +1,6 @@
 ﻿using Server.MirDatabase;
 using Server.MirEnvir;
+using Server.MirForms.Localization;
 
 namespace Server
 {
@@ -14,6 +15,7 @@ namespace Server
         public MonsterInfoForm()
         {
             InitializeComponent();
+GuiText.Apply(this);
 
             ImageComboBox.Items.AddRange(Enum.GetValues(typeof(Monster)).Cast<object>().ToArray());
             UpdateInterface();
@@ -28,7 +30,7 @@ namespace Server
         {
             if (_selectedMonsterInfos.Count == 0) return;
 
-            if (MessageBox.Show("Are you sure you want to remove the selected Monsters?", "Remove Monsters?", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+            if (MessageBox.Show(GuiText.T("Are you sure you want to remove the selected Monsters?"), "Remove Monsters?", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
 
             for (int i = 0; i < _selectedMonsterInfos.Count; i++) Envir.Remove(_selectedMonsterInfos[i]);
 
@@ -603,7 +605,7 @@ namespace Server
 
             if (!data.StartsWith("Monster", StringComparison.OrdinalIgnoreCase))
             {
-                MessageBox.Show("Cannot Paste, Copied data is not Monster Information.");
+                MessageBox.Show(GuiText.T("Cannot Paste, Copied data is not Monster Information."));
                 return;
             }
 

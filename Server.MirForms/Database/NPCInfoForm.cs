@@ -2,6 +2,7 @@
 using Server.MirEnvir;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using Server.MirForms.Localization;
 
 namespace Server
 {
@@ -16,6 +17,7 @@ namespace Server
         public NPCInfoForm()
         {
             InitializeComponent();
+GuiText.Apply(this);
 
             for (int i = 0; i < Envir.MapInfoList.Count; i++) MapComboBox.Items.Add(Envir.MapInfoList[i]);
 
@@ -45,7 +47,7 @@ namespace Server
         {
             if (_selectedNPCInfos.Count == 0) return;
 
-            if (MessageBox.Show("Are you sure you want to remove the selected NPCs?", "Remove NPCs?", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+            if (MessageBox.Show(GuiText.T("Are you sure you want to remove the selected NPCs?"), "Remove NPCs?", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
 
             for (int i = 0; i < _selectedNPCInfos.Count; i++) Envir.Remove(_selectedNPCInfos[i]);
 
@@ -289,7 +291,7 @@ namespace Server
 
             if (!data.StartsWith("NPC", StringComparison.OrdinalIgnoreCase))
             {
-                MessageBox.Show("Cannot Paste, Copied data is not NPC Information.");
+                MessageBox.Show(GuiText.T("Cannot Paste, Copied data is not NPC Information."));
                 return;
             }
 
@@ -336,7 +338,7 @@ namespace Server
                     sw.WriteLine(NPCs[j].ToText());
                 }
             }
-            MessageBox.Show("NPC Export complete");
+            MessageBox.Show(GuiText.T("NPC Export complete"));
         }
 
         private void ImportButton_Click(object sender, EventArgs e)
@@ -361,7 +363,7 @@ namespace Server
             }
 
             UpdateInterface();
-            MessageBox.Show("NPC Import complete");
+            MessageBox.Show(GuiText.T("NPC Import complete"));
         }
 
         private void OpenNButton_Click(object sender, EventArgs e)

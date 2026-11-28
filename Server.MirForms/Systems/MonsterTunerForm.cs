@@ -1,6 +1,7 @@
 ﻿using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirObjects;
+using Server.MirForms.Localization;
 
 namespace Server.MirForms.Systems
 {
@@ -11,6 +12,7 @@ namespace Server.MirForms.Systems
         public MonsterTunerForm()
         {
             InitializeComponent();
+            GuiText.Apply(this);
             
             for (int i = 0; i < Envir.MonsterInfoList.Count; i++)
             {
@@ -78,7 +80,7 @@ namespace Server.MirForms.Systems
             }
             catch
             {
-                MessageBox.Show("Value validation failed. Please correct before updating", "Notice",
+                MessageBox.Show(GuiText.T("Value validation failed. Please correct before updating"), GuiText.T("Notice"),
                 MessageBoxButtons.OK, MessageBoxIcon.Asterisk);
                 return;
             }

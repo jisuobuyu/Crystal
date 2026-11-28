@@ -1,4 +1,5 @@
 ﻿using Server.MirEnvir;
+using Server.MirForms.Localization;
 
 
 namespace Server
@@ -12,11 +13,13 @@ namespace Server
         public SystemInfoForm()
         {
             InitializeComponent();
+        GuiText.Apply(this);
         }
 
         public SystemInfoForm(int selectedTab = 0)
         {
             InitializeComponent();
+GuiText.Apply(this);
 
             if (selectedTab > this.tabControl1.TabCount - 1) selectedTab = 0;
 
@@ -756,7 +759,7 @@ namespace Server
         {
             if (ActiveControl != sender) return;
             if (lbSpawnTickList.SelectedIndex == -1) return;
-            if (MessageBox.Show("Are you sure you want to delete the index?", "Delete?", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+            if (MessageBox.Show(GuiText.T("Are you sure you want to delete the index?"), "Delete?", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
             Envir.RespawnTick.Respawn.RemoveAt(lbSpawnTickList.SelectedIndex);
             //lbSpawnTickList.Items.RemoveAt(lbSpawnTickList.SelectedIndex);
 

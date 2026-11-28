@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.VisualBasic;
 using Server.MirEnvir;
+using Server.MirForms.Localization;
 
 namespace Server.Database
 {
@@ -24,6 +25,7 @@ namespace Server.Database
         public ItemInfoFormNew()
         {
             InitializeComponent();
+GuiText.Apply(this);
 
             SetDoubleBuffered(itemInfoGridView);
 
@@ -684,7 +686,7 @@ namespace Server.Database
                     if (columns.Length < 2)
                     {
                         fileError = true;
-                        MessageBox.Show("No columns to import.");
+                        MessageBox.Show(GuiText.T("No columns to import."));
                     }
 
                     if (!fileError)
@@ -712,7 +714,7 @@ namespace Server.Database
                                 if (cells.Length != columns.Length)
                                 {
                                     fileError = true;
-                                    MessageBox.Show($"Row {i} column count does not match the headers column count.");
+                                    MessageBox.Show(GuiText.T("Row {0} column count does not match the headers column count.", i));
                                     break;
                                 }
 
@@ -787,7 +789,7 @@ namespace Server.Database
                                 {
                                     fileError = true;
 
-                                    MessageBox.Show($"Error when importing item {cells[0]}. {ex.Message}");
+                                    MessageBox.Show(GuiText.T("Error when importing item {0}. {1}", cells[0], ex.Message));
 
                                     break;
                                 }
@@ -803,7 +805,7 @@ namespace Server.Database
                         itemInfoGridView.EditMode = DataGridViewEditMode.EditOnKeystrokeOrF2;
                         if (!fileError)
                         {
-                            MessageBox.Show($"{rowsEdited} items have been imported.");
+                            MessageBox.Show(GuiText.T("{0} items have been imported.", rowsEdited));
                         }
                         else
                         {
@@ -816,7 +818,7 @@ namespace Server.Database
                 }
                 else
                 {
-                    MessageBox.Show("No rows to import.");
+                    MessageBox.Show(GuiText.T("No rows to import."));
                 }
             }
         }
@@ -840,7 +842,7 @@ namespace Server.Database
                         catch (IOException ex)
                         {
                             fileError = true;
-                            MessageBox.Show("It wasn't possible to write the data to the disk." + ex.Message);
+                            MessageBox.Show(GuiText.T("It wasn't possible to write the data to the disk.") + ex.Message);
                         }
                     }
                     if (!fileError)
@@ -900,18 +902,18 @@ namespace Server.Database
                             }
 
                             File.WriteAllLines(sfd.FileName, outputCsv, Encoding.UTF8);
-                            MessageBox.Show("Data Exported Successfully.", "Info");
+                            MessageBox.Show(GuiText.T("Data Exported Successfully."), GuiText.T("Info"));
                         }
                         catch (Exception ex)
                         {
-                            MessageBox.Show("Error :" + ex.Message);
+                            MessageBox.Show(GuiText.T("Error :") + ex.Message);
                         }
                     }
                 }
             }
             else
             {
-                MessageBox.Show("No Items To Export.", "Info");
+                MessageBox.Show(GuiText.T("No Items To Export."), GuiText.T("Info"));
             }
         }
 
@@ -1111,7 +1113,7 @@ namespace Server.Database
             if (inError.Count > 0)
             {
                 String msg = string.Join(Environment.NewLine, inError);
-                if (MessageBox.Show($"The following items are invalid: {msg}", "Discard Invalid Items?", MessageBoxButtons.OKCancel) != DialogResult.OK)
+                if (MessageBox.Show(GuiText.T("The following items are invalid: {0}", msg), GuiText.T("Discard Invalid Items?"), MessageBoxButtons.OKCancel) != DialogResult.OK)
                 {
                     e.Cancel = true;
                     return;

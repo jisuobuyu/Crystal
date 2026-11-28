@@ -1,5 +1,6 @@
 ﻿using Server.MirDatabase;
 using Server.MirEnvir;
+using Server.MirForms.Localization;
 
 namespace Server
 {
@@ -13,6 +14,7 @@ namespace Server
         public MagicInfoForm()
         {
             InitializeComponent();
+            GuiText.Apply(this);
             MagicSearchBox_TextChanged(this, EventArgs.Empty);
             UpdateMagicForm();
         }
@@ -26,8 +28,8 @@ namespace Server
             if (_selectedMagicInfo == null)
             {
                 tabControl1.Enabled = false;
-                lblBookValid.Text = "Searching";
-                lblSelected.Text = "Selected Skill: none";
+                lblBookValid.Text = GuiText.T("Searching");
+                lblSelected.Text = GuiText.T("Selected Skill: none");
                 lblDamageExample.Text = "";
                 lblDamageExplained.Text = "";
                 txtSkillIcon.Text = "0";
@@ -81,7 +83,7 @@ namespace Server
                 }
                 else
                 {
-                    lblBookValid.Text = "No book found";
+                    lblBookValid.Text = GuiText.T("No book found");
                     lblBookValid.BackColor = Color.Red;
                 }
                 textBoxName.Text = _selectedMagicInfo.Name;
@@ -207,7 +209,7 @@ namespace Server
             tabPage1.Padding = new Padding(3);
             tabPage1.Size = new Size(694, 514);
             tabPage1.TabIndex = 0;
-            tabPage1.Text = "Basics";
+            tabPage1.Text = GuiText.T("Basics");
             tabPage1.UseVisualStyleBackColor = true;
             // 
             // label24
@@ -217,7 +219,7 @@ namespace Server
             label24.Name = "label24";
             label24.Size = new Size(63, 15);
             label24.TabIndex = 12;
-            label24.Text = "SkillName:";
+            label24.Text = GuiText.T("SkillName:");
             // 
             // label23
             // 
@@ -226,7 +228,7 @@ namespace Server
             label23.Name = "label23";
             label23.Size = new Size(37, 15);
             label23.TabIndex = 11;
-            label23.Text = "book:";
+            label23.Text = GuiText.T("book:");
             // 
             // textBoxName
             // 
@@ -243,7 +245,7 @@ namespace Server
             lblDamageExample.Name = "lblDamageExample";
             lblDamageExample.Size = new Size(98, 15);
             lblDamageExample.TabIndex = 0;
-            lblDamageExample.Text = "Damage example";
+            lblDamageExample.Text = GuiText.T("Damage example");
             // 
             // lblDamageExplained
             // 
@@ -252,7 +254,7 @@ namespace Server
             lblDamageExplained.Name = "lblDamageExplained";
             lblDamageExplained.Size = new Size(54, 15);
             lblDamageExplained.TabIndex = 9;
-            lblDamageExplained.Text = "Damage:";
+            lblDamageExplained.Text = GuiText.T("Damage:");
             // 
             // lblSelected
             // 
@@ -309,7 +311,7 @@ namespace Server
             label21.Name = "label21";
             label21.Size = new Size(178, 15);
             label21.TabIndex = 12;
-            label21.Text = "Damage multiplyer boost/skilllvl";
+            label21.Text = GuiText.T("Damage multiplyer boost/skilllvl");
             // 
             // label22
             // 
@@ -318,7 +320,7 @@ namespace Server
             label22.Name = "label22";
             label22.Size = new Size(135, 15);
             label22.TabIndex = 11;
-            label22.Text = "Damage multiplyer base";
+            label22.Text = GuiText.T("Damage multiplyer base");
             // 
             // txtDmgBonusMax
             // 
@@ -345,7 +347,7 @@ namespace Server
             label18.Name = "label18";
             label18.Size = new Size(154, 15);
             label18.TabIndex = 8;
-            label18.Text = "Maximum skill lvl 3 damage";
+            label18.Text = GuiText.T("Maximum skill lvl 3 damage");
             // 
             // label19
             // 
@@ -354,7 +356,7 @@ namespace Server
             label19.Name = "label19";
             label19.Size = new Size(156, 15);
             label19.TabIndex = 7;
-            label19.Text = "Minimum skill lvl 3 damage:";
+            label19.Text = GuiText.T("Minimum skill lvl 3 damage:");
             // 
             // txtDmgBaseMax
             // 
@@ -381,7 +383,7 @@ namespace Server
             label17.Name = "label17";
             label17.Size = new Size(134, 15);
             label17.TabIndex = 2;
-            label17.Text = "Maximum base damage";
+            label17.Text = GuiText.T("Maximum base damage");
             // 
             // label16
             // 
@@ -390,7 +392,7 @@ namespace Server
             label16.Name = "label16";
             label16.Size = new Size(136, 15);
             label16.TabIndex = 1;
-            label16.Text = "Minimum base damage:";
+            label16.Text = GuiText.T("Minimum base damage:");
             // 
             // label15
             // 
@@ -399,7 +401,7 @@ namespace Server
             label15.Name = "label15";
             label15.Size = new Size(95, 15);
             label15.TabIndex = 0;
-            label15.Text = "Damage settings";
+            label15.Text = GuiText.T("Damage settings");
             // 
             // panel3
             // 
@@ -424,7 +426,7 @@ namespace Server
             label20.Name = "label20";
             label20.Size = new Size(103, 15);
             label20.TabIndex = 15;
-            label20.Text = "Range (0 No limit)";
+            label20.Text = GuiText.T("Range (0 No limit)");
             // 
             // txtRange
             // 
@@ -459,7 +461,7 @@ namespace Server
             label14.Name = "label14";
             label14.Size = new Size(112, 15);
             label14.TabIndex = 2;
-            label14.Text = "Decrease / skill level";
+            label14.Text = GuiText.T("Decrease / skill level");
             // 
             // label13
             // 
@@ -468,7 +470,7 @@ namespace Server
             label13.Name = "label13";
             label13.Size = new Size(62, 15);
             label13.TabIndex = 1;
-            label13.Text = "Base delay";
+            label13.Text = GuiText.T("Base delay");
             // 
             // label12
             // 
@@ -477,7 +479,7 @@ namespace Server
             label12.Name = "label12";
             label12.Size = new Size(129, 15);
             label12.TabIndex = 0;
-            label12.Text = "Delay (in milliseconds!)";
+            label12.Text = GuiText.T("Delay (in milliseconds!)");
             // 
             // panel2
             // 
@@ -517,7 +519,7 @@ namespace Server
             label11.Name = "label11";
             label11.Size = new Size(126, 15);
             label11.TabIndex = 2;
-            label11.Text = "MP increase each level";
+            label11.Text = GuiText.T("MP increase each level");
             // 
             // label10
             // 
@@ -526,7 +528,7 @@ namespace Server
             label10.Name = "label10";
             label10.Size = new Size(86, 15);
             label10.TabIndex = 1;
-            label10.Text = "Base mp usage";
+            label10.Text = GuiText.T("Base mp usage");
             // 
             // label9
             // 
@@ -535,7 +537,7 @@ namespace Server
             label9.Name = "label9";
             label9.Size = new Size(59, 15);
             label9.TabIndex = 0;
-            label9.Text = "MP usage";
+            label9.Text = GuiText.T("MP usage");
             // 
             // panel1
             // 
@@ -589,7 +591,7 @@ namespace Server
             label6.Name = "label6";
             label6.Size = new Size(64, 15);
             label6.TabIndex = 9;
-            label6.Text = "Skill points";
+            label6.Text = GuiText.T("Skill points");
             // 
             // label7
             // 
@@ -598,7 +600,7 @@ namespace Server
             label7.Name = "label7";
             label7.Size = new Size(64, 15);
             label7.TabIndex = 8;
-            label7.Text = "Skill points";
+            label7.Text = GuiText.T("Skill points");
             // 
             // label8
             // 
@@ -607,7 +609,7 @@ namespace Server
             label8.Name = "label8";
             label8.Size = new Size(64, 15);
             label8.TabIndex = 7;
-            label8.Text = "Skill points";
+            label8.Text = GuiText.T("Skill points");
             // 
             // txtSkillLvl3Req
             // 
@@ -640,7 +642,7 @@ namespace Server
             label5.Name = "label5";
             label5.Size = new Size(40, 15);
             label5.TabIndex = 3;
-            label5.Text = "level 3";
+            label5.Text = GuiText.T("level 3");
             // 
             // label4
             // 
@@ -649,7 +651,7 @@ namespace Server
             label4.Name = "label4";
             label4.Size = new Size(40, 15);
             label4.TabIndex = 2;
-            label4.Text = "level 2";
+            label4.Text = GuiText.T("level 2");
             // 
             // label3
             // 
@@ -658,7 +660,7 @@ namespace Server
             label3.Name = "label3";
             label3.Size = new Size(40, 15);
             label3.TabIndex = 1;
-            label3.Text = "level 1";
+            label3.Text = GuiText.T("level 1");
             // 
             // label2
             // 
@@ -667,7 +669,7 @@ namespace Server
             label2.Name = "label2";
             label2.Size = new Size(174, 15);
             label2.TabIndex = 0;
-            label2.Text = "Skill level increase requirements";
+            label2.Text = GuiText.T("Skill level increase requirements");
             // 
             // txtSkillIcon
             // 
@@ -684,7 +686,7 @@ namespace Server
             label1.Name = "label1";
             label1.Size = new Size(60, 15);
             label1.TabIndex = 1;
-            label1.Text = "Skill icon: ";
+            label1.Text = GuiText.T("Skill icon: ");
             // 
             // lblBookValid
             // 
@@ -693,7 +695,7 @@ namespace Server
             lblBookValid.Name = "lblBookValid";
             lblBookValid.Size = new Size(112, 15);
             lblBookValid.TabIndex = 0;
-            lblBookValid.Text = "Searching for books";
+            lblBookValid.Text = GuiText.T("Searching for books");
             // 
             // MagicSearchBox
             // 

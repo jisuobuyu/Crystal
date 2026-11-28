@@ -1,6 +1,7 @@
 ﻿using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirObjects;
+using Server.MirForms.Localization;
 using System.Diagnostics;
 using System.Drawing.Text;
 using System.Numerics;
@@ -14,11 +15,13 @@ namespace Server
         public PlayerInfoForm()
         {
             InitializeComponent();
+           GuiText.Apply(this);
         }
 
         public PlayerInfoForm(uint playerId)
         {
             InitializeComponent();
+           GuiText.Apply(this);
 
             PlayerObject player = SMain.Envir.GetPlayer(playerId);
 
@@ -61,12 +64,12 @@ namespace Server
             }
             else
             {
-                CurrentMapLabel.Text = "OFFLINE";
-                CurrentXY.Text = "OFFLINE";
+                CurrentMapLabel.Text = GuiText.T("OFFLINE");
+                CurrentXY.Text = GuiText.T("OFFLINE");
             }
 
             CurrentIPLabel.Text = Character.AccountInfo.LastIP;
-            OnlineTimeLabel.Text = Character.LastLoginDate > Character.LastLogoutDate ? (SMain.Envir.Now - Character.LastLoginDate).TotalMinutes.ToString("##") + " minutes" : "Offline";
+            OnlineTimeLabel.Text = Character.LastLoginDate > Character.LastLogoutDate ? GuiText.T("{0} minutes", (SMain.Envir.Now - Character.LastLoginDate).TotalMinutes.ToString("##")) : GuiText.T("OFFLINE");
 
             ChatBanExpiryTextBox.Text = Character.ChatBanExpiryDate.ToString();
         }
@@ -270,7 +273,7 @@ namespace Server
         #region Buttons
         private void UpdateButton_Click(object sender, EventArgs e)
         {
-            if (MessageBox.Show("Are you sure you want to Update?", "Update.", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+            if (MessageBox.Show(GuiText.T("Are you sure you want to Update?"), GuiText.T("Update."), MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning) != DialogResult.Yes) return;
 
             SaveChanges();
         }
@@ -385,7 +388,7 @@ namespace Server
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error opening URL: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(GuiText.T("Error opening URL: {0}", ex.Message), GuiText.T("Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -497,7 +500,7 @@ namespace Server
                 ListViewItem selectedItem = PlayerFlagsListView.SelectedItems[0];
                 int flagIndex = int.Parse(selectedItem.Text);
 
-                var result = MessageBox.Show("Are you sure you want to enable this flag?", "Confirm Action", MessageBoxButtons.YesNo);
+                var result = MessageBox.Show(GuiText.T("Are you sure you want to enable this flag?"), GuiText.T("Confirm Action"), MessageBoxButtons.YesNo);
 
                 if (result == DialogResult.Yes)
                 {
@@ -510,13 +513,13 @@ namespace Server
                     }
                     else
                     {
-                        MessageBox.Show("Invalid flag index.");
+                        MessageBox.Show(GuiText.T("Invalid flag index."));
                     }
                 }
             }
             else
             {
-                MessageBox.Show("Please select a flag to enable.");
+                MessageBox.Show(GuiText.T("Please select a flag to enable."));
             }
         }
         private void DisableSelectedFlag_Click(object sender, EventArgs e)
@@ -526,7 +529,7 @@ namespace Server
                 ListViewItem selectedItem = PlayerFlagsListView.SelectedItems[0];
                 int flagIndex = int.Parse(selectedItem.Text);
 
-                var result = MessageBox.Show("Are you sure you want to disable this flag?", "Confirm Action", MessageBoxButtons.YesNo);
+                var result = MessageBox.Show(GuiText.T("Are you sure you want to disable this flag?"), GuiText.T("Confirm Action"), MessageBoxButtons.YesNo);
 
                 if (result == DialogResult.Yes)
                 {
@@ -539,13 +542,13 @@ namespace Server
                     }
                     else
                     {
-                        MessageBox.Show("Invalid flag index.");
+                        MessageBox.Show(GuiText.T("Invalid flag index."));
                     }
                 }
             }
             else
             {
-                MessageBox.Show("Please select a flag to disable.");
+                MessageBox.Show(GuiText.T("Please select a flag to disable."));
             }
         }
         #endregion
@@ -605,7 +608,7 @@ namespace Server
                 {
                 HeroNameTextBox.Text = Character.Player.Hero.Name;
                 HeroLevelTextBox.Text = Character.Player.Hero.Level.ToString();
-                HeroClassTextBox.Text = $"{Character.Player.Hero.Class}";
+                HeroClassTextBox.Text = GuiText.T(Character.Player.Hero.Class.ToString());
 
                 HeroCurrentMapLabel.Text = $"{Character.Player.Hero.CurrentMap.Info.Title} / {Character.Player.Hero.CurrentMap.Info.FileName}";
                 HeroCurrentXY.Text = $"X:{Character.Player.Hero.CurrentLocation.X}: Y:{Character.Player.Hero.CurrentLocation.Y}";
@@ -625,8 +628,8 @@ namespace Server
             }
             else
             {
-                HeroCurrentMapLabel.Text = "OFFLINE";
-                HeroCurrentXY.Text = "OFFLINE";
+                HeroCurrentMapLabel.Text = GuiText.T("OFFLINE");
+                HeroCurrentXY.Text = GuiText.T("OFFLINE");
             }
         }
         private void UpdateHeroMagic()
@@ -739,7 +742,7 @@ namespace Server
         }
         private void HeroUpdateButton_Click(object sender, EventArgs e)
         {
-            if (MessageBox.Show("Are you sure you want to Update?", "Update.", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+            if (MessageBox.Show(GuiText.T("Are you sure you want to Update?"), GuiText.T("Update."), MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning) != DialogResult.Yes) return;
 
             HeroSaveChanges();
         }

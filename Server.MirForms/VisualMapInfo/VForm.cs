@@ -3,6 +3,7 @@ using Server.MirForms.VisualMapInfo.Control;
 using Microsoft.VisualBasic.PowerPacks;
 using Server.MirEnvir;
 using Server.MirDatabase;
+using Server.MirForms.Localization;
 
 namespace Server.MirForms.VisualMapInfo
 {
@@ -17,6 +18,7 @@ namespace Server.MirForms.VisualMapInfo
         public VForm()
         {
             InitializeComponent(); 
+        GuiText.Apply(this);
         }
 
         private void VForm_Load(object sender, EventArgs e)
@@ -84,7 +86,7 @@ namespace Server.MirForms.VisualMapInfo
             Canvas.BringToFront();
 
             MapDetailsLabel.Text =
-                $"Map Name: {VisualizerGlobal.MapInfo.Title}   Width: {VisualizerGlobal.ClippingMap.Width}   Height: {VisualizerGlobal.ClippingMap.Height}";
+                GuiText.T("Map Name: {0}   Width: {1}   Height: {2}", VisualizerGlobal.MapInfo.Title, VisualizerGlobal.ClippingMap.Width, VisualizerGlobal.ClippingMap.Height);
         }
 
         private void InitializeMineInfo()
@@ -221,21 +223,21 @@ namespace Server.MirForms.VisualMapInfo
             ToolStripButton ToolSender = (ToolStripButton)sender;
             ToolSender.Checked = true;
 
-            switch (ToolSender.Text)
+            switch (ToolSender.Name)
             {
-                case "Select Region":
+                case "SelectButton":
                     VisualizerGlobal.SelectedTool = VisualizerGlobal.Tool.Select;
                     VisualizerGlobal.Cursor = Cursors.Arrow;
                     break;
-                case "Add Region":
+                case "AddButton":
                     VisualizerGlobal.SelectedTool = VisualizerGlobal.Tool.Add;
                     VisualizerGlobal.Cursor = Cursors.UpArrow;
                     break;
-                case "Move Region":
+                case "MoveButton":
                     VisualizerGlobal.SelectedTool = VisualizerGlobal.Tool.Move;
                     VisualizerGlobal.Cursor = Cursors.SizeAll;
                     break;
-                case "Resize Region":
+                case "ResizeButton":
                     VisualizerGlobal.SelectedTool = VisualizerGlobal.Tool.Resize;
                     VisualizerGlobal.Cursor = Cursors.SizeWE;
                     break;
@@ -270,7 +272,7 @@ namespace Server.MirForms.VisualMapInfo
 
         private void MapImage_Click(object sender, EventArgs e)
         {
-            if (RegionTabs.SelectedTab.Text == "Mining")
+            if (RegionTabs.SelectedTab.Text == GuiText.T("Mining"))
                 if (VisualizerGlobal.SelectedTool == VisualizerGlobal.Tool.Add)
                 {
                     MineEntry MineControl = new MineEntry()
@@ -289,7 +291,7 @@ namespace Server.MirForms.VisualMapInfo
                     ToolSelectedChanged(MoveButton, e);
                 }
 
-            if (RegionTabs.SelectedTab.Text == "Respawns")
+            if (RegionTabs.SelectedTab.Text == GuiText.T("Respawns"))
                 if (VisualizerGlobal.SelectedTool == VisualizerGlobal.Tool.Add)
                 {
                     RespawnEntry RespawnControl = new RespawnEntry()
@@ -311,7 +313,7 @@ namespace Server.MirForms.VisualMapInfo
 
         private void RegionTabs_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (RegionTabs.SelectedTab.Text == "Mining")
+            if (RegionTabs.SelectedTab.Text == GuiText.T("Mining"))
             {
                 for (int i = RespawnPanel.Controls.Count; i > -1; --i)
                     try
@@ -323,7 +325,7 @@ namespace Server.MirForms.VisualMapInfo
                 
                 MiningFilter_SelectedIndexChanged(MiningFilter, null);
             }
-            else if (RegionTabs.SelectedTab.Text == "Respawns")
+            else if (RegionTabs.SelectedTab.Text == GuiText.T("Respawns"))
             {
                 for (int i = MiningPanel.Controls.Count; i > -1; --i)
                     try
@@ -512,7 +514,7 @@ namespace Server.MirForms.VisualMapInfo
         {
             if (MiningPanel.Controls.Count == 0) return;
 
-            DialogResult result = MessageBox.Show("Remove selected records?", "", MessageBoxButtons.YesNoCancel);
+            DialogResult result = MessageBox.Show(GuiText.T("Remove selected records?"), "", MessageBoxButtons.YesNoCancel);
             if (result != DialogResult.Yes) return;
 
             for (int i = MiningPanel.Controls.Count; i > -1; --i)
@@ -642,7 +644,7 @@ namespace Server.MirForms.VisualMapInfo
         {
             if (RespawnPanel.Controls.Count == 0) return;
 
-            DialogResult result = MessageBox.Show("Remove selected records?", "", MessageBoxButtons.YesNoCancel);
+            DialogResult result = MessageBox.Show(GuiText.T("Remove selected records?"), "", MessageBoxButtons.YesNoCancel);
             if (result != DialogResult.Yes) return;
 
             for (int i = RespawnPanel.Controls.Count; i > -1; --i)

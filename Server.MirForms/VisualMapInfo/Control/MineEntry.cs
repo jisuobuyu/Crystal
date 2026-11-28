@@ -1,5 +1,6 @@
 ﻿using Microsoft.VisualBasic.PowerPacks;
 using Server.MirForms.VisualMapInfo.Class;
+using Server.MirForms.Localization;
 
 namespace Server.MirForms.VisualMapInfo.Control
 {
@@ -49,6 +50,7 @@ namespace Server.MirForms.VisualMapInfo.Control
         public MineEntry()
         {
             InitializeComponent();
+            GuiText.Apply(this);
             InitializeRegionHighlight();
         }
 

@@ -1,4 +1,5 @@
 ﻿using Server.MirEnvir;
+using Server.MirForms.Localization;
 
 namespace Server.MirForms.DropBuilder
 {
@@ -62,6 +63,7 @@ namespace Server.MirForms.DropBuilder
         public DropGenForm()
         {
             InitializeComponent();
+GuiText.Apply(this);
 
             // Array of items
             ItemLists = new List<DropItem>[37]
@@ -155,7 +157,7 @@ namespace Server.MirForms.DropBuilder
 
             tabControlSeperateItems_SelectedIndexChanged(tabControlSeperateItems, null);
             listBoxMonsters.SelectedIndex = 0;
-            labelMonsterList.Text = $"Monster Count: {Envir.MonsterInfoList.Count}";
+            labelMonsterList.Text = GuiText.T("Monster Count: {0}", Envir.MonsterInfoList.Count);
         }
 
         // Gets server data
@@ -358,7 +360,7 @@ namespace Server.MirForms.DropBuilder
                     }
                     catch (Exception)
                     {
-                        MessageBox.Show("Unreadable level filters.");
+                        MessageBox.Show(GuiText.T("Unreadable level filters."));
                         break;
                     }
                 }
@@ -675,7 +677,7 @@ namespace Server.MirForms.DropBuilder
             checkBoxCap.Checked = false;
 
             labelMobLevel.Text =
-                $"Currently Editing: {((MonsterDropInfo)listBoxMonsters.SelectedItem).Name} - Level: {Envir.MonsterInfoList[listBoxMonsters.SelectedIndices[0]].Level}";
+                GuiText.T("Currently Editing: {0} - Level: {1}", ((MonsterDropInfo)listBoxMonsters.SelectedItem).Name, Envir.MonsterInfoList[listBoxMonsters.SelectedIndices[0]].Level);
         }
 
         public string GetPathOfSelectedItem()
@@ -936,11 +938,11 @@ namespace Server.MirForms.DropBuilder
         //Switch to Edit mode
         private void buttonEdit_Click(object sender, EventArgs e)
         {
-            if (buttonEdit.Text == "Accept")
+            if (buttonEdit.Text == GuiText.T("Accept"))
             {
                 textBoxDropList.ReadOnly = true;
                 textBoxDropList.BackColor = System.Drawing.Color.Cornsilk;
-                buttonEdit.Text = "Edit Drop File";
+                buttonEdit.Text = GuiText.T("Edit Drop File");
                 //buttonEdit.Image = Properties.Resources.edit;
 
                 // Empty List<DropItem>'s
@@ -960,7 +962,7 @@ namespace Server.MirForms.DropBuilder
             {
                 textBoxDropList.ReadOnly = false;
                 textBoxDropList.BackColor = System.Drawing.Color.Honeydew;
-                buttonEdit.Text = "Accept";
+                buttonEdit.Text = GuiText.T("Accept");
                 //buttonEdit.Image = Properties.Resources.accept;
 
                 buttonAdd.Enabled = false;

@@ -9,6 +9,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Server.MirForms.Localization;
 
 namespace Server.Systems
 {
@@ -21,6 +22,7 @@ namespace Server.Systems
         public GuildItemForm()
         {
             InitializeComponent();
+            GuiText.Apply(this);
             this.Load += GuildItemForm_Load;
         }
 
@@ -34,21 +36,21 @@ namespace Server.Systems
         #region Load Member Count
         public void SetMemberCount(int memberCount, int memberCap)
         {
-            MemberCountLabel.Text = $"Members: {memberCount}/{memberCap}";
+            MemberCountLabel.Text = GuiText.T("Members: {0}/{1}", memberCount, memberCap);
         }
         #endregion
 
         #region Load Guild Points
         public void SetGuildPoints(byte sparePoints)
         {
-            GuildPointsLabel.Text = $"Points: {sparePoints}";
+            GuildPointsLabel.Text = GuiText.T("Points: {0}", sparePoints);
         }
         #endregion
 
         #region Load Guild EXP
         public void SetGuildExperience(long experience)
         {
-            GuildEXPLabel.Text = $"EXP: {experience}";
+            GuildEXPLabel.Text = GuiText.T("EXP: {0}", experience);
         }
         #endregion
 

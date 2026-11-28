@@ -1,4 +1,5 @@
 ﻿using log4net;
+using Server.MirForms.Localization;
 using System.Reflection;
 
 namespace Server.MirForms
@@ -19,6 +20,7 @@ namespace Server.MirForms
             try
             {
                 Settings.Load();
+                GuiText.Load(Settings.Language);
 
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);

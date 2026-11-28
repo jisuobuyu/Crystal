@@ -1,4 +1,5 @@
 ﻿using Server.MirEnvir;
+using Server.MirForms.Localization;
 
 namespace Server
 {
@@ -23,6 +24,7 @@ namespace Server
         public ItemInfoForm()
         {
             InitializeComponent();
+GuiText.Apply(this);
 
             ITypeComboBox.Items.AddRange(Enum.GetValues(typeof (ItemType)).Cast<object>().ToArray());
             IGradeComboBox.Items.AddRange(Enum.GetValues(typeof(ItemGrade)).Cast<object>().ToArray());
@@ -43,44 +45,44 @@ namespace Server
             if ((ITypeComboBox.SelectedItem != null) && ((ItemType)ITypeComboBox.SelectedItem == ItemType.Gem))
             {
                 tabControl1.TabPages[3].Text = "Usable on";
-                ParalysischeckBox.Text = "Weapon";
-                TeleportcheckBox.Text = "Armour";
-                ClearcheckBox.Text = "Helmet";
-                ProtectioncheckBox.Text = "Necklace";
-                RevivalcheckBox.Text = "Bracelet";
-                MusclecheckBox.Text = "Ring";
-                FlamecheckBox.Text = "Amulet";
-                HealingcheckBox.Text = "Belt";
-                ProbecheckBox.Text = "Boots";
-                SkillcheckBox.Text = "Stone";
-                NoDuraLosscheckBox.Text = "Torch";
-                PickaxecheckBox.Text = "Unused";
-                label50.Text = "Base rate%";
-                label52.Text = "Success drop";
-                label51.Text = "Max stats (all)";
-                label49.Text = "Max gem stat";
-                BlinkcheckBox.Text = "Unsure?";
+                ParalysischeckBox.Text = GuiText.T("Weapon");
+                TeleportcheckBox.Text = GuiText.T("Armour");
+                ClearcheckBox.Text = GuiText.T("Helmet");
+                ProtectioncheckBox.Text = GuiText.T("Necklace");
+                RevivalcheckBox.Text = GuiText.T("Bracelet");
+                MusclecheckBox.Text = GuiText.T("Ring");
+                FlamecheckBox.Text = GuiText.T("Amulet");
+                HealingcheckBox.Text = GuiText.T("Belt");
+                ProbecheckBox.Text = GuiText.T("Boots");
+                SkillcheckBox.Text = GuiText.T("Stone");
+                NoDuraLosscheckBox.Text = GuiText.T("Torch");
+                PickaxecheckBox.Text = GuiText.T("Unused");
+                label50.Text = GuiText.T("Base rate%");
+                label52.Text = GuiText.T("Success drop");
+                label51.Text = GuiText.T("Max stats (all)");
+                label49.Text = GuiText.T("Max gem stat");
+                BlinkcheckBox.Text = GuiText.T("Unsure?");
             }
             else
             {
-                tabControl1.TabPages[3].Text = "Special Stats";
-                ParalysischeckBox.Text = "Paralysis ring";
-                TeleportcheckBox.Text = "Teleport ring";
-                ClearcheckBox.Text = "Clear ring";
-                ProtectioncheckBox.Text = "Protection ring";
-                RevivalcheckBox.Text = "Revival ring";
-                MusclecheckBox.Text = "Muscle ring";
-                FlamecheckBox.Text = "Flame ring";
-                HealingcheckBox.Text = "Healing ring";
-                ProbecheckBox.Text = "Probe necklace";
-                SkillcheckBox.Text = "Skill necklace";
-                NoDuraLosscheckBox.Text = "No dura loss";
-                PickaxecheckBox.Text = "Pickaxe";
-                label50.Text = "Critical rate:";
-                label52.Text = "Reflect:";
-                label51.Text = "Critical Dmg:";
-                label49.Text = "HP Drain:";
-                BlinkcheckBox.Text = "Blink";
+                tabControl1.TabPages[3].Text = GuiText.T("Special Stats");
+                ParalysischeckBox.Text = GuiText.T("Paralysis ring");
+                TeleportcheckBox.Text = GuiText.T("Teleport ring");
+                ClearcheckBox.Text = GuiText.T("Clear ring");
+                ProtectioncheckBox.Text = GuiText.T("Protection ring");
+                RevivalcheckBox.Text = GuiText.T("Revival ring");
+                MusclecheckBox.Text = GuiText.T("Muscle ring");
+                FlamecheckBox.Text = GuiText.T("Flame ring");
+                HealingcheckBox.Text = GuiText.T("Healing ring");
+                ProbecheckBox.Text = GuiText.T("Probe necklace");
+                SkillcheckBox.Text = GuiText.T("Skill necklace");
+                NoDuraLosscheckBox.Text = GuiText.T("No dura loss");
+                PickaxecheckBox.Text = GuiText.T("Pickaxe");
+                label50.Text = GuiText.T("Critical rate:");
+                label52.Text = GuiText.T("Reflect:");
+                label51.Text = GuiText.T("Critical Dmg:");
+                label49.Text = GuiText.T("HP Drain:");
+                BlinkcheckBox.Text = GuiText.T("Blink");
             }
         }
 
@@ -495,7 +497,7 @@ namespace Server
         {
             if (_selectedItemInfos.Count == 0) return;
 
-            if (MessageBox.Show("Are you sure you want to remove the selected Items?", "Remove Items?", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+            if (MessageBox.Show(GuiText.T("Are you sure you want to remove the selected Items?"), "Remove Items?", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++) Envir.Remove(_selectedItemInfos[i]);
 
@@ -1055,7 +1057,7 @@ namespace Server
 
             //if (!data.StartsWith("Item", StringComparison.OrdinalIgnoreCase))
             //{
-            //    MessageBox.Show("Cannot Paste, Copied data is not Item Information.");
+            //    MessageBox.Show(GuiText.T("Cannot Paste, Copied data is not Item Information."));
             //    return;
             //}
 

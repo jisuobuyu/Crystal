@@ -1,4 +1,5 @@
 ﻿using Server.MirEnvir;
+using Server.MirForms.Localization;
 using System.Net;
 using System.Text.RegularExpressions;
 
@@ -9,6 +10,7 @@ namespace Server
         public ConfigForm()
         {
             InitializeComponent();
+           GuiText.Apply(this);
 
             VPathTextBox.Text = Settings.VersionPath;
             VersionCheckBox.Checked = Settings.CheckVersion;
@@ -266,7 +268,7 @@ namespace Server
 
             if (!Directory.Exists(dropPath))
             {
-                MessageBox.Show("Drops directory not found!");
+                MessageBox.Show(GuiText.T("Drops directory not found!"));
                 return;
             }
 
@@ -325,11 +327,11 @@ namespace Server
                     }
                 }
 
-                MessageBox.Show($"Processed files. Modified {totalModified} entries.");
+                MessageBox.Show(GuiText.T("Processed files. Modified {0} entries.", totalModified));
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error: {ex.Message}");
+                MessageBox.Show(GuiText.T("Error: {0}", ex.Message));
             }
         }
         private void RemoveSinDrops_Click(object sender, EventArgs e)

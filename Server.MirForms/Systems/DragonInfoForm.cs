@@ -1,5 +1,6 @@
 ﻿using Server.MirDatabase;
 using Server.MirEnvir;
+using Server.MirForms.Localization;
 
 namespace Server
 {
@@ -10,6 +11,7 @@ namespace Server
         public DragonInfoForm()
         {
             InitializeComponent();
+        GuiText.Apply(this);
         }
 
         private void UpdateInterface()

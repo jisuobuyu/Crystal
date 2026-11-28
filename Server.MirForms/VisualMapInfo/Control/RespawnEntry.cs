@@ -2,6 +2,7 @@
 using Server.MirForms.VisualMapInfo.Class;
 using Server.MirEnvir;
 using Server.MirDatabase;
+using Server.MirForms.Localization;
 
 namespace Server.MirForms.VisualMapInfo.Control
 {
@@ -54,6 +55,7 @@ namespace Server.MirForms.VisualMapInfo.Control
         public RespawnEntry()
         {
             InitializeComponent();
+            GuiText.Apply(this);
             InitializeRegionHighlight();
         }
 

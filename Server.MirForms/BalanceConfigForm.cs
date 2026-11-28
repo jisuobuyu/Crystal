@@ -1,5 +1,6 @@
 ﻿using Server.MirEnvir;
 using Shared.Extensions;
+using Server.MirForms.Localization;
 
 namespace Server
 {
@@ -19,6 +20,7 @@ namespace Server
         public BalanceConfigForm()
         {
             InitializeComponent();
+            GuiText.Apply(this);
             ClassComboBox.Items.AddRange(Enum.GetValues(typeof(MirClass)).Cast<object>().ToArray());
             HeroClassComboBox.Items.AddRange(Enum.GetValues(typeof(MirClass)).Cast<object>().ToArray());
 
@@ -435,7 +437,7 @@ namespace Server
 
         private void RISDeleteIndexbutton_Click(object sender, EventArgs e)
         {
-            if (MessageBox.Show("Are you sure you want to delete the last index?", "Delete?", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+            if (MessageBox.Show(GuiText.T("Are you sure you want to delete the last index?"), "Delete?", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
             RandomItemStatsChanged = true;
             RISIndexcomboBox.Items.Remove(Settings.RandomItemStatsList.Count - 1);
             Settings.RandomItemStatsList.RemoveAt(Settings.RandomItemStatsList.Count - 1);
@@ -1685,7 +1687,7 @@ namespace Server
         {
             if (Populating) return;
 
-            var str = string.Format("{0} - {1}\r\r", ((MirClass)SelectedClassID), type);
+            var str = string.Format("{0} - {1}\r\r", GuiText.T(((MirClass)SelectedClassID).ToString()), type);
 
             BaseStats classStats = Settings.ClassBaseStats[SelectedClassID];
 
@@ -1699,7 +1701,7 @@ namespace Server
 
                 for (int level = 1; level <= 50; level++)
                 {
-                    str += string.Format("Level {0}\t: {1}\n", level, Math.Min(cap, stat.Calculate((MirClass)SelectedClassID, level)));
+                    str += GuiText.T("Level {0}\t: {1}\n", level, Math.Min(cap, stat.Calculate((MirClass)SelectedClassID, level)));
                 }
 
                 lblClassStatExample.Text = str;
@@ -1938,7 +1940,7 @@ namespace Server
         {
             if (Populating) return;
 
-            var str = string.Format("{0} - {1}\r\r", ((MirClass)HeroSelectedClassID), type);
+            var str = string.Format("{0} - {1}\r\r", GuiText.T(((MirClass)HeroSelectedClassID).ToString()), type);
 
             BaseStats classStats = Settings.HeroBaseStats[HeroSelectedClassID];
 
@@ -1952,7 +1954,7 @@ namespace Server
 
                 for (int level = 1; level <= 50; level++)
                 {
-                    str += string.Format("Level {0}\t: {1}\n", level, Math.Min(cap, stat.Calculate((MirClass)HeroSelectedClassID, level)));
+                    str += GuiText.T("Level {0}\t: {1}\n", level, Math.Min(cap, stat.Calculate((MirClass)HeroSelectedClassID, level)));
                 }
 
                 if (lblHeroStatExample != null)

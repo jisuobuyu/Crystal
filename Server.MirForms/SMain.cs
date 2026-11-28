@@ -3,6 +3,7 @@ using Server.Account;
 using Server.Database;
 using Server.MirDatabase;
 using Server.MirEnvir;
+using Server.MirForms.Localization;
 using Server.MirForms.Systems;
 using Server.MirObjects;
 using Server.Systems;
@@ -21,6 +22,7 @@ namespace Server
         public SMain()
         {
             InitializeComponent();
+           GuiText.Apply(this);
 
             AutoResize();
         }
@@ -107,16 +109,16 @@ namespace Server
         {
             try
             {
-                Text = $"Total: {Envir.LastCount}, Real: {Envir.LastRealCount}";
-                PlayersLabel.Text = $"Players: {Envir.Players.Count}";
-                MonsterLabel.Text = $"Monsters: {Envir.MonsterCount}";
-                ConnectionsLabel.Text = $"Connections: {Envir.Connections.Count}";
-                BlockedIPsLabel.Text = $"Blocked IPs: {Envir.IPBlocks.Count(x => x.Value > Envir.Now)}";
-                UpTimeLabel.Text = $"Uptime: {Envir.Stopwatch.ElapsedMilliseconds / 1000 / 60 / 60 / 24}d:{Envir.Stopwatch.ElapsedMilliseconds / 1000 / 60 / 60 % 24}h:{Envir.Stopwatch.ElapsedMilliseconds / 1000 / 60 % 60}m:{Envir.Stopwatch.ElapsedMilliseconds / 1000 % 60}s";
+                Text = GuiText.T("Total: {0}, Real: {1}", Envir.LastCount, Envir.LastRealCount);
+                PlayersLabel.Text = GuiText.T("Players: {0}", Envir.Players.Count);
+                MonsterLabel.Text = GuiText.T("Monsters: {0}", Envir.MonsterCount);
+                ConnectionsLabel.Text = GuiText.T("Connections: {0}", Envir.Connections.Count);
+                BlockedIPsLabel.Text = GuiText.T("Blocked IPs: {0}", Envir.IPBlocks.Count(x => x.Value > Envir.Now));
+                UpTimeLabel.Text = GuiText.T("Uptime: {0}", $"{Envir.Stopwatch.ElapsedMilliseconds / 1000 / 60 / 60 / 24}d:{Envir.Stopwatch.ElapsedMilliseconds / 1000 / 60 / 60 % 24}h:{Envir.Stopwatch.ElapsedMilliseconds / 1000 / 60 % 60}m:{Envir.Stopwatch.ElapsedMilliseconds / 1000 % 60}s");
 
                 if (Settings.Multithreaded && (Envir.MobThreads != null))
                 {
-                    CycleDelayLabel.Text = $"CycleDelays: {Envir.LastRunTime:0000}";
+                    CycleDelayLabel.Text = GuiText.T("CycleDelays: {0}", $"{Envir.LastRunTime:0000}");
                     for (int i = 0; i < Envir.MobThreads.Length; i++)
                     {
                         if (Envir.MobThreads[i] == null) break;
@@ -125,7 +127,7 @@ namespace Server
                     }
                 }
                 else
-                    CycleDelayLabel.Text = $"CycleDelay: {Envir.LastRunTime}";
+                    CycleDelayLabel.Text = GuiText.T("CycleDelay: {0}", Envir.LastRunTime);
 
                 while (!MessageQueue.MessageLog.IsEmpty)
                 {
@@ -452,7 +454,7 @@ namespace Server
         {
             if (!SMain.Envir.Running)
             {
-                MessageBox.Show("Server must be running to tune monsters", "Notice",
+                MessageBox.Show(GuiText.T("Server must be running to tune monsters"), GuiText.T("Notice"),
                 MessageBoxButtons.OK, MessageBoxIcon.Asterisk);
                 return;
             }

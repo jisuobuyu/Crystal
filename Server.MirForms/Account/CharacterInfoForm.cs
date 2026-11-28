@@ -13,6 +13,7 @@ using Server.Database;
 using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirForms.Systems;
+using Server.MirForms.Localization;
 using Server.MirObjects;
 using Server.Systems;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
@@ -24,6 +25,7 @@ namespace Server.Account
         public CharacterInfoForm()
         {
             InitializeComponent();
+           GuiText.Apply(this);
             LoadCharacters();
         }
 
@@ -38,7 +40,7 @@ namespace Server.Account
 
             if (characterList == null)
             {
-                MessageBox.Show("Character list is not available.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(GuiText.T("Character list is not available."), GuiText.T("Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 

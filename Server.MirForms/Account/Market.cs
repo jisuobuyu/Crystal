@@ -1,5 +1,6 @@
 ﻿using Server.MirDatabase;
 using Server.MirEnvir;
+using Server.MirForms.Localization;
 using System.Data;
 
 namespace Server.Database
@@ -9,6 +10,7 @@ namespace Server.Database
         public Market()
         {
             InitializeComponent();
+           GuiText.Apply(this);
             LoadMarket();
         }
 
@@ -23,7 +25,7 @@ namespace Server.Database
             List<AuctionInfo> activeAuctions = allAuctions.Where(a => !a.Expired && !a.Sold).ToList();
 
             // Update the TotalItemsLabel with the count of active items
-            TotalItemsLabel.Text = $"Total Items: {activeAuctions.Count}";
+            TotalItemsLabel.Text = GuiText.T("Total Items: {0}", activeAuctions.Count);
 
             // Retrieve search keyword from SearchBox and convert to lowercase for case-insensitive search
             string searchKeyword = SearchBox.Text.Trim().ToLower();
@@ -53,11 +55,11 @@ namespace Server.Database
             // Update TotalItemsOwnedLabel based on the player filter results
             if (filterByPlayer && !string.IsNullOrEmpty(filteredPlayerName))
             {
-                TotalItemsOwnedLabel.Text = $"Total Items owned by: {filteredPlayerName} ({filteredPlayerItemCount})";
+                TotalItemsOwnedLabel.Text = GuiText.T("Total Items owned by: {0} ({1})", filteredPlayerName, filteredPlayerItemCount);
             }
             else
             {
-                TotalItemsOwnedLabel.Text = "Total Items owned by: ";
+                TotalItemsOwnedLabel.Text = GuiText.T("Total Items owned by: ");
             }
 
             // Iterate over each filtered auction listing and add it to the MarketListing
@@ -91,7 +93,7 @@ namespace Server.Database
             // Ensure an item is selected in the MarketListing
             if (MarketListing.SelectedItems.Count == 0)
             {
-                MessageBox.Show("Please select a listing to expire.");
+                MessageBox.Show(GuiText.T("Please select a listing to expire."));
                 return;
             }
 
@@ -99,7 +101,7 @@ namespace Server.Database
             var selectedItem = MarketListing.SelectedItems[0];
             if (!ulong.TryParse(selectedItem.SubItems[1].Text, out ulong auctionId))
             {
-                MessageBox.Show("Invalid Auction ID selected.");
+                MessageBox.Show(GuiText.T("Invalid Auction ID selected."));
                 return;
             }
 
@@ -107,7 +109,7 @@ namespace Server.Database
             var auction = Envir.Main.Auctions.FirstOrDefault(a => a.AuctionID == auctionId);
             if (auction == null)
             {
-                MessageBox.Show("Auction listing not found.");
+                MessageBox.Show(GuiText.T("Auction listing not found."));
                 return;
             }
 
@@ -117,7 +119,7 @@ namespace Server.Database
             // Refresh the MarketListing to reflect the update
             LoadMarket();
 
-            MessageBox.Show("Listing marked as expired successfully.");
+            MessageBox.Show(GuiText.T("Listing marked as expired successfully."));
         }
         #endregion
 
@@ -126,28 +128,27 @@ namespace Server.Database
         {
             if (MarketListing.SelectedItems.Count == 0)
             {
-                MessageBox.Show("Please select a listing to delete.");
+                MessageBox.Show(GuiText.T("Please select a listing to delete."));
                 return;
             }
 
             var selectedItem = MarketListing.SelectedItems[0];
             if (!ulong.TryParse(selectedItem.SubItems[1].Text, out ulong auctionId))
             {
-                MessageBox.Show("Invalid Auction ID selected.");
+                MessageBox.Show(GuiText.T("Invalid Auction ID selected."));
                 return;
             }
 
             var auction = Envir.Main.Auctions.FirstOrDefault(a => a.AuctionID == auctionId);
             if (auction == null)
             {
-                MessageBox.Show("Auction listing not found.");
+                MessageBox.Show(GuiText.T("Auction listing not found."));
                 return;
             }
 
             var confirmResult = MessageBox.Show(
-                "Are you sure you want to delete this listing?\n\n" +
-                "Warning: This action is irreversible, and neither the item nor the asking price will be returned to the player.",
-                "Confirm Deletion",
+                GuiText.T("Are you sure you want to delete this listing?\n\nWarning: This action is irreversible, and neither the item nor the asking price will be returned to the player."),
+                GuiText.T("Confirm Deletion"),
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning
             );
@@ -166,7 +167,7 @@ namespace Server.Database
 
             LoadMarket();
 
-            MessageBox.Show("Listing deleted successfully, and the owner has been notified.");
+            MessageBox.Show(GuiText.T("Listing deleted successfully, and the owner has been notified."));
         }
         #endregion
     }

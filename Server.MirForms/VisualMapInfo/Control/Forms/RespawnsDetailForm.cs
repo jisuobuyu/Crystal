@@ -1,10 +1,12 @@
-﻿namespace Server.MirForms.VisualMapInfo.Control.Forms
+﻿using Server.MirForms.Localization;
+namespace Server.MirForms.VisualMapInfo.Control.Forms
 {
     public partial class RespawnsDetailForm : Form
     {
         public RespawnsDetailForm()
         {
             InitializeComponent();
+        GuiText.Apply(this);
         }
 
         private void Chk(object sender, KeyPressEventArgs e)

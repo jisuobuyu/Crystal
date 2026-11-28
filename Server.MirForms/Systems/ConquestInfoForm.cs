@@ -1,5 +1,6 @@
 ﻿using Server.MirDatabase;
 using Server.MirEnvir;
+using Server.MirForms.Localization;
 
 namespace Server
 {
@@ -18,6 +19,7 @@ namespace Server
         public ConquestInfoForm()
         {
             InitializeComponent();
+GuiText.Apply(this);
 
             for (int i = 0; i < Envir.MapInfoList.Count; i++)
             {
@@ -759,7 +761,7 @@ namespace Server
         {
             if (selectedConquest == null) return;
 
-            if (MessageBox.Show("Are you sure you want to remove the selected Conquest?", "Remove Items?", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+            if (MessageBox.Show(GuiText.T("Are you sure you want to remove the selected Conquest?"), "Remove Items?", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
 
             Envir.ConquestInfoList.Remove(selectedConquest);
 
