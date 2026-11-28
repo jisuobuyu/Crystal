@@ -1,0 +1,485 @@
+{
+ "task": "task-5 / Server.MirDB 用户可见文本汉化",
+ "generatedAt": "2026-11-28T07:31:49.475Z",
+ "database": "Build/Server/Release/Server.MirDB",
+ "formatVersion": 117,
+ "before": {
+  "bytes": 544371,
+  "sha256": "CCBF94BA4C97C6FCD0AF3A27BBD84E79F8C88D313DDE943A478EFBFA15EEC6EB"
+ },
+ "after": {
+  "bytes": 540862,
+  "sha256": "F2E1EDA23E955B12928F3C57AF8CCFE926D655B8379F8E033E3FDAF080FD326A"
+ },
+ "translatedRecords": 384,
+ "fieldDistribution": {
+  "item.ToolTip": 233,
+  "quest.GotoMessage": 146,
+  "quest.KillMessage": 2,
+  "quest.ItemMessage": 1,
+  "quest.FlagMessage": 1,
+  "conquest.Name": 1
+ },
+ "counts": {
+  "itemsTotal": 1628,
+  "itemTooltipsNonEmpty": 233,
+  "itemTooltipsChinese": 233,
+  "questsTotal": 154,
+  "gameshopTotal": 0,
+  "conquestsTotal": 1,
+  "mapsTotal": 463,
+  "monstersTotal": 555,
+  "npcsTotal": 375,
+  "magicsTotal": 111
+ },
+ "remainingEnglish": {
+  "proseEntries": 2,
+  "proseEntriesDetail": [
+   {
+    "kind": "item",
+    "index": 1287,
+    "field": "ToolTip",
+    "text": "降低 PK 值的卷轴。\r\n-PK 值减少 100\r\n-使用一次。\r\n",
+    "latin": [
+     "PK",
+     "PK"
+    ]
+   },
+   {
+    "kind": "item",
+    "index": 1336,
+    "field": "ToolTip",
+    "text": "降低 10 点 PK 值的药品。",
+    "latin": [
+     "PK"
+    ]
+   }
+  ],
+  "note": "0 条英文语句残留；仅 2 条保留游戏术语 PK；另有 10 条保留 3x3/5x5/@命令 等必须保留的记号，共 12 条含拉丁字符。",
+  "entriesWithRetainedTokens": 12
+ },
+ "structureVerification": {
+  "method": "每个 section 用 Save(BinaryWriter) 重建字节并 SHA256；items 掩码 ToolTip、quests 掩码 4 个消息字段、gameshop 掩码 Category、conquests 掩码 Name（即仅掩码本次改写的字段），其余字段全部参与指纹。",
+  "rootHashBefore": "B267E6128B8AA27CA622FE1F230A799DACD739506BAC19C14AE4F9977FB8597E",
+  "rootHashAfter": "B267E6128B8AA27CA622FE1F230A799DACD739506BAC19C14AE4F9977FB8597E",
+  "pass": true,
+  "sectionsBefore": [
+   {
+    "name": "header",
+    "count": 1,
+    "hash": "DE7B3E0AE318A1D8C0F00A25C32FE14387D74EF2675408D4280A0A67EADE103B"
+   },
+   {
+    "name": "maps",
+    "count": 463,
+    "hash": "0B49F0DA9B23693A50E809152ADF1AC2873A1EDAE1A5D216B9008B56F75F3964"
+   },
+   {
+    "name": "items",
+    "count": 1628,
+    "hash": "5D49C0723DA02A184FCE72FB496248C40E28912DA1A18AC9F420CAA5FC22F7F6"
+   },
+   {
+    "name": "monsters",
+    "count": 555,
+    "hash": "599C5EB14E79501C1B0171743DBAF152293D1A3F759224F20487DF1A7981001F"
+   },
+   {
+    "name": "npcs",
+    "count": 375,
+    "hash": "1ABCEF03D8F34572A76F06EB99C6AB7AAD2C374EDC700C869760BC57225ED406"
+   },
+   {
+    "name": "quests",
+    "count": 154,
+    "hash": "CAA4CE6DBFA0D38F7DB300E0AAEE2B69C5E4C76784C805A830087C08FDB9BD04"
+   },
+   {
+    "name": "dragon",
+    "count": 1,
+    "hash": "B0412015EC0D51A2A3F68220AF5DA29601C615D7FDA32BFE4D742023DF55BCAC"
+   },
+   {
+    "name": "magics",
+    "count": 111,
+    "hash": "815710045A740A85016E89931455669A598145DFDF4D22DFC12F8729FA7A7829"
+   },
+   {
+    "name": "gameshop",
+    "count": 0,
+    "hash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+   },
+   {
+    "name": "conquests",
+    "count": 1,
+    "hash": "381EF15764E4339C202DA5C2315A2679F1DBF3F7CFF59EBB507B1B334CC2940E"
+   },
+   {
+    "name": "respawn",
+    "count": 1,
+    "hash": "FFB4857358187A1128A30AA024A83B1530B63B7A2EC7A97D85A8D684589797C3"
+   },
+   {
+    "name": "gtmaps",
+    "count": 0,
+    "hash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+   }
+  ],
+  "sectionsAfter": [
+   {
+    "name": "header",
+    "count": 1,
+    "hash": "DE7B3E0AE318A1D8C0F00A25C32FE14387D74EF2675408D4280A0A67EADE103B"
+   },
+   {
+    "name": "maps",
+    "count": 463,
+    "hash": "0B49F0DA9B23693A50E809152ADF1AC2873A1EDAE1A5D216B9008B56F75F3964"
+   },
+   {
+    "name": "items",
+    "count": 1628,
+    "hash": "5D49C0723DA02A184FCE72FB496248C40E28912DA1A18AC9F420CAA5FC22F7F6"
+   },
+   {
+    "name": "monsters",
+    "count": 555,
+    "hash": "599C5EB14E79501C1B0171743DBAF152293D1A3F759224F20487DF1A7981001F"
+   },
+   {
+    "name": "npcs",
+    "count": 375,
+    "hash": "1ABCEF03D8F34572A76F06EB99C6AB7AAD2C374EDC700C869760BC57225ED406"
+   },
+   {
+    "name": "quests",
+    "count": 154,
+    "hash": "CAA4CE6DBFA0D38F7DB300E0AAEE2B69C5E4C76784C805A830087C08FDB9BD04"
+   },
+   {
+    "name": "dragon",
+    "count": 1,
+    "hash": "B0412015EC0D51A2A3F68220AF5DA29601C615D7FDA32BFE4D742023DF55BCAC"
+   },
+   {
+    "name": "magics",
+    "count": 111,
+    "hash": "815710045A740A85016E89931455669A598145DFDF4D22DFC12F8729FA7A7829"
+   },
+   {
+    "name": "gameshop",
+    "count": 0,
+    "hash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+   },
+   {
+    "name": "conquests",
+    "count": 1,
+    "hash": "381EF15764E4339C202DA5C2315A2679F1DBF3F7CFF59EBB507B1B334CC2940E"
+   },
+   {
+    "name": "respawn",
+    "count": 1,
+    "hash": "FFB4857358187A1128A30AA024A83B1530B63B7A2EC7A97D85A8D684589797C3"
+   },
+   {
+    "name": "gtmaps",
+    "count": 0,
+    "hash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+   }
+  ],
+  "roundTrip": {
+   "freshLoadResavePrefixMatched": true,
+   "note": "当前文件除文件尾 504 字节“只写不读”的历史 GTMap 段外，与 fresh LoadDB()->SaveDB() 输出逐字节一致；该尾段已原样保留（GTMapTailEqual=true）。"
+  }
+ },
+ "backups": {
+  "preApplyCopy": "deploy/textdb/backups/Server.MirDB.20261128-152944.bak (544371 bytes, sha256 CCBF94...)",
+  "serverAutoBackups": [
+   "Build/Server/Release/Back Up/Database/Database 2026-11-28 07-29-44.bak (544371 bytes)",
+   "Build/Server/Release/Back Up/Database/Database 2026-11-28 07-31-07.bak (544371 bytes)"
+  ],
+  "projectBackup": "Build/Backups/20261128-032145 (原始 DB)"
+ },
+ "samples": [
+  {
+   "kind": "item",
+   "index": 593,
+   "field": "ToolTip",
+   "from": "wont",
+   "to": "无说明"
+  },
+  {
+   "kind": "item",
+   "index": 714,
+   "field": "ToolTip",
+   "from": "Required amulet for the Taoists resurrection spell.",
+   "to": "道士复活术所需的护身符。"
+  },
+  {
+   "kind": "item",
+   "index": 942,
+   "field": "ToolTip",
+   "from": "Click this egg to obtain a Creature.\r\nA Creature can pickup your items for you while you can continue the fight.",
+   "to": "点击此蛋可获得一只灵兽。\r\n灵兽能替你拾取物品，让你可以继续战斗。"
+  },
+  {
+   "kind": "item",
+   "index": 951,
+   "field": "ToolTip",
+   "from": "Click this egg to obtain a Creature.\r\nA Creature can pickup your items for you while you can continue the fight.",
+   "to": "点击此蛋可获得一只灵兽。\r\n灵兽能替你拾取物品，让你可以继续战斗。"
+  },
+  {
+   "kind": "item",
+   "index": 960,
+   "field": "ToolTip",
+   "from": "Open this box to receive a random wonder.\r\nWonderStrength is based on BoxStrength.",
+   "to": "打开此盒可获得随机奇迹。\r\n奇迹强度取决于盒子强度。"
+  },
+  {
+   "kind": "item",
+   "index": 969,
+   "field": "ToolTip",
+   "from": "Increase Speed for 30m.",
+   "to": "30 分钟内提高攻击速度。"
+  },
+  {
+   "kind": "item",
+   "index": 978,
+   "field": "ToolTip",
+   "from": "The weapon performs 2 swings in one motion.\r\nTarget has a chance of becoming stunned\r\nallowing more damage.",
+   "to": "武器一次动作挥出 2 次斩击。\r\n目标有几率被击晕，\r\n从而承受更多伤害。"
+  },
+  {
+   "kind": "item",
+   "index": 987,
+   "field": "ToolTip",
+   "from": "Warrior charges into his foes parting them\r\nlike waves while dealing additional damage.",
+   "to": "战士冲入敌阵，将敌人\r\n如波浪般劈开，同时造成额外伤害。"
+  },
+  {
+   "kind": "item",
+   "index": 997,
+   "field": "ToolTip",
+   "from": "Creates an explosion of fire in 3x3 square causing\r\ndamage in its range.\r\n",
+   "to": "在 3x3 范围内制造火焰爆炸，\r\n对其范围造成伤害。\r\n"
+  },
+  {
+   "kind": "item",
+   "index": 1006,
+   "field": "ToolTip",
+   "from": "Casts a powerful column of fire that burns its\r\ntarget.",
+   "to": "施放强大的火柱，\r\n燃烧目标。"
+  },
+  {
+   "kind": "item",
+   "index": 1019,
+   "field": "ToolTip",
+   "from": "Casts a flaming amulet at the target inflicting \r\nfire damage.",
+   "to": "向目标投出火焰护身符，\r\n造成火焰伤害。"
+  },
+  {
+   "kind": "item",
+   "index": 1028,
+   "field": "ToolTip",
+   "from": "Removes harmful effects from self or friendly \r\ntargets such as poison",
+   "to": "解除自身或友方目标的有害效果，\r\n例如中毒"
+  },
+  {
+   "kind": "item",
+   "index": 1037,
+   "field": "ToolTip",
+   "from": "Casts a toxic poison cloud in a 3x3 square \r\narea",
+   "to": "在 3x3 范围内\r\n施放剧毒毒云"
+  },
+  {
+   "kind": "item",
+   "index": 1088,
+   "field": "ToolTip",
+   "from": "Santa's best friend",
+   "to": "鲁道夫装"
+  },
+  {
+   "kind": "item",
+   "index": 1097,
+   "field": "ToolTip",
+   "from": "Football Red",
+   "to": "足球员装"
+  },
+  {
+   "kind": "item",
+   "index": 1106,
+   "field": "ToolTip",
+   "from": "Football Player White uniform",
+   "to": "足球员4"
+  },
+  {
+   "kind": "item",
+   "index": 1272,
+   "field": "ToolTip",
+   "from": "Improvement of Magic for a certain period of time.\r\n-Duratiuon 3 Hours\r\n-None Stackable",
+   "to": "在一定时间内提高魔法力。\r\n-持续时间 3 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1281,
+   "field": "ToolTip",
+   "from": "Improvement of your Mana for a certain period of time.\r\n-Duratiuon 3 Hours\r\n-None Stackable",
+   "to": "在一定时间内提高法力。\r\n-持续时间 3 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1290,
+   "field": "ToolTip",
+   "from": "A Scroll which allow you to Summon One Guard.\r\n-Summons One Guard.\r\n-Duration 7 Days.\r\n-Command @GuardsHelp",
+   "to": "可召唤一名守卫的卷轴。\r\n-召唤 1 名守卫。\r\n-持续时间 7 天。\r\n-命令 @GuardsHelp"
+  },
+  {
+   "kind": "item",
+   "index": 1299,
+   "field": "ToolTip",
+   "from": "Premium Torch purchased from the GameShop.\r\n-Magical Power +3\r\n-Duratiuon 2 Hours",
+   "to": "从游戏商城购买的高级火把。\r\n-魔攻 +3\r\n-持续时间 2 小时"
+  },
+  {
+   "kind": "item",
+   "index": 1308,
+   "field": "ToolTip",
+   "from": "Additional Experience acquired for a period of time.\r\n-Additional Experience 50%\r\n-Duration 1 Day\r\n-None Stackable",
+   "to": "在一段时间内获得额外经验。\r\n-额外经验 50%\r\n-持续时间 1 天\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1317,
+   "field": "ToolTip",
+   "from": "Limited Item.\r\nPotion which gives the following enhancements.\r\n-Duration 7 Hours\r\n-None Stackable",
+   "to": "限量物品。\r\n药水提供以下增强效果。\r\n-持续时间 7 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1326,
+   "field": "ToolTip",
+   "from": "Improvement of your Health for a certain period of time.\r\n-Duratiuon 30 Minuets\r\n-None Stackable",
+   "to": "在一定时间内提高生命。\r\n-持续时间 30 分钟\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1343,
+   "field": "ToolTip",
+   "from": "-Allows Entry to the Premium Dungeon\r\n-Duration 3 Days",
+   "to": "-允许进入高级地牢\r\n-持续时间 3 天"
+  },
+  {
+   "kind": "item",
+   "index": 1355,
+   "field": "ToolTip",
+   "from": "GymnasticsQueen",
+   "to": "体操女王"
+  },
+  {
+   "kind": "item",
+   "index": 1368,
+   "field": "ToolTip",
+   "from": "Invite players to your GT.",
+   "to": "邀请玩家加入你的行会领地。"
+  },
+  {
+   "kind": "quest",
+   "index": 2,
+   "field": "GotoMessage",
+   "from": "Deliver GingerTea to Assistant Jane",
+   "to": "把姜茶交给助理简"
+  },
+  {
+   "kind": "quest",
+   "index": 11,
+   "field": "GotoMessage",
+   "from": "Return to MasterMage at 314:474",
+   "to": "回去找 314:474 的魔法大师"
+  },
+  {
+   "kind": "quest",
+   "index": 20,
+   "field": "GotoMessage",
+   "from": "Return to the Captain at 320:477",
+   "to": "回去找 320:477 的船长"
+  },
+  {
+   "kind": "quest",
+   "index": 30,
+   "field": "GotoMessage",
+   "from": "Return to Blacksmith Bradly in SerpentValley",
+   "to": "回蛇谷找铁匠布拉德利"
+  },
+  {
+   "kind": "quest",
+   "index": 39,
+   "field": "GotoMessage",
+   "from": "Travel to WoomyonWoods and Visit Melissas Grandfather",
+   "to": "前往沃玛森林拜访梅丽莎的祖父"
+  },
+  {
+   "kind": "quest",
+   "index": 48,
+   "field": "GotoMessage",
+   "from": "Deliver the Relics to Ruben in BorderVillage",
+   "to": "把遗物交给边境村的鲁本"
+  },
+  {
+   "kind": "quest",
+   "index": 56,
+   "field": "GotoMessage",
+   "from": "Return to Butcher Sarah in BichonWall",
+   "to": "回比奇城找屠夫萨拉"
+  },
+  {
+   "kind": "quest",
+   "index": 65,
+   "field": "GotoMessage",
+   "from": "Return to Eddie in BichonWall at 298:317",
+   "to": "回比奇城找 298:317 的埃迪"
+  },
+  {
+   "kind": "quest",
+   "index": 74,
+   "field": "GotoMessage",
+   "from": "Return to the VulnerableSon",
+   "to": "回去找脆弱的儿子"
+  },
+  {
+   "kind": "quest",
+   "index": 84,
+   "field": "GotoMessage",
+   "from": "Return to Sam in TaoVillage with the Materials",
+   "to": "带着材料回道馆找萨姆"
+  },
+  {
+   "kind": "quest",
+   "index": 93,
+   "field": "GotoMessage",
+   "from": "Search for the missing Student in TreePath",
+   "to": "去林间小道寻找失踪的学生"
+  },
+  {
+   "kind": "quest",
+   "index": 102,
+   "field": "GotoMessage",
+   "from": "Travel to MongchonWall via SerpentValley and Speak with Edwin",
+   "to": "经蛇谷前往盟重土城，与埃德温交谈"
+  },
+  {
+   "kind": "quest",
+   "index": 113,
+   "field": "GotoMessage",
+   "from": "Return to Jessica in MongchonWall",
+   "to": "回盟重土城找杰西卡"
+  },
+  {
+   "kind": "quest",
+   "index": 122,
+   "field": "GotoMessage",
+   "from": "Return to MirGuide Edward in PrajnaIsland",
+   "to": "回般若岛找传奇向导爱德华"
+  }
+ ]
+}

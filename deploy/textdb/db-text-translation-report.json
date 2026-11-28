@@ -1,0 +1,25 @@
+{
+ "entries": 384,
+ "fromSpecial": 384,
+ "failed": [],
+ "flagged": [
+  {
+   "reason": "latin:GuardsHelp",
+   "kind": "item",
+   "index": 1290,
+   "field": "ToolTip",
+   "text": "A Scroll which allow you to Summon One Guard.\r\n-Summons One Guard.\r\n-Duration 7 Days.\r\n-Command @GuardsHelp",
+   "to": "可召唤一名守卫的卷轴。\r\n-召唤 1 名守卫。\r\n-持续时间 7 天。\r\n-命令 @GuardsHelp"
+  },
+  {
+   "reason": "latin:MysteriousStoneON,MysteriousStoneOFF",
+   "kind": "item",
+   "index": 1294,
+   "field": "ToolTip",
+   "text": "Mysterious Stone. Which Gives you additional Experience.\r\n-Additional Experience 30%\r\n-None Stackable\r\n-Command @MysteriousStoneON\r\n-Command @MysteriousStoneOFF\r\n                  ",
+   "to": "可获得额外经验的神秘石。\r\n-额外经验 30%\r\n-不可堆叠\r\n-命令 @MysteriousStoneON\r\n-命令 @MysteriousStoneOFF\r\n                  "
+  }
+ ],
+ "missingParagraphs": [],
+ "translated": 384
+}

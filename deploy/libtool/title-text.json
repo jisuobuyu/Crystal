@@ -1,0 +1,338 @@
+[
+ {
+  "index": 30,
+  "text": "登录",
+  "style": "label",
+  "state": 0
+ },
+ {
+  "index": 31,
+  "text": "账号",
+  "style": "tag",
+  "state": 0
+ },
+ {
+  "index": 32,
+  "text": "密码",
+  "style": "tag",
+  "state": 0
+ },
+ {
+  "index": 40,
+  "text": "选择角色",
+  "style": "label",
+  "state": 0
+ },
+ {
+  "index": 200,
+  "text": "确定",
+  "style": "button",
+  "state": 0
+ },
+ {
+  "index": 201,
+  "text": "确定",
+  "style": "button",
+  "state": 1
+ },
+ {
+  "index": 202,
+  "text": "确定",
+  "style": "button",
+  "state": 2
+ },
+ {
+  "index": 203,
+  "text": "取消",
+  "style": "button",
+  "state": 0
+ },
+ {
+  "index": 204,
+  "text": "取消",
+  "style": "button",
+  "state": 1
+ },
+ {
+  "index": 205,
+  "text": "取消",
+  "style": "button",
+  "state": 2
+ },
+ {
+  "index": 206,
+  "text": "是",
+  "style": "button",
+  "state": 0
+ },
+ {
+  "index": 207,
+  "text": "是",
+  "style": "button",
+  "state": 1
+ },
+ {
+  "index": 208,
+  "text": "是",
+  "style": "button",
+  "state": 2
+ },
+ {
+  "index": 210,
+  "text": "否",
+  "style": "button",
+  "state": 0
+ },
+ {
+  "index": 211,
+  "text": "否",
+  "style": "button",
+  "state": 1
+ },
+ {
+  "index": 212,
+  "text": "否",
+  "style": "button",
+  "state": 2
+ },
+ {
+  "index": 315,
+  "text": "关闭",
+  "style": "button",
+  "state": 0
+ },
+ {
+  "index": 316,
+  "text": "关闭",
+  "style": "button",
+  "state": 1
+ },
+ {
+  "index": 317,
+  "text": "关闭",
+  "style": "button",
+  "state": 2
+ },
+ {
+  "index": 320,
+  "text": "登录",
+  "style": "button",
+  "state": 0
+ },
+ {
+  "index": 321,
+  "text": "登录",
+  "style": "button",
+  "state": 1
+ },
+ {
+  "index": 322,
+  "text": "登录",
+  "style": "button",
+  "state": 2
+ },
+ {
+  "index": 323,
+  "text": "新建账号",
+  "style": "button",
+  "state": 0
+ },
+ {
+  "index": 324,
+  "text": "新建账号",
+  "style": "button",
+  "state": 1
+ },
+ {
+  "index": 325,
+  "text": "新建账号",
+  "style": "button",
+  "state": 2
+ },
+ {
+  "index": 326,
+  "text": "修改密码",
+  "style": "button",
+  "state": 0
+ },
+ {
+  "index": 327,
+  "text": "修改密码",
+  "style": "button",
+  "state": 1
+ },
+ {
+  "index": 328,
+  "text": "修改密码",
+  "style": "button",
+  "state": 2
+ },
+ {
+  "index": 329,
+  "text": "退出",
+  "style": "button",
+  "state": 0
+ },
+ {
+  "index": 330,
+  "text": "退出",
+  "style": "button",
+  "state": 1
+ },
+ {
+  "index": 331,
+  "text": "退出",
+  "style": "button",
+  "state": 2
+ },
+ {
+  "index": 332,
+  "text": "查看",
+  "style": "button",
+  "state": 0
+ },
+ {
+  "index": 333,
+  "text": "查看",
+  "style": "button",
+  "state": 1
+ },
+ {
+  "index": 334,
+  "text": "查看",
+  "style": "button",
+  "state": 2
+ },
+ {
+  "index": 340,
+  "text": "开始游戏",
+  "style": "button",
+  "state": 0
+ },
+ {
+  "index": 341,
+  "text": "开始游戏",
+  "style": "button",
+  "state": 1
+ },
+ {
+  "index": 342,
+  "text": "开始游戏",
+  "style": "button",
+  "state": 2
+ },
+ {
+  "index": 343,
+  "text": "新建角色",
+  "style": "button",
+  "state": 0
+ },
+ {
+  "index": 344,
+  "text": "新建角色",
+  "style": "button",
+  "state": 1
+ },
+ {
+  "index": 345,
+  "text": "新建角色",
+  "style": "button",
+  "state": 2
+ },
+ {
+  "index": 346,
+  "text": "删除角色",
+  "style": "button",
+  "state": 0
+ },
+ {
+  "index": 347,
+  "text": "删除角色",
+  "style": "button",
+  "state": 1
+ },
+ {
+  "index": 348,
+  "text": "删除角色",
+  "style": "button",
+  "state": 2
+ },
+ {
+  "index": 349,
+  "text": "制作人员",
+  "style": "button",
+  "state": 0
+ },
+ {
+  "index": 350,
+  "text": "制作人员",
+  "style": "button",
+  "state": 1
+ },
+ {
+  "index": 351,
+  "text": "制作人员",
+  "style": "button",
+  "state": 2
+ },
+ {
+  "index": 352,
+  "text": "退出游戏",
+  "style": "button",
+  "state": 0
+ },
+ {
+  "index": 353,
+  "text": "退出游戏",
+  "style": "button",
+  "state": 1
+ },
+ {
+  "index": 354,
+  "text": "退出游戏",
+  "style": "button",
+  "state": 2
+ },
+ {
+  "index": 197,
+  "text": "物品 I",
+  "style": "button",
+  "state": 0
+ },
+ {
+  "index": 738,
+  "text": "物品 II",
+  "style": "button",
+  "state": 0
+ },
+ {
+  "index": 739,
+  "text": "任务",
+  "style": "button",
+  "state": 0
+ },
+ {
+  "index": 500,
+  "text": "角色",
+  "style": "button",
+  "state": 0
+ },
+ {
+  "index": 501,
+  "text": "状态 I",
+  "style": "button",
+  "state": 0
+ },
+ {
+  "index": 502,
+  "text": "状态 II",
+  "style": "button",
+  "state": 0
+ },
+ {
+  "index": 503,
+  "text": "技能",
+  "style": "button",
+  "state": 0
+ }
+]

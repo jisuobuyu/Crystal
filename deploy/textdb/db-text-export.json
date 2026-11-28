@@ -1,0 +1,2794 @@
+{
+  "tool": "textdb",
+  "generatedAt": "2026-11-28 15:29:34",
+  "database": "C:\\Projects\\Crystal\\Build\\Server\\Release\\Server.MirDB",
+  "dbVersion": 117,
+  "header": {
+    "mapIndex": 476,
+    "itemIndex": 1349,
+    "monsterIndex": 564,
+    "npcIndex": 386,
+    "questIndex": 312,
+    "gameshopIndex": 107,
+    "conquestIndex": 1,
+    "respawnIndex": 748
+  },
+  "sections": [
+    {
+      "name": "header",
+      "count": 1,
+      "hash": "DE7B3E0AE318A1D8C0F00A25C32FE14387D74EF2675408D4280A0A67EADE103B"
+    },
+    {
+      "name": "maps",
+      "count": 463,
+      "hash": "0B49F0DA9B23693A50E809152ADF1AC2873A1EDAE1A5D216B9008B56F75F3964"
+    },
+    {
+      "name": "items",
+      "count": 1628,
+      "hash": "5D49C0723DA02A184FCE72FB496248C40E28912DA1A18AC9F420CAA5FC22F7F6"
+    },
+    {
+      "name": "monsters",
+      "count": 555,
+      "hash": "599C5EB14E79501C1B0171743DBAF152293D1A3F759224F20487DF1A7981001F"
+    },
+    {
+      "name": "npcs",
+      "count": 375,
+      "hash": "1ABCEF03D8F34572A76F06EB99C6AB7AAD2C374EDC700C869760BC57225ED406"
+    },
+    {
+      "name": "quests",
+      "count": 154,
+      "hash": "CAA4CE6DBFA0D38F7DB300E0AAEE2B69C5E4C76784C805A830087C08FDB9BD04"
+    },
+    {
+      "name": "dragon",
+      "count": 1,
+      "hash": "B0412015EC0D51A2A3F68220AF5DA29601C615D7FDA32BFE4D742023DF55BCAC"
+    },
+    {
+      "name": "magics",
+      "count": 111,
+      "hash": "815710045A740A85016E89931455669A598145DFDF4D22DFC12F8729FA7A7829"
+    },
+    {
+      "name": "gameshop",
+      "count": 0,
+      "hash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "name": "conquests",
+      "count": 1,
+      "hash": "381EF15764E4339C202DA5C2315A2679F1DBF3F7CFF59EBB507B1B334CC2940E"
+    },
+    {
+      "name": "respawn",
+      "count": 1,
+      "hash": "FFB4857358187A1128A30AA024A83B1530B63B7A2EC7A97D85A8D684589797C3"
+    },
+    {
+      "name": "gtmaps",
+      "count": 0,
+      "hash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    }
+  ],
+  "rootHash": "B267E6128B8AA27CA622FE1F230A799DACD739506BAC19C14AE4F9977FB8597E",
+  "counts": {
+    "items.total": 1628,
+    "items.tooltip.nonempty": 233,
+    "items.tooltip.chinese": 0,
+    "items.tooltip.english": 233,
+    "quests.total": 154,
+    "gameshop.total": 0,
+    "conquests.total": 1,
+    "maps.total": 463,
+    "monsters.total": 555,
+    "npcs.total": 375,
+    "magics.total": 111,
+    "item.ToolTip.total": 233,
+    "item.ToolTip.english": 233,
+    "quest.GotoMessage.total": 146,
+    "quest.GotoMessage.english": 146,
+    "quest.KillMessage.total": 2,
+    "quest.KillMessage.english": 2,
+    "quest.ItemMessage.total": 1,
+    "quest.ItemMessage.english": 1,
+    "quest.FlagMessage.total": 1,
+    "quest.FlagMessage.english": 1,
+    "conquest.Name.total": 1,
+    "conquest.Name.english": 1
+  },
+  "texts": [
+    {
+      "kind": "item",
+      "index": 593,
+      "field": "ToolTip",
+      "text": "wont",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 670,
+      "field": "ToolTip",
+      "text": "Instantly heals player.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 671,
+      "field": "ToolTip",
+      "text": "Instantly heals player.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 707,
+      "field": "ToolTip",
+      "text": "Repairs equipped weapons durability to maximum.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 708,
+      "field": "ToolTip",
+      "text": "Repairs equipped weapons durability to maximum.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 709,
+      "field": "ToolTip",
+      "text": "wont",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 711,
+      "field": "ToolTip",
+      "text": "Used in certain Taoist spells to give red poison (reduces defences)",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 712,
+      "field": "ToolTip",
+      "text": "Required amulet for most Taoist spells.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 713,
+      "field": "ToolTip",
+      "text": "Bundle which contains total of 3000 Amulets",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 714,
+      "field": "ToolTip",
+      "text": "Required amulet for the Taoists resurrection spell.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 716,
+      "field": "ToolTip",
+      "text": "Strange scroll that can take you back to your Guild's Home",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 719,
+      "field": "ToolTip",
+      "text": "Teleports player to their last saved safezone.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 794,
+      "field": "ToolTip",
+      "text": "Premium Fishing Rod purchasable from the GameShop.\r\n-Duration 6 Months",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 937,
+      "field": "ToolTip",
+      "text": "Required for each upgrade.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 938,
+      "field": "ToolTip",
+      "text": "Required for each upgrade.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 939,
+      "field": "ToolTip",
+      "text": "Required for each upgrade.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 940,
+      "field": "ToolTip",
+      "text": "Required for each upgrade.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 941,
+      "field": "ToolTip",
+      "text": "Click this egg to obtain a Creature.\r\nA Creature can pickup your items for you while you can continue the fight.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 942,
+      "field": "ToolTip",
+      "text": "Click this egg to obtain a Creature.\r\nA Creature can pickup your items for you while you can continue the fight.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 943,
+      "field": "ToolTip",
+      "text": "Click this egg to obtain a Creature.\r\nA Creature can pickup your items for you while you can continue the fight.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 944,
+      "field": "ToolTip",
+      "text": "Click this egg to obtain a Creature.\r\nA Creature can pickup your items for you while you can continue the fight.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 945,
+      "field": "ToolTip",
+      "text": "Click this egg to obtain a Creature.\r\nA Creature can pickup your items for you while you can continue the fight.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 946,
+      "field": "ToolTip",
+      "text": "Click this egg to obtain a Creature.\r\nA Creature can pickup your items for you while you can continue the fight.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 947,
+      "field": "ToolTip",
+      "text": "Click this egg to obtain a Creature.\r\nA Creature can pickup your items for you while you can continue the fight.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 948,
+      "field": "ToolTip",
+      "text": "Click this egg to obtain a Creature.\r\nA Creature can pickup your items for you while you can continue the fight.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 949,
+      "field": "ToolTip",
+      "text": "Click this egg to obtain a Creature.\r\nA Creature can pickup your items for you while you can continue the fight.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 950,
+      "field": "ToolTip",
+      "text": "Click this egg to obtain a Creature.\r\nA Creature can pickup your items for you while you can continue the fight.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 951,
+      "field": "ToolTip",
+      "text": "Click this egg to obtain a Creature.\r\nA Creature can pickup your items for you while you can continue the fight.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 952,
+      "field": "ToolTip",
+      "text": "With this mirror you can rename a creature.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 953,
+      "field": "ToolTip",
+      "text": "Special creatures produce these rare stones every 3 hours.\r\nBreaking this stone will grant you a random item.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 954,
+      "field": "ToolTip",
+      "text": "Maintain food level  for 10 hours.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 955,
+      "field": "ToolTip",
+      "text": "You can give this to your creature.\r\n25%",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 956,
+      "field": "ToolTip",
+      "text": "You can give this to your creature.\r\n50%",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 957,
+      "field": "ToolTip",
+      "text": "You can give this to your creature.\r\n75%",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 958,
+      "field": "ToolTip",
+      "text": "You can give this to your creature.\r\n100%",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 959,
+      "field": "ToolTip",
+      "text": "When a creature's feeding reaches 0",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 960,
+      "field": "ToolTip",
+      "text": "Open this box to receive a random wonder.\r\nWonderStrength is based on BoxStrength.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 961,
+      "field": "ToolTip",
+      "text": "Open this box to receive a random wonder.\r\nWonderStrength is based on BoxStrength.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 962,
+      "field": "ToolTip",
+      "text": "Open this box to receive a random wonder.\r\nWonderStrength is based on BoxStrength.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 963,
+      "field": "ToolTip",
+      "text": "Increase Experience by 5% for 1 hour.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 964,
+      "field": "ToolTip",
+      "text": "Increase DropRate by 10% for 1 hour.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 965,
+      "field": "ToolTip",
+      "text": "Increase MaxHP by 50 for 1 hour.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 966,
+      "field": "ToolTip",
+      "text": "Increase MaxMP by 50 for 1 hour.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 967,
+      "field": "ToolTip",
+      "text": "Increase AC 1-1 for 1 hour.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 968,
+      "field": "ToolTip",
+      "text": "Increase AMC 1-1 for 1 hour.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 969,
+      "field": "ToolTip",
+      "text": "Increase Speed for 30m.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 970,
+      "field": "ToolTip",
+      "text": "Increase BagWeight by 3 for 5 hours.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 971,
+      "field": "ToolTip",
+      "text": "Increase BagWeight by 5 for 5 hours.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 972,
+      "field": "ToolTip",
+      "text": "Increase BagWeight by 9 for 5 hours.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 973,
+      "field": "ToolTip",
+      "text": "Hitting Accuracy is increased per spell level.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 974,
+      "field": "ToolTip",
+      "text": "Your weapon becomes infused with strength",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 975,
+      "field": "ToolTip",
+      "text": "Increases the distance of your attack",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 976,
+      "field": "ToolTip",
+      "text": "Curves the swing of the weapon allowing\r\nyou to hit up to 4 targets at once.\r\n",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 977,
+      "field": "ToolTip",
+      "text": "Charge at your target pushing them back",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 978,
+      "field": "ToolTip",
+      "text": "The weapon performs 2 swings in one motion.\r\nTarget has a chance of becoming stunned\r\nallowing more damage.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 979,
+      "field": "ToolTip",
+      "text": "Paralyses mobs and pulls them towards \r\nthe caster.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 980,
+      "field": "ToolTip",
+      "text": "Summons the spirit of fire causing a devastating\r\nblow to the target.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 981,
+      "field": "ToolTip",
+      "text": "The warrior lets out a bellowing roar",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 982,
+      "field": "ToolTip",
+      "text": "Perform 2 curving swings with their weapon\r\nallowing them to hit up to 8 targets at once.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 983,
+      "field": "ToolTip",
+      "text": "Performs a thrust like action in 3 directions.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 984,
+      "field": "ToolTip",
+      "text": "Warrior enters a hardened state of mind where\r\nany physical damage taken is reduced.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 985,
+      "field": "ToolTip",
+      "text": "Warrior enters a enraged state of mind where\r\neach weapon swing hits harder.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 986,
+      "field": "ToolTip",
+      "text": "Improves all defenses and has a chance\r\nto reflect damage to the attacker.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 987,
+      "field": "ToolTip",
+      "text": "Warrior charges into his foes parting them\r\nlike waves while dealing additional damage.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 988,
+      "field": "ToolTip",
+      "text": "Increases the warriors attack speed for\r\na set period of time. ",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 990,
+      "field": "ToolTip",
+      "text": "Long distance attack by hurling a fireball",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 991,
+      "field": "ToolTip",
+      "text": "Pushes away monsters and people surrounding\r\nyou.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 992,
+      "field": "ToolTip",
+      "text": "Stuns and confuses monsters. Can also be\r\nused to tame monsters.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 993,
+      "field": "ToolTip",
+      "text": "A powerful version of the Fireball spell.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 994,
+      "field": "ToolTip",
+      "text": "Throws a column of flame 5 squares straight\r\nahead of the caster.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 995,
+      "field": "ToolTip",
+      "text": "Calls a thunderbolt to attack target from the sky.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 996,
+      "field": "ToolTip",
+      "text": "Spell that moves you randomly within a province\r\nand used to escape dungeons.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 997,
+      "field": "ToolTip",
+      "text": "Creates an explosion of fire in 3x3 square causing\r\ndamage in its range.\r\n",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 998,
+      "field": "ToolTip",
+      "text": "Creates a wall of fire on the ground.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 999,
+      "field": "ToolTip",
+      "text": "The caster creates a bolt of lightning",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1000,
+      "field": "ToolTip",
+      "text": "Casts a ball of ice which damages the target \r\nwith a chance of impairing their movement \r\nspeed or freezing them.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1001,
+      "field": "ToolTip",
+      "text": "A spell that creates a thunder storm around the\r\ncaster causing a shock on monsters into a\r\nstate of confusion.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1002,
+      "field": "ToolTip",
+      "text": "Creates a protective field around caster that\r\nabsorbs any damage taken.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1003,
+      "field": "ToolTip",
+      "text": "Chance to kill any undead mob that meets the\r\nlevel requirements in a single cast.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1004,
+      "field": "ToolTip",
+      "text": "Draws health from the victim to replenish the\r\ncasters own health.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1005,
+      "field": "ToolTip",
+      "text": "Casts a powerful ice storm that circles the\r\nenemy causing damage on rotation.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1006,
+      "field": "ToolTip",
+      "text": "Casts a powerful column of fire that burns its\r\ntarget.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1007,
+      "field": "ToolTip",
+      "text": "Summons an indentical clone of the caster\r\nwhich will aid with attacks.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1008,
+      "field": "ToolTip",
+      "text": "Creates a huge burst of fire damaging anything\r\nin its range.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1009,
+      "field": "ToolTip",
+      "text": "The caster will summon a storm from the sky \r\nwhich drops shards of ice upon the target in a \r\n5x5 range.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1010,
+      "field": "ToolTip",
+      "text": "Summons a magical eye allowing the caster to \r\nsee his enemies weakness's.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1011,
+      "field": "ToolTip",
+      "text": "Caster summons a meteor storm from the sky \r\nwhich drops molten rock on the enemies in a \r\n5x5 range.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1016,
+      "field": "ToolTip",
+      "text": "Applies a heal over time effect on yourself or \r\nother friendly targets.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1017,
+      "field": "ToolTip",
+      "text": "Infuses your weapon with the power of spirit",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1018,
+      "field": "ToolTip",
+      "text": "Casts harmful poison onto target.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1019,
+      "field": "ToolTip",
+      "text": "Casts a flaming amulet at the target inflicting \r\nfire damage.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1020,
+      "field": "ToolTip",
+      "text": "Summons a skeleton that will aid your attacks.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1021,
+      "field": "ToolTip",
+      "text": "Hide into the shadows making it difficult for \r\nmobs to see you.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1022,
+      "field": "ToolTip",
+      "text": "Cast in 3x3 square all those effected hide into\r\nthe shadows making it difficult for mobs to see \r\nthem.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1023,
+      "field": "ToolTip",
+      "text": "Casts a magical glyph into the sky",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1024,
+      "field": "ToolTip",
+      "text": "Reveals the targets health above their head.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1025,
+      "field": "ToolTip",
+      "text": "Casts a magical glyph into the sky",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1026,
+      "field": "ToolTip",
+      "text": "Creates a wave of energy that repulses foes\r\naway from you.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1027,
+      "field": "ToolTip",
+      "text": "Traps multiple mobs inside a hexagon prism \r\nmaking them immobile.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1028,
+      "field": "ToolTip",
+      "text": "Removes harmful effects from self or friendly \r\ntargets such as poison",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1029,
+      "field": "ToolTip",
+      "text": "Applies a heal over time effect to yourself or \r\nfriendly targets in a 3x3 range.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1030,
+      "field": "ToolTip",
+      "text": "Confuses mobs and enslaves them to fight for \r\nyou for a limited time.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1031,
+      "field": "ToolTip",
+      "text": "Increases each class's primary offensive stat.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1032,
+      "field": "ToolTip",
+      "text": "Summons a fire breathing beast which will aid \r\nyour attacks.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1033,
+      "field": "ToolTip",
+      "text": "The taoist can bring back a dead player into \r\nthe living realm.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1034,
+      "field": "ToolTip",
+      "text": "Summons an ancient spirit of thunder to aid \r\ntheir attacks.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1035,
+      "field": "ToolTip",
+      "text": "Casts a magical glyph into the sky",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1036,
+      "field": "ToolTip",
+      "text": "Casts a variation of poisons and debuff affects\r\nin a 3x3 square area. Changes affects \r\ndepending on poison equipped.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1037,
+      "field": "ToolTip",
+      "text": "Casts a toxic poison cloud in a 3x3 square \r\narea",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1038,
+      "field": "ToolTip",
+      "text": "Castable on self and friendly targets",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1039,
+      "field": "ToolTip",
+      "text": "Increases pets defence and attack power for \r\na duration of time.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1041,
+      "field": "ToolTip",
+      "text": "Increases attack damage. Passive Skill.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1083,
+      "field": "ToolTip",
+      "text": "DollyMask",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1084,
+      "field": "ToolTip",
+      "text": "Jack Sparrow",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1085,
+      "field": "ToolTip",
+      "text": "Male Assassin",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1086,
+      "field": "ToolTip",
+      "text": "Female Assassin",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1087,
+      "field": "ToolTip",
+      "text": "Santa Claus with Candy cane.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1088,
+      "field": "ToolTip",
+      "text": "Santa's best friend",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1089,
+      "field": "ToolTip",
+      "text": "Spider(Scythe)",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1090,
+      "field": "ToolTip",
+      "text": "Manectric Club\t",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1091,
+      "field": "ToolTip",
+      "text": "Manectric Hammer",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1092,
+      "field": "ToolTip",
+      "text": "Spider(BarbarianScythe)",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1093,
+      "field": "ToolTip",
+      "text": "RedOverAlls(M)",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1094,
+      "field": "ToolTip",
+      "text": "Red/Yellow(F)",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1095,
+      "field": "ToolTip",
+      "text": "Blue(M)",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1096,
+      "field": "ToolTip",
+      "text": "Red/White(F)",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1097,
+      "field": "ToolTip",
+      "text": "Football Red",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1098,
+      "field": "ToolTip",
+      "text": "White Dress RedTrident(F)",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1099,
+      "field": "ToolTip",
+      "text": "Black Dress Fan",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1100,
+      "field": "ToolTip",
+      "text": "Black Sword(M)",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1101,
+      "field": "ToolTip",
+      "text": "Gold Armour + Scythe(M)",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1102,
+      "field": "ToolTip",
+      "text": "Ice King",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1103,
+      "field": "ToolTip",
+      "text": "Football Player Black uniform",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1104,
+      "field": "ToolTip",
+      "text": "Football Player Red and Blue uniform",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1105,
+      "field": "ToolTip",
+      "text": "Football Player White Blue stripe uniform",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1106,
+      "field": "ToolTip",
+      "text": "Football Player White uniform",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1107,
+      "field": "ToolTip",
+      "text": "Football Player Pink and Blue uniform",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1108,
+      "field": "ToolTip",
+      "text": "WhiteDress Blue/Red Trident",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1109,
+      "field": "ToolTip",
+      "text": "Angry Sheep",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1110,
+      "field": "ToolTip",
+      "text": "Formal Male",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1268,
+      "field": "ToolTip",
+      "text": "Improvement of Destruction for a certain period of time.\r\n-Duratiuon 1 Hour\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1269,
+      "field": "ToolTip",
+      "text": "Improvement of Destruction for a certain period of time.\r\n-Duratiuon 3 Hours\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1270,
+      "field": "ToolTip",
+      "text": "Improvement of Destruction for a certain period of time.\r\n-Duratiuon 5 Hours\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1271,
+      "field": "ToolTip",
+      "text": "Improvement of Magic for a certain period of time.\r\n-Duratiuon 1 Hour\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1272,
+      "field": "ToolTip",
+      "text": "Improvement of Magic for a certain period of time.\r\n-Duratiuon 3 Hours\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1273,
+      "field": "ToolTip",
+      "text": "Improvement of Magic for a certain period of time.\r\n-Duratiuon 5 Hours\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1274,
+      "field": "ToolTip",
+      "text": "Improvement of Soul Magic for a certain period of time.\r\n-Duratiuon 1 Hour\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1275,
+      "field": "ToolTip",
+      "text": "Improvement of Soul Magic for a certain period of time.\r\n-Duratiuon 3 Hours\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1276,
+      "field": "ToolTip",
+      "text": "Improvement of Soul Magic for a certain period of time.\r\n-Duratiuon 5 Hours\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1277,
+      "field": "ToolTip",
+      "text": "Improvement of your Health for a certain period of time.\r\n-Duratiuon 1 Hour\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1278,
+      "field": "ToolTip",
+      "text": "Improvement of your Health for a certain period of time.\r\n-Duratiuon 3 Hours\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1279,
+      "field": "ToolTip",
+      "text": "Improvement of your Health for a certain period of time.\r\n-Duratiuon 5 Hours\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1280,
+      "field": "ToolTip",
+      "text": "Improvement of your Mana for a certain period of time.\r\n-Duratiuon 1 Hour\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1281,
+      "field": "ToolTip",
+      "text": "Improvement of your Mana for a certain period of time.\r\n-Duratiuon 3 Hours\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1282,
+      "field": "ToolTip",
+      "text": "Improvement of your Mana for a certain period of time.\r\n-Duratiuon 5 Hours\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1283,
+      "field": "ToolTip",
+      "text": "Improvement of your Attack Speed for a certain period of time.\r\n-Duratiuon 1 Hour\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1284,
+      "field": "ToolTip",
+      "text": "Improvement of your Attack Speed for a certain period of time.\r\n-Duratiuon 3 Hours\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1285,
+      "field": "ToolTip",
+      "text": "Improvement of your Attack Speed for a certain period of time.\r\n-Duratiuon 5 Hours\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1286,
+      "field": "ToolTip",
+      "text": "Scroll which revives you from death.\r\nRessurection HP 100%\r\nRessurection MP 100%\r\n ",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1287,
+      "field": "ToolTip",
+      "text": "Scroll which reduces your PK Score.\r\n-PK Point reduced by 100\r\n-Useage Once.\r\n",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1288,
+      "field": "ToolTip",
+      "text": "A mysterious scroll with locations of all the towns.\r\n-Useage Once.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1289,
+      "field": "ToolTip",
+      "text": "A mysterious scroll with locations of all the \r\ndungeon entrances.\r\n-Useage Once.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1290,
+      "field": "ToolTip",
+      "text": "A Scroll which allow you to Summon One Guard.\r\n-Summons One Guard.\r\n-Duration 7 Days.\r\n-Command @GuardsHelp",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1291,
+      "field": "ToolTip",
+      "text": "Ancient Horn which ables you to shout across a location.\r\n-Shout in Green across a location.\r\n-Useage Once.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1292,
+      "field": "ToolTip",
+      "text": "Ancient Horn which ables you to shout across the nation.\r\n-Shout in Purple across the nation.\r\n-Useage Once.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1293,
+      "field": "ToolTip",
+      "text": "Mysterious Scroll. Which changes your Gender.\r\n-Useage Once.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1294,
+      "field": "ToolTip",
+      "text": "Mysterious Stone. Which Gives you additional Experience.\r\n-Additional Experience 30%\r\n-None Stackable\r\n-Command @MysteriousStoneON\r\n-Command @MysteriousStoneOFF\r\n                  ",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1295,
+      "field": "ToolTip",
+      "text": "Premium Torch purchased from the GameShop.\r\n-Destruction Power +1\r\n-Duratiuon 3 Hours",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1296,
+      "field": "ToolTip",
+      "text": "Premium Torch purchased from the GameShop.\r\n-Magical Power +1\r\n-Duratiuon 3 Hours",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1297,
+      "field": "ToolTip",
+      "text": "Premium Torch purchased from the GameShop.\r\n-Soul Power +1\r\n-Duratiuon 3 Hours",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1298,
+      "field": "ToolTip",
+      "text": "Premium Torch purchased from the GameShop.\r\n-Destruction Power +3\r\n-Duratiuon 2 Hours",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1299,
+      "field": "ToolTip",
+      "text": "Premium Torch purchased from the GameShop.\r\n-Magical Power +3\r\n-Duratiuon 2 Hours",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1300,
+      "field": "ToolTip",
+      "text": "Premium Torch purchased from the GameShop.\r\n-Soul Power +3\r\n-Duratiuon 2 Hours",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1301,
+      "field": "ToolTip",
+      "text": "Additional Experience acquired for a period of time.\r\n-Additional Experience 30%\r\n-Duration 1 Hour\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1302,
+      "field": "ToolTip",
+      "text": "Additional Experience acquired for a period of time.\r\n-Additional Experience 30%\r\n-Duration 3 Hours\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1303,
+      "field": "ToolTip",
+      "text": "Additional Experience acquired for a period of time.\r\n-Additional Experience 30%\r\n-Duration 5 Hours\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1304,
+      "field": "ToolTip",
+      "text": "Additional Experience acquired for a period of time.\r\n-Additional Experience 30%\r\n-Duration 1 Day\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1305,
+      "field": "ToolTip",
+      "text": "Additional Experience acquired for a period of time.\r\n-Additional Experience 50%\r\n-Duration 1 Hour\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1306,
+      "field": "ToolTip",
+      "text": "Additional Experience acquired for a period of time.\r\n-Additional Experience 50%\r\n-Duration 3 Hours\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1307,
+      "field": "ToolTip",
+      "text": "Additional Experience acquired for a period of time.\r\n-Additional Experience 50%\r\n-Duration 5 Hours\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1308,
+      "field": "ToolTip",
+      "text": "Additional Experience acquired for a period of time.\r\n-Additional Experience 50%\r\n-Duration 1 Day\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1309,
+      "field": "ToolTip",
+      "text": "Additional Drop Rate acquired for a period of time.\r\n-Additional Drop Increase by 20%\r\n-Duration 1 Day\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1310,
+      "field": "ToolTip",
+      "text": "Limited Item.\r\nPotion which gives the following enhancements.\r\n-Duration 3 Hours\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1311,
+      "field": "ToolTip",
+      "text": "Limited Item.\r\nPotion which gives the following enhancements.\r\n-Duration 7 Hours\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1312,
+      "field": "ToolTip",
+      "text": "Limited Item.\r\nPotion which gives the following enhancements.\r\n-Duration 3 Hours\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1313,
+      "field": "ToolTip",
+      "text": "Limited Item.\r\nPotion which gives the following enhancements.\r\n-Duration 7 Hours\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1314,
+      "field": "ToolTip",
+      "text": "Limited Item.\r\nPotion which gives the following enhancements.\r\n-Duration 3 Hours\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1315,
+      "field": "ToolTip",
+      "text": "Limited Item.\r\nPotion which gives the following enhancements.\r\n-Duration 7 Hours\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1316,
+      "field": "ToolTip",
+      "text": "Limited Item.\r\nPotion which gives the following enhancements.\r\n-Duration 3 Hours\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1317,
+      "field": "ToolTip",
+      "text": "Limited Item.\r\nPotion which gives the following enhancements.\r\n-Duration 7 Hours\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1318,
+      "field": "ToolTip",
+      "text": "Improvement of your Physical Defence for a certain period of time.\r\n-Physical Defence + 7\r\n-Duration 1 Day\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1319,
+      "field": "ToolTip",
+      "text": "Improvement of your Accuracy for a certain period of time.\r\n-Duration 1 Hour\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1320,
+      "field": "ToolTip",
+      "text": "Physical Hunting Package consists of.\r\n-Experience + 30%\r\n-MAXHP + 180\r\n-Destruction + 9\r\n-DCTorch\r\n-A.Speed + 8\r\n-Resurrection Scroll *ALL ARE 30 MINS*",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1321,
+      "field": "ToolTip",
+      "text": "Magical Hunting Package consists of.\r\n-Experience + 30%\r\n-MAXHP + 180\r\n-Magical + 7\r\n-MCTorch\r\n-Resurrection Scroll *ALL ARE 30 MINS*",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1322,
+      "field": "ToolTip",
+      "text": "Soul Hunting Package consists of.\r\n-Experience + 30%\r\n-MAXHP + 180\r\n-Soul + 7\r\n-SCTorch\r\n-Resurrection Scroll *ALL ARE 30 MINS*",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1323,
+      "field": "ToolTip",
+      "text": "Improvement of Destruction for a certain period of time.\r\n-Duratiuon 30 Minuets\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1324,
+      "field": "ToolTip",
+      "text": "Improvement of Magic for a certain period of time.\r\n-Duratiuon 30 Minuets\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1325,
+      "field": "ToolTip",
+      "text": "Improvement of Soul Magic for a certain period of time.\r\n-Duratiuon 30 Minuets\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1326,
+      "field": "ToolTip",
+      "text": "Improvement of your Health for a certain period of time.\r\n-Duratiuon 30 Minuets\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1327,
+      "field": "ToolTip",
+      "text": "Improvement of your Attack Speed for a certain period of time.\r\n-Duratiuon 30 Minuets\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1336,
+      "field": "ToolTip",
+      "text": "Medicine which reduces your PK Point by 10.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1337,
+      "field": "ToolTip",
+      "text": "Quest reward item.\r\nA mysterious box with the contents consist of:\r\n-ElixirOfMight[1]\r\n-ElixirOfDefensive[1]\r\n-ElixirOfGinseng[1]\r\n-EXP20%[1]\r\n-Duration  1 Day",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1338,
+      "field": "ToolTip",
+      "text": "A Mysterious potion contained from a BoxofHolyWater\r\n-Destruction + 7\r\n-Magical + 5\r\n-Soul + 5\r\n-Duration 1 Day\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1339,
+      "field": "ToolTip",
+      "text": "A Mysterious potion contained from a BoxofHolyWater\r\n-Physical Defence + 7\r\n-Magical Defence + 5\r\n-Duration 1 Day\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1340,
+      "field": "ToolTip",
+      "text": "A Mysterious potion contained from a BoxofHolyWater\r\n-Max HP + 50\r\n-Max MP + 70\r\n-Duration 1 Day\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1341,
+      "field": "ToolTip",
+      "text": "Additional Experience acquired for a period of time.\r\n-Additional Experience 20%\r\n-Duration 1 Day\r\n-None Stackable",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1342,
+      "field": "ToolTip",
+      "text": "-Allows Entry to the Premium Dungeon\r\n-Duration 1 Day",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1343,
+      "field": "ToolTip",
+      "text": "-Allows Entry to the Premium Dungeon\r\n-Duration 3 Days",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1344,
+      "field": "ToolTip",
+      "text": "-Allows Entry to the Premium Dungeon\r\n-Duration 7 Days",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1345,
+      "field": "ToolTip",
+      "text": "-Allows Entry to the Premium Dungeon\r\n-Duration 15 Days",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1346,
+      "field": "ToolTip",
+      "text": "Premium Fishing Package.\r\nPurchased from the GameShop package consists of:\r\n:RedFishingRod (6 Months)\r\n:PremiumReel\r\n:PremiumFloat\r\n:PremiumFinder\r\n:PremiumBait x7200",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1350,
+      "field": "ToolTip",
+      "text": "Costume Girl",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1351,
+      "field": "ToolTip",
+      "text": "BlackTiger(F)",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1352,
+      "field": "ToolTip",
+      "text": "BlackTiger(M)",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1353,
+      "field": "ToolTip",
+      "text": "Bossy(F)",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1354,
+      "field": "ToolTip",
+      "text": "Bossy(M)",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1355,
+      "field": "ToolTip",
+      "text": "GymnasticsQueen",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1356,
+      "field": "ToolTip",
+      "text": "OldManFishing",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1357,
+      "field": "ToolTip",
+      "text": "Pig",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1358,
+      "field": "ToolTip",
+      "text": "SkiKid",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1359,
+      "field": "ToolTip",
+      "text": "Sportman",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1360,
+      "field": "ToolTip",
+      "text": "Yizhili",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1361,
+      "field": "ToolTip",
+      "text": "Premium Torch purchased from the GameShop.\r\n-Destruction Power +3\r\n-Duratiuon 30 Minutes",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1362,
+      "field": "ToolTip",
+      "text": "Premium Torch purchased from the GameShop.\r\n-Magical Power +1\r\n-Duratiuon 30 Minutes",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1363,
+      "field": "ToolTip",
+      "text": "Premium Torch purchased from the GameShop.\r\n-Soul Power +3\r\n-Duratiuon 30 Minutes",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1368,
+      "field": "ToolTip",
+      "text": "Invite players to your GT.",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1386,
+      "field": "ToolTip",
+      "text": "In the Kunlun region, it seems to have lost its strength",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1388,
+      "field": "ToolTip",
+      "text": "In the Kunlun region, it seems to have lost its strength",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1389,
+      "field": "ToolTip",
+      "text": "In the Kunlun region, it seems to have lost its strength",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1390,
+      "field": "ToolTip",
+      "text": "In the Kunlun region, it seems to have lost its strength",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1391,
+      "field": "ToolTip",
+      "text": "In the Kunlun region, it seems to have lost its strength",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1392,
+      "field": "ToolTip",
+      "text": "In the Kunlun region, it seems to have lost its strength",
+      "mixed": false
+    },
+    {
+      "kind": "item",
+      "index": 1477,
+      "field": "ToolTip",
+      "text": "Shoes that allow you to walk quickly as if you have wings, as if you are walking on air without touching the ground. \\ \\When combining each set effect item with a holy relic + divine relic grade, the holy relic set effect is applied.",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 1,
+      "field": "GotoMessage",
+      "text": "Deliver Leaves to CraftsLady",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 2,
+      "field": "GotoMessage",
+      "text": "Deliver GingerTea to Assistant Jane",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 3,
+      "field": "GotoMessage",
+      "text": "Speak to Butcher John at 293:603",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 4,
+      "field": "GotoMessage",
+      "text": "Return to Butcher John at 293:603",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 5,
+      "field": "GotoMessage",
+      "text": "Return to Blacksmith Smith at 297:612",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 6,
+      "field": "GotoMessage",
+      "text": "Return to Blacksmith Smith at 297:612",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 7,
+      "field": "GotoMessage",
+      "text": "Speak to Master_Wa at 110:317",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 8,
+      "field": "GotoMessage",
+      "text": "Return to Master_Wa at 110:317",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 9,
+      "field": "GotoMessage",
+      "text": "Speak to Peter in BichonWall at 328:258",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 10,
+      "field": "GotoMessage",
+      "text": "Speak with the MasterMage at 314:474",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 11,
+      "field": "GotoMessage",
+      "text": "Return to MasterMage at 314:474",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 12,
+      "field": "GotoMessage",
+      "text": "Speak to Peter in BichonWall at 328:258",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 13,
+      "field": "GotoMessage",
+      "text": "Search for the HighPriest Last seen at 429:475 ",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 14,
+      "field": "GotoMessage",
+      "text": "Return to the HighPriest at 429:475",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 15,
+      "field": "GotoMessage",
+      "text": "Speak to Peter in BichonWall at 328:258",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 16,
+      "field": "GotoMessage",
+      "text": "Speak with Assassin Cloud at 101:411",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 17,
+      "field": "GotoMessage",
+      "text": "Return to Cloud at 101:411",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 18,
+      "field": "GotoMessage",
+      "text": "Speak to Peter in BichonWall at 328:258",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 19,
+      "field": "GotoMessage",
+      "text": "Speak with the Captain at 320:477",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 20,
+      "field": "GotoMessage",
+      "text": "Return to the Captain at 320:477",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 21,
+      "field": "GotoMessage",
+      "text": "Speak to Peter in BichonWall at 328:258",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 22,
+      "field": "GotoMessage",
+      "text": "Return to MirGuide Peter in BichonWall",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 24,
+      "field": "GotoMessage",
+      "text": "Speak to Blacksmith Jang in WoomyonWoods",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 25,
+      "field": "GotoMessage",
+      "text": "Return to MirGuide Peter in BichonWall",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 26,
+      "field": "GotoMessage",
+      "text": "Return to MirGuide Peter in BichonWall",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 27,
+      "field": "GotoMessage",
+      "text": "Speak with MongchonScout at the Tavern 290:293",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 28,
+      "field": "GotoMessage",
+      "text": "Return to Samuel at 324:291",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 29,
+      "field": "GotoMessage",
+      "text": "Travel to SerpentValley and Deliver to Bradly at 517:492 ",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 30,
+      "field": "GotoMessage",
+      "text": "Return to Blacksmith Bradly in SerpentValley",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 31,
+      "field": "GotoMessage",
+      "text": "Deliver the JadeRing to Melissa in SerpentValley",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 32,
+      "field": "GotoMessage",
+      "text": "Deliver BluePill to Blacksmith Bradly",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 33,
+      "field": "GotoMessage",
+      "text": "Return to Robert at 505:479",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 34,
+      "field": "GotoMessage",
+      "text": "Deliver the Recipe to CraftsLady in BichonWall",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 35,
+      "field": "GotoMessage",
+      "text": "Travel to SerpentValley and Speak to the InnKeeper",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 36,
+      "field": "GotoMessage",
+      "text": "Return to InnKeeper at 517:466",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 37,
+      "field": "GotoMessage",
+      "text": "Return to MongchonScout with the Wine.",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 38,
+      "field": "GotoMessage",
+      "text": "Return to InnKeeper at 517:466",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 39,
+      "field": "GotoMessage",
+      "text": "Travel to WoomyonWoods and Visit Melissas Grandfather",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 40,
+      "field": "GotoMessage",
+      "text": "Return back to MasterShok at 312:73",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 41,
+      "field": "GotoMessage",
+      "text": "Travel to BichonWall and Speak with Sarah 313:271",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 42,
+      "field": "GotoMessage",
+      "text": "Return to Bruce in Mongchon's Blacksmith",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 43,
+      "field": "GotoMessage",
+      "text": "Speak to Robert in SerpentValley",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 44,
+      "field": "GotoMessage",
+      "text": "Travel to PrajnaIsland Speak to Sandford. Boat leaves fom BorderVillage",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 45,
+      "field": "GotoMessage",
+      "text": "Hunt RedSnakes and Return to Robert in SerpentValley",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 46,
+      "field": "GotoMessage",
+      "text": "Return to MirGuide Peter in BichonWall",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 47,
+      "field": "GotoMessage",
+      "text": "Return to Diana in BichonWall 306:276",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 48,
+      "field": "GotoMessage",
+      "text": "Deliver the Relics to Ruben in BorderVillage",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 49,
+      "field": "GotoMessage",
+      "text": "Return to Jason in BichonWall 296:220",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 50,
+      "field": "GotoMessage",
+      "text": "Deliver the CookBook to Jim in CastleGi-Ryoong ",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 51,
+      "field": "GotoMessage",
+      "text": "Speak with CraftsLady in BichWall ",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 52,
+      "field": "GotoMessage",
+      "text": "Return to the CraftsLady in BichonWall",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 53,
+      "field": "GotoMessage",
+      "text": "Deliver CanniTea to MirGuide",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 54,
+      "field": "GotoMessage",
+      "text": "Return to Blacksmith Bill in BichonWall",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 54,
+      "field": "KillMessage",
+      "text": "Kill Zombies in BichonDeadMines",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 55,
+      "field": "GotoMessage",
+      "text": "Return to CraftsLady in BichonWall",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 56,
+      "field": "GotoMessage",
+      "text": "Return to Butcher Sarah in BichonWall",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 57,
+      "field": "GotoMessage",
+      "text": "Take CaveReport to Kyle at the South East Gate.",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 58,
+      "field": "GotoMessage",
+      "text": "Return BoneElites head to Kyle in BichonWall",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 59,
+      "field": "GotoMessage",
+      "text": "Return to Blacksmith Bill in BichonWall",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 60,
+      "field": "GotoMessage",
+      "text": "Return to the Examiner in BichonWall",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 61,
+      "field": "GotoMessage",
+      "text": "Travel to WoomyonWoods and speak to MasterShok",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 62,
+      "field": "GotoMessage",
+      "text": "Return to MasterShok in WoomyonWoods",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 63,
+      "field": "GotoMessage",
+      "text": "Find Vincents Friend in BichonDeadMines",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 64,
+      "field": "GotoMessage",
+      "text": "Return the Necklace to Blacksmith Vincent in BichonWall",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 65,
+      "field": "GotoMessage",
+      "text": "Return to Eddie in BichonWall at 298:317",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 66,
+      "field": "GotoMessage",
+      "text": "Return to MasterShok in WoomyonWoods",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 67,
+      "field": "GotoMessage",
+      "text": "Return the Blood back to Helen in WoomyonWoods",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 68,
+      "field": "GotoMessage",
+      "text": "Return the Blood back to Helen in WoomyonWoods",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 69,
+      "field": "GotoMessage",
+      "text": "Search for Helens friend Soho in InsectCave",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 70,
+      "field": "GotoMessage",
+      "text": "Find and return Soho Backpack",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 71,
+      "field": "GotoMessage",
+      "text": "Return the Lost Items to Soho",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 72,
+      "field": "GotoMessage",
+      "text": "Return to Helen in WoomyonWoods",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 73,
+      "field": "GotoMessage",
+      "text": "Deliver MobBlood to Dr.Kim in SerpentValley",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 74,
+      "field": "GotoMessage",
+      "text": "Return to the VulnerableSon",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 74,
+      "field": "KillMessage",
+      "text": " At SerpentDeadMine Entrance.",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 75,
+      "field": "GotoMessage",
+      "text": "Return to Chandler in SerpentValley",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 76,
+      "field": "GotoMessage",
+      "text": "Return to Blacksmith Bradly in SerpentValley",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 79,
+      "field": "GotoMessage",
+      "text": "Search for the Darkness within the SerpentDeadMines",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 80,
+      "field": "GotoMessage",
+      "text": "Return the HiddenScroll to Dr.Kim",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 81,
+      "field": "GotoMessage",
+      "text": "Return to Dr.Kim in SerpentValley",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 82,
+      "field": "GotoMessage",
+      "text": "Return the Collector in SerpentValley",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 83,
+      "field": "GotoMessage",
+      "text": "Travel to TaoVillage and speak to Sam at 206:319",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 84,
+      "field": "GotoMessage",
+      "text": "Return to Sam in TaoVillage with the Materials",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 85,
+      "field": "GotoMessage",
+      "text": "Return to MasterMK in TaoVillage",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 86,
+      "field": "GotoMessage",
+      "text": "Travel to BichonWall Drapery Shop and speak with Ann",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 87,
+      "field": "GotoMessage",
+      "text": "Search for the Missing Carriage on the way to TaoVillage",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 88,
+      "field": "GotoMessage",
+      "text": "Return to LeadTrainer at 227:269 ",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 89,
+      "field": "GotoMessage",
+      "text": "Return to LeadTrainer in TaoVillage 227:269",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 90,
+      "field": "GotoMessage",
+      "text": "Return to Jerald to TaoVillage 234:301",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 91,
+      "field": "GotoMessage",
+      "text": "Return the LumberAxe to Sigmund in TaoVillage 166:339",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 92,
+      "field": "GotoMessage",
+      "text": "Return to Jerry in TaoVillage",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 93,
+      "field": "GotoMessage",
+      "text": "Search for the missing Student in TreePath",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 94,
+      "field": "GotoMessage",
+      "text": "Return the TraineeRing to Hubert in TaoVillage 194:297",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 95,
+      "field": "GotoMessage",
+      "text": "Deliver SkysLetter to Sir.Mogu in BichonWall Tavern",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 96,
+      "field": "GotoMessage",
+      "text": "Deliver BeefRib to Butcher Han in WoomyonWoods",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 97,
+      "field": "GotoMessage",
+      "text": "Travel to WoomyonWoods and Warn SubjugationLead.",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 98,
+      "field": "GotoMessage",
+      "text": "Return to SubjugationLead in WoomyonWoods",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 99,
+      "field": "GotoMessage",
+      "text": "Return to SubjugationLead in WoomyonWoods",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 100,
+      "field": "GotoMessage",
+      "text": "Return to SubjagationManager in BichonWall with an update.",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 101,
+      "field": "GotoMessage",
+      "text": "Return to MasterShok 312:73",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 102,
+      "field": "GotoMessage",
+      "text": "Travel to MongchonWall via SerpentValley and Speak with Edwin",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 103,
+      "field": "GotoMessage",
+      "text": "Return to Daniel in MongchonWall",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 104,
+      "field": "GotoMessage",
+      "text": "Return to Charleys lost sword.",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 106,
+      "field": "GotoMessage",
+      "text": "Return to the LostSoul on S_1FofDungeon 202:204",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 107,
+      "field": "GotoMessage",
+      "text": "Return Necklace to Rachel in MongchonWall",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 108,
+      "field": "GotoMessage",
+      "text": "Return the Book back to Collector in MongchonWall",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 109,
+      "field": "GotoMessage",
+      "text": "Return the Books back to Collector in MongchonWall",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 110,
+      "field": "GotoMessage",
+      "text": "Travel East to SabukWall and Speak with Mr.Wang",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 111,
+      "field": "GotoMessage",
+      "text": "Return to Mr.Wang once found all the pillars",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 113,
+      "field": "GotoMessage",
+      "text": "Return to Jessica in MongchonWall",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 114,
+      "field": "GotoMessage",
+      "text": "Return to MongchonDelegate in MongchonWall",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 115,
+      "field": "GotoMessage",
+      "text": "Return to MongchonDelegate in MongchonWall",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 116,
+      "field": "GotoMessage",
+      "text": "Speak to SubjugationManager in BichonWall",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 117,
+      "field": "GotoMessage",
+      "text": "Speak with CaveGuide.",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 118,
+      "field": "GotoMessage",
+      "text": "Return to CaveGuide in TaoVillage once the threat has been reduced.",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 119,
+      "field": "GotoMessage",
+      "text": "Travel to BichonWall and talk to BichonExaminer 341:258",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 120,
+      "field": "GotoMessage",
+      "text": "Return to Samuel in BichonWall after you retrieve all CorpsFlowers",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 121,
+      "field": "GotoMessage",
+      "text": "Return to the Inspector in PrajnaIsland",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 122,
+      "field": "GotoMessage",
+      "text": "Return to MirGuide Edward in PrajnaIsland",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 123,
+      "field": "GotoMessage",
+      "text": "Return to MirGuide Edward in PrajnaIsland",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 124,
+      "field": "GotoMessage",
+      "text": "Return to the Collector once retrieved all the Skulls",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 125,
+      "field": "GotoMessage",
+      "text": "Travel up the Stairs and speak with the VillageChief",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 126,
+      "field": "GotoMessage",
+      "text": "Travel to TaoVillage and speak with the LeadTrainer",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 127,
+      "field": "GotoMessage",
+      "text": "Return to LeadTrainer in TaoVillage",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 128,
+      "field": "GotoMessage",
+      "text": "Return the Book to VillageChief in PrajnaIsland",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 129,
+      "field": "GotoMessage",
+      "text": "Return to Janey in TaoVillage 179:296",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 130,
+      "field": "GotoMessage",
+      "text": "Return to the Investigator in TaoVillage",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 131,
+      "field": "GotoMessage",
+      "text": "Return to the Inspector in PrajnaIsland",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 132,
+      "field": "GotoMessage",
+      "text": "Return to the VillageChief in PrajnaIsland",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 133,
+      "field": "GotoMessage",
+      "text": "Return to the VillageChief in PrajnaIsland",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 134,
+      "field": "GotoMessage",
+      "text": "Deliver the Algae to MongchonWall CraftsLady",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 135,
+      "field": "GotoMessage",
+      "text": "Return to MongchonDelegate in MongchonWall",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 136,
+      "field": "GotoMessage",
+      "text": "Return to the Collector in MongchonWall",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 137,
+      "field": "GotoMessage",
+      "text": "Return to Kevin in MongchonWall at 346:334",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 138,
+      "field": "GotoMessage",
+      "text": "Return to the Excavenger in WasteLand 265:238",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 139,
+      "field": "GotoMessage",
+      "text": "Return to the Excavenger in WasteLand 265:238",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 140,
+      "field": "GotoMessage",
+      "text": "Return to BichonWall Board.",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 141,
+      "field": "GotoMessage",
+      "text": "Return to BichonWall Board.",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 142,
+      "field": "GotoMessage",
+      "text": "Return to MudWall Board.",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 143,
+      "field": "GotoMessage",
+      "text": "Return to the Apprentice",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 144,
+      "field": "GotoMessage",
+      "text": "Return to Perry in TaoVillage",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 146,
+      "field": "GotoMessage",
+      "text": "Return to Big Taoist",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 147,
+      "field": "GotoMessage",
+      "text": "Return to Big Taoist",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 148,
+      "field": "GotoMessage",
+      "text": "Return to Big Taoist  for further information.",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 149,
+      "field": "GotoMessage",
+      "text": "Return to Big Taoist",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 150,
+      "field": "GotoMessage",
+      "text": "Return to Big Taoist",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 151,
+      "field": "GotoMessage",
+      "text": "Return to Big Taoist",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 152,
+      "field": "ItemMessage",
+      "text": "Search for the Ancient Scyther.",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 153,
+      "field": "GotoMessage",
+      "text": "Return to the stone.",
+      "mixed": false
+    },
+    {
+      "kind": "quest",
+      "index": 154,
+      "field": "FlagMessage",
+      "text": "Increase the Emperors Morale.",
+      "mixed": false
+    },
+    {
+      "kind": "conquest",
+      "index": 0,
+      "field": "Name",
+      "text": "Sabuk Wall",
+      "mixed": false
+    }
+  ]
+}

@@ -1,0 +1,185 @@
+{
+  "tool": "textdb",
+  "generatedAt": "2026-11-28 15:31:16",
+  "database": "C:\\Projects\\Crystal\\Build\\Server\\Release\\Server.MirDB",
+  "dbVersion": 117,
+  "header": {
+    "mapIndex": 476,
+    "itemIndex": 1349,
+    "monsterIndex": 564,
+    "npcIndex": 386,
+    "questIndex": 312,
+    "gameshopIndex": 107,
+    "conquestIndex": 1,
+    "respawnIndex": 748
+  },
+  "sections": [
+    {
+      "name": "header",
+      "count": 1,
+      "hash": "DE7B3E0AE318A1D8C0F00A25C32FE14387D74EF2675408D4280A0A67EADE103B"
+    },
+    {
+      "name": "maps",
+      "count": 463,
+      "hash": "0B49F0DA9B23693A50E809152ADF1AC2873A1EDAE1A5D216B9008B56F75F3964"
+    },
+    {
+      "name": "items",
+      "count": 1628,
+      "hash": "5D49C0723DA02A184FCE72FB496248C40E28912DA1A18AC9F420CAA5FC22F7F6"
+    },
+    {
+      "name": "monsters",
+      "count": 555,
+      "hash": "599C5EB14E79501C1B0171743DBAF152293D1A3F759224F20487DF1A7981001F"
+    },
+    {
+      "name": "npcs",
+      "count": 375,
+      "hash": "1ABCEF03D8F34572A76F06EB99C6AB7AAD2C374EDC700C869760BC57225ED406"
+    },
+    {
+      "name": "quests",
+      "count": 154,
+      "hash": "CAA4CE6DBFA0D38F7DB300E0AAEE2B69C5E4C76784C805A830087C08FDB9BD04"
+    },
+    {
+      "name": "dragon",
+      "count": 1,
+      "hash": "B0412015EC0D51A2A3F68220AF5DA29601C615D7FDA32BFE4D742023DF55BCAC"
+    },
+    {
+      "name": "magics",
+      "count": 111,
+      "hash": "815710045A740A85016E89931455669A598145DFDF4D22DFC12F8729FA7A7829"
+    },
+    {
+      "name": "gameshop",
+      "count": 0,
+      "hash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "name": "conquests",
+      "count": 1,
+      "hash": "381EF15764E4339C202DA5C2315A2679F1DBF3F7CFF59EBB507B1B334CC2940E"
+    },
+    {
+      "name": "respawn",
+      "count": 1,
+      "hash": "FFB4857358187A1128A30AA024A83B1530B63B7A2EC7A97D85A8D684589797C3"
+    },
+    {
+      "name": "gtmaps",
+      "count": 0,
+      "hash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    }
+  ],
+  "rootHash": "B267E6128B8AA27CA622FE1F230A799DACD739506BAC19C14AE4F9977FB8597E",
+  "counts": {
+    "items.total": 1628,
+    "items.tooltip.nonempty": 233,
+    "items.tooltip.chinese": 233,
+    "items.tooltip.english": 12,
+    "quests.total": 154,
+    "gameshop.total": 0,
+    "conquests.total": 1,
+    "maps.total": 463,
+    "monsters.total": 555,
+    "npcs.total": 375,
+    "magics.total": 111,
+    "item.ToolTip.total": 233,
+    "item.ToolTip.english": 12,
+    "quest.GotoMessage.total": 146,
+    "quest.KillMessage.total": 2,
+    "quest.ItemMessage.total": 1,
+    "quest.FlagMessage.total": 1,
+    "conquest.Name.total": 1
+  },
+  "texts": [
+    {
+      "kind": "item",
+      "index": 997,
+      "field": "ToolTip",
+      "text": "在 3x3 范围内制造火焰爆炸，\r\n对其范围造成伤害。\r\n",
+      "mixed": true
+    },
+    {
+      "kind": "item",
+      "index": 1009,
+      "field": "ToolTip",
+      "text": "施法者从天空召唤风暴，\r\n在 5x5 范围内\r\n向目标降下冰刺。",
+      "mixed": true
+    },
+    {
+      "kind": "item",
+      "index": 1011,
+      "field": "ToolTip",
+      "text": "施法者从天空召唤流星风暴，\r\n在 5x5 范围内\r\n向敌人降下熔岩。",
+      "mixed": true
+    },
+    {
+      "kind": "item",
+      "index": 1022,
+      "field": "ToolTip",
+      "text": "在 3x3 范围内施放，\r\n所有受术者隐入阴影，\r\n让怪物难以发现他们。",
+      "mixed": true
+    },
+    {
+      "kind": "item",
+      "index": 1029,
+      "field": "ToolTip",
+      "text": "对自己或 3x3 范围内的\r\n友方目标施加持续治疗效果。",
+      "mixed": true
+    },
+    {
+      "kind": "item",
+      "index": 1036,
+      "field": "ToolTip",
+      "text": "在 3x3 范围内\r\n施放多种毒药和减益效果，\r\n效果取决于所装备的毒药。",
+      "mixed": true
+    },
+    {
+      "kind": "item",
+      "index": 1037,
+      "field": "ToolTip",
+      "text": "在 3x3 范围内\r\n施放剧毒毒云",
+      "mixed": true
+    },
+    {
+      "kind": "item",
+      "index": 1287,
+      "field": "ToolTip",
+      "text": "降低 PK 值的卷轴。\r\n-PK 值减少 100\r\n-使用一次。\r\n",
+      "mixed": true
+    },
+    {
+      "kind": "item",
+      "index": 1290,
+      "field": "ToolTip",
+      "text": "可召唤一名守卫的卷轴。\r\n-召唤 1 名守卫。\r\n-持续时间 7 天。\r\n-命令 @GuardsHelp",
+      "mixed": true
+    },
+    {
+      "kind": "item",
+      "index": 1294,
+      "field": "ToolTip",
+      "text": "可获得额外经验的神秘石。\r\n-额外经验 30%\r\n-不可堆叠\r\n-命令 @MysteriousStoneON\r\n-命令 @MysteriousStoneOFF\r\n                  ",
+      "mixed": true
+    },
+    {
+      "kind": "item",
+      "index": 1336,
+      "field": "ToolTip",
+      "text": "降低 10 点 PK 值的药品。",
+      "mixed": true
+    },
+    {
+      "kind": "item",
+      "index": 1346,
+      "field": "ToolTip",
+      "text": "高级钓鱼礼包。\r\n可从游戏商城购买，内含：\r\n:红色鱼竿（6 个月）\r\n:高级鱼轮\r\n:高级鱼漂\r\n:高级探鱼器\r\n:高级鱼饵 x7200",
+      "mixed": true
+    }
+  ]
+}

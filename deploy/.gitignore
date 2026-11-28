@@ -1,0 +1,22 @@
+# deploy/.gitignore
+# 本目录只提交本地化"工具/脚本/文档/配置"，以下是大体积或生成物，不入库。
+
+# 批量导出/OCR/复核产生的图片与中间数据（几百 MB）
+ocr/
+ocrtest/
+work-*/
+client-patches/*.png
+
+# 截图与临时证据图
+*.png
+!libtool/*.png
+
+# 工具构建产物（根 .gitignore 已忽略 bin/obj，这里再兜底）
+*/bin/
+*/obj/
+
+# 数据库/资源备份
+backups/
+*.bak
+*.bak-*
+*.Lib

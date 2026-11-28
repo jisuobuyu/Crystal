@@ -1,0 +1,315 @@
+﻿diff --git a/Client/MirScenes/Dialogs/NPCDialogs.cs b/Client/MirScenes/Dialogs/NPCDialogs.cs
+index 8bef5efe..0583d95e 100644
+--- a/Client/MirScenes/Dialogs/NPCDialogs.cs
++++ b/Client/MirScenes/Dialogs/NPCDialogs.cs
+@@ -424,104 +424,180 @@ namespace Client.MirScenes.Dialogs
+                     continue;
+                 }
+ 
+-                string currentLine = lines[i];
+-                List<Match> matchList = R.Matches(currentLine).Cast<Match>().ToList();
+-                matchList.AddRange(C.Matches(currentLine).Cast<Match>());
+-                matchList.AddRange(L.Matches(currentLine).Cast<Match>());
++                string currentLine = Regex.Replace(lines[i], B.ToString(), "");
+ 
+-                matchList.AddRange(MonsterLink.Matches(currentLine).Cast<Match>());
+-                matchList.AddRange(NPCLink.Matches(currentLine).Cast<Match>());
+-                matchList.AddRange(ItemLink.Matches(currentLine).Cast<Match>());
++                if (!RenderLinkedLine(TextLabel[i], currentLine))
++                    TextLabel[i].Text = currentLine;
+ 
+-                int oldLength = currentLine.Length;
++                TextLabel[i].MouseWheel += NPCDialog_MouseWheel;
++            }
++        }
+ 
+-                foreach (Match match in matchList.OrderBy(o => o.Index).ToList())
+-                {
+-                    int offSet = oldLength - currentLine.Length;
++        private sealed class LineSegment
++        {
++            public int Start;
++            public int Length;
++            public string Text;
++            public Color Colour;
++            public string Action;
++            public string LinkType;
++            public string LinkIdx;
+ 
+-                    // Handle new link types FIRST (Monster, NPC, Item)
+-                    bool isMonsterLink = MonsterLink.Match(match.Value).Success;
+-                    bool isNPCLink = NPCLink.Match(match.Value).Success;
+-                    bool isItemLink = ItemLink.Match(match.Value).Success;
++            public LineSegment(int start, int length, string text, Color colour, string action, string linkType, string linkIdx)
++            {
++                Start = start;
++                Length = length;
++                Text = text;
++                Colour = colour;
++                Action = action;
++                LinkType = linkType;
++                LinkIdx = linkIdx;
++            }
++        }
+ 
+-                    if (isMonsterLink || isNPCLink || isItemLink)
+-                    {
+-                        // Extract the index from the link
+-                        string linkIdx = match.Groups["idx"].Captures.Count > 0 ? match.Groups["idx"].Captures[0].Value : match.Groups["idx"].Value;
+-                        string providedName = match.Groups["name"].Success ? match.Groups["name"].Captures[0].Value : null;
++        private static Color ParseDialogueColour(string name, Color fallback)
++        {
++            if (string.IsNullOrWhiteSpace(name)) return fallback;
++            Color colour = Color.FromName(name.Trim());
++            return colour.ToArgb() == 0 ? fallback : colour;
++        }
+ 
+-                        string linkType = "ITEM";
+-                        switch (true)
+-                        {
+-                            case true when isMonsterLink:
+-                                linkType = "MONSTER";
+-                                break;
+-                            case true when isNPCLink:
+-                                linkType = "NPC";
+-                                break;
+-                        }
++        private void AddEntityLinks(List<LineSegment> links, string line, Regex regex, string linkType)
++        {
++            foreach (Match match in regex.Matches(line))
++            {
++                string linkIdx = match.Groups["idx"].Success ? match.Groups["idx"].Value : null;
++                string providedName = match.Groups["name"].Success ? match.Groups["name"].Value : null;
++                if (string.IsNullOrEmpty(linkIdx)) continue;
+ 
+-                        string displayName = GetDisplayNameForLink(linkType, linkIdx, providedName);
+-                        if (string.IsNullOrEmpty(displayName)) displayName = $"LINK_{linkIdx}";
++                string displayName = GetDisplayNameForLink(linkType, linkIdx, providedName);
++                if (string.IsNullOrEmpty(displayName)) displayName = "LINK_" + linkIdx;
+ 
+-                        int matchStart = match.Index - offSet;
+-                        int matchLength = match.Length;
+-                        currentLine = currentLine.Remove(matchStart, matchLength).Insert(matchStart, displayName);
++                links.Add(new LineSegment(match.Index, match.Length, displayName, Color.Cyan, null, linkType, linkIdx));
++            }
++        }
+ 
+-                        string textUpToLink = currentLine.Substring(0, matchStart);
+-                        Point offset = CalculateLinkOffset(textUpToLink, TextLabel[i]);
++        // Renders one dialogue line as a sequence of coloured segments, so a clickable
++        /// coloured piece of text is drawn exactly once (no duplicated/ghosted labels).
++        private bool RenderLinkedLine(MirLabel baseLabel, string line)
++        {
++            var links = new List<LineSegment>();
+ 
+-                        NewLink(displayName, linkType, linkIdx, TextLabel[i].Location.Add(offset));
++            foreach (Match match in R.Matches(line))
++            {
++                string action = match.Groups[3].Value;
++                string colourName = null;
++                int slash = action.IndexOf('/');
++                if (slash >= 0)
++                {
++                    colourName = action.Substring(slash + 1);
++                    action = action.Substring(0, slash);
++                }
+ 
+-                        continue;
+-                    }
++                links.Add(new LineSegment(match.Index, match.Length, match.Groups[2].Value, ParseDialogueColour(colourName, Color.Yellow), action, null, null));
++            }
+ 
+-                    bool hasMultipleGroups = match.Groups.Count > 3 && match.Groups[2].Captures.Count > 0 && match.Groups[3].Captures.Count > 0;
++            foreach (Match match in C.Matches(line))
++                links.Add(new LineSegment(match.Index, match.Length, match.Groups[2].Value, ParseDialogueColour(match.Groups[3].Value, Color.White), null, null, null));
+ 
+-                    if (hasMultipleGroups)
+-                    {
+-                        Capture capture = match.Groups[1].Captures[0];
+-                        string txt = match.Groups[2].Captures[0].Value;
+-                        string action = match.Groups[3].Captures[0].Value;
++            foreach (Match match in L.Matches(line))
++                links.Add(new LineSegment(match.Index, match.Length, match.Groups[2].Value, Color.Yellow, "URL:" + match.Groups[3].Value, null, null));
+ 
+-                        currentLine = currentLine.Remove(capture.Index - 1 - offSet, capture.Length + 2).Insert(capture.Index - 1 - offSet, txt);
+-                        string text2 = currentLine.Substring(0, capture.Index - 1 - offSet) + " ";
+-                        Size size2 = TextRenderer.MeasureText(CMain.Graphics, text2, TextLabel[i].Font, TextLabel[i].Size, TextFormatFlags.TextBoxControl);
++            AddEntityLinks(links, line, MonsterLink, "MONSTER");
++            AddEntityLinks(links, line, NPCLink, "NPC");
++            AddEntityLinks(links, line, ItemLink, "ITEM");
++
++            if (links.Count == 0) return false;
++
++            links.Sort((a, b) => a.Start.CompareTo(b.Start));
++
++            var segments = new List<LineSegment>();
++            int cursor = 0;
++            foreach (var link in links)
++            {
++                if (link.Start < cursor) continue;
++                if (link.Start > cursor)
++                    segments.Add(new LineSegment(cursor, link.Start - cursor, line.Substring(cursor, link.Start - cursor), Color.White, null, null, null));
++                segments.Add(link);
++                cursor = link.Start + link.Length;
++            }
++            if (cursor < line.Length)
++                segments.Add(new LineSegment(cursor, line.Length - cursor, line.Substring(cursor), Color.White, null, null, null));
++
++            int x = baseLabel.Location.X;
++            int y = baseLabel.Location.Y;
++
++            foreach (var segment in segments)
++            {
++                if (string.IsNullOrEmpty(segment.Text)) continue;
+ 
+-                        if (R.Match(match.Value).Success)
+-                            NewButton(txt, action, TextLabel[i].Location.Add(new Point(size2.Width - 10, 0)));
++                bool clickable = segment.Action != null || segment.LinkType != null;
++                var label = new MirLabel
++                {
++                    AutoSize = true,
++                    Visible = true,
++                    Parent = this,
++                    Location = new Point(x, y),
++                    Text = segment.Text,
++                    ForeColour = segment.Colour,
++                    Font = font,
++                    NotControl = !clickable
++                };
++                label.MouseWheel += NPCDialog_MouseWheel;
+ 
+-                        if (C.Match(match.Value).Success)
+-                            NewColour(txt, action, TextLabel[i].Location.Add(new Point(size2.Width - 10, 0)));
++                Color baseColour = segment.Colour;
+ 
+-                        if (L.Match(match.Value).Success)
+-                            NewButton(txt, null, TextLabel[i].Location.Add(new Point(size2.Width - 10, 0)), action);
++                if (segment.LinkType != null)
++                {
++                    string linkType = segment.LinkType;
++                    string linkIdx = segment.LinkIdx;
++                    label.MouseEnter += (o, e) => { label.ForeColour = Color.Orange; ShowTooltip(linkType, linkIdx, label.DisplayLocation); };
++                    label.MouseLeave += (o, e) => { label.ForeColour = baseColour; HideTooltip(); };
++                    label.Click += (o, e) => HideTooltip();
++                }
++                else if (segment.Action != null)
++                {
++                    string action = segment.Action;
++                    if (action.StartsWith("URL:", StringComparison.Ordinal))
++                    {
++                        string url = action.Substring(4);
++                        label.Click += (o, e) =>
++                        {
++                            if (url.StartsWith("http", StringComparison.OrdinalIgnoreCase))
++                                System.Diagnostics.Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true });
++                        };
++                    }
++                    else
++                    {
++                        label.Click += (o, e) => ButtonClicked(action);
+                     }
++
++                    label.MouseEnter += (o, e) => label.ForeColour = Color.Red;
++                    label.MouseLeave += (o, e) => label.ForeColour = baseColour;
+                 }
+-                TextLabel[i].Text = currentLine;
+-                TextLabel[i].MouseWheel += NPCDialog_MouseWheel;
++
++                TextButtons.Add(label);
++                x += TextRenderer.MeasureText(CMain.Graphics, segment.Text, font).Width;
+             }
++
++            return true;
+         }
+ 
+         private void NewButton(string text, string key, Point p, string link = "")
+         {
+             MirLabel temp = new MirLabel
+             {
+-                AutoSize = true,
++                AutoSize = false,
+                 Visible = true,
+                 Parent = this,
+                 Location = p,
+-                Text = text,
+-                ForeColour = Color.Yellow,
++                Text = string.Empty,
++                Size = MeasureHitbox(text, font),
++                BackColour = Color.Transparent,
+                 Sound = SoundList.ButtonC,
+                 Font = font
+             };
+ 
+-            temp.MouseEnter += (o, e) => temp.ForeColour = Color.Red;
+-            temp.MouseLeave += (o, e) => temp.ForeColour = Color.Yellow;
+-            temp.MouseDown += (o, e) => temp.ForeColour = Color.Yellow;
+-            temp.MouseUp += (o, e) => temp.ForeColour = Color.Red;
+-
+             if (!string.IsNullOrEmpty(link))
+             {
+                 temp.Click += (o, e) =>
+@@ -555,12 +631,13 @@ namespace Client.MirScenes.Dialogs
+ 
+             MirLabel temp = new MirLabel
+             {
+-                AutoSize = true,
++                AutoSize = false,
+                 Visible = true,
+                 Parent = this,
+                 Location = p,
+-                Text = text,
+-                ForeColour = textColour,
++                Text = string.Empty,
++                Size = MeasureHitbox(text, font),
++                BackColour = Color.Transparent,
+                 Font = font
+             };
+             temp.MouseWheel += NPCDialog_MouseWheel;
+@@ -572,12 +649,13 @@ namespace Client.MirScenes.Dialogs
+         {
+             MirLabel temp = new MirLabel
+             {
+-                AutoSize = true,
++                AutoSize = false,
+                 Visible = true,
+                 Parent = this,
+                 Location = p,
+-                Text = text,
+-                ForeColour = Color.Cyan,
++                Text = string.Empty,
++                Size = MeasureHitbox(text, font),
++                BackColour = Color.Transparent,
+                 Font = font,
+                 NotControl = false // Make sure it can receive mouse events
+             };
+@@ -968,6 +1046,30 @@ namespace Client.MirScenes.Dialogs
+ 
+         private static readonly TextFormatFlags LinkMeasureFlags = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix;
+ 
++        internal static int MeasureAdvance(string text, Font font)
++        {
++            if (string.IsNullOrEmpty(text)) return 0;
++            return TextRenderer.MeasureText(CMain.Graphics, text, font, new Size(int.MaxValue, int.MaxValue), LinkMeasureFlags).Width;
++        }
++
++        internal static Size MeasureHitbox(string text, Font font)
++        {
++            if (string.IsNullOrEmpty(text)) return new Size(1, 1);
++            Size size = TextRenderer.MeasureText(CMain.Graphics, text, font);
++            return new Size(size.Width, Math.Max(1, size.Height));
++        }
++
++        // Keeps the dialogue line's layout while the coloured link label is drawn on top:
++        // the link text is replaced by spaces of the same width, so it is rendered only once.
++        internal static string SpacePad(string text, Font font)
++        {
++            int width = MeasureAdvance(text, font);
++            int spaceWidth = TextRenderer.MeasureText(CMain.Graphics, " ", font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix).Width;
++            if (spaceWidth <= 0) spaceWidth = 4;
++            int count = Math.Max(1, (int)Math.Ceiling(width / (double)spaceWidth)) + 1;
++            return new string(' ', count);
++        }
++
+         internal static Point CalculateLinkOffset(string text, MirLabel label)
+         {
+             if (label == null || string.IsNullOrEmpty(text))

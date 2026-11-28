@@ -1,0 +1,2692 @@
+{
+ "entries": [
+  {
+   "kind": "item",
+   "index": 593,
+   "field": "ToolTip",
+   "from": "wont",
+   "to": "无说明"
+  },
+  {
+   "kind": "item",
+   "index": 670,
+   "field": "ToolTip",
+   "from": "Instantly heals player.",
+   "to": "立即治疗角色。"
+  },
+  {
+   "kind": "item",
+   "index": 671,
+   "field": "ToolTip",
+   "from": "Instantly heals player.",
+   "to": "立即治疗角色。"
+  },
+  {
+   "kind": "item",
+   "index": 707,
+   "field": "ToolTip",
+   "from": "Repairs equipped weapons durability to maximum.",
+   "to": "将已装备武器的耐久度修复至最大。"
+  },
+  {
+   "kind": "item",
+   "index": 708,
+   "field": "ToolTip",
+   "from": "Repairs equipped weapons durability to maximum.",
+   "to": "将已装备武器的耐久度修复至最大。"
+  },
+  {
+   "kind": "item",
+   "index": 709,
+   "field": "ToolTip",
+   "from": "wont",
+   "to": "无说明"
+  },
+  {
+   "kind": "item",
+   "index": 711,
+   "field": "ToolTip",
+   "from": "Used in certain Taoist spells to give red poison (reduces defences)",
+   "to": "用于某些道士技能，可施放红毒（降低防御）。"
+  },
+  {
+   "kind": "item",
+   "index": 712,
+   "field": "ToolTip",
+   "from": "Required amulet for most Taoist spells.",
+   "to": "大多数道士技能所需的护身符。"
+  },
+  {
+   "kind": "item",
+   "index": 713,
+   "field": "ToolTip",
+   "from": "Bundle which contains total of 3000 Amulets",
+   "to": "内含共 3000 个护身符的捆包。"
+  },
+  {
+   "kind": "item",
+   "index": 714,
+   "field": "ToolTip",
+   "from": "Required amulet for the Taoists resurrection spell.",
+   "to": "道士复活术所需的护身符。"
+  },
+  {
+   "kind": "item",
+   "index": 716,
+   "field": "ToolTip",
+   "from": "Strange scroll that can take you back to your Guild's Home",
+   "to": "可带你回到行会之家的奇怪卷轴。"
+  },
+  {
+   "kind": "item",
+   "index": 719,
+   "field": "ToolTip",
+   "from": "Teleports player to their last saved safezone.",
+   "to": "将玩家传送到最后记录的安全区。"
+  },
+  {
+   "kind": "item",
+   "index": 794,
+   "field": "ToolTip",
+   "from": "Premium Fishing Rod purchasable from the GameShop.\r\n-Duration 6 Months",
+   "to": "可从游戏商城购买的高级鱼竿。\r\n-持续时间 6 个月"
+  },
+  {
+   "kind": "item",
+   "index": 937,
+   "field": "ToolTip",
+   "from": "Required for each upgrade.",
+   "to": "每次升级所需。"
+  },
+  {
+   "kind": "item",
+   "index": 938,
+   "field": "ToolTip",
+   "from": "Required for each upgrade.",
+   "to": "每次升级所需。"
+  },
+  {
+   "kind": "item",
+   "index": 939,
+   "field": "ToolTip",
+   "from": "Required for each upgrade.",
+   "to": "每次升级所需。"
+  },
+  {
+   "kind": "item",
+   "index": 940,
+   "field": "ToolTip",
+   "from": "Required for each upgrade.",
+   "to": "每次升级所需。"
+  },
+  {
+   "kind": "item",
+   "index": 941,
+   "field": "ToolTip",
+   "from": "Click this egg to obtain a Creature.\r\nA Creature can pickup your items for you while you can continue the fight.",
+   "to": "点击此蛋可获得一只灵兽。\r\n灵兽能替你拾取物品，让你可以继续战斗。"
+  },
+  {
+   "kind": "item",
+   "index": 942,
+   "field": "ToolTip",
+   "from": "Click this egg to obtain a Creature.\r\nA Creature can pickup your items for you while you can continue the fight.",
+   "to": "点击此蛋可获得一只灵兽。\r\n灵兽能替你拾取物品，让你可以继续战斗。"
+  },
+  {
+   "kind": "item",
+   "index": 943,
+   "field": "ToolTip",
+   "from": "Click this egg to obtain a Creature.\r\nA Creature can pickup your items for you while you can continue the fight.",
+   "to": "点击此蛋可获得一只灵兽。\r\n灵兽能替你拾取物品，让你可以继续战斗。"
+  },
+  {
+   "kind": "item",
+   "index": 944,
+   "field": "ToolTip",
+   "from": "Click this egg to obtain a Creature.\r\nA Creature can pickup your items for you while you can continue the fight.",
+   "to": "点击此蛋可获得一只灵兽。\r\n灵兽能替你拾取物品，让你可以继续战斗。"
+  },
+  {
+   "kind": "item",
+   "index": 945,
+   "field": "ToolTip",
+   "from": "Click this egg to obtain a Creature.\r\nA Creature can pickup your items for you while you can continue the fight.",
+   "to": "点击此蛋可获得一只灵兽。\r\n灵兽能替你拾取物品，让你可以继续战斗。"
+  },
+  {
+   "kind": "item",
+   "index": 946,
+   "field": "ToolTip",
+   "from": "Click this egg to obtain a Creature.\r\nA Creature can pickup your items for you while you can continue the fight.",
+   "to": "点击此蛋可获得一只灵兽。\r\n灵兽能替你拾取物品，让你可以继续战斗。"
+  },
+  {
+   "kind": "item",
+   "index": 947,
+   "field": "ToolTip",
+   "from": "Click this egg to obtain a Creature.\r\nA Creature can pickup your items for you while you can continue the fight.",
+   "to": "点击此蛋可获得一只灵兽。\r\n灵兽能替你拾取物品，让你可以继续战斗。"
+  },
+  {
+   "kind": "item",
+   "index": 948,
+   "field": "ToolTip",
+   "from": "Click this egg to obtain a Creature.\r\nA Creature can pickup your items for you while you can continue the fight.",
+   "to": "点击此蛋可获得一只灵兽。\r\n灵兽能替你拾取物品，让你可以继续战斗。"
+  },
+  {
+   "kind": "item",
+   "index": 949,
+   "field": "ToolTip",
+   "from": "Click this egg to obtain a Creature.\r\nA Creature can pickup your items for you while you can continue the fight.",
+   "to": "点击此蛋可获得一只灵兽。\r\n灵兽能替你拾取物品，让你可以继续战斗。"
+  },
+  {
+   "kind": "item",
+   "index": 950,
+   "field": "ToolTip",
+   "from": "Click this egg to obtain a Creature.\r\nA Creature can pickup your items for you while you can continue the fight.",
+   "to": "点击此蛋可获得一只灵兽。\r\n灵兽能替你拾取物品，让你可以继续战斗。"
+  },
+  {
+   "kind": "item",
+   "index": 951,
+   "field": "ToolTip",
+   "from": "Click this egg to obtain a Creature.\r\nA Creature can pickup your items for you while you can continue the fight.",
+   "to": "点击此蛋可获得一只灵兽。\r\n灵兽能替你拾取物品，让你可以继续战斗。"
+  },
+  {
+   "kind": "item",
+   "index": 952,
+   "field": "ToolTip",
+   "from": "With this mirror you can rename a creature.",
+   "to": "使用此镜可为灵兽改名。"
+  },
+  {
+   "kind": "item",
+   "index": 953,
+   "field": "ToolTip",
+   "from": "Special creatures produce these rare stones every 3 hours.\r\nBreaking this stone will grant you a random item.",
+   "to": "特殊灵兽每 3 小时产出这些稀有石。\r\n打碎该石可获得一件随机物品。"
+  },
+  {
+   "kind": "item",
+   "index": 954,
+   "field": "ToolTip",
+   "from": "Maintain food level  for 10 hours.",
+   "to": "维持灵兽饱食度 10 小时。"
+  },
+  {
+   "kind": "item",
+   "index": 955,
+   "field": "ToolTip",
+   "from": "You can give this to your creature.\r\n25%",
+   "to": "可将此物喂给灵兽。\r\n25%"
+  },
+  {
+   "kind": "item",
+   "index": 956,
+   "field": "ToolTip",
+   "from": "You can give this to your creature.\r\n50%",
+   "to": "可将此物喂给灵兽。\r\n50%"
+  },
+  {
+   "kind": "item",
+   "index": 957,
+   "field": "ToolTip",
+   "from": "You can give this to your creature.\r\n75%",
+   "to": "可将此物喂给灵兽。\r\n75%"
+  },
+  {
+   "kind": "item",
+   "index": 958,
+   "field": "ToolTip",
+   "from": "You can give this to your creature.\r\n100%",
+   "to": "可将此物喂给灵兽。\r\n100%"
+  },
+  {
+   "kind": "item",
+   "index": 959,
+   "field": "ToolTip",
+   "from": "When a creature's feeding reaches 0",
+   "to": "当灵兽饱食度降为 0 时"
+  },
+  {
+   "kind": "item",
+   "index": 960,
+   "field": "ToolTip",
+   "from": "Open this box to receive a random wonder.\r\nWonderStrength is based on BoxStrength.",
+   "to": "打开此盒可获得随机奇迹。\r\n奇迹强度取决于盒子强度。"
+  },
+  {
+   "kind": "item",
+   "index": 961,
+   "field": "ToolTip",
+   "from": "Open this box to receive a random wonder.\r\nWonderStrength is based on BoxStrength.",
+   "to": "打开此盒可获得随机奇迹。\r\n奇迹强度取决于盒子强度。"
+  },
+  {
+   "kind": "item",
+   "index": 962,
+   "field": "ToolTip",
+   "from": "Open this box to receive a random wonder.\r\nWonderStrength is based on BoxStrength.",
+   "to": "打开此盒可获得随机奇迹。\r\n奇迹强度取决于盒子强度。"
+  },
+  {
+   "kind": "item",
+   "index": 963,
+   "field": "ToolTip",
+   "from": "Increase Experience by 5% for 1 hour.",
+   "to": "1 小时内经验值提高 5%。"
+  },
+  {
+   "kind": "item",
+   "index": 964,
+   "field": "ToolTip",
+   "from": "Increase DropRate by 10% for 1 hour.",
+   "to": "1 小时内爆率提高 10%。"
+  },
+  {
+   "kind": "item",
+   "index": 965,
+   "field": "ToolTip",
+   "from": "Increase MaxHP by 50 for 1 hour.",
+   "to": "1 小时内最大生命提高 50。"
+  },
+  {
+   "kind": "item",
+   "index": 966,
+   "field": "ToolTip",
+   "from": "Increase MaxMP by 50 for 1 hour.",
+   "to": "1 小时内最大法力提高 50。"
+  },
+  {
+   "kind": "item",
+   "index": 967,
+   "field": "ToolTip",
+   "from": "Increase AC 1-1 for 1 hour.",
+   "to": "1 小时内防御 1-1。"
+  },
+  {
+   "kind": "item",
+   "index": 968,
+   "field": "ToolTip",
+   "from": "Increase AMC 1-1 for 1 hour.",
+   "to": "1 小时内魔法防御 1-1。"
+  },
+  {
+   "kind": "item",
+   "index": 969,
+   "field": "ToolTip",
+   "from": "Increase Speed for 30m.",
+   "to": "30 分钟内提高攻击速度。"
+  },
+  {
+   "kind": "item",
+   "index": 970,
+   "field": "ToolTip",
+   "from": "Increase BagWeight by 3 for 5 hours.",
+   "to": "5 小时内背包负重提高 3。"
+  },
+  {
+   "kind": "item",
+   "index": 971,
+   "field": "ToolTip",
+   "from": "Increase BagWeight by 5 for 5 hours.",
+   "to": "5 小时内背包负重提高 5。"
+  },
+  {
+   "kind": "item",
+   "index": 972,
+   "field": "ToolTip",
+   "from": "Increase BagWeight by 9 for 5 hours.",
+   "to": "5 小时内背包负重提高 9。"
+  },
+  {
+   "kind": "item",
+   "index": 973,
+   "field": "ToolTip",
+   "from": "Hitting Accuracy is increased per spell level.",
+   "to": "每提升一级技能，命中准确度提高。"
+  },
+  {
+   "kind": "item",
+   "index": 974,
+   "field": "ToolTip",
+   "from": "Your weapon becomes infused with strength",
+   "to": "为武器注入力量"
+  },
+  {
+   "kind": "item",
+   "index": 975,
+   "field": "ToolTip",
+   "from": "Increases the distance of your attack",
+   "to": "增加攻击距离"
+  },
+  {
+   "kind": "item",
+   "index": 976,
+   "field": "ToolTip",
+   "from": "Curves the swing of the weapon allowing\r\nyou to hit up to 4 targets at once.\r\n",
+   "to": "弯曲挥砍，\r\n一次最多可击中 4 个目标。\r\n"
+  },
+  {
+   "kind": "item",
+   "index": 977,
+   "field": "ToolTip",
+   "from": "Charge at your target pushing them back",
+   "to": "冲向目标并将其击退"
+  },
+  {
+   "kind": "item",
+   "index": 978,
+   "field": "ToolTip",
+   "from": "The weapon performs 2 swings in one motion.\r\nTarget has a chance of becoming stunned\r\nallowing more damage.",
+   "to": "武器一次动作挥出 2 次斩击。\r\n目标有几率被击晕，\r\n从而承受更多伤害。"
+  },
+  {
+   "kind": "item",
+   "index": 979,
+   "field": "ToolTip",
+   "from": "Paralyses mobs and pulls them towards \r\nthe caster.",
+   "to": "麻痹怪物并将它们\r\n拉向施法者。"
+  },
+  {
+   "kind": "item",
+   "index": 980,
+   "field": "ToolTip",
+   "from": "Summons the spirit of fire causing a devastating\r\nblow to the target.",
+   "to": "召唤火焰之灵，\r\n对目标造成毁灭性打击。"
+  },
+  {
+   "kind": "item",
+   "index": 981,
+   "field": "ToolTip",
+   "from": "The warrior lets out a bellowing roar",
+   "to": "战士发出震天怒吼"
+  },
+  {
+   "kind": "item",
+   "index": 982,
+   "field": "ToolTip",
+   "from": "Perform 2 curving swings with their weapon\r\nallowing them to hit up to 8 targets at once.",
+   "to": "使用武器进行 2 次弧形挥击，\r\n一次最多可击中 8 个目标。"
+  },
+  {
+   "kind": "item",
+   "index": 983,
+   "field": "ToolTip",
+   "from": "Performs a thrust like action in 3 directions.",
+   "to": "朝 3 个方向发动突刺。"
+  },
+  {
+   "kind": "item",
+   "index": 984,
+   "field": "ToolTip",
+   "from": "Warrior enters a hardened state of mind where\r\nany physical damage taken is reduced.",
+   "to": "战士进入坚毅状态，\r\n受到的任何物理伤害都会降低。"
+  },
+  {
+   "kind": "item",
+   "index": 985,
+   "field": "ToolTip",
+   "from": "Warrior enters a enraged state of mind where\r\neach weapon swing hits harder.",
+   "to": "战士进入狂暴状态，\r\n每次挥砍都更具威力。"
+  },
+  {
+   "kind": "item",
+   "index": 986,
+   "field": "ToolTip",
+   "from": "Improves all defenses and has a chance\r\nto reflect damage to the attacker.",
+   "to": "提高所有防御力，\r\n并有一定几率将伤害反射给攻击者。"
+  },
+  {
+   "kind": "item",
+   "index": 987,
+   "field": "ToolTip",
+   "from": "Warrior charges into his foes parting them\r\nlike waves while dealing additional damage.",
+   "to": "战士冲入敌阵，将敌人\r\n如波浪般劈开，同时造成额外伤害。"
+  },
+  {
+   "kind": "item",
+   "index": 988,
+   "field": "ToolTip",
+   "from": "Increases the warriors attack speed for\r\na set period of time. ",
+   "to": "在一定时间内提高\r\n战士的攻击速度。"
+  },
+  {
+   "kind": "item",
+   "index": 990,
+   "field": "ToolTip",
+   "from": "Long distance attack by hurling a fireball",
+   "to": "投掷火球进行远程攻击"
+  },
+  {
+   "kind": "item",
+   "index": 991,
+   "field": "ToolTip",
+   "from": "Pushes away monsters and people surrounding\r\nyou.",
+   "to": "推开你周围的\r\n怪物和玩家。"
+  },
+  {
+   "kind": "item",
+   "index": 992,
+   "field": "ToolTip",
+   "from": "Stuns and confuses monsters. Can also be\r\nused to tame monsters.",
+   "to": "使怪物眩晕并迷惑，\r\n也可用于驯服怪物。"
+  },
+  {
+   "kind": "item",
+   "index": 993,
+   "field": "ToolTip",
+   "from": "A powerful version of the Fireball spell.",
+   "to": "火球术的强化版。"
+  },
+  {
+   "kind": "item",
+   "index": 994,
+   "field": "ToolTip",
+   "from": "Throws a column of flame 5 squares straight\r\nahead of the caster.",
+   "to": "朝施法者正前方 5 格\r\n投出火柱。"
+  },
+  {
+   "kind": "item",
+   "index": 995,
+   "field": "ToolTip",
+   "from": "Calls a thunderbolt to attack target from the sky.",
+   "to": "召唤天雷从空中攻击目标。"
+  },
+  {
+   "kind": "item",
+   "index": 996,
+   "field": "ToolTip",
+   "from": "Spell that moves you randomly within a province\r\nand used to escape dungeons.",
+   "to": "在省内随机传送，\r\n常用于逃离地牢。"
+  },
+  {
+   "kind": "item",
+   "index": 997,
+   "field": "ToolTip",
+   "from": "Creates an explosion of fire in 3x3 square causing\r\ndamage in its range.\r\n",
+   "to": "在 3x3 范围内制造火焰爆炸，\r\n对其范围造成伤害。\r\n"
+  },
+  {
+   "kind": "item",
+   "index": 998,
+   "field": "ToolTip",
+   "from": "Creates a wall of fire on the ground.",
+   "to": "在地面制造一道火墙。"
+  },
+  {
+   "kind": "item",
+   "index": 999,
+   "field": "ToolTip",
+   "from": "The caster creates a bolt of lightning",
+   "to": "施法者释放一道闪电"
+  },
+  {
+   "kind": "item",
+   "index": 1000,
+   "field": "ToolTip",
+   "from": "Casts a ball of ice which damages the target \r\nwith a chance of impairing their movement \r\nspeed or freezing them.",
+   "to": "投出冰球，对目标造成伤害，\r\n并有可能降低其\r\n移动速度或将其冻结。"
+  },
+  {
+   "kind": "item",
+   "index": 1001,
+   "field": "ToolTip",
+   "from": "A spell that creates a thunder storm around the\r\ncaster causing a shock on monsters into a\r\nstate of confusion.",
+   "to": "在施法者周围引发雷暴，\r\n使怪物陷入\r\n混乱状态。"
+  },
+  {
+   "kind": "item",
+   "index": 1002,
+   "field": "ToolTip",
+   "from": "Creates a protective field around caster that\r\nabsorbs any damage taken.",
+   "to": "在施法者周围形成防护场，\r\n吸收受到的伤害。"
+  },
+  {
+   "kind": "item",
+   "index": 1003,
+   "field": "ToolTip",
+   "from": "Chance to kill any undead mob that meets the\r\nlevel requirements in a single cast.",
+   "to": "一次施法便有几率杀死\r\n符合等级要求的不死怪物。"
+  },
+  {
+   "kind": "item",
+   "index": 1004,
+   "field": "ToolTip",
+   "from": "Draws health from the victim to replenish the\r\ncasters own health.",
+   "to": "从目标身上吸取生命值，\r\n补充施法者自身的生命。"
+  },
+  {
+   "kind": "item",
+   "index": 1005,
+   "field": "ToolTip",
+   "from": "Casts a powerful ice storm that circles the\r\nenemy causing damage on rotation.",
+   "to": "施放强大的冰风暴，\r\n围绕敌人旋转并造成伤害。"
+  },
+  {
+   "kind": "item",
+   "index": 1006,
+   "field": "ToolTip",
+   "from": "Casts a powerful column of fire that burns its\r\ntarget.",
+   "to": "施放强大的火柱，\r\n燃烧目标。"
+  },
+  {
+   "kind": "item",
+   "index": 1007,
+   "field": "ToolTip",
+   "from": "Summons an indentical clone of the caster\r\nwhich will aid with attacks.",
+   "to": "召唤与施法者相同的分身，\r\n协助攻击。"
+  },
+  {
+   "kind": "item",
+   "index": 1008,
+   "field": "ToolTip",
+   "from": "Creates a huge burst of fire damaging anything\r\nin its range.",
+   "to": "制造巨大的火焰爆发，\r\n伤害其范围内的所有目标。"
+  },
+  {
+   "kind": "item",
+   "index": 1009,
+   "field": "ToolTip",
+   "from": "The caster will summon a storm from the sky \r\nwhich drops shards of ice upon the target in a \r\n5x5 range.",
+   "to": "施法者从天空召唤风暴，\r\n在 5x5 范围内\r\n向目标降下冰刺。"
+  },
+  {
+   "kind": "item",
+   "index": 1010,
+   "field": "ToolTip",
+   "from": "Summons a magical eye allowing the caster to \r\nsee his enemies weakness's.",
+   "to": "召唤魔眼，\r\n让施法者看穿敌人的弱点。"
+  },
+  {
+   "kind": "item",
+   "index": 1011,
+   "field": "ToolTip",
+   "from": "Caster summons a meteor storm from the sky \r\nwhich drops molten rock on the enemies in a \r\n5x5 range.",
+   "to": "施法者从天空召唤流星风暴，\r\n在 5x5 范围内\r\n向敌人降下熔岩。"
+  },
+  {
+   "kind": "item",
+   "index": 1016,
+   "field": "ToolTip",
+   "from": "Applies a heal over time effect on yourself or \r\nother friendly targets.",
+   "to": "对自己或其他友方目标\r\n施加持续治疗效果。"
+  },
+  {
+   "kind": "item",
+   "index": 1017,
+   "field": "ToolTip",
+   "from": "Infuses your weapon with the power of spirit",
+   "to": "以精神力灌注武器"
+  },
+  {
+   "kind": "item",
+   "index": 1018,
+   "field": "ToolTip",
+   "from": "Casts harmful poison onto target.",
+   "to": "对目标施加毒药。"
+  },
+  {
+   "kind": "item",
+   "index": 1019,
+   "field": "ToolTip",
+   "from": "Casts a flaming amulet at the target inflicting \r\nfire damage.",
+   "to": "向目标投出火焰护身符，\r\n造成火焰伤害。"
+  },
+  {
+   "kind": "item",
+   "index": 1020,
+   "field": "ToolTip",
+   "from": "Summons a skeleton that will aid your attacks.",
+   "to": "召唤骷髅协助你的攻击。"
+  },
+  {
+   "kind": "item",
+   "index": 1021,
+   "field": "ToolTip",
+   "from": "Hide into the shadows making it difficult for \r\nmobs to see you.",
+   "to": "隐入阴影，\r\n让怪物难以发现你。"
+  },
+  {
+   "kind": "item",
+   "index": 1022,
+   "field": "ToolTip",
+   "from": "Cast in 3x3 square all those effected hide into\r\nthe shadows making it difficult for mobs to see \r\nthem.",
+   "to": "在 3x3 范围内施放，\r\n所有受术者隐入阴影，\r\n让怪物难以发现他们。"
+  },
+  {
+   "kind": "item",
+   "index": 1023,
+   "field": "ToolTip",
+   "from": "Casts a magical glyph into the sky",
+   "to": "向天空释放一道魔法符文"
+  },
+  {
+   "kind": "item",
+   "index": 1024,
+   "field": "ToolTip",
+   "from": "Reveals the targets health above their head.",
+   "to": "显示目标头顶的生命值。"
+  },
+  {
+   "kind": "item",
+   "index": 1025,
+   "field": "ToolTip",
+   "from": "Casts a magical glyph into the sky",
+   "to": "向天空释放一道魔法符文"
+  },
+  {
+   "kind": "item",
+   "index": 1026,
+   "field": "ToolTip",
+   "from": "Creates a wave of energy that repulses foes\r\naway from you.",
+   "to": "释放能量波，\r\n将敌人击退。"
+  },
+  {
+   "kind": "item",
+   "index": 1027,
+   "field": "ToolTip",
+   "from": "Traps multiple mobs inside a hexagon prism \r\nmaking them immobile.",
+   "to": "将多个怪物困在六角棱柱中，\r\n使其无法移动。"
+  },
+  {
+   "kind": "item",
+   "index": 1028,
+   "field": "ToolTip",
+   "from": "Removes harmful effects from self or friendly \r\ntargets such as poison",
+   "to": "解除自身或友方目标的有害效果，\r\n例如中毒"
+  },
+  {
+   "kind": "item",
+   "index": 1029,
+   "field": "ToolTip",
+   "from": "Applies a heal over time effect to yourself or \r\nfriendly targets in a 3x3 range.",
+   "to": "对自己或 3x3 范围内的\r\n友方目标施加持续治疗效果。"
+  },
+  {
+   "kind": "item",
+   "index": 1030,
+   "field": "ToolTip",
+   "from": "Confuses mobs and enslaves them to fight for \r\nyou for a limited time.",
+   "to": "迷惑怪物，\r\n驱使它们在一段时间内为你战斗。"
+  },
+  {
+   "kind": "item",
+   "index": 1031,
+   "field": "ToolTip",
+   "from": "Increases each class's primary offensive stat.",
+   "to": "提高每个职业的主要攻击属性。"
+  },
+  {
+   "kind": "item",
+   "index": 1032,
+   "field": "ToolTip",
+   "from": "Summons a fire breathing beast which will aid \r\nyour attacks.",
+   "to": "召唤喷火神兽，\r\n协助你的攻击。"
+  },
+  {
+   "kind": "item",
+   "index": 1033,
+   "field": "ToolTip",
+   "from": "The taoist can bring back a dead player into \r\nthe living realm.",
+   "to": "道士可以将死亡的\r\n玩家复活回人间。"
+  },
+  {
+   "kind": "item",
+   "index": 1034,
+   "field": "ToolTip",
+   "from": "Summons an ancient spirit of thunder to aid \r\ntheir attacks.",
+   "to": "召唤远古雷灵\r\n协助攻击。"
+  },
+  {
+   "kind": "item",
+   "index": 1035,
+   "field": "ToolTip",
+   "from": "Casts a magical glyph into the sky",
+   "to": "向天空释放一道魔法符文"
+  },
+  {
+   "kind": "item",
+   "index": 1036,
+   "field": "ToolTip",
+   "from": "Casts a variation of poisons and debuff affects\r\nin a 3x3 square area. Changes affects \r\ndepending on poison equipped.",
+   "to": "在 3x3 范围内\r\n施放多种毒药和减益效果，\r\n效果取决于所装备的毒药。"
+  },
+  {
+   "kind": "item",
+   "index": 1037,
+   "field": "ToolTip",
+   "from": "Casts a toxic poison cloud in a 3x3 square \r\narea",
+   "to": "在 3x3 范围内\r\n施放剧毒毒云"
+  },
+  {
+   "kind": "item",
+   "index": 1038,
+   "field": "ToolTip",
+   "from": "Castable on self and friendly targets",
+   "to": "可对自身和友方目标施放"
+  },
+  {
+   "kind": "item",
+   "index": 1039,
+   "field": "ToolTip",
+   "from": "Increases pets defence and attack power for \r\na duration of time.",
+   "to": "在一段时间内提高\r\n灵兽的防御力和攻击力。"
+  },
+  {
+   "kind": "item",
+   "index": 1041,
+   "field": "ToolTip",
+   "from": "Increases attack damage. Passive Skill.",
+   "to": "提高攻击伤害。被动技能。"
+  },
+  {
+   "kind": "item",
+   "index": 1083,
+   "field": "ToolTip",
+   "from": "DollyMask",
+   "to": "洋娃娃面具"
+  },
+  {
+   "kind": "item",
+   "index": 1084,
+   "field": "ToolTip",
+   "from": "Jack Sparrow",
+   "to": "海盗装"
+  },
+  {
+   "kind": "item",
+   "index": 1085,
+   "field": "ToolTip",
+   "from": "Male Assassin",
+   "to": "男忍者装"
+  },
+  {
+   "kind": "item",
+   "index": 1086,
+   "field": "ToolTip",
+   "from": "Female Assassin",
+   "to": "女忍者装"
+  },
+  {
+   "kind": "item",
+   "index": 1087,
+   "field": "ToolTip",
+   "from": "Santa Claus with Candy cane.",
+   "to": "圣诞老人装"
+  },
+  {
+   "kind": "item",
+   "index": 1088,
+   "field": "ToolTip",
+   "from": "Santa's best friend",
+   "to": "鲁道夫装"
+  },
+  {
+   "kind": "item",
+   "index": 1089,
+   "field": "ToolTip",
+   "from": "Spider(Scythe)",
+   "to": "蜘蛛战士装"
+  },
+  {
+   "kind": "item",
+   "index": 1090,
+   "field": "ToolTip",
+   "from": "Manectric Club\t",
+   "to": "电狼棒"
+  },
+  {
+   "kind": "item",
+   "index": 1091,
+   "field": "ToolTip",
+   "from": "Manectric Hammer",
+   "to": "电狼锤"
+  },
+  {
+   "kind": "item",
+   "index": 1092,
+   "field": "ToolTip",
+   "from": "Spider(BarbarianScythe)",
+   "to": "烈焰变异装"
+  },
+  {
+   "kind": "item",
+   "index": 1093,
+   "field": "ToolTip",
+   "from": "RedOverAlls(M)",
+   "to": "男礼服"
+  },
+  {
+   "kind": "item",
+   "index": 1094,
+   "field": "ToolTip",
+   "from": "Red/Yellow(F)",
+   "to": "女礼服"
+  },
+  {
+   "kind": "item",
+   "index": 1095,
+   "field": "ToolTip",
+   "from": "Blue(M)",
+   "to": "男礼服1"
+  },
+  {
+   "kind": "item",
+   "index": 1096,
+   "field": "ToolTip",
+   "from": "Red/White(F)",
+   "to": "女礼服1"
+  },
+  {
+   "kind": "item",
+   "index": 1097,
+   "field": "ToolTip",
+   "from": "Football Red",
+   "to": "足球员装"
+  },
+  {
+   "kind": "item",
+   "index": 1098,
+   "field": "ToolTip",
+   "from": "White Dress RedTrident(F)",
+   "to": "恶魔少女装"
+  },
+  {
+   "kind": "item",
+   "index": 1099,
+   "field": "ToolTip",
+   "from": "Black Dress Fan",
+   "to": "女礼服2"
+  },
+  {
+   "kind": "item",
+   "index": 1100,
+   "field": "ToolTip",
+   "from": "Black Sword(M)",
+   "to": "男礼服2"
+  },
+  {
+   "kind": "item",
+   "index": 1101,
+   "field": "ToolTip",
+   "from": "Gold Armour + Scythe(M)",
+   "to": "地狱战士装"
+  },
+  {
+   "kind": "item",
+   "index": 1102,
+   "field": "ToolTip",
+   "from": "Ice King",
+   "to": "天堂战士装"
+  },
+  {
+   "kind": "item",
+   "index": 1103,
+   "field": "ToolTip",
+   "from": "Football Player Black uniform",
+   "to": "足球员1"
+  },
+  {
+   "kind": "item",
+   "index": 1104,
+   "field": "ToolTip",
+   "from": "Football Player Red and Blue uniform",
+   "to": "足球员2"
+  },
+  {
+   "kind": "item",
+   "index": 1105,
+   "field": "ToolTip",
+   "from": "Football Player White Blue stripe uniform",
+   "to": "足球员3"
+  },
+  {
+   "kind": "item",
+   "index": 1106,
+   "field": "ToolTip",
+   "from": "Football Player White uniform",
+   "to": "足球员4"
+  },
+  {
+   "kind": "item",
+   "index": 1107,
+   "field": "ToolTip",
+   "from": "Football Player Pink and Blue uniform",
+   "to": "足球员5"
+  },
+  {
+   "kind": "item",
+   "index": 1108,
+   "field": "ToolTip",
+   "from": "WhiteDress Blue/Red Trident",
+   "to": "恶魔少女1"
+  },
+  {
+   "kind": "item",
+   "index": 1109,
+   "field": "ToolTip",
+   "from": "Angry Sheep",
+   "to": "公羊装"
+  },
+  {
+   "kind": "item",
+   "index": 1110,
+   "field": "ToolTip",
+   "from": "Formal Male",
+   "to": "男礼服3"
+  },
+  {
+   "kind": "item",
+   "index": 1268,
+   "field": "ToolTip",
+   "from": "Improvement of Destruction for a certain period of time.\r\n-Duratiuon 1 Hour\r\n-None Stackable",
+   "to": "在一定时间内提高破坏力。\r\n-持续时间 1 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1269,
+   "field": "ToolTip",
+   "from": "Improvement of Destruction for a certain period of time.\r\n-Duratiuon 3 Hours\r\n-None Stackable",
+   "to": "在一定时间内提高破坏力。\r\n-持续时间 3 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1270,
+   "field": "ToolTip",
+   "from": "Improvement of Destruction for a certain period of time.\r\n-Duratiuon 5 Hours\r\n-None Stackable",
+   "to": "在一定时间内提高破坏力。\r\n-持续时间 5 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1271,
+   "field": "ToolTip",
+   "from": "Improvement of Magic for a certain period of time.\r\n-Duratiuon 1 Hour\r\n-None Stackable",
+   "to": "在一定时间内提高魔法力。\r\n-持续时间 1 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1272,
+   "field": "ToolTip",
+   "from": "Improvement of Magic for a certain period of time.\r\n-Duratiuon 3 Hours\r\n-None Stackable",
+   "to": "在一定时间内提高魔法力。\r\n-持续时间 3 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1273,
+   "field": "ToolTip",
+   "from": "Improvement of Magic for a certain period of time.\r\n-Duratiuon 5 Hours\r\n-None Stackable",
+   "to": "在一定时间内提高魔法力。\r\n-持续时间 5 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1274,
+   "field": "ToolTip",
+   "from": "Improvement of Soul Magic for a certain period of time.\r\n-Duratiuon 1 Hour\r\n-None Stackable",
+   "to": "在一定时间内提高道术。\r\n-持续时间 1 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1275,
+   "field": "ToolTip",
+   "from": "Improvement of Soul Magic for a certain period of time.\r\n-Duratiuon 3 Hours\r\n-None Stackable",
+   "to": "在一定时间内提高道术。\r\n-持续时间 3 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1276,
+   "field": "ToolTip",
+   "from": "Improvement of Soul Magic for a certain period of time.\r\n-Duratiuon 5 Hours\r\n-None Stackable",
+   "to": "在一定时间内提高道术。\r\n-持续时间 5 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1277,
+   "field": "ToolTip",
+   "from": "Improvement of your Health for a certain period of time.\r\n-Duratiuon 1 Hour\r\n-None Stackable",
+   "to": "在一定时间内提高生命。\r\n-持续时间 1 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1278,
+   "field": "ToolTip",
+   "from": "Improvement of your Health for a certain period of time.\r\n-Duratiuon 3 Hours\r\n-None Stackable",
+   "to": "在一定时间内提高生命。\r\n-持续时间 3 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1279,
+   "field": "ToolTip",
+   "from": "Improvement of your Health for a certain period of time.\r\n-Duratiuon 5 Hours\r\n-None Stackable",
+   "to": "在一定时间内提高生命。\r\n-持续时间 5 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1280,
+   "field": "ToolTip",
+   "from": "Improvement of your Mana for a certain period of time.\r\n-Duratiuon 1 Hour\r\n-None Stackable",
+   "to": "在一定时间内提高法力。\r\n-持续时间 1 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1281,
+   "field": "ToolTip",
+   "from": "Improvement of your Mana for a certain period of time.\r\n-Duratiuon 3 Hours\r\n-None Stackable",
+   "to": "在一定时间内提高法力。\r\n-持续时间 3 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1282,
+   "field": "ToolTip",
+   "from": "Improvement of your Mana for a certain period of time.\r\n-Duratiuon 5 Hours\r\n-None Stackable",
+   "to": "在一定时间内提高法力。\r\n-持续时间 5 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1283,
+   "field": "ToolTip",
+   "from": "Improvement of your Attack Speed for a certain period of time.\r\n-Duratiuon 1 Hour\r\n-None Stackable",
+   "to": "在一定时间内提高攻击速度。\r\n-持续时间 1 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1284,
+   "field": "ToolTip",
+   "from": "Improvement of your Attack Speed for a certain period of time.\r\n-Duratiuon 3 Hours\r\n-None Stackable",
+   "to": "在一定时间内提高攻击速度。\r\n-持续时间 3 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1285,
+   "field": "ToolTip",
+   "from": "Improvement of your Attack Speed for a certain period of time.\r\n-Duratiuon 5 Hours\r\n-None Stackable",
+   "to": "在一定时间内提高攻击速度。\r\n-持续时间 5 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1286,
+   "field": "ToolTip",
+   "from": "Scroll which revives you from death.\r\nRessurection HP 100%\r\nRessurection MP 100%\r\n ",
+   "to": "使你从死亡中复活的卷轴。\r\n复活生命 100%\r\n复活法力 100%\r\n "
+  },
+  {
+   "kind": "item",
+   "index": 1287,
+   "field": "ToolTip",
+   "from": "Scroll which reduces your PK Score.\r\n-PK Point reduced by 100\r\n-Useage Once.\r\n",
+   "to": "降低 PK 值的卷轴。\r\n-PK 值减少 100\r\n-使用一次。\r\n"
+  },
+  {
+   "kind": "item",
+   "index": 1288,
+   "field": "ToolTip",
+   "from": "A mysterious scroll with locations of all the towns.\r\n-Useage Once.",
+   "to": "记载所有城镇位置的神秘卷轴。\r\n-使用一次。"
+  },
+  {
+   "kind": "item",
+   "index": 1289,
+   "field": "ToolTip",
+   "from": "A mysterious scroll with locations of all the \r\ndungeon entrances.\r\n-Useage Once.",
+   "to": "记载所有地牢入口位置的\r\n神秘卷轴。\r\n-使用一次。"
+  },
+  {
+   "kind": "item",
+   "index": 1290,
+   "field": "ToolTip",
+   "from": "A Scroll which allow you to Summon One Guard.\r\n-Summons One Guard.\r\n-Duration 7 Days.\r\n-Command @GuardsHelp",
+   "to": "可召唤一名守卫的卷轴。\r\n-召唤 1 名守卫。\r\n-持续时间 7 天。\r\n-命令 @GuardsHelp"
+  },
+  {
+   "kind": "item",
+   "index": 1291,
+   "field": "ToolTip",
+   "from": "Ancient Horn which ables you to shout across a location.\r\n-Shout in Green across a location.\r\n-Useage Once.",
+   "to": "可在本地图内喊话的古代号角。\r\n-在本地图内以绿色喊话。\r\n-使用一次。"
+  },
+  {
+   "kind": "item",
+   "index": 1292,
+   "field": "ToolTip",
+   "from": "Ancient Horn which ables you to shout across the nation.\r\n-Shout in Purple across the nation.\r\n-Useage Once.",
+   "to": "可向全服喊话的古代号角。\r\n-向全服以紫色喊话。\r\n-使用一次。"
+  },
+  {
+   "kind": "item",
+   "index": 1293,
+   "field": "ToolTip",
+   "from": "Mysterious Scroll. Which changes your Gender.\r\n-Useage Once.",
+   "to": "可改变性别的神秘卷轴。\r\n-使用一次。"
+  },
+  {
+   "kind": "item",
+   "index": 1294,
+   "field": "ToolTip",
+   "from": "Mysterious Stone. Which Gives you additional Experience.\r\n-Additional Experience 30%\r\n-None Stackable\r\n-Command @MysteriousStoneON\r\n-Command @MysteriousStoneOFF\r\n                  ",
+   "to": "可获得额外经验的神秘石。\r\n-额外经验 30%\r\n-不可堆叠\r\n-命令 @MysteriousStoneON\r\n-命令 @MysteriousStoneOFF\r\n                  "
+  },
+  {
+   "kind": "item",
+   "index": 1295,
+   "field": "ToolTip",
+   "from": "Premium Torch purchased from the GameShop.\r\n-Destruction Power +1\r\n-Duratiuon 3 Hours",
+   "to": "从游戏商城购买的高级火把。\r\n-物攻 +1\r\n-持续时间 3 小时"
+  },
+  {
+   "kind": "item",
+   "index": 1296,
+   "field": "ToolTip",
+   "from": "Premium Torch purchased from the GameShop.\r\n-Magical Power +1\r\n-Duratiuon 3 Hours",
+   "to": "从游戏商城购买的高级火把。\r\n-魔攻 +1\r\n-持续时间 3 小时"
+  },
+  {
+   "kind": "item",
+   "index": 1297,
+   "field": "ToolTip",
+   "from": "Premium Torch purchased from the GameShop.\r\n-Soul Power +1\r\n-Duratiuon 3 Hours",
+   "to": "从游戏商城购买的高级火把。\r\n-道攻 +1\r\n-持续时间 3 小时"
+  },
+  {
+   "kind": "item",
+   "index": 1298,
+   "field": "ToolTip",
+   "from": "Premium Torch purchased from the GameShop.\r\n-Destruction Power +3\r\n-Duratiuon 2 Hours",
+   "to": "从游戏商城购买的高级火把。\r\n-物攻 +3\r\n-持续时间 2 小时"
+  },
+  {
+   "kind": "item",
+   "index": 1299,
+   "field": "ToolTip",
+   "from": "Premium Torch purchased from the GameShop.\r\n-Magical Power +3\r\n-Duratiuon 2 Hours",
+   "to": "从游戏商城购买的高级火把。\r\n-魔攻 +3\r\n-持续时间 2 小时"
+  },
+  {
+   "kind": "item",
+   "index": 1300,
+   "field": "ToolTip",
+   "from": "Premium Torch purchased from the GameShop.\r\n-Soul Power +3\r\n-Duratiuon 2 Hours",
+   "to": "从游戏商城购买的高级火把。\r\n-道攻 +3\r\n-持续时间 2 小时"
+  },
+  {
+   "kind": "item",
+   "index": 1301,
+   "field": "ToolTip",
+   "from": "Additional Experience acquired for a period of time.\r\n-Additional Experience 30%\r\n-Duration 1 Hour\r\n-None Stackable",
+   "to": "在一段时间内获得额外经验。\r\n-额外经验 30%\r\n-持续时间 1 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1302,
+   "field": "ToolTip",
+   "from": "Additional Experience acquired for a period of time.\r\n-Additional Experience 30%\r\n-Duration 3 Hours\r\n-None Stackable",
+   "to": "在一段时间内获得额外经验。\r\n-额外经验 30%\r\n-持续时间 3 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1303,
+   "field": "ToolTip",
+   "from": "Additional Experience acquired for a period of time.\r\n-Additional Experience 30%\r\n-Duration 5 Hours\r\n-None Stackable",
+   "to": "在一段时间内获得额外经验。\r\n-额外经验 30%\r\n-持续时间 5 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1304,
+   "field": "ToolTip",
+   "from": "Additional Experience acquired for a period of time.\r\n-Additional Experience 30%\r\n-Duration 1 Day\r\n-None Stackable",
+   "to": "在一段时间内获得额外经验。\r\n-额外经验 30%\r\n-持续时间 1 天\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1305,
+   "field": "ToolTip",
+   "from": "Additional Experience acquired for a period of time.\r\n-Additional Experience 50%\r\n-Duration 1 Hour\r\n-None Stackable",
+   "to": "在一段时间内获得额外经验。\r\n-额外经验 50%\r\n-持续时间 1 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1306,
+   "field": "ToolTip",
+   "from": "Additional Experience acquired for a period of time.\r\n-Additional Experience 50%\r\n-Duration 3 Hours\r\n-None Stackable",
+   "to": "在一段时间内获得额外经验。\r\n-额外经验 50%\r\n-持续时间 3 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1307,
+   "field": "ToolTip",
+   "from": "Additional Experience acquired for a period of time.\r\n-Additional Experience 50%\r\n-Duration 5 Hours\r\n-None Stackable",
+   "to": "在一段时间内获得额外经验。\r\n-额外经验 50%\r\n-持续时间 5 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1308,
+   "field": "ToolTip",
+   "from": "Additional Experience acquired for a period of time.\r\n-Additional Experience 50%\r\n-Duration 1 Day\r\n-None Stackable",
+   "to": "在一段时间内获得额外经验。\r\n-额外经验 50%\r\n-持续时间 1 天\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1309,
+   "field": "ToolTip",
+   "from": "Additional Drop Rate acquired for a period of time.\r\n-Additional Drop Increase by 20%\r\n-Duration 1 Day\r\n-None Stackable",
+   "to": "在一段时间内获得额外掉落率。\r\n-额外掉落提高 20%\r\n-持续时间 1 天\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1310,
+   "field": "ToolTip",
+   "from": "Limited Item.\r\nPotion which gives the following enhancements.\r\n-Duration 3 Hours\r\n-None Stackable",
+   "to": "限量物品。\r\n药水提供以下增强效果。\r\n-持续时间 3 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1311,
+   "field": "ToolTip",
+   "from": "Limited Item.\r\nPotion which gives the following enhancements.\r\n-Duration 7 Hours\r\n-None Stackable",
+   "to": "限量物品。\r\n药水提供以下增强效果。\r\n-持续时间 7 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1312,
+   "field": "ToolTip",
+   "from": "Limited Item.\r\nPotion which gives the following enhancements.\r\n-Duration 3 Hours\r\n-None Stackable",
+   "to": "限量物品。\r\n药水提供以下增强效果。\r\n-持续时间 3 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1313,
+   "field": "ToolTip",
+   "from": "Limited Item.\r\nPotion which gives the following enhancements.\r\n-Duration 7 Hours\r\n-None Stackable",
+   "to": "限量物品。\r\n药水提供以下增强效果。\r\n-持续时间 7 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1314,
+   "field": "ToolTip",
+   "from": "Limited Item.\r\nPotion which gives the following enhancements.\r\n-Duration 3 Hours\r\n-None Stackable",
+   "to": "限量物品。\r\n药水提供以下增强效果。\r\n-持续时间 3 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1315,
+   "field": "ToolTip",
+   "from": "Limited Item.\r\nPotion which gives the following enhancements.\r\n-Duration 7 Hours\r\n-None Stackable",
+   "to": "限量物品。\r\n药水提供以下增强效果。\r\n-持续时间 7 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1316,
+   "field": "ToolTip",
+   "from": "Limited Item.\r\nPotion which gives the following enhancements.\r\n-Duration 3 Hours\r\n-None Stackable",
+   "to": "限量物品。\r\n药水提供以下增强效果。\r\n-持续时间 3 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1317,
+   "field": "ToolTip",
+   "from": "Limited Item.\r\nPotion which gives the following enhancements.\r\n-Duration 7 Hours\r\n-None Stackable",
+   "to": "限量物品。\r\n药水提供以下增强效果。\r\n-持续时间 7 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1318,
+   "field": "ToolTip",
+   "from": "Improvement of your Physical Defence for a certain period of time.\r\n-Physical Defence + 7\r\n-Duration 1 Day\r\n-None Stackable",
+   "to": "在一定时间内提高物理防御力。\r\n-物理防御 +7\r\n-持续时间 1 天\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1319,
+   "field": "ToolTip",
+   "from": "Improvement of your Accuracy for a certain period of time.\r\n-Duration 1 Hour\r\n-None Stackable",
+   "to": "在一定时间内提高命中准确度。\r\n-持续时间 1 小时\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1320,
+   "field": "ToolTip",
+   "from": "Physical Hunting Package consists of.\r\n-Experience + 30%\r\n-MAXHP + 180\r\n-Destruction + 9\r\n-DCTorch\r\n-A.Speed + 8\r\n-Resurrection Scroll *ALL ARE 30 MINS*",
+   "to": "物理狩猎礼包包含：\r\n-经验 +30%\r\n-最大生命 +180\r\n-破坏 +9\r\n-物攻火把\r\n-攻击速度 +8\r\n-复活卷轴（均为 30 分钟）"
+  },
+  {
+   "kind": "item",
+   "index": 1321,
+   "field": "ToolTip",
+   "from": "Magical Hunting Package consists of.\r\n-Experience + 30%\r\n-MAXHP + 180\r\n-Magical + 7\r\n-MCTorch\r\n-Resurrection Scroll *ALL ARE 30 MINS*",
+   "to": "魔法狩猎礼包包含：\r\n-经验 +30%\r\n-最大生命 +180\r\n-魔法 +7\r\n-魔攻火把\r\n-复活卷轴（均为 30 分钟）"
+  },
+  {
+   "kind": "item",
+   "index": 1322,
+   "field": "ToolTip",
+   "from": "Soul Hunting Package consists of.\r\n-Experience + 30%\r\n-MAXHP + 180\r\n-Soul + 7\r\n-SCTorch\r\n-Resurrection Scroll *ALL ARE 30 MINS*",
+   "to": "道术狩猎礼包包含：\r\n-经验 +30%\r\n-最大生命 +180\r\n-道术 +7\r\n-道攻火把\r\n-复活卷轴（均为 30 分钟）"
+  },
+  {
+   "kind": "item",
+   "index": 1323,
+   "field": "ToolTip",
+   "from": "Improvement of Destruction for a certain period of time.\r\n-Duratiuon 30 Minuets\r\n-None Stackable",
+   "to": "在一定时间内提高破坏力。\r\n-持续时间 30 分钟\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1324,
+   "field": "ToolTip",
+   "from": "Improvement of Magic for a certain period of time.\r\n-Duratiuon 30 Minuets\r\n-None Stackable",
+   "to": "在一定时间内提高魔法力。\r\n-持续时间 30 分钟\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1325,
+   "field": "ToolTip",
+   "from": "Improvement of Soul Magic for a certain period of time.\r\n-Duratiuon 30 Minuets\r\n-None Stackable",
+   "to": "在一定时间内提高道术。\r\n-持续时间 30 分钟\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1326,
+   "field": "ToolTip",
+   "from": "Improvement of your Health for a certain period of time.\r\n-Duratiuon 30 Minuets\r\n-None Stackable",
+   "to": "在一定时间内提高生命。\r\n-持续时间 30 分钟\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1327,
+   "field": "ToolTip",
+   "from": "Improvement of your Attack Speed for a certain period of time.\r\n-Duratiuon 30 Minuets\r\n-None Stackable",
+   "to": "在一定时间内提高攻击速度。\r\n-持续时间 30 分钟\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1336,
+   "field": "ToolTip",
+   "from": "Medicine which reduces your PK Point by 10.",
+   "to": "降低 10 点 PK 值的药品。"
+  },
+  {
+   "kind": "item",
+   "index": 1337,
+   "field": "ToolTip",
+   "from": "Quest reward item.\r\nA mysterious box with the contents consist of:\r\n-ElixirOfMight[1]\r\n-ElixirOfDefensive[1]\r\n-ElixirOfGinseng[1]\r\n-EXP20%[1]\r\n-Duration  1 Day",
+   "to": "任务奖励物品。\r\n神秘盒子，内含：\r\n-力量灵药[1]\r\n-防御灵药[1]\r\n-人参灵药[1]\r\n-经验提升 20%[1]\r\n-持续时间 1 天"
+  },
+  {
+   "kind": "item",
+   "index": 1338,
+   "field": "ToolTip",
+   "from": "A Mysterious potion contained from a BoxofHolyWater\r\n-Destruction + 7\r\n-Magical + 5\r\n-Soul + 5\r\n-Duration 1 Day\r\n-None Stackable",
+   "to": "从圣水盒中获得的神秘药水。\r\n-破坏 +7\r\n-魔法 +5\r\n-道术 +5\r\n-持续时间 1 天\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1339,
+   "field": "ToolTip",
+   "from": "A Mysterious potion contained from a BoxofHolyWater\r\n-Physical Defence + 7\r\n-Magical Defence + 5\r\n-Duration 1 Day\r\n-None Stackable",
+   "to": "从圣水盒中获得的神秘药水。\r\n-物理防御 +7\r\n-魔法防御 +5\r\n-持续时间 1 天\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1340,
+   "field": "ToolTip",
+   "from": "A Mysterious potion contained from a BoxofHolyWater\r\n-Max HP + 50\r\n-Max MP + 70\r\n-Duration 1 Day\r\n-None Stackable",
+   "to": "从圣水盒中获得的神秘药水。\r\n-最大生命 +50\r\n-最大法力 +70\r\n-持续时间 1 天\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1341,
+   "field": "ToolTip",
+   "from": "Additional Experience acquired for a period of time.\r\n-Additional Experience 20%\r\n-Duration 1 Day\r\n-None Stackable",
+   "to": "在一段时间内获得额外经验。\r\n-额外经验 20%\r\n-持续时间 1 天\r\n-不可堆叠"
+  },
+  {
+   "kind": "item",
+   "index": 1342,
+   "field": "ToolTip",
+   "from": "-Allows Entry to the Premium Dungeon\r\n-Duration 1 Day",
+   "to": "-允许进入高级地牢\r\n-持续时间 1 天"
+  },
+  {
+   "kind": "item",
+   "index": 1343,
+   "field": "ToolTip",
+   "from": "-Allows Entry to the Premium Dungeon\r\n-Duration 3 Days",
+   "to": "-允许进入高级地牢\r\n-持续时间 3 天"
+  },
+  {
+   "kind": "item",
+   "index": 1344,
+   "field": "ToolTip",
+   "from": "-Allows Entry to the Premium Dungeon\r\n-Duration 7 Days",
+   "to": "-允许进入高级地牢\r\n-持续时间 7 天"
+  },
+  {
+   "kind": "item",
+   "index": 1345,
+   "field": "ToolTip",
+   "from": "-Allows Entry to the Premium Dungeon\r\n-Duration 15 Days",
+   "to": "-允许进入高级地牢\r\n-持续时间 15 天"
+  },
+  {
+   "kind": "item",
+   "index": 1346,
+   "field": "ToolTip",
+   "from": "Premium Fishing Package.\r\nPurchased from the GameShop package consists of:\r\n:RedFishingRod (6 Months)\r\n:PremiumReel\r\n:PremiumFloat\r\n:PremiumFinder\r\n:PremiumBait x7200",
+   "to": "高级钓鱼礼包。\r\n可从游戏商城购买，内含：\r\n:红色鱼竿（6 个月）\r\n:高级鱼轮\r\n:高级鱼漂\r\n:高级探鱼器\r\n:高级鱼饵 x7200"
+  },
+  {
+   "kind": "item",
+   "index": 1350,
+   "field": "ToolTip",
+   "from": "Costume Girl",
+   "to": "女装扮"
+  },
+  {
+   "kind": "item",
+   "index": 1351,
+   "field": "ToolTip",
+   "from": "BlackTiger(F)",
+   "to": "黑虎(女)"
+  },
+  {
+   "kind": "item",
+   "index": 1352,
+   "field": "ToolTip",
+   "from": "BlackTiger(M)",
+   "to": "黑虎(男)"
+  },
+  {
+   "kind": "item",
+   "index": 1353,
+   "field": "ToolTip",
+   "from": "Bossy(F)",
+   "to": "女老板"
+  },
+  {
+   "kind": "item",
+   "index": 1354,
+   "field": "ToolTip",
+   "from": "Bossy(M)",
+   "to": "男老板"
+  },
+  {
+   "kind": "item",
+   "index": 1355,
+   "field": "ToolTip",
+   "from": "GymnasticsQueen",
+   "to": "体操女王"
+  },
+  {
+   "kind": "item",
+   "index": 1356,
+   "field": "ToolTip",
+   "from": "OldManFishing",
+   "to": "老渔夫"
+  },
+  {
+   "kind": "item",
+   "index": 1357,
+   "field": "ToolTip",
+   "from": "Pig",
+   "to": "猪"
+  },
+  {
+   "kind": "item",
+   "index": 1358,
+   "field": "ToolTip",
+   "from": "SkiKid",
+   "to": "滑雪小子"
+  },
+  {
+   "kind": "item",
+   "index": 1359,
+   "field": "ToolTip",
+   "from": "Sportman",
+   "to": "运动员"
+  },
+  {
+   "kind": "item",
+   "index": 1360,
+   "field": "ToolTip",
+   "from": "Yizhili",
+   "to": "益智力"
+  },
+  {
+   "kind": "item",
+   "index": 1361,
+   "field": "ToolTip",
+   "from": "Premium Torch purchased from the GameShop.\r\n-Destruction Power +3\r\n-Duratiuon 30 Minutes",
+   "to": "从游戏商城购买的高级火把。\r\n-物攻 +3\r\n-持续时间 30 分钟"
+  },
+  {
+   "kind": "item",
+   "index": 1362,
+   "field": "ToolTip",
+   "from": "Premium Torch purchased from the GameShop.\r\n-Magical Power +1\r\n-Duratiuon 30 Minutes",
+   "to": "从游戏商城购买的高级火把。\r\n-魔攻 +1\r\n-持续时间 30 分钟"
+  },
+  {
+   "kind": "item",
+   "index": 1363,
+   "field": "ToolTip",
+   "from": "Premium Torch purchased from the GameShop.\r\n-Soul Power +3\r\n-Duratiuon 30 Minutes",
+   "to": "从游戏商城购买的高级火把。\r\n-道攻 +3\r\n-持续时间 30 分钟"
+  },
+  {
+   "kind": "item",
+   "index": 1368,
+   "field": "ToolTip",
+   "from": "Invite players to your GT.",
+   "to": "邀请玩家加入你的行会领地。"
+  },
+  {
+   "kind": "item",
+   "index": 1386,
+   "field": "ToolTip",
+   "from": "In the Kunlun region, it seems to have lost its strength",
+   "to": "在昆仑区域，它似乎已失去力量"
+  },
+  {
+   "kind": "item",
+   "index": 1388,
+   "field": "ToolTip",
+   "from": "In the Kunlun region, it seems to have lost its strength",
+   "to": "在昆仑区域，它似乎已失去力量"
+  },
+  {
+   "kind": "item",
+   "index": 1389,
+   "field": "ToolTip",
+   "from": "In the Kunlun region, it seems to have lost its strength",
+   "to": "在昆仑区域，它似乎已失去力量"
+  },
+  {
+   "kind": "item",
+   "index": 1390,
+   "field": "ToolTip",
+   "from": "In the Kunlun region, it seems to have lost its strength",
+   "to": "在昆仑区域，它似乎已失去力量"
+  },
+  {
+   "kind": "item",
+   "index": 1391,
+   "field": "ToolTip",
+   "from": "In the Kunlun region, it seems to have lost its strength",
+   "to": "在昆仑区域，它似乎已失去力量"
+  },
+  {
+   "kind": "item",
+   "index": 1392,
+   "field": "ToolTip",
+   "from": "In the Kunlun region, it seems to have lost its strength",
+   "to": "在昆仑区域，它似乎已失去力量"
+  },
+  {
+   "kind": "item",
+   "index": 1477,
+   "field": "ToolTip",
+   "from": "Shoes that allow you to walk quickly as if you have wings, as if you are walking on air without touching the ground. \\ \\When combining each set effect item with a holy relic + divine relic grade, the holy relic set effect is applied.",
+   "to": "穿上这双鞋，你能健步如飞，仿佛长了翅膀，踏空而行。\\ \\当每件套装效果物品与圣物+神物等级组合时，将应用圣物套装效果。"
+  },
+  {
+   "kind": "quest",
+   "index": 1,
+   "field": "GotoMessage",
+   "from": "Deliver Leaves to CraftsLady",
+   "to": "把叶子交给女工匠"
+  },
+  {
+   "kind": "quest",
+   "index": 2,
+   "field": "GotoMessage",
+   "from": "Deliver GingerTea to Assistant Jane",
+   "to": "把姜茶交给助理简"
+  },
+  {
+   "kind": "quest",
+   "index": 3,
+   "field": "GotoMessage",
+   "from": "Speak to Butcher John at 293:603",
+   "to": "去 293:603 找屠夫约翰交谈"
+  },
+  {
+   "kind": "quest",
+   "index": 4,
+   "field": "GotoMessage",
+   "from": "Return to Butcher John at 293:603",
+   "to": "回去找 293:603 的屠夫约翰"
+  },
+  {
+   "kind": "quest",
+   "index": 5,
+   "field": "GotoMessage",
+   "from": "Return to Blacksmith Smith at 297:612",
+   "to": "回去找 297:612 的铁匠史密斯"
+  },
+  {
+   "kind": "quest",
+   "index": 6,
+   "field": "GotoMessage",
+   "from": "Return to Blacksmith Smith at 297:612",
+   "to": "回去找 297:612 的铁匠史密斯"
+  },
+  {
+   "kind": "quest",
+   "index": 7,
+   "field": "GotoMessage",
+   "from": "Speak to Master_Wa at 110:317",
+   "to": "去 110:317 找师傅瓦交谈"
+  },
+  {
+   "kind": "quest",
+   "index": 8,
+   "field": "GotoMessage",
+   "from": "Return to Master_Wa at 110:317",
+   "to": "回去找 110:317 的师傅瓦"
+  },
+  {
+   "kind": "quest",
+   "index": 9,
+   "field": "GotoMessage",
+   "from": "Speak to Peter in BichonWall at 328:258",
+   "to": "去比奇城 328:258 找彼得交谈"
+  },
+  {
+   "kind": "quest",
+   "index": 10,
+   "field": "GotoMessage",
+   "from": "Speak with the MasterMage at 314:474",
+   "to": "去 314:474 找魔法大师交谈"
+  },
+  {
+   "kind": "quest",
+   "index": 11,
+   "field": "GotoMessage",
+   "from": "Return to MasterMage at 314:474",
+   "to": "回去找 314:474 的魔法大师"
+  },
+  {
+   "kind": "quest",
+   "index": 12,
+   "field": "GotoMessage",
+   "from": "Speak to Peter in BichonWall at 328:258",
+   "to": "去比奇城 328:258 找彼得交谈"
+  },
+  {
+   "kind": "quest",
+   "index": 13,
+   "field": "GotoMessage",
+   "from": "Search for the HighPriest Last seen at 429:475 ",
+   "to": "寻找大祭司，最后出现在 429:475 "
+  },
+  {
+   "kind": "quest",
+   "index": 14,
+   "field": "GotoMessage",
+   "from": "Return to the HighPriest at 429:475",
+   "to": "回去找 429:475 的大祭司"
+  },
+  {
+   "kind": "quest",
+   "index": 15,
+   "field": "GotoMessage",
+   "from": "Speak to Peter in BichonWall at 328:258",
+   "to": "去比奇城 328:258 找彼得交谈"
+  },
+  {
+   "kind": "quest",
+   "index": 16,
+   "field": "GotoMessage",
+   "from": "Speak with Assassin Cloud at 101:411",
+   "to": "去 101:411 找刺客克劳德交谈"
+  },
+  {
+   "kind": "quest",
+   "index": 17,
+   "field": "GotoMessage",
+   "from": "Return to Cloud at 101:411",
+   "to": "回去找 101:411 的克劳德"
+  },
+  {
+   "kind": "quest",
+   "index": 18,
+   "field": "GotoMessage",
+   "from": "Speak to Peter in BichonWall at 328:258",
+   "to": "去比奇城 328:258 找彼得交谈"
+  },
+  {
+   "kind": "quest",
+   "index": 19,
+   "field": "GotoMessage",
+   "from": "Speak with the Captain at 320:477",
+   "to": "去 320:477 找船长交谈"
+  },
+  {
+   "kind": "quest",
+   "index": 20,
+   "field": "GotoMessage",
+   "from": "Return to the Captain at 320:477",
+   "to": "回去找 320:477 的船长"
+  },
+  {
+   "kind": "quest",
+   "index": 21,
+   "field": "GotoMessage",
+   "from": "Speak to Peter in BichonWall at 328:258",
+   "to": "去比奇城 328:258 找彼得交谈"
+  },
+  {
+   "kind": "quest",
+   "index": 22,
+   "field": "GotoMessage",
+   "from": "Return to MirGuide Peter in BichonWall",
+   "to": "回比奇城找传奇向导彼得"
+  },
+  {
+   "kind": "quest",
+   "index": 24,
+   "field": "GotoMessage",
+   "from": "Speak to Blacksmith Jang in WoomyonWoods",
+   "to": "去沃玛森林找铁匠张交谈"
+  },
+  {
+   "kind": "quest",
+   "index": 25,
+   "field": "GotoMessage",
+   "from": "Return to MirGuide Peter in BichonWall",
+   "to": "回比奇城找传奇向导彼得"
+  },
+  {
+   "kind": "quest",
+   "index": 26,
+   "field": "GotoMessage",
+   "from": "Return to MirGuide Peter in BichonWall",
+   "to": "回比奇城找传奇向导彼得"
+  },
+  {
+   "kind": "quest",
+   "index": 27,
+   "field": "GotoMessage",
+   "from": "Speak with MongchonScout at the Tavern 290:293",
+   "to": "去酒馆 290:293 找盟重斥候交谈"
+  },
+  {
+   "kind": "quest",
+   "index": 28,
+   "field": "GotoMessage",
+   "from": "Return to Samuel at 324:291",
+   "to": "回去找 324:291 的塞缪尔"
+  },
+  {
+   "kind": "quest",
+   "index": 29,
+   "field": "GotoMessage",
+   "from": "Travel to SerpentValley and Deliver to Bradly at 517:492 ",
+   "to": "前往蛇谷，把东西交给 517:492 的布拉德利 "
+  },
+  {
+   "kind": "quest",
+   "index": 30,
+   "field": "GotoMessage",
+   "from": "Return to Blacksmith Bradly in SerpentValley",
+   "to": "回蛇谷找铁匠布拉德利"
+  },
+  {
+   "kind": "quest",
+   "index": 31,
+   "field": "GotoMessage",
+   "from": "Deliver the JadeRing to Melissa in SerpentValley",
+   "to": "把玉石戒指交给蛇谷的梅丽莎"
+  },
+  {
+   "kind": "quest",
+   "index": 32,
+   "field": "GotoMessage",
+   "from": "Deliver BluePill to Blacksmith Bradly",
+   "to": "把蓝色药丸交给铁匠布拉德利"
+  },
+  {
+   "kind": "quest",
+   "index": 33,
+   "field": "GotoMessage",
+   "from": "Return to Robert at 505:479",
+   "to": "回去找 505:479 的罗伯特"
+  },
+  {
+   "kind": "quest",
+   "index": 34,
+   "field": "GotoMessage",
+   "from": "Deliver the Recipe to CraftsLady in BichonWall",
+   "to": "把配方交给比奇城的女工匠"
+  },
+  {
+   "kind": "quest",
+   "index": 35,
+   "field": "GotoMessage",
+   "from": "Travel to SerpentValley and Speak to the InnKeeper",
+   "to": "前往蛇谷找客栈老板交谈"
+  },
+  {
+   "kind": "quest",
+   "index": 36,
+   "field": "GotoMessage",
+   "from": "Return to InnKeeper at 517:466",
+   "to": "回去找 517:466 的客栈老板"
+  },
+  {
+   "kind": "quest",
+   "index": 37,
+   "field": "GotoMessage",
+   "from": "Return to MongchonScout with the Wine.",
+   "to": "带上酒回去找盟重斥候。"
+  },
+  {
+   "kind": "quest",
+   "index": 38,
+   "field": "GotoMessage",
+   "from": "Return to InnKeeper at 517:466",
+   "to": "回去找 517:466 的客栈老板"
+  },
+  {
+   "kind": "quest",
+   "index": 39,
+   "field": "GotoMessage",
+   "from": "Travel to WoomyonWoods and Visit Melissas Grandfather",
+   "to": "前往沃玛森林拜访梅丽莎的祖父"
+  },
+  {
+   "kind": "quest",
+   "index": 40,
+   "field": "GotoMessage",
+   "from": "Return back to MasterShok at 312:73",
+   "to": "回 312:73 找师傅肖克"
+  },
+  {
+   "kind": "quest",
+   "index": 41,
+   "field": "GotoMessage",
+   "from": "Travel to BichonWall and Speak with Sarah 313:271",
+   "to": "前往比奇城，与 313:271 的萨拉交谈"
+  },
+  {
+   "kind": "quest",
+   "index": 42,
+   "field": "GotoMessage",
+   "from": "Return to Bruce in Mongchon's Blacksmith",
+   "to": "回盟重的铁匠铺找布鲁斯"
+  },
+  {
+   "kind": "quest",
+   "index": 43,
+   "field": "GotoMessage",
+   "from": "Speak to Robert in SerpentValley",
+   "to": "去蛇谷找罗伯特交谈"
+  },
+  {
+   "kind": "quest",
+   "index": 44,
+   "field": "GotoMessage",
+   "from": "Travel to PrajnaIsland Speak to Sandford. Boat leaves fom BorderVillage",
+   "to": "前往般若岛找桑福德交谈。船只从边境村出发"
+  },
+  {
+   "kind": "quest",
+   "index": 45,
+   "field": "GotoMessage",
+   "from": "Hunt RedSnakes and Return to Robert in SerpentValley",
+   "to": "猎杀红蛇，然后回蛇谷找罗伯特"
+  },
+  {
+   "kind": "quest",
+   "index": 46,
+   "field": "GotoMessage",
+   "from": "Return to MirGuide Peter in BichonWall",
+   "to": "回比奇城找传奇向导彼得"
+  },
+  {
+   "kind": "quest",
+   "index": 47,
+   "field": "GotoMessage",
+   "from": "Return to Diana in BichonWall 306:276",
+   "to": "回比奇城找 306:276 的戴安娜"
+  },
+  {
+   "kind": "quest",
+   "index": 48,
+   "field": "GotoMessage",
+   "from": "Deliver the Relics to Ruben in BorderVillage",
+   "to": "把遗物交给边境村的鲁本"
+  },
+  {
+   "kind": "quest",
+   "index": 49,
+   "field": "GotoMessage",
+   "from": "Return to Jason in BichonWall 296:220",
+   "to": "回比奇城找 296:220 的贾森"
+  },
+  {
+   "kind": "quest",
+   "index": 50,
+   "field": "GotoMessage",
+   "from": "Deliver the CookBook to Jim in CastleGi-Ryoong ",
+   "to": "把食谱交给封魔谷的吉姆 "
+  },
+  {
+   "kind": "quest",
+   "index": 51,
+   "field": "GotoMessage",
+   "from": "Speak with CraftsLady in BichWall ",
+   "to": "去比奇城找女工匠交谈 "
+  },
+  {
+   "kind": "quest",
+   "index": 52,
+   "field": "GotoMessage",
+   "from": "Return to the CraftsLady in BichonWall",
+   "to": "回比奇城找女工匠"
+  },
+  {
+   "kind": "quest",
+   "index": 53,
+   "field": "GotoMessage",
+   "from": "Deliver CanniTea to MirGuide",
+   "to": "把食人花茶交给传奇向导"
+  },
+  {
+   "kind": "quest",
+   "index": 54,
+   "field": "GotoMessage",
+   "from": "Return to Blacksmith Bill in BichonWall",
+   "to": "回比奇城找铁匠比尔"
+  },
+  {
+   "kind": "quest",
+   "index": 54,
+   "field": "KillMessage",
+   "from": "Kill Zombies in BichonDeadMines",
+   "to": "在比奇矿洞杀死僵尸"
+  },
+  {
+   "kind": "quest",
+   "index": 55,
+   "field": "GotoMessage",
+   "from": "Return to CraftsLady in BichonWall",
+   "to": "回比奇城找女工匠"
+  },
+  {
+   "kind": "quest",
+   "index": 56,
+   "field": "GotoMessage",
+   "from": "Return to Butcher Sarah in BichonWall",
+   "to": "回比奇城找屠夫萨拉"
+  },
+  {
+   "kind": "quest",
+   "index": 57,
+   "field": "GotoMessage",
+   "from": "Take CaveReport to Kyle at the South East Gate.",
+   "to": "把洞穴报告交给东南门的凯尔。"
+  },
+  {
+   "kind": "quest",
+   "index": 58,
+   "field": "GotoMessage",
+   "from": "Return BoneElites head to Kyle in BichonWall",
+   "to": "把骷髅精英的头颅带回比奇城交给凯尔"
+  },
+  {
+   "kind": "quest",
+   "index": 59,
+   "field": "GotoMessage",
+   "from": "Return to Blacksmith Bill in BichonWall",
+   "to": "回比奇城找铁匠比尔"
+  },
+  {
+   "kind": "quest",
+   "index": 60,
+   "field": "GotoMessage",
+   "from": "Return to the Examiner in BichonWall",
+   "to": "回比奇城找考官"
+  },
+  {
+   "kind": "quest",
+   "index": 61,
+   "field": "GotoMessage",
+   "from": "Travel to WoomyonWoods and speak to MasterShok",
+   "to": "前往沃玛森林找师傅肖克交谈"
+  },
+  {
+   "kind": "quest",
+   "index": 62,
+   "field": "GotoMessage",
+   "from": "Return to MasterShok in WoomyonWoods",
+   "to": "回沃玛森林找师傅肖克"
+  },
+  {
+   "kind": "quest",
+   "index": 63,
+   "field": "GotoMessage",
+   "from": "Find Vincents Friend in BichonDeadMines",
+   "to": "去比奇矿洞寻找文森特的朋友"
+  },
+  {
+   "kind": "quest",
+   "index": 64,
+   "field": "GotoMessage",
+   "from": "Return the Necklace to Blacksmith Vincent in BichonWall",
+   "to": "把项链还给比奇城的铁匠文森特"
+  },
+  {
+   "kind": "quest",
+   "index": 65,
+   "field": "GotoMessage",
+   "from": "Return to Eddie in BichonWall at 298:317",
+   "to": "回比奇城找 298:317 的埃迪"
+  },
+  {
+   "kind": "quest",
+   "index": 66,
+   "field": "GotoMessage",
+   "from": "Return to MasterShok in WoomyonWoods",
+   "to": "回沃玛森林找师傅肖克"
+  },
+  {
+   "kind": "quest",
+   "index": 67,
+   "field": "GotoMessage",
+   "from": "Return the Blood back to Helen in WoomyonWoods",
+   "to": "把血带回沃玛森林交给海伦"
+  },
+  {
+   "kind": "quest",
+   "index": 68,
+   "field": "GotoMessage",
+   "from": "Return the Blood back to Helen in WoomyonWoods",
+   "to": "把血带回沃玛森林交给海伦"
+  },
+  {
+   "kind": "quest",
+   "index": 69,
+   "field": "GotoMessage",
+   "from": "Search for Helens friend Soho in InsectCave",
+   "to": "去虫洞寻找海伦的朋友苏荷"
+  },
+  {
+   "kind": "quest",
+   "index": 70,
+   "field": "GotoMessage",
+   "from": "Find and return Soho Backpack",
+   "to": "找到并带回苏荷的背包"
+  },
+  {
+   "kind": "quest",
+   "index": 71,
+   "field": "GotoMessage",
+   "from": "Return the Lost Items to Soho",
+   "to": "把失物还给苏荷"
+  },
+  {
+   "kind": "quest",
+   "index": 72,
+   "field": "GotoMessage",
+   "from": "Return to Helen in WoomyonWoods",
+   "to": "回沃玛森林找海伦"
+  },
+  {
+   "kind": "quest",
+   "index": 73,
+   "field": "GotoMessage",
+   "from": "Deliver MobBlood to Dr.Kim in SerpentValley",
+   "to": "把怪物血交给蛇谷的金博士"
+  },
+  {
+   "kind": "quest",
+   "index": 74,
+   "field": "GotoMessage",
+   "from": "Return to the VulnerableSon",
+   "to": "回去找脆弱的儿子"
+  },
+  {
+   "kind": "quest",
+   "index": 74,
+   "field": "KillMessage",
+   "from": " At SerpentDeadMine Entrance.",
+   "to": "在蛇谷矿洞入口。"
+  },
+  {
+   "kind": "quest",
+   "index": 75,
+   "field": "GotoMessage",
+   "from": "Return to Chandler in SerpentValley",
+   "to": "回蛇谷找钱德勒"
+  },
+  {
+   "kind": "quest",
+   "index": 76,
+   "field": "GotoMessage",
+   "from": "Return to Blacksmith Bradly in SerpentValley",
+   "to": "回蛇谷找铁匠布拉德利"
+  },
+  {
+   "kind": "quest",
+   "index": 79,
+   "field": "GotoMessage",
+   "from": "Search for the Darkness within the SerpentDeadMines",
+   "to": "在蛇谷矿洞深处寻找黑暗"
+  },
+  {
+   "kind": "quest",
+   "index": 80,
+   "field": "GotoMessage",
+   "from": "Return the HiddenScroll to Dr.Kim",
+   "to": "把隐藏卷轴交还给金博士"
+  },
+  {
+   "kind": "quest",
+   "index": 81,
+   "field": "GotoMessage",
+   "from": "Return to Dr.Kim in SerpentValley",
+   "to": "回蛇谷找金博士"
+  },
+  {
+   "kind": "quest",
+   "index": 82,
+   "field": "GotoMessage",
+   "from": "Return the Collector in SerpentValley",
+   "to": "回蛇谷找收藏家"
+  },
+  {
+   "kind": "quest",
+   "index": 83,
+   "field": "GotoMessage",
+   "from": "Travel to TaoVillage and speak to Sam at 206:319",
+   "to": "前往道馆，与 206:319 的萨姆交谈"
+  },
+  {
+   "kind": "quest",
+   "index": 84,
+   "field": "GotoMessage",
+   "from": "Return to Sam in TaoVillage with the Materials",
+   "to": "带着材料回道馆找萨姆"
+  },
+  {
+   "kind": "quest",
+   "index": 85,
+   "field": "GotoMessage",
+   "from": "Return to MasterMK in TaoVillage",
+   "to": "回道馆找拳师长"
+  },
+  {
+   "kind": "quest",
+   "index": 86,
+   "field": "GotoMessage",
+   "from": "Travel to BichonWall Drapery Shop and speak with Ann",
+   "to": "前往比奇城布店，与安交谈"
+  },
+  {
+   "kind": "quest",
+   "index": 87,
+   "field": "GotoMessage",
+   "from": "Search for the Missing Carriage on the way to TaoVillage",
+   "to": "寻找前往道馆途中失踪的马车"
+  },
+  {
+   "kind": "quest",
+   "index": 88,
+   "field": "GotoMessage",
+   "from": "Return to LeadTrainer at 227:269 ",
+   "to": "回 227:269 找首席训练师 "
+  },
+  {
+   "kind": "quest",
+   "index": 89,
+   "field": "GotoMessage",
+   "from": "Return to LeadTrainer in TaoVillage 227:269",
+   "to": "回道馆找 227:269 的首席训练师"
+  },
+  {
+   "kind": "quest",
+   "index": 90,
+   "field": "GotoMessage",
+   "from": "Return to Jerald to TaoVillage 234:301",
+   "to": "回道馆找 234:301 的杰拉尔德"
+  },
+  {
+   "kind": "quest",
+   "index": 91,
+   "field": "GotoMessage",
+   "from": "Return the LumberAxe to Sigmund in TaoVillage 166:339",
+   "to": "把伐木斧还给道馆 166:339 处的西格蒙德"
+  },
+  {
+   "kind": "quest",
+   "index": 92,
+   "field": "GotoMessage",
+   "from": "Return to Jerry in TaoVillage",
+   "to": "回道馆找杰瑞"
+  },
+  {
+   "kind": "quest",
+   "index": 93,
+   "field": "GotoMessage",
+   "from": "Search for the missing Student in TreePath",
+   "to": "去林间小道寻找失踪的学生"
+  },
+  {
+   "kind": "quest",
+   "index": 94,
+   "field": "GotoMessage",
+   "from": "Return the TraineeRing to Hubert in TaoVillage 194:297",
+   "to": "把学徒戒指还给道馆 194:297 处的休伯特"
+  },
+  {
+   "kind": "quest",
+   "index": 95,
+   "field": "GotoMessage",
+   "from": "Deliver SkysLetter to Sir.Mogu in BichonWall Tavern",
+   "to": "把天空的信交给比奇城酒馆的莫古爵士"
+  },
+  {
+   "kind": "quest",
+   "index": 96,
+   "field": "GotoMessage",
+   "from": "Deliver BeefRib to Butcher Han in WoomyonWoods",
+   "to": "把牛排骨交给沃玛森林的屠夫韩"
+  },
+  {
+   "kind": "quest",
+   "index": 97,
+   "field": "GotoMessage",
+   "from": "Travel to WoomyonWoods and Warn SubjugationLead.",
+   "to": "前往沃玛森林并警告讨伐首领。"
+  },
+  {
+   "kind": "quest",
+   "index": 98,
+   "field": "GotoMessage",
+   "from": "Return to SubjugationLead in WoomyonWoods",
+   "to": "回沃玛森林找讨伐首领"
+  },
+  {
+   "kind": "quest",
+   "index": 99,
+   "field": "GotoMessage",
+   "from": "Return to SubjugationLead in WoomyonWoods",
+   "to": "回沃玛森林找讨伐首领"
+  },
+  {
+   "kind": "quest",
+   "index": 100,
+   "field": "GotoMessage",
+   "from": "Return to SubjagationManager in BichonWall with an update.",
+   "to": "回比奇城向讨伐管理员汇报最新情况。"
+  },
+  {
+   "kind": "quest",
+   "index": 101,
+   "field": "GotoMessage",
+   "from": "Return to MasterShok 312:73",
+   "to": "回 312:73 找师傅肖克"
+  },
+  {
+   "kind": "quest",
+   "index": 102,
+   "field": "GotoMessage",
+   "from": "Travel to MongchonWall via SerpentValley and Speak with Edwin",
+   "to": "经蛇谷前往盟重土城，与埃德温交谈"
+  },
+  {
+   "kind": "quest",
+   "index": 103,
+   "field": "GotoMessage",
+   "from": "Return to Daniel in MongchonWall",
+   "to": "回盟重土城找丹尼尔"
+  },
+  {
+   "kind": "quest",
+   "index": 104,
+   "field": "GotoMessage",
+   "from": "Return to Charleys lost sword.",
+   "to": "回去找查理丢失的剑。"
+  },
+  {
+   "kind": "quest",
+   "index": 106,
+   "field": "GotoMessage",
+   "from": "Return to the LostSoul on S_1FofDungeon 202:204",
+   "to": "回南部地牢1层 202:204 处找失落灵魂"
+  },
+  {
+   "kind": "quest",
+   "index": 107,
+   "field": "GotoMessage",
+   "from": "Return Necklace to Rachel in MongchonWall",
+   "to": "把项链还给盟重土城的瑞秋"
+  },
+  {
+   "kind": "quest",
+   "index": 108,
+   "field": "GotoMessage",
+   "from": "Return the Book back to Collector in MongchonWall",
+   "to": "把书还给盟重土城的收藏家"
+  },
+  {
+   "kind": "quest",
+   "index": 109,
+   "field": "GotoMessage",
+   "from": "Return the Books back to Collector in MongchonWall",
+   "to": "把书还给盟重土城的收藏家"
+  },
+  {
+   "kind": "quest",
+   "index": 110,
+   "field": "GotoMessage",
+   "from": "Travel East to SabukWall and Speak with Mr.Wang",
+   "to": "向东前往沙巴克城墙，与王先生交谈"
+  },
+  {
+   "kind": "quest",
+   "index": 111,
+   "field": "GotoMessage",
+   "from": "Return to Mr.Wang once found all the pillars",
+   "to": "找齐所有石柱后回去找王先生"
+  },
+  {
+   "kind": "quest",
+   "index": 113,
+   "field": "GotoMessage",
+   "from": "Return to Jessica in MongchonWall",
+   "to": "回盟重土城找杰西卡"
+  },
+  {
+   "kind": "quest",
+   "index": 114,
+   "field": "GotoMessage",
+   "from": "Return to MongchonDelegate in MongchonWall",
+   "to": "回盟重土城找蒙冲使者"
+  },
+  {
+   "kind": "quest",
+   "index": 115,
+   "field": "GotoMessage",
+   "from": "Return to MongchonDelegate in MongchonWall",
+   "to": "回盟重土城找蒙冲使者"
+  },
+  {
+   "kind": "quest",
+   "index": 116,
+   "field": "GotoMessage",
+   "from": "Speak to SubjugationManager in BichonWall",
+   "to": "去比奇城找讨伐管理员交谈"
+  },
+  {
+   "kind": "quest",
+   "index": 117,
+   "field": "GotoMessage",
+   "from": "Speak with CaveGuide.",
+   "to": "去洞穴向导处交谈。"
+  },
+  {
+   "kind": "quest",
+   "index": 118,
+   "field": "GotoMessage",
+   "from": "Return to CaveGuide in TaoVillage once the threat has been reduced.",
+   "to": "威胁解除后回道馆找洞穴向导。"
+  },
+  {
+   "kind": "quest",
+   "index": 119,
+   "field": "GotoMessage",
+   "from": "Travel to BichonWall and talk to BichonExaminer 341:258",
+   "to": "前往比奇城，与 341:258 的比奇考官交谈"
+  },
+  {
+   "kind": "quest",
+   "index": 120,
+   "field": "GotoMessage",
+   "from": "Return to Samuel in BichonWall after you retrieve all CorpsFlowers",
+   "to": "找齐所有尸花后回比奇城找塞缪尔"
+  },
+  {
+   "kind": "quest",
+   "index": 121,
+   "field": "GotoMessage",
+   "from": "Return to the Inspector in PrajnaIsland",
+   "to": "回般若岛找检察官"
+  },
+  {
+   "kind": "quest",
+   "index": 122,
+   "field": "GotoMessage",
+   "from": "Return to MirGuide Edward in PrajnaIsland",
+   "to": "回般若岛找传奇向导爱德华"
+  },
+  {
+   "kind": "quest",
+   "index": 123,
+   "field": "GotoMessage",
+   "from": "Return to MirGuide Edward in PrajnaIsland",
+   "to": "回般若岛找传奇向导爱德华"
+  },
+  {
+   "kind": "quest",
+   "index": 124,
+   "field": "GotoMessage",
+   "from": "Return to the Collector once retrieved all the Skulls",
+   "to": "找齐所有头骨后回去找收藏家"
+  },
+  {
+   "kind": "quest",
+   "index": 125,
+   "field": "GotoMessage",
+   "from": "Travel up the Stairs and speak with the VillageChief",
+   "to": "沿楼梯向上，与村长交谈"
+  },
+  {
+   "kind": "quest",
+   "index": 126,
+   "field": "GotoMessage",
+   "from": "Travel to TaoVillage and speak with the LeadTrainer",
+   "to": "前往道馆，与首席训练师交谈"
+  },
+  {
+   "kind": "quest",
+   "index": 127,
+   "field": "GotoMessage",
+   "from": "Return to LeadTrainer in TaoVillage",
+   "to": "回道馆找首席训练师"
+  },
+  {
+   "kind": "quest",
+   "index": 128,
+   "field": "GotoMessage",
+   "from": "Return the Book to VillageChief in PrajnaIsland",
+   "to": "把书交给般若岛的村长"
+  },
+  {
+   "kind": "quest",
+   "index": 129,
+   "field": "GotoMessage",
+   "from": "Return to Janey in TaoVillage 179:296",
+   "to": "回道馆找 179:296 的珍妮"
+  },
+  {
+   "kind": "quest",
+   "index": 130,
+   "field": "GotoMessage",
+   "from": "Return to the Investigator in TaoVillage",
+   "to": "回道馆找调查员"
+  },
+  {
+   "kind": "quest",
+   "index": 131,
+   "field": "GotoMessage",
+   "from": "Return to the Inspector in PrajnaIsland",
+   "to": "回般若岛找检察官"
+  },
+  {
+   "kind": "quest",
+   "index": 132,
+   "field": "GotoMessage",
+   "from": "Return to the VillageChief in PrajnaIsland",
+   "to": "回般若岛找村长"
+  },
+  {
+   "kind": "quest",
+   "index": 133,
+   "field": "GotoMessage",
+   "from": "Return to the VillageChief in PrajnaIsland",
+   "to": "回般若岛找村长"
+  },
+  {
+   "kind": "quest",
+   "index": 134,
+   "field": "GotoMessage",
+   "from": "Deliver the Algae to MongchonWall CraftsLady",
+   "to": "把水藻交给盟重土城的女工匠"
+  },
+  {
+   "kind": "quest",
+   "index": 135,
+   "field": "GotoMessage",
+   "from": "Return to MongchonDelegate in MongchonWall",
+   "to": "回盟重土城找蒙冲使者"
+  },
+  {
+   "kind": "quest",
+   "index": 136,
+   "field": "GotoMessage",
+   "from": "Return to the Collector in MongchonWall",
+   "to": "回盟重土城找收藏家"
+  },
+  {
+   "kind": "quest",
+   "index": 137,
+   "field": "GotoMessage",
+   "from": "Return to Kevin in MongchonWall at 346:334",
+   "to": "回盟重土城找 346:334 的凯文"
+  },
+  {
+   "kind": "quest",
+   "index": 138,
+   "field": "GotoMessage",
+   "from": "Return to the Excavenger in WasteLand 265:238",
+   "to": "回荒原找 265:238 的挖掘员"
+  },
+  {
+   "kind": "quest",
+   "index": 139,
+   "field": "GotoMessage",
+   "from": "Return to the Excavenger in WasteLand 265:238",
+   "to": "回荒原找 265:238 的挖掘员"
+  },
+  {
+   "kind": "quest",
+   "index": 140,
+   "field": "GotoMessage",
+   "from": "Return to BichonWall Board.",
+   "to": "回比奇城公告板。"
+  },
+  {
+   "kind": "quest",
+   "index": 141,
+   "field": "GotoMessage",
+   "from": "Return to BichonWall Board.",
+   "to": "回比奇城公告板。"
+  },
+  {
+   "kind": "quest",
+   "index": 142,
+   "field": "GotoMessage",
+   "from": "Return to MudWall Board.",
+   "to": "回土城公告板。"
+  },
+  {
+   "kind": "quest",
+   "index": 143,
+   "field": "GotoMessage",
+   "from": "Return to the Apprentice",
+   "to": "回去找学徒"
+  },
+  {
+   "kind": "quest",
+   "index": 144,
+   "field": "GotoMessage",
+   "from": "Return to Perry in TaoVillage",
+   "to": "回道馆找佩里"
+  },
+  {
+   "kind": "quest",
+   "index": 146,
+   "field": "GotoMessage",
+   "from": "Return to Big Taoist",
+   "to": "回去找大道士"
+  },
+  {
+   "kind": "quest",
+   "index": 147,
+   "field": "GotoMessage",
+   "from": "Return to Big Taoist",
+   "to": "回去找大道士"
+  },
+  {
+   "kind": "quest",
+   "index": 148,
+   "field": "GotoMessage",
+   "from": "Return to Big Taoist  for further information.",
+   "to": "回去找大道士了解更多信息。"
+  },
+  {
+   "kind": "quest",
+   "index": 149,
+   "field": "GotoMessage",
+   "from": "Return to Big Taoist",
+   "to": "回去找大道士"
+  },
+  {
+   "kind": "quest",
+   "index": 150,
+   "field": "GotoMessage",
+   "from": "Return to Big Taoist",
+   "to": "回去找大道士"
+  },
+  {
+   "kind": "quest",
+   "index": 151,
+   "field": "GotoMessage",
+   "from": "Return to Big Taoist",
+   "to": "回去找大道士"
+  },
+  {
+   "kind": "quest",
+   "index": 152,
+   "field": "ItemMessage",
+   "from": "Search for the Ancient Scyther.",
+   "to": "寻找古代镰刀。"
+  },
+  {
+   "kind": "quest",
+   "index": 153,
+   "field": "GotoMessage",
+   "from": "Return to the stone.",
+   "to": "回到石头处。"
+  },
+  {
+   "kind": "quest",
+   "index": 154,
+   "field": "FlagMessage",
+   "from": "Increase the Emperors Morale.",
+   "to": "提高皇帝的士气。"
+  },
+  {
+   "kind": "conquest",
+   "index": 0,
+   "field": "Name",
+   "from": "Sabuk Wall",
+   "to": "沙巴克城墙"
+  }
+ ]
+}

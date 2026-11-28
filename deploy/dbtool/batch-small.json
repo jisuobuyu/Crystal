@@ -1,0 +1,137 @@
+{
+ "items": [
+  {
+   "i": 1,
+   "from": "SpiritBlade",
+   "to": "祈祷之刃",
+   "fp": "T1|G2|Im54|P30000|S13|W10"
+  },
+  {
+   "i": 660,
+   "from": "(HP)DrugMedium",
+   "to": "生命药剂(中)",
+   "fp": "T13|G0|Im400|P110|S0|W2"
+  },
+  {
+   "i": 661,
+   "from": "(MP)DrugMedium",
+   "to": "魔力药剂(中)",
+   "fp": "T13|G0|Im396|P110|S0|W2"
+  },
+  {
+   "i": 662,
+   "from": "(HP)DrugLarge",
+   "to": "生命药剂(大)",
+   "fp": "T13|G0|Im28|P225|S0|W3"
+  },
+  {
+   "i": 663,
+   "from": "(MP)DrugLarge",
+   "to": "魔力药剂(大)",
+   "fp": "T13|G0|Im29|P225|S0|W3"
+  },
+  {
+   "i": 664,
+   "from": "(HP)DrugXL",
+   "to": "生命药剂(特大)",
+   "fp": "T13|G0|Im813|P250|S0|W4"
+  },
+  {
+   "i": 665,
+   "from": "(MP)DrugXL",
+   "to": "魔力药剂(特大)",
+   "fp": "T13|G0|Im814|P250|S0|W4"
+  },
+  {
+   "i": 670,
+   "from": "SunPotion",
+   "to": "太阳药水",
+   "fp": "T13|G0|Im16|P1000|S1|W2"
+  },
+  {
+   "i": 671,
+   "from": "SunPotion(M)",
+   "to": "太阳药水(中)",
+   "fp": "T13|G0|Im312|P2000|S1|W4"
+  },
+  {
+   "i": 913,
+   "from": "BraveryGlyph0",
+   "to": "勇气铭文0",
+   "fp": "T35|G1|Im3200|P0|S0|W0"
+  }
+ ],
+ "monsters": [
+  {
+   "i": 1,
+   "from": "ArcherGuard",
+   "to": "弓箭守卫",
+   "fp": "AI57|Im139|Lv0|Exp0|DMisc\\ArcherGuard"
+  },
+  {
+   "i": 3,
+   "from": "Guard",
+   "to": "守卫",
+   "fp": "AI6|Im0|Lv0|Exp0|DMisc\\Guard"
+  },
+  {
+   "i": 30,
+   "from": "Deer",
+   "to": "鹿",
+   "fp": "AI2|Im4|Lv12|Exp18|DProvinces\\Deer"
+  },
+  {
+   "i": 34,
+   "from": "Sheep",
+   "to": "羊",
+   "fp": "AI2|Im103|Lv13|Exp27|DProvinces\\Sheep"
+  },
+  {
+   "i": 44,
+   "from": "RakingCat",
+   "to": "钉耙猫",
+   "fp": "AI0|Im7|Lv13|Exp27|DProvinces\\RakingCat"
+  },
+  {
+   "i": 48,
+   "from": "Oma",
+   "to": "半兽人",
+   "fp": "AI0|Im9|Lv15|Exp30|DProvinces\\Oma"
+  },
+  {
+   "i": 66,
+   "from": "RedViper",
+   "to": "红蝰蛇",
+   "fp": "AI0|Im111|Lv17|Exp90|DProvinces\\RedViper"
+  }
+ ],
+ "npcs": [
+  {
+   "i": 3,
+   "from": "Assistant_Jane",
+   "to": "助理_简",
+   "fp": "M1|X284|Y606|Im5|R100|FBichonProvince/BorderVillage/Jane"
+  },
+  {
+   "i": 5,
+   "from": "Blacksmith_Smith",
+   "to": "铁匠_史密斯",
+   "fp": "M1|X296|Y613|Im0|R100|FBichonProvince/BorderVillage/Blacksmith"
+  },
+  {
+   "i": 7,
+   "from": "Merchant_John",
+   "to": "商人_约翰",
+   "fp": "M1|X292|Y603|Im11|R100|FBichonProvince/BorderVillage/Butcher"
+  },
+  {
+   "i": 112,
+   "from": "BigTaoist",
+   "to": "大道人",
+   "fp": "M130|X11|Y16|Im15|R100|FWoomyonWoods/TaoistVillage/BigTaoist"
+  }
+ ],
+ "maps": [],
+ "magics": [],
+ "quests": []
+}
