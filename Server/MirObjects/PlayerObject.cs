@@ -672,7 +672,7 @@ namespace Server.MirObjects
                         if (count > item.Count)
                             throw new ArgumentOutOfRangeException();
 
-                        var temp2 = Envir.CreateFreshItem(item.Info);
+                        var temp2 = Context.CreateFreshItem(item.Info);
                         temp2.Count = count;
 
                         if (!DropItem(temp2, Settings.DropRange, true))
@@ -703,7 +703,7 @@ namespace Server.MirObjects
                             continue;
 
                         if (item.Info.GlobalDropNotify)
-                            foreach (var player in Envir.Players)
+                            foreach (var player in Context.OnlinePlayers)
                             {
                                 player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerDroppedItem), Name, item.FriendlyName), ChatType.System2);
                             }
@@ -748,7 +748,7 @@ namespace Server.MirObjects
                     continue;
 
                 if (item.Info.GlobalDropNotify)
-                    foreach (var player in Envir.Players)
+                    foreach (var player in Context.OnlinePlayers)
                     {
                         player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerItemDropped), Name, item.FriendlyName), ChatType.System2);
                     }
@@ -2353,7 +2353,7 @@ namespace Server.MirObjects
                             {
                                 if (iInfo.StackSize >= itemCount)
                                 {
-                                    item = Envir.CreateDropItem(iInfo);
+                                    item = Context.CreateDropItem(iInfo);
                                     item.GMMade = true;
                                     item.Count = itemCount;
 
@@ -2361,7 +2361,7 @@ namespace Server.MirObjects
 
                                     return;
                                 }
-                                item = Envir.CreateDropItem(iInfo);
+                                item = Context.CreateDropItem(iInfo);
                                 item.GMMade = true;
                                 item.Count = iInfo.StackSize;
                                 itemCount -= iInfo.StackSize;
@@ -3252,7 +3252,7 @@ namespace Server.MirObjects
                             return;
                         }
 
-                        GuildObject guild = Envir.GetGuild(gName);
+                        GuildObject guild = Context.GetGuild(gName);
                         if (guild != null)
                         {
                             ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.GuildAlreadyExists), gName), ChatType.System);
@@ -3299,7 +3299,7 @@ namespace Server.MirObjects
                             return;
                         }
 
-                        foreach (var pl in Envir.Players)
+                        foreach (var pl in Context.OnlinePlayers)
                         {
                             pl.CallDefaultNPC(DefaultNPCType.Trigger, parts[1]);
                         }
@@ -3564,7 +3564,7 @@ namespace Server.MirObjects
                         if (!IsGM) return;
                         if (parts.Length < 2) return;
 
-                        GuildObject enemyGuild = Envir.GetGuild(parts[1]);
+                        GuildObject enemyGuild = Context.GetGuild(parts[1]);
 
                         if (MyGuild == null)
                         {
@@ -3848,7 +3848,7 @@ namespace Server.MirObjects
                             ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.WarStarted), tempConq.Info.Name), ChatType.System);
                             MessageQueue.Enqueue(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.WarStarted), tempConq.Info.Name));
 
-                            foreach (var pl in Envir.Players)
+                            foreach (var pl in Context.OnlinePlayers)
                             {
                                 if (tempConq.WarIsOn)
                                 {
@@ -6472,7 +6472,7 @@ namespace Server.MirObjects
             var originalItem = temp;
 
             temp = originalItem.Clone();
-            temp.UniqueID = Envir.CreateFreshItem(temp.Info).UniqueID;
+            temp.UniqueID = Context.CreateFreshItem(temp.Info).UniqueID;
             temp.Count = count;
 
             Report.ItemSplit(originalItem, temp, grid);
@@ -7359,7 +7359,7 @@ namespace Server.MirObjects
             else
             {
                 UserItem temp2 = temp.Clone();
-                temp2.UniqueID = Envir.CreateFreshItem(temp.Info).UniqueID;
+                temp2.UniqueID = Context.CreateFreshItem(temp.Info).UniqueID;
                 temp2.Count = count;
                 if (!temp.Info.Bind.HasFlag(BindMode.DestroyOnDrop))
                     if (!DropItem(temp2))
@@ -7962,7 +7962,7 @@ namespace Server.MirObjects
                 if (temp.Info.StackSize > 1 && count != temp.Count)
                 {
                     UserItem item = temp.Clone();
-                    item.UniqueID = Envir.CreateFreshItem(temp.Info).UniqueID;
+                    item.UniqueID = Context.CreateFreshItem(temp.Info).UniqueID;
                     item.Count = count;
 
                     if (!CanGainGold(item.Price() / 2))
@@ -8408,7 +8408,7 @@ namespace Server.MirObjects
                         return;
                     }
 
-                    UserItem item = Envir.CreateFreshItem(auction.Item.Info);
+                    UserItem item = Context.CreateFreshItem(auction.Item.Info);
 
                     Account.Credit -= auction.Price;
                     GainItem(item);
@@ -8904,7 +8904,7 @@ namespace Server.MirObjects
 
                     if (dropList.Count == 0) continue;
 
-                    UserItem gainItem = Envir.CreateDropItem(dropList[Context.Random.Next(dropList.Count)]);
+                    UserItem gainItem = Context.CreateDropItem(dropList[Context.Random.Next(dropList.Count)]);
                     if (gainItem == null) continue;
                     gainItem.Count = (ushort)Context.Random.Next(Math.Min(ushort.MaxValue, (int)((((byte)item.Info.Grade * item.Info.RequiredAmount) / 10) + item.Quality())));
                     if (gainItem.Count < 1) gainItem.Count = 1;
@@ -9558,7 +9558,7 @@ namespace Server.MirObjects
 
             if (itemInfo != null)
             {
-                UserItem item = Envir.CreateFreshItem(itemInfo);
+                UserItem item = Context.CreateFreshItem(itemInfo);
                 item.AddedStats[Stat.Hero] = info.Index;
                 GainItem(item);
             }
@@ -9651,7 +9651,7 @@ namespace Server.MirObjects
         public bool CreateGuild(string guildName)
         {
             if ((MyGuild != null) || (Info.GuildIndex != -1)) return false;
-            if (Envir.GetGuild(guildName) != null) return false;
+            if (Context.GetGuild(guildName) != null) return false;
 
             if (Info.Level < Settings.Guild_RequiredLevel)
             {
@@ -9990,7 +9990,7 @@ namespace Server.MirObjects
                 CanCreateGuild = false;
                 return;
             }
-            GuildObject guild = Envir.GetGuild(Name);
+            GuildObject guild = Context.GetGuild(Name);
             if (guild != null)
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.GuildAlreadyExists), Name), ChatType.System);
@@ -10227,7 +10227,7 @@ namespace Server.MirObjects
         {
             if (MyGuild == null || MyGuildRank != MyGuild.Ranks[0]) return;
 
-            GuildObject enemyGuild = Envir.GetGuild(Name);
+            GuildObject enemyGuild = Context.GetGuild(Name);
 
             if (enemyGuild == null)
             {
@@ -10397,7 +10397,7 @@ namespace Server.MirObjects
 
         public void PurchaseGuildTerritory(string owner)
         {
-            var gt = Envir.GTMapList.FirstOrDefault(x => x.Owner == owner);
+            var gt = Context.GuildTerritories.FirstOrDefault(x => x.Owner == owner);
 
             if (gt == null)
             {
@@ -10439,7 +10439,7 @@ namespace Server.MirObjects
             MyGuild.SendServerPacket(new S.GuildStorageGoldChange { Type = 2, Amount = (uint)gt.Price });
             ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.GuildTerritoryPurchaseProcess24Hrs), ChatType.System);
 
-            GuildObject guild = Envir.GetGuild(gt.Owner);
+            GuildObject guild = Context.GetGuild(gt.Owner);
             if (guild != null)
             {
                 guild.Gold += (uint)gt.Price;
@@ -11066,7 +11066,7 @@ namespace Server.MirObjects
                             {
                                 foreach (var dropitems in reward.Items)
                                 {
-                                    dropItem = Envir.CreateDropItem(drop.Item);
+                                    dropItem = Context.CreateDropItem(drop.Item);
                                     break;
                                 }
                             }
@@ -11260,7 +11260,7 @@ namespace Server.MirObjects
 
                     while (count > 0)
                     {
-                        UserItem item = Envir.CreateFreshItem(carryItem.Item);
+                        UserItem item = Context.CreateFreshItem(carryItem.Item);
 
                         if (item.Info.StackSize > count)
                         {
@@ -11323,7 +11323,7 @@ namespace Server.MirObjects
 
                 while (count > 0)
                 {
-                    rewardItem = Envir.CreateFreshItem(reward.Item);
+                    rewardItem = Context.CreateFreshItem(reward.Item);
                     if (reward.Item.StackSize >= count)
                     {
                         rewardItem.Count = count;
@@ -11350,7 +11350,7 @@ namespace Server.MirObjects
 
                     while (count > 0)
                     {
-                        rewardItem = Envir.CreateFreshItem(quest.Info.SelectRewards[i].Item);
+                        rewardItem = Context.CreateFreshItem(quest.Info.SelectRewards[i].Item);
                         if (quest.Info.SelectRewards[i].Item.StackSize >= count)
                         {
                             rewardItem.Count = count;
@@ -12197,7 +12197,7 @@ namespace Server.MirObjects
             ItemInfo iInfo = Context.GetItemInfo(Settings.CreatureBlackStoneName);
             if (iInfo == null) return false;
 
-            UserItem item = Envir.CreateDropItem(iInfo);
+            UserItem item = Context.CreateDropItem(iInfo);
             item.Count = 1;
 
             if (!CanGainItem(item))
@@ -12248,7 +12248,7 @@ namespace Server.MirObjects
                 if (highRate > rate)
                 {
                     highRate = rate;
-                    dropItem = Envir.CreateFreshItem(drop.Item);
+                    dropItem = Context.CreateFreshItem(drop.Item);
                 }
             }
 
@@ -12263,7 +12263,7 @@ namespace Server.MirObjects
                 dropItem = CreateDynamicWonderDrug(boxtype, dropItem);
             }
             else
-                dropItem = Envir.CreateDropItem(dropItem.Info);
+                dropItem = Context.CreateDropItem(dropItem.Info);
 
             if (FreeSpace(Info.Inventory) < 1)
             {
@@ -12285,7 +12285,7 @@ namespace Server.MirObjects
                 if (highRate > rate)
                 {
                     highRate = rate;
-                    dropItem = Envir.CreateDropItem(drop.Item);
+                    dropItem = Context.CreateDropItem(drop.Item);
                 }
             }
             if (FreeSpace(Info.Inventory) < 1)
@@ -13827,7 +13827,7 @@ namespace Server.MirObjects
             {
                 for (int i = 0; i < quantity; i++)
                 {
-                    UserItem mailItem = Envir.CreateFreshItem(Context.GetItemInfo(Product.Info.Index));
+                    UserItem mailItem = Context.CreateFreshItem(Context.GetItemInfo(Product.Info.Index));
 
                     mailItems.Add(mailItem);
                 }
@@ -13836,7 +13836,7 @@ namespace Server.MirObjects
             {
                 while (quantity > 0)
                 {
-                    UserItem mailItem = Envir.CreateFreshItem(Context.GetItemInfo(Product.Info.Index));
+                    UserItem mailItem = Context.CreateFreshItem(Context.GetItemInfo(Product.Info.Index));
                     mailItem.Count = 0;
                     for (int i = 0; i < mailItem.Info.StackSize; i++)
                     {
@@ -14567,7 +14567,7 @@ namespace Server.MirObjects
                 Enqueue(new S.UpdateHeroSpawnState { State = HeroSpawnState.None });
             }
 
-            UserItem item = Envir.CreateFreshItem(itemInfo);
+            UserItem item = Context.CreateFreshItem(itemInfo);
             item.AddedStats[Stat.Hero] = CurrentHero.Index;
             if (CanGainItem(item))
                 GainItem(item);

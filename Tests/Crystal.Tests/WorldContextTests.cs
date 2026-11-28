@@ -1,8 +1,10 @@
 using System.Drawing;
+using Server.Library.MirDatabase;
 using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirObjects;
 using Xunit;
+using Timer = Server.MirEnvir.Timer;
 
 namespace Crystal.Tests
 {
@@ -53,6 +55,34 @@ namespace Crystal.Tests
         public void MonsterDespawned() => MonsterDespawns++;
 
         public ConquestObject ConquestByIndex(int index) => null;
+
+        public LightSetting Lights { get; set; }
+
+        public int OnlinePlayerCount => 0;
+
+        public System.Collections.Generic.IEnumerable<PlayerObject> OnlinePlayers => System.Array.Empty<PlayerObject>();
+
+        public bool HasTimer(string key) => false;
+
+        public Server.MirEnvir.Timer TimerAt(string key) => null;
+
+        public void SetTimer(string key, Server.MirEnvir.Timer timer) { }
+
+        public void RemoveTimer(string key) { }
+
+        public void BroadcastToAll(Packet packet) { }
+
+        public int CountMapObjects(Func<MapObject, bool> match) => 0;
+
+        public GuildObject GuildByIndex(int index) => null;
+
+        public GuildObject GetGuild(string name) => null;
+
+        public System.Collections.Generic.IEnumerable<GTMap> GuildTerritories => System.Array.Empty<GTMap>();
+
+        public UserItem CreateFreshItem(ItemInfo info) => null;
+
+        public UserItem CreateDropItem(ItemInfo info) => null;
     }
 
     /// <summary>

@@ -1098,7 +1098,7 @@ namespace Server.MirObjects
 
                     foreach (var dropItem in reward.Items)
                     {
-                        UserItem item = Envir.CreateDropItem(dropItem);
+                        UserItem item = Context.CreateDropItem(dropItem);
 
                         if (item == null) continue;
 
@@ -1138,7 +1138,7 @@ namespace Server.MirObjects
             if (!item.Info.GlobalDropNotify)
                 return ob.Drop(Settings.DropRange);
 
-            foreach (var player in Envir.Players)
+            foreach (var player in Context.OnlinePlayers)
             {
                 player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerHasDroppedItem), Name, item.FriendlyName), ChatType.System2);
             }

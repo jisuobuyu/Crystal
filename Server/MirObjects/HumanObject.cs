@@ -242,7 +242,7 @@ namespace Server.MirObjects
                 ItemInfo info = Envir.StartItems[i];
                 if (!CorrectStartItem(info)) continue;
 
-                AddItem(Envir.CreateFreshItem(info));
+                AddItem(Context.CreateFreshItem(info));
             }
         }
         public long GetDelayTime(long original)
@@ -1011,7 +1011,7 @@ namespace Server.MirObjects
                 {
                     var info = Context.GetItemInfo(Drop.Item.Index);
 
-                    UserItem item = Envir.CreateDropItem(info);
+                    UserItem item = Context.CreateDropItem(info);
                     if (item.Info.Type == ItemType.Ore)
                     {
                         item.CurrentDura = (ushort)Math.Min(ushort.MaxValue, (Drop.MinDura + Context.Random.Next(Math.Max(0, Drop.MaxDura - Drop.MinDura))) * 1000);
@@ -1519,7 +1519,7 @@ namespace Server.MirObjects
                         if (count > item.Count)
                             throw new ArgumentOutOfRangeException();
 
-                        var temp2 = Envir.CreateFreshItem(item.Info);
+                        var temp2 = Context.CreateFreshItem(item.Info);
                         temp2.Count = count;
 
                         if (!DropItem(temp2, Settings.DropRange, true))
@@ -1553,7 +1553,7 @@ namespace Server.MirObjects
 
                         if (item.Info.GlobalDropNotify)
                         {
-                            foreach (var player in Envir.Players)
+                            foreach (var player in Context.OnlinePlayers)
                             {
                                 player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerHasDroppedItem), Name, item.FriendlyName), ChatType.System2);
                             }
@@ -1596,7 +1596,7 @@ namespace Server.MirObjects
                     if (count > item.Count)
                         throw new ArgumentOutOfRangeException();
 
-                    var temp2 = Envir.CreateFreshItem(item.Info);
+                    var temp2 = Context.CreateFreshItem(item.Info);
                     temp2.Count = count;
 
                     if (!DropItem(temp2, Settings.DropRange, true))
@@ -1627,7 +1627,7 @@ namespace Server.MirObjects
                         continue;
 
                     if (item.Info.GlobalDropNotify)
-                        foreach (var player in Envir.Players)
+                        foreach (var player in Context.OnlinePlayers)
                         {
                             player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerHasDroppedItem), Name, item.FriendlyName), ChatType.System2);;
                         }

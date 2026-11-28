@@ -152,7 +152,7 @@ namespace Server.MirEnvir
         public List<ConquestObject> Conquests = new List<ConquestObject>();
         public List<HeroObject> Heroes = new List<HeroObject>();
 
-        public LightSetting Lights;
+        public LightSetting Lights { get; set; }
         public LinkedList<MapObject> Objects = new LinkedList<MapObject>();
         public Dictionary<int, NPCScript> Scripts = new Dictionary<int, NPCScript>();
         public Dictionary<string, Timer> Timers = new Dictionary<string, Timer>();
@@ -200,6 +200,47 @@ namespace Server.MirEnvir
         public static int LastCount = 0, LastRealCount = 0;
         public static long LastRunTime = 0;
         public int MonsterCount;
+
+        public int OnlinePlayerCount => Players.Count;
+
+        public System.Collections.Generic.IEnumerable<PlayerObject> OnlinePlayers => Players;
+
+        public bool HasTimer(string key)
+        {
+            return Timers.ContainsKey(key);
+        }
+
+        public Timer TimerAt(string key)
+        {
+            return Timers.TryGetValue(key, out Timer timer) ? timer : null;
+        }
+
+        public void SetTimer(string key, Timer timer)
+        {
+            Timers[key] = timer;
+        }
+
+        public void RemoveTimer(string key)
+        {
+            Timers.Remove(key);
+        }
+
+        public void BroadcastToAll(Packet packet)
+        {
+            Broadcast(packet);
+        }
+
+        public int CountMapObjects(Func<MapObject, bool> match)
+        {
+            return Objects.Count(match);
+        }
+
+        public GuildObject GuildByIndex(int index)
+        {
+            return Guilds.FirstOrDefault(guild => guild.Guildindex == index);
+        }
+
+        public System.Collections.Generic.IEnumerable<GTMap> GuildTerritories => GTMapList;
 
         public void MonsterSpawned()
         {

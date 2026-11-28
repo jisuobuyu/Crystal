@@ -1,3 +1,4 @@
+using Server.Library.MirDatabase;
 using Server.MirObjects;
 using Server.MirDatabase;
 
@@ -62,5 +63,47 @@ namespace Server.MirEnvir
 
         /// <summary>The conquest with this index, or null. Every caller looked it up the same way.</summary>
         ConquestObject ConquestByIndex(int index);
+
+        /// <summary>How bright the world is right now.</summary>
+        LightSetting Lights { get; }
+
+        /// <summary>How many players are online, and who they are.</summary>
+        int OnlinePlayerCount { get; }
+
+        /// <inheritdoc cref="OnlinePlayerCount"/>
+        System.Collections.Generic.IEnumerable<PlayerObject> OnlinePlayers { get; }
+
+        /// <summary>Named timers, which NPC scripts use as their only clock.</summary>
+        bool HasTimer(string key);
+
+        /// <inheritdoc cref="HasTimer"/>
+        Timer TimerAt(string key);
+
+        /// <inheritdoc cref="HasTimer"/>
+        void SetTimer(string key, Timer timer);
+
+        /// <inheritdoc cref="HasTimer"/>
+        void RemoveTimer(string key);
+
+        /// <summary>A message to everyone online.</summary>
+        void BroadcastToAll(Packet packet);
+
+        /// <summary>How many live objects match, without handing out the object list.</summary>
+        int CountMapObjects(Func<MapObject, bool> match);
+
+        /// <summary>A guild by its index, or null.</summary>
+        GuildObject GuildByIndex(int index);
+
+        /// <summary>A guild by its name, or null.</summary>
+        GuildObject GetGuild(string name);
+
+        /// <summary>Guild territories, for the pages that read them.</summary>
+        System.Collections.Generic.IEnumerable<GTMap> GuildTerritories { get; }
+
+        /// <summary>Builds an item. Item construction is the world's job, not the caller's.</summary>
+        UserItem CreateFreshItem(ItemInfo info);
+
+        /// <inheritdoc cref="CreateFreshItem"/>
+        UserItem CreateDropItem(ItemInfo info);
     }
 }

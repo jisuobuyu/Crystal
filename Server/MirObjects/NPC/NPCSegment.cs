@@ -1456,13 +1456,13 @@ namespace Server.MirObjects
                         if (Conquest == null) return GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ConquestNotFound);
                         if (Conquest.GuildInfo.AttackerID == -1) return GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.NoWarScheduled);
 
-                        if (Envir.Guilds.FirstOrDefault(x => x.Guildindex == Conquest.GuildInfo.AttackerID) == null)
+                        if (Context.GuildByIndex(Conquest.GuildInfo.AttackerID) == null)
                         {
                             newValue = GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.NoWarScheduled);
                         }
                         else
                         {
-                            newValue = (Envir.Guilds.FirstOrDefault(x => x.Guildindex == Conquest.GuildInfo.AttackerID).Name);
+                            newValue = (Context.GuildByIndex(Conquest.GuildInfo.AttackerID).Name);
                         }
                     }
                     break;
@@ -1570,10 +1570,10 @@ namespace Server.MirObjects
                     newValue = Context.Now.ToShortDateString();
                     break;
                 case "MAPLIGHT":
-                    newValue = Envir.Lights.ToString();
+                    newValue = Context.Lights.ToString();
                     break;
                 case "USERCOUNT":
-                    newValue = Envir.PlayerCount.ToString(CultureInfo.InvariantCulture);
+                    newValue = Context.OnlinePlayerCount.ToString(CultureInfo.InvariantCulture);
                     break;
                 case "PKPOINT":
                     newValue = player.PKPoints.ToString();
@@ -1705,10 +1705,10 @@ namespace Server.MirObjects
                     newValue = Context.Now.ToShortDateString();
                     break;
                 case "MAPLIGHT":
-                    newValue = Envir.Lights.ToString();
+                    newValue = Context.Lights.ToString();
                     break;
                 case "USERCOUNT":
-                    newValue = Envir.PlayerCount.ToString(CultureInfo.InvariantCulture);
+                    newValue = Context.OnlinePlayerCount.ToString(CultureInfo.InvariantCulture);
                     break;
                 case "GUILDWARTIME":
                     newValue = Settings.Guild_WarTime.ToString();
@@ -1774,7 +1774,7 @@ namespace Server.MirObjects
                         failed = minute != minuteToCheck;
                         break;
                     case CheckType.CheckMapLight:
-                        var globalLight = Envir.Lights.ToString().ToUpperInvariant();
+                        var globalLight = Context.Lights.ToString().ToUpperInvariant();
                         var checkValue = param.Count > 0 ? param[0]?.Trim().ToUpperInvariant() : string.Empty;
                         failed = string.IsNullOrEmpty(checkValue) || globalLight != checkValue;
                         break;
@@ -1835,7 +1835,7 @@ namespace Server.MirObjects
                             break;
                         }
 
-                        failed = (!Compare(param[1], Envir.Objects.Count((
+                        failed = (!Compare(param[1], Context.CountMapObjects((
                             d => d.CurrentMap == map &&
                                 d.Race == ObjectType.Monster &&
                                 string.Equals(d.Name.Replace(" ", ""), param[0], StringComparison.OrdinalIgnoreCase) &&
@@ -1983,7 +1983,7 @@ namespace Server.MirObjects
                         failed = monster.CurrentMap != map;
                         break;
                     case CheckType.CheckMapLight:
-                        var monsterLight = Envir.Lights.ToString().ToUpperInvariant();
+                        var monsterLight = Context.Lights.ToString().ToUpperInvariant();
                         var monsterCheck = param.Count > 0 ? param[0]?.Trim().ToUpperInvariant() : string.Empty;
                         failed = string.IsNullOrEmpty(monsterCheck) || monsterLight != monsterCheck;
                         break;
@@ -2043,7 +2043,7 @@ namespace Server.MirObjects
                             break;
                         }
 
-                        failed = (!Compare(param[1], Envir.Objects.Count((
+                        failed = (!Compare(param[1], Context.CountMapObjects((
                             d => d.CurrentMap == map &&
                                 d.Race == ObjectType.Monster &&
                                 string.Equals(d.Name.Replace(" ", ""), param[0], StringComparison.OrdinalIgnoreCase) &&
@@ -2344,7 +2344,7 @@ namespace Server.MirObjects
                         failed = player.CurrentMap != map;
                         break;
                     case CheckType.CheckMapLight:
-                        var playerLight = Envir.Lights.ToString().ToUpperInvariant();
+                        var playerLight = Context.Lights.ToString().ToUpperInvariant();
                         var playerCheck = param.Count > 0 ? param[0]?.Trim().ToUpperInvariant() : string.Empty;
                         failed = string.IsNullOrEmpty(playerCheck) || playerLight != playerCheck;
                         break;
@@ -2421,7 +2421,7 @@ namespace Server.MirObjects
                             break;
                         }
 
-                        failed = (!Compare(param[1], Envir.Objects.Count((
+                        failed = (!Compare(param[1], Context.CountMapObjects((
                             d => d.CurrentMap == map &&
                                 d.Race == ObjectType.Monster &&
                                 string.Equals(d.Name.Replace(" ", ""), param[0], StringComparison.OrdinalIgnoreCase) &&
@@ -2831,9 +2831,9 @@ namespace Server.MirObjects
 
                                 Timer timer;
 
-                                if (Envir.Timers.ContainsKey(globalTimerKey))
+                                if (Context.HasTimer(globalTimerKey))
                                 {
-                                    timer = Envir.Timers[globalTimerKey];
+                                    timer = Context.TimerAt(globalTimerKey);
                                 }
                                 else
                                 {
@@ -2993,7 +2993,7 @@ namespace Server.MirObjects
                         if (!Enum.TryParse(param[1], true, out chatType)) return;
 
                         p = new S.Chat { Message = param[0], Type = chatType };
-                        Envir.Broadcast(p);
+                        Context.BroadcastToAll(p);
                         break;
 
                     case ActionType.Break:
@@ -3138,7 +3138,7 @@ namespace Server.MirObjects
                         }
 
                         GTMap GTmap = null;
-                        foreach (var gt in Envir.GTMapList)
+                        foreach (var gt in Context.GuildTerritories)
                         {
                             if (gt.Owner == "None")
                             {
@@ -3183,7 +3183,7 @@ namespace Server.MirObjects
                         }
 
                         GTmap = null;
-                        foreach (var gt in Envir.GTMapList)
+                        foreach (var gt in Context.GuildTerritories)
                         {
                             if (gt.Index == player.MyGuild.GTIndex)
                             {
@@ -3237,7 +3237,7 @@ namespace Server.MirObjects
                         }
 
                         GTmap = null;
-                        foreach (var gt in Envir.GTMapList)
+                        foreach (var gt in Context.GuildTerritories)
                         {
                             if (gt.Owner == player.MyGuild.Name)
                             {
@@ -3358,7 +3358,7 @@ namespace Server.MirObjects
 
                             while (count > 0)
                             {
-                                UserItem item = Envir.CreateFreshItem(info);
+                                UserItem item = Context.CreateFreshItem(info);
 
                                 if (item == null)
                                 {
@@ -3658,7 +3658,7 @@ namespace Server.MirObjects
                             if (!Enum.TryParse(param[1], true, out ChatType chatType)) return;
 
                             var p = new S.Chat { Message = param[0], Type = chatType };
-                            Envir.Broadcast(p);
+                            Context.BroadcastToAll(p);
                         }
                         break;
 
@@ -3962,7 +3962,7 @@ namespace Server.MirObjects
                         {
                             if (player.MyGuild != null) return;
 
-                            GuildObject guild = Envir.GetGuild(param[0]);
+                            GuildObject guild = Context.GetGuild(param[0]);
 
                             if (guild == null) return;
 
@@ -4036,7 +4036,7 @@ namespace Server.MirObjects
 
                             while (count > 0 && mailInfo.Items.Count < 5)
                             {
-                                UserItem item = Envir.CreateFreshItem(info);
+                                UserItem item = Context.CreateFreshItem(info);
 
                                 if (item == null)
                                 {
@@ -4286,7 +4286,7 @@ namespace Server.MirObjects
                                 MessageQueue.Enqueue(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.WarStopped), conquest.Info.Name));
                             }
 
-                            foreach (var pl in Envir.Players)
+                            foreach (var pl in Context.OnlinePlayers)
                             {
                                 if (conquest.WarIsOn)
                                 {
@@ -4380,7 +4380,7 @@ namespace Server.MirObjects
                             {
                                 var timerKey = "_-" + param[0];
 
-                                Envir.Timers[timerKey] = new Timer(timerKey, seconds, type);
+                                Context.SetTimer(timerKey, new Timer(timerKey, seconds, type));
                             }
                             else
                             {
@@ -4392,9 +4392,9 @@ namespace Server.MirObjects
                         {
                             var globalTimerKey = "_-" + param[0];
 
-                            if (Envir.Timers.ContainsKey(globalTimerKey))
+                            if (Context.HasTimer(globalTimerKey))
                             {
-                                Envir.Timers.Remove(globalTimerKey);
+                                Context.RemoveTimer(globalTimerKey);
                             }
 
                             player.ExpireTimer(param[0]);
@@ -4458,7 +4458,7 @@ namespace Server.MirObjects
                             return;
                         }
                         //ok were confident the player has a guild and is rank 0 (which we assume is leader)
-                        foreach (PlayerObject ob in Envir.Players) //thers no accessable member list from the player.myguild....hmmm ok we will look at all players curently online
+                        foreach (PlayerObject ob in Context.OnlinePlayers) //thers no accessable member list from the player.myguild....hmmm ok we will look at all players curently online
                         {
                             if (ob == null)
                             {
@@ -4615,7 +4615,7 @@ namespace Server.MirObjects
 
                                     foreach (var dropItem in reward.Items)
                                     {
-                                        UserItem item = Envir.CreateDropItem(dropItem);
+                                        UserItem item = Context.CreateDropItem(dropItem);
 
                                         if (item == null) continue;
 
@@ -4799,7 +4799,7 @@ namespace Server.MirObjects
                             if (!Enum.TryParse(param[1], true, out ChatType chatType)) return;
 
                             var p = new S.Chat { Message = param[0], Type = chatType };
-                            Envir.Broadcast(p);
+                            Context.BroadcastToAll(p);
                         }
                         break;
 
