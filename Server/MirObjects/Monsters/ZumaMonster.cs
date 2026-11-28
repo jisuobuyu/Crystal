@@ -161,7 +161,7 @@ namespace Server.MirObjects.Monsters
 
             InSafeZone = CurrentMap.GetSafeZone(CurrentLocation) != null;
 
-            Broadcast(new S.ObjectWalk { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            Broadcast(ObjectWalkPacket());
 
             cell = CurrentMap.GetCell(CurrentLocation);
 

@@ -49,7 +49,7 @@ namespace Server.MirObjects.Monsters
                         targets[i].Pushed(this, Functions.DirectionFromPoint(targets[i].CurrentLocation, targets[i].Back), 4);
                 }
                 RepulsionTime = Envir.Time + Settings.Second * Envir.Random.Next(10, 30);
-                Broadcast(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.Repulsion, Cast = true, Level = 3 });
+                Broadcast(ObjectMagicPacket(Spell.Repulsion, null, true, 3));
                 return;
             }
 
@@ -63,20 +63,20 @@ namespace Server.MirObjects.Monsters
 
             if (Envir.Random.Next(3) == 0)
             {
-                Broadcast(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.FireBang, TargetID = Target.ObjectID, Target = Target.CurrentLocation, Cast = true, Level = 3 });
+                Broadcast(ObjectMagicPacket(Spell.FireBang, Target, true, 3));
                 ProjectileAttack(damage);
                 return;
             }
 
             if (PercentHealth <= 80 && Envir.Random.Next(4) == 0)
             {
-                Broadcast(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.Vampirism, TargetID = Target.ObjectID, Target = Target.CurrentLocation, Cast = true, Level = 3 });
+                Broadcast(ObjectMagicPacket(Spell.Vampirism, Target, true, 3));
                 ProjectileAttack(damage);
                 return;
             }
 
 
-            Broadcast(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.GreatFireBall, TargetID = Target.ObjectID, Target = Target.CurrentLocation, Cast = true, Level = 3 });
+            Broadcast(ObjectMagicPacket(Spell.GreatFireBall, Target, true, 3));
 
             SinglePushAttack(damage);
 
@@ -241,9 +241,9 @@ namespace Server.MirObjects.Monsters
             InSafeZone = CurrentMap.GetSafeZone(CurrentLocation) != null;
 
             if (isBreak)
-                Broadcast(new S.ObjectWalk { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                Broadcast(ObjectWalkPacket());
             else
-                Broadcast(new S.ObjectRun { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                Broadcast(ObjectRunPacket());
 
 
             cell = CurrentMap.GetCell(CurrentLocation);

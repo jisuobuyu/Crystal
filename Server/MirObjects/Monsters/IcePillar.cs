@@ -77,7 +77,7 @@ namespace Server.MirObjects.Monsters
                 CloseAttack(damage);
             }
 
-            Broadcast(new S.ObjectStruck { ObjectID = ObjectID, AttackerID = attacker.ObjectID, Direction = Direction, Location = CurrentLocation });
+            Broadcast(ObjectStruckPacket(attacker.ObjectID));
 
             ChangeHP(-1);
             return 1;
@@ -131,7 +131,7 @@ namespace Server.MirObjects.Monsters
                 CloseAttack(damage);
             }
 
-            Broadcast(new S.ObjectStruck { ObjectID = ObjectID, AttackerID = attacker.ObjectID, Direction = Direction, Location = CurrentLocation });
+            Broadcast(ObjectStruckPacket(attacker.ObjectID));
             attacker.GatherElement();
             ChangeHP(-1);
 

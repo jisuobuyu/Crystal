@@ -47,7 +47,7 @@ namespace Server.MirObjects.Monsters
 
             if (Envir.Random.Next(3) == 0 && Functions.InRange(CurrentLocation, Target.CurrentLocation, 2))
             {
-                Broadcast(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.BackStep, TargetID = Target.ObjectID, Target = Target.CurrentLocation, Cast = true, Level = 3 });
+                Broadcast(ObjectMagicPacket(Spell.BackStep, Target, true, 3));
                 int travel = 0;
                 bool blocked = false;
                 int jumpDistance = 3;
@@ -94,7 +94,7 @@ namespace Server.MirObjects.Monsters
 
             if (hasPoisonBuff && Envir.Random.Next(2) == 0)
             {
-                Broadcast(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.CrippleShot, TargetID = Target.ObjectID, Target = Target.CurrentLocation, Cast = true, Level = 3 });
+                Broadcast(ObjectMagicPacket(Spell.CrippleShot, Target, true, 3));
 
                 PoisonTarget(Target, 5, 8, PoisonType.Green, 2000);
 
@@ -137,7 +137,7 @@ namespace Server.MirObjects.Monsters
             }
 
 
-            Broadcast(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.PoisonShot, TargetID = Target.ObjectID, Target = Target.CurrentLocation, Cast = true, Level = 3 });
+            Broadcast(ObjectMagicPacket(Spell.PoisonShot, Target, true, 3));
             if (Envir.Random.Next(10) <= 4)
             {
                 if (!hasPoisonBuff)
@@ -310,9 +310,9 @@ namespace Server.MirObjects.Monsters
             InSafeZone = CurrentMap.GetSafeZone(CurrentLocation) != null;
 
             if (isBreak)
-                Broadcast(new S.ObjectWalk { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                Broadcast(ObjectWalkPacket());
             else
-                Broadcast(new S.ObjectRun { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                Broadcast(ObjectRunPacket());
 
 
             cell = CurrentMap.GetCell(CurrentLocation);

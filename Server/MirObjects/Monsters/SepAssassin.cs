@@ -149,9 +149,9 @@ namespace Server.MirObjects.Monsters
             InSafeZone = CurrentMap.GetSafeZone(CurrentLocation) != null;
 
             if (isBreak)
-                Broadcast(new S.ObjectWalk { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                Broadcast(ObjectWalkPacket());
             else
-                Broadcast(new S.ObjectRun { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                Broadcast(ObjectRunPacket());
 
 
             cell = CurrentMap.GetCell(CurrentLocation);
@@ -209,7 +209,7 @@ namespace Server.MirObjects.Monsters
 
 
 
-            Broadcast(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.HeavenlySword, TargetID = Target.ObjectID, Target = Target.CurrentLocation, Cast = true, Level = 3 });
+            Broadcast(ObjectMagicPacket(Spell.HeavenlySword, Target, true, 3));
             LineAttack(damage, AttackRange);
         }
 

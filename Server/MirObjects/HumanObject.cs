@@ -2570,7 +2570,7 @@ namespace Server.MirObjects
             ActionTime = Envir.Time + GetDelayTime(MoveDelay);          
             
             Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
-            Broadcast(new S.ObjectWalk { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            Broadcast(ObjectWalkPacket());
             GetPlayerLocation();
 
             cell = CurrentMap.GetCell(CurrentLocation);
@@ -7365,7 +7365,7 @@ namespace Server.MirObjects
             if (StruckTime < Envir.Time)
             {
                 Enqueue(new S.Struck { AttackerID = attacker.ObjectID });
-                Broadcast(new S.ObjectStruck { ObjectID = ObjectID, AttackerID = attacker.ObjectID, Direction = Direction, Location = CurrentLocation });
+                Broadcast(ObjectStruckPacket(attacker.ObjectID));
                 StruckTime = Envir.Time + 500;
             }
 
@@ -7432,7 +7432,7 @@ namespace Server.MirObjects
             ActiveBlizzard = false;
             ActiveReincarnation = false;
             Enqueue(new S.Struck { AttackerID = 0 });
-            Broadcast(new S.ObjectStruck { ObjectID = ObjectID, AttackerID = 0, Direction = Direction, Location = CurrentLocation });
+            Broadcast(ObjectStruckPacket(0));
 
             ChangeHP(armour - damage);
             return damage - armour;

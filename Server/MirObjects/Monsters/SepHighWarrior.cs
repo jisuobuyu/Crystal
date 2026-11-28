@@ -128,7 +128,7 @@ namespace Server.MirObjects.Monsters
             if (damage == 0) return;
 
 
-            Broadcast(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.BladeAvalanche, TargetID = Target.ObjectID, Target = Target.CurrentLocation, Cast = true, Level = 3 });
+            Broadcast(ObjectMagicPacket(Spell.BladeAvalanche, Target, true, 3));
             int col = 3;
             int row = 3;
 
@@ -257,9 +257,9 @@ namespace Server.MirObjects.Monsters
             InSafeZone = CurrentMap.GetSafeZone(CurrentLocation) != null;
 
             if (isBreak)
-                Broadcast(new S.ObjectWalk { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                Broadcast(ObjectWalkPacket());
             else
-                Broadcast(new S.ObjectRun { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                Broadcast(ObjectRunPacket());
 
 
             cell = CurrentMap.GetCell(CurrentLocation);

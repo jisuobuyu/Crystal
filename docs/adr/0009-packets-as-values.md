@@ -4,6 +4,8 @@ Candidate 02 — "move the packet seam out of the object model" — is 651 `new 
 
 `S.ObjectHealth` and `S.ObjectEffect` were assembled by hand at seventy-two call sites. Both are now produced by `MapObject.ObjectHealthPacket(expire)` and `MapObject.ObjectEffectPacket(effect, effectType, time, delayTime)`. The frames did not change: `Broadcast`, `CurrentMap.Broadcast`, `Enqueue` and `target.Enqueue` all still decide who receives what, in the same places. Only the construction moved.
 
+The same was then done for the movement and spell packets: `ObjectWalkPacket()`, `ObjectRunPacket()`, `ObjectStruckPacket(attackerId)` and `ObjectMagicPacket(spell, target, cast, level)` replaced 125 more constructions. The whole object model went from 715 `new S.*` to 590.
+
 The point is not fewer lines — it is that the packet became a value with a testable shape. `ObjectHealthPacket` reads the object's own `PercentHealth`; `ObjectEffectPacket` defaults the three optional fields to zero. Both are asserted directly on a bare map object, without a world, a connection or a map. Before this, the only way to check what the client would receive was to read the call site.
 
 `ShowEffect(effect, ...)` exists for the common frame — broadcast about yourself — but it is a convenience, not the seam. The seam is the factory.

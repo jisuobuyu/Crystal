@@ -2112,7 +2112,7 @@ namespace Server.MirObjects
 
             InSafeZone = CurrentMap.GetSafeZone(CurrentLocation) != null;
 
-            Broadcast(new S.ObjectWalk { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            Broadcast(ObjectWalkPacket());
 
             cell = CurrentMap.GetCell(CurrentLocation);
 
@@ -2732,7 +2732,7 @@ namespace Server.MirObjects
             damage = DamageMath.Scale(damage, DamageRate);
 
             if (armour >= damage) return 0;
-            Broadcast(new S.ObjectStruck { ObjectID = ObjectID, AttackerID = 0, Direction = Direction, Location = CurrentLocation });
+            Broadcast(ObjectStruckPacket(0));
 
             ChangeHP(armour - damage);
             return damage - armour;

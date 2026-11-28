@@ -1061,7 +1061,7 @@ namespace Server.MirObjects
         /// <summary>Tells everyone in range that this object has just been struck.</summary>
         protected void BroadcastStruck(MapObject attacker)
         {
-            Broadcast(new S.ObjectStruck { ObjectID = ObjectID, AttackerID = attacker.ObjectID, Direction = Direction, Location = CurrentLocation });
+            Broadcast(ObjectStruckPacket(attacker.ObjectID));
         }
 
         /// <summary>
@@ -1078,6 +1078,43 @@ namespace Server.MirObjects
         public Packet ObjectEffectPacket(SpellEffect effect, uint effectType = 0, uint time = 0, uint delayTime = 0)
         {
             return new S.ObjectEffect { ObjectID = ObjectID, Effect = effect, EffectType = effectType, Time = time, DelayTime = delayTime };
+        }
+
+        /// <summary>This object taking one step.</summary>
+        public Packet ObjectWalkPacket()
+        {
+            return new S.ObjectWalk { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation };
+        }
+
+        /// <summary>This object sprinting one space.</summary>
+        public Packet ObjectRunPacket()
+        {
+            return new S.ObjectRun { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation };
+        }
+
+        /// <summary>This object being hit. A zero attacker means "no attacker", as in a trap.</summary>
+        public Packet ObjectStruckPacket(uint attackerId)
+        {
+            return new S.ObjectStruck { ObjectID = ObjectID, AttackerID = attackerId, Direction = Direction, Location = CurrentLocation };
+        }
+
+        /// <summary>
+        /// A spell this object is casting. <paramref name="target"/> null means the spell has no
+        /// aimed target; <paramref name="cast"/> distinguishes a wind-up from an instant effect.
+        /// </summary>
+        public Packet ObjectMagicPacket(Spell spell, MapObject target = null, bool cast = false, byte level = 0)
+        {
+            return new S.ObjectMagic
+            {
+                ObjectID = ObjectID,
+                Direction = Direction,
+                Location = CurrentLocation,
+                Spell = spell,
+                TargetID = target?.ObjectID ?? 0,
+                Target = target?.CurrentLocation ?? default,
+                Cast = cast,
+                Level = level
+            };
         }
 
         /// <summary>Tells everyone in range about an effect on this object.</summary>

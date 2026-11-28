@@ -167,6 +167,55 @@ namespace Crystal.Tests
             Assert.Equal(500u, timed.DelayTime);
         }
 
+        /// <summary>The three movement packets are one shape: who, where, facing.</summary>
+        [Theory]
+        [InlineData("walk")]
+        [InlineData("run")]
+        public void MovementPackets_CarryPositionAndFacing(string kind)
+        {
+            var mapObject = new TestMapObject(new FakeWorldContext());
+            Packet packet = kind == "walk" ? mapObject.ObjectWalkPacket() : mapObject.ObjectRunPacket();
+
+            var typed = Assert.IsAssignableFrom<Packet>(packet);
+            Assert.Equal(mapObject.ObjectID, (uint)typed.GetType().GetField("ObjectID").GetValue(typed));
+            Assert.Equal(mapObject.CurrentLocation, (Point)typed.GetType().GetField("Location").GetValue(typed));
+            Assert.Equal(mapObject.Direction, (MirDirection)typed.GetType().GetField("Direction").GetValue(typed));
+        }
+
+        [Fact]
+        public void ObjectStruckPacket_CarriesTheAttackerID()
+        {
+            var mapObject = new TestMapObject(new FakeWorldContext());
+
+            var packet = Assert.IsType<ServerPackets.ObjectStruck>(mapObject.ObjectStruckPacket(77));
+
+            Assert.Equal(mapObject.ObjectID, packet.ObjectID);
+            Assert.Equal(77u, packet.AttackerID);
+
+            Assert.Equal(0u, Assert.IsType<ServerPackets.ObjectStruck>(mapObject.ObjectStruckPacket(0)).AttackerID);
+        }
+
+        [Fact]
+        public void ObjectMagicPacket_CarriesTargetCastAndLevel()
+        {
+            var mapObject = new TestMapObject(new FakeWorldContext());
+
+            var plain = Assert.IsType<ServerPackets.ObjectMagic>(mapObject.ObjectMagicPacket(Spell.FireBall));
+
+            Assert.Equal(mapObject.ObjectID, plain.ObjectID);
+            Assert.Equal(Spell.FireBall, plain.Spell);
+            Assert.Equal(0u, plain.TargetID);
+            Assert.False(plain.Cast);
+            Assert.Equal(0, plain.Level);
+
+            var aimed = Assert.IsType<ServerPackets.ObjectMagic>(mapObject.ObjectMagicPacket(Spell.Poisoning, mapObject, true, 3));
+
+            Assert.Equal(mapObject.ObjectID, aimed.TargetID);
+            Assert.Equal(mapObject.CurrentLocation, aimed.Target);
+            Assert.True(aimed.Cast);
+            Assert.Equal(3, aimed.Level);
+        }
+
         /// <summary>Nothing that cannot be shoved moves.</summary>
         [Fact]
         public void Pushed_ByDefault_StaysPut()
