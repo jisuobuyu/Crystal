@@ -2574,7 +2574,7 @@ namespace Server.MirObjects
             if (Envir.Random.Next(100) < (attacker.Stats[Stat.CriticalRate] * Settings.CriticalRateWeight))
             {
                 Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.Critical });
-                damage = Math.Min(int.MaxValue, damage + (int)Math.Floor(damage * (((double)attacker.Stats[Stat.CriticalDamage] / (double)Settings.CriticalDamageWeight) * 10)));
+                damage = DamageMath.ApplyCritical(damage, attacker.Stats[Stat.CriticalDamage], Settings.CriticalDamageWeight);
                 BroadcastDamageIndicator(DamageType.Critical);
             }
 
@@ -2592,13 +2592,7 @@ namespace Server.MirObjects
             if (BindingShotCenter) ReleaseBindingShot();
             ShockTime = 0;
 
-            for (int i = PoisonList.Count - 1; i >= 0; i--)
-            {
-                if (PoisonList[i].PType != PoisonType.LRParalysis) continue;
-
-                PoisonList.RemoveAt(i);
-                OperateTime = 0;
-            }
+            ClearParalysisOnHit();
 
             if (Master != null && Master != attacker && (Master.Race != ObjectType.Hero || Master.Race == ObjectType.Hero && attacker != ((HeroObject)Master).Owner))
                 if (Envir.Time > Master.BrownTime && Master.PKPoints < 200)
@@ -2616,18 +2610,9 @@ namespace Server.MirObjects
 
             ApplyNegativeEffects(attacker, type, levelOffset);
 
-            Broadcast(new S.ObjectStruck { ObjectID = ObjectID, AttackerID = attacker.ObjectID, Direction = Direction, Location = CurrentLocation });
+            BroadcastStruck(attacker);
 
-            if (attacker.Stats[Stat.HPDrainRatePercent] > 0 && damageWeapon)
-            {
-                attacker.HpDrain += DamageMath.HpDrainGain(damage, armour, attacker.Stats[Stat.HPDrainRatePercent]);
-                if (attacker.HpDrain > 2)
-                {
-                    int hpGain = (int)Math.Floor(attacker.HpDrain);
-                    attacker.ChangeHP(hpGain);
-                    attacker.HpDrain -= hpGain;
-                }
-            }
+            DrainLife(attacker, damage, armour, damageWeapon);
 
             attacker.GatherElement();
 
@@ -2657,9 +2642,7 @@ namespace Server.MirObjects
                 if (IsAttackTarget(ob) && (ob.Target == null)) ob.Target = this;
             }
 
-            var applied = DamageMath.AppliedDamage(damage, armour);
-
-            BroadcastDamageIndicator(DamageType.Hit, -applied);
+            var applied = ReportHit(damage, armour);
 
             ChangeHP(-applied);
             return applied;
@@ -2690,13 +2673,7 @@ namespace Server.MirObjects
             if (BindingShotCenter) ReleaseBindingShot();
             ShockTime = 0;
 
-            for (int i = PoisonList.Count - 1; i >= 0; i--)
-            {
-                if (PoisonList[i].PType != PoisonType.LRParalysis) continue;
-
-                PoisonList.RemoveAt(i);
-                OperateTime = 0;
-            }
+            ClearParalysisOnHit();
 
             if (attacker.Info.AI == 6 || attacker.Info.AI == 58 || attacker.Info.AI == 113)
                 EXPOwner = null;
@@ -2721,7 +2698,7 @@ namespace Server.MirObjects
 
             }
 
-            Broadcast(new S.ObjectStruck { ObjectID = ObjectID, AttackerID = attacker.ObjectID, Direction = Direction, Location = CurrentLocation });
+            BroadcastStruck(attacker);
 
             BroadcastDamageIndicator(DamageType.Hit, armour - damage);
 

@@ -3,6 +3,7 @@ using System.Drawing;
 using Server.MirEnvir;
 using Server.MirObjects.Monsters;
 using S = ServerPackets;
+using Server.MirObjects.Combat;
 
 namespace Server.MirObjects
 {
@@ -1043,6 +1044,54 @@ namespace Server.MirObjects
         /// <summary>Objects with no health bar never send one.</summary>
         public virtual void SendHealth(HumanObject player)
         {
+        }
+
+        /// <summary>A fresh hit shakes off the paralysis that wears off on contact.</summary>
+        protected void ClearParalysisOnHit()
+        {
+            for (int i = PoisonList.Count - 1; i >= 0; i--)
+            {
+                if (PoisonList[i].PType != PoisonType.LRParalysis) continue;
+
+                PoisonList.RemoveAt(i);
+                OperateTime = 0;
+            }
+        }
+
+        /// <summary>Tells everyone in range that this object has just been struck.</summary>
+        protected void BroadcastStruck(MapObject attacker)
+        {
+            Broadcast(new S.ObjectStruck { ObjectID = ObjectID, AttackerID = attacker.ObjectID, Direction = Direction, Location = CurrentLocation });
+        }
+
+        /// <summary>
+        /// Life-steal. The attacker banks what the hit drained and pockets it once it adds up past
+        /// two, so fractional gains are not lost.
+        /// </summary>
+        protected static void DrainLife(HumanObject attacker, int damage, int armour, bool damageWeapon)
+        {
+            if (attacker.Stats[Stat.HPDrainRatePercent] <= 0 || !damageWeapon) return;
+
+            attacker.HpDrain += DamageMath.HpDrainGain(damage, armour, attacker.Stats[Stat.HPDrainRatePercent]);
+
+            if (attacker.HpDrain <= 2) return;
+
+            int gain = (int)Math.Floor(attacker.HpDrain);
+            attacker.ChangeHP(gain);
+            attacker.HpDrain -= gain;
+        }
+
+        /// <summary>
+        /// Applies nothing itself — health belongs to the subclasses — but reports the damage that
+        /// survived the armour so both <c>Attacked</c> bodies agree on the number they show.
+        /// </summary>
+        protected int ReportHit(int damage, int armour)
+        {
+            var applied = DamageMath.AppliedDamage(damage, armour);
+
+            BroadcastDamageIndicator(DamageType.Hit, -applied);
+
+            return applied;
         }
 
         public bool InTrapRock

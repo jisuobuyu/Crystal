@@ -7232,7 +7232,7 @@ namespace Server.MirObjects
             if (Envir.Random.Next(100) < (attacker.Stats[Stat.CriticalRate] * Settings.CriticalRateWeight))
             {
                 CurrentMap.Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.Critical }, CurrentLocation);
-                damage = Math.Min(int.MaxValue, damage + (int)Math.Floor(damage * (((double)attacker.Stats[Stat.CriticalDamage] / (double)Settings.CriticalDamageWeight) * 10)));
+                damage = DamageMath.ApplyCritical(damage, attacker.Stats[Stat.CriticalDamage], Settings.CriticalDamageWeight);
                 BroadcastDamageIndicator(DamageType.Critical);
             }
 
@@ -7248,24 +7248,9 @@ namespace Server.MirObjects
                 AddBuff(BuffType.ElementalBarrier, this, duration, null);
             }
 
-            if (attacker.Stats[Stat.HPDrainRatePercent] > 0 && damageWeapon)
-            {
-                attacker.HpDrain += DamageMath.HpDrainGain(damage, armour, attacker.Stats[Stat.HPDrainRatePercent]);
-                if (attacker.HpDrain > 2)
-                {
-                    int HpGain = (int)Math.Floor(attacker.HpDrain);
-                    attacker.ChangeHP(HpGain);
-                    attacker.HpDrain -= HpGain;
-                }
-            }
+            DrainLife(attacker, damage, armour, damageWeapon);
 
-            for (int i = PoisonList.Count - 1; i >= 0; i--)
-            {
-                if (PoisonList[i].PType != PoisonType.LRParalysis) continue;
-
-                PoisonList.RemoveAt(i);
-                OperateTime = 0;
-            }
+            ClearParalysisOnHit();
 
             LastHitter = attacker;
             LastHitTime = Envir.Time + 10000;
@@ -7288,11 +7273,9 @@ namespace Server.MirObjects
             CounterAttackCast(GetMagic(Spell.CounterAttack), LastHitter);
 
             Enqueue(new S.Struck { AttackerID = attacker.ObjectID });
-            Broadcast(new S.ObjectStruck { ObjectID = ObjectID, AttackerID = attacker.ObjectID, Direction = Direction, Location = CurrentLocation });
+            BroadcastStruck(attacker);
 
-            var applied = DamageMath.AppliedDamage(damage, armour);
-
-            BroadcastDamageIndicator(DamageType.Hit, -applied);
+            var applied = ReportHit(damage, armour);
 
             ChangeHP(-applied);
             return applied;

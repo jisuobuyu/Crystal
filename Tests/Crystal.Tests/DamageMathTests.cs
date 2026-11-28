@@ -78,5 +78,30 @@ namespace Crystal.Tests
             // (75 - 25) / 100 * 25 = 12.5
             Assert.Equal(12.5f, DamageMath.HpDrainGain(75, 25, 25), 3);
         }
+
+        /// <summary>
+        /// The bonus is floor(damage * ((criticalDamage / weight) * 10)), which is what both
+        /// Attacked methods did inline. 50 with a weight of 10 doubles-then-some: 100 * 50 = 5000.
+        /// </summary>
+        [Theory]
+        [InlineData(100, 50, 10, 5100)]
+        [InlineData(100, 0, 10, 100)]
+        [InlineData(1, 1, 10, 2)]
+        public void ApplyCritical_AddsTheWeightedBonus(int damage, int criticalDamage, int weight, int expected)
+        {
+            Assert.Equal(expected, DamageMath.ApplyCritical(damage, criticalDamage, weight));
+        }
+
+        /// <summary>
+        /// The bonus is converted to int after the multiply, exactly as the inline expression did:
+        /// a bonus beyond the int range overflows the cast instead of saturating, so the sum can end
+        /// up negative (int.MaxValue + int.MinValue = -1). That is the behaviour being preserved,
+        /// not fixed — see docs/adr/0003-damage-arithmetic-as-a-pure-module.md.
+        /// </summary>
+        [Fact]
+        public void ApplyCritical_PreservesTheOriginalOverflow()
+        {
+            Assert.True(DamageMath.ApplyCritical(int.MaxValue, 100, 1) < 0);
+        }
     }
 }

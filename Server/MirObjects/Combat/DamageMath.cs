@@ -39,5 +39,16 @@ namespace Server.MirObjects.Combat
         {
             return Math.Max(0, ((float)(damage - armour) / 100) * ratePercent);
         }
+
+        /// <summary>
+        /// The bonus a critical hit adds: <c>floor(damage * ((criticalDamage / weight) * 10))</c>,
+        /// clamped at <see cref="int.MaxValue"/>. Both <c>Attacked</c> methods had this inline.
+        /// </summary>
+        public static int ApplyCritical(int damage, int criticalDamage, int criticalWeight)
+        {
+            var bonus = (int)Math.Floor(damage * (((double)criticalDamage / criticalWeight) * 10));
+
+            return Math.Min(int.MaxValue, damage + bonus);
+        }
     }
 }
