@@ -486,9 +486,9 @@ namespace Server.MirObjects
         }
 
         /// <summary>
-        /// Nothing that relies on this default can be aimed at. Items, decorations and spells used
-        /// to throw from both overloads; they are leaves that can never be a target, so `false` is
-        /// the answer they meant. See docs/adr/0003-damage-arithmetic-as-a-pure-module.md.
+        /// Nothing that relies on this default can be aimed at. Items, decorations, spells and NPCs
+        /// used to throw or restate the same answer from both overloads; they are leaves that can
+        /// never be a target, so `false` is what they meant.
         /// </summary>
         public virtual bool IsAttackTarget(HumanObject attacker)
         {
@@ -584,7 +584,14 @@ namespace Server.MirObjects
             }
         }
 
-        public abstract int Struck(int damage, DefenceType type = DefenceType.ACAgility);
+        /// <summary>
+        /// Damage that arrives without an attacker, such as a trap or a thorns effect. Objects that
+        /// cannot be hit take none of it; items, decorations, NPCs and spells used to throw here.
+        /// </summary>
+        public virtual int Struck(int damage, DefenceType type = DefenceType.ACAgility)
+        {
+            return 0;
+        }
 
         public bool IsFriendlyTarget(MapObject ally)
         {

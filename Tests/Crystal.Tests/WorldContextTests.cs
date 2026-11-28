@@ -45,7 +45,6 @@ namespace Crystal.Tests
 
         public override void SetOperateTime() { }
         public override void Process(DelayedAction action) { }
-        public override int Struck(int damage, DefenceType type = DefenceType.ACAgility) => 0;
         public override bool IsFriendlyTarget(HumanObject ally) => false;
         public override bool IsFriendlyTarget(MonsterObject ally) => false;
         public override void ReceiveChat(string text, ChatType type) { }
@@ -119,6 +118,77 @@ namespace Crystal.Tests
 
             Assert.False(mapObject.IsAttackTarget((HumanObject)null));
             Assert.False(mapObject.IsAttackTarget((MonsterObject)null));
+        }
+
+        /// <summary>Nothing that inherits the default can be hit, so nothing lands.</summary>
+        [Fact]
+        public void Struck_ByDefault_TakesNoDamage()
+        {
+            var mapObject = new TestMapObject(new FakeWorldContext());
+
+            Assert.Equal(0, mapObject.Struck(500));
+        }
+
+        /// <summary>
+        /// The defaults must not swallow the real combat logic: the two types that can be hit and
+        /// take damage still answer all three questions themselves.
+        /// </summary>
+        [Theory]
+        [InlineData(typeof(HumanObject))]
+        [InlineData(typeof(MonsterObject))]
+        public void RealCombatTypes_KeepTheirOwnCombatAnswers(Type type)
+        {
+            var declared = type
+                .GetMethods(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.DeclaredOnly)
+                .Select(method => method.Name)
+                .ToList();
+
+            Assert.Contains("Attacked", declared);
+            Assert.Contains("IsAttackTarget", declared);
+            Assert.Contains("Struck", declared);
+        }
+
+        /// <summary>
+        /// These four can never be hit, so they must inherit the answers rather than restate them.
+        /// If one of them grows its own override again, it is either a real behaviour change or a
+        /// stub creeping back in — both worth a failing test.
+        /// </summary>
+        [Theory]
+        [InlineData(typeof(ItemObject))]
+        [InlineData(typeof(DecoObject))]
+        [InlineData(typeof(NPCObject))]
+        [InlineData(typeof(SpellObject))]
+        public void UntouchableTypes_InheritTheirCombatAnswers(Type type)
+        {
+            var declared = type
+                .GetMethods(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.DeclaredOnly)
+                .Select(method => method.Name)
+                .ToList();
+
+            Assert.DoesNotContain("Attacked", declared);
+            Assert.DoesNotContain("IsAttackTarget", declared);
+            Assert.DoesNotContain("Struck", declared);
+        }
+
+        /// <summary>
+        /// The three combat questions must be answerable without a subclass. Anything that cannot
+        /// be hit has a sensible answer, so forcing every leaf to write one was only busywork. A
+        /// concrete dispatcher such as <c>IsAttackTarget(MapObject)</c> is fine — it only has to
+        /// have a body.
+        /// </summary>
+        [Theory]
+        [InlineData(nameof(MapObject.Attacked))]
+        [InlineData(nameof(MapObject.IsAttackTarget))]
+        [InlineData(nameof(MapObject.Struck))]
+        public void MapObject_AnswersCombatQuestionsWithoutASubclass(string member)
+        {
+            var declared = typeof(MapObject)
+                .GetMethods(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.DeclaredOnly)
+                .Where(method => method.Name == member)
+                .ToList();
+
+            Assert.NotEmpty(declared);
+            Assert.All(declared, method => Assert.False(method.IsAbstract, member + " should have a default body"));
         }
     }
 }

@@ -467,10 +467,6 @@ namespace Server.MirObjects
             throw new NotSupportedException();
         }
 
-        public override int Struck(int damage, DefenceType type = DefenceType.ACAgility)
-        {
-            throw new NotSupportedException();
-        }
         public override bool IsFriendlyTarget(HumanObject ally)
         {
             throw new NotSupportedException();

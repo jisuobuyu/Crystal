@@ -139,10 +139,6 @@ namespace Server.MirObjects
             throw new NotSupportedException();
         }
 
-        public override bool IsAttackTarget(HumanObject attacker)
-        {
-            return false;
-        }
         public override bool IsFriendlyTarget(HumanObject ally)
         {
             throw new NotSupportedException();
@@ -151,20 +147,12 @@ namespace Server.MirObjects
         {
             throw new NotSupportedException();
         }
-        public override bool IsAttackTarget(MonsterObject attacker)
-        {
-            return false;
-        }
 
         public override Buff AddBuff(BuffType type, MapObject owner, int duration, Stats stats, bool refreshStats = true, bool updateOnly = false, params int[] values)
         {
             throw new NotSupportedException();
         }
 
-        public override int Struck(int damage, DefenceType type = DefenceType.ACAgility)
-        {
-            throw new NotSupportedException();
-        }
 
         public override void SendHealth(HumanObject player)
         {
