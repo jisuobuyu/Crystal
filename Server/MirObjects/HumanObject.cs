@@ -7317,7 +7317,7 @@ namespace Server.MirObjects
             }
 
             armour = (int)Math.Max(int.MinValue, (Math.Min(int.MaxValue, (decimal)(armour * ArmourRate))));
-            damage = (int)Math.Max(int.MinValue, (Math.Min(int.MaxValue, (decimal)(damage * DamageRate))));
+            damage = DamageMath.Scale(damage, DamageRate);
 
             //MagicShield, ElementalBarrier
             if (Stats[Stat.DamageReductionPercent] != 0)
@@ -7420,7 +7420,7 @@ namespace Server.MirObjects
             }
 
             armour = (int)Math.Max(int.MinValue, (Math.Min(int.MaxValue, (decimal)(armour * ArmourRate))));
-            damage = (int)Math.Max(int.MinValue, (Math.Min(int.MaxValue, (decimal)(damage * DamageRate))));
+            damage = DamageMath.Scale(damage, DamageRate);
 
             //MagicShield, ElementalBarrier
             if (Stats[Stat.DamageReductionPercent] != 0)
