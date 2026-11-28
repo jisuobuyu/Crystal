@@ -614,24 +614,7 @@ namespace Server.MirObjects
         }
         public override void Die()
         {
-            if (SpecialMode.HasFlag(SpecialItemMode.Revival) && Envir.Time > LastRevivalTime)
-            {
-                LastRevivalTime = Envir.Time + 300000;
-
-                for (var i = (int)EquipmentSlot.RingL; i <= (int)EquipmentSlot.RingR; i++)
-                {
-                    var item = Info.Equipment[i];
-
-                    if (item == null) continue;
-                    if (!(item.Info.Unique.HasFlag(SpecialItemMode.Revival)) || item.CurrentDura < 1000) continue;
-                    SetHP(Stats[Stat.HP]);
-                    item.CurrentDura = (ushort)(item.CurrentDura - 1000);
-                    Enqueue(new S.DuraChanged { UniqueID = item.UniqueID, CurrentDura = item.CurrentDura });
-                    RefreshStats();
-                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.HeroSecondChanceLife), ChatType.System);
-                    return;
-                }
-            }
+            if (TryRingRevival(ServerTextKeys.HeroSecondChanceLife)) return;
 
             for (int i = Pets.Count - 1; i >= 0; i--)
             {
@@ -645,26 +628,12 @@ namespace Server.MirObjects
             if (!InSafeZone)
                 DeathDrop(LastHitter);
 
-            HP = 0;
-            Dead = true;
-
-            LogTime = Envir.Time;
-            BrownTime = Envir.Time;
+            MarkDead();
 
             Broadcast(new S.ObjectDied { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
             Owner.Enqueue(new S.UpdateHeroSpawnState { State = HeroSpawnState.Dead });
 
-            for (int i = 0; i < Buffs.Count; i++)
-            {
-                Buff buff = Buffs[i];
-
-                if (!buff.Properties.HasFlag(BuffProperty.RemoveOnDeath)) continue;
-
-                RemoveBuff(buff.Type);
-            }
-
-            PoisonList.Clear();
-            InTrapRock = false;
+            ClearOnDeathEffects();
         }
 
         public override void Revive(int hp, bool effect)

@@ -578,24 +578,7 @@ namespace Server.MirObjects
         }
         public override void Die()
         {
-            if (SpecialMode.HasFlag(SpecialItemMode.Revival) && Envir.Time > LastRevivalTime)
-            {
-                LastRevivalTime = Envir.Time + 300000;
-
-                for (var i = (int)EquipmentSlot.RingL; i <= (int)EquipmentSlot.RingR; i++)
-                {
-                    var item = Info.Equipment[i];
-
-                    if (item == null) continue;
-                    if (!(item.Info.Unique.HasFlag(SpecialItemMode.Revival)) || item.CurrentDura < 1000) continue;
-                    SetHP(Stats[Stat.HP]);
-                    item.CurrentDura = (ushort)(item.CurrentDura - 1000);
-                    Enqueue(new S.DuraChanged { UniqueID = item.UniqueID, CurrentDura = item.CurrentDura });
-                    RefreshStats();
-                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.SecondChanceAtLife), ChatType.System);
-                    return;
-                }
-            }
+            if (TryRingRevival(ServerTextKeys.SecondChanceAtLife)) return;
 
             if (LastHitter != null && LastHitter.Race == ObjectType.Player)
             {
@@ -641,26 +624,12 @@ namespace Server.MirObjects
             else if (!InSafeZone)
                 DeathDrop(LastHitter);
 
-            HP = 0;
-            Dead = true;
-
-            LogTime = Envir.Time;
-            BrownTime = Envir.Time;
+            MarkDead();
 
             Enqueue(new S.Death { Direction = Direction, Location = CurrentLocation });
             Broadcast(new S.ObjectDied { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
 
-            for (int i = 0; i < Buffs.Count; i++)
-            {
-                Buff buff = Buffs[i];
-
-                if (!buff.Properties.HasFlag(BuffProperty.RemoveOnDeath)) continue;
-
-                RemoveBuff(buff.Type);
-            }
-
-            PoisonList.Clear();
-            InTrapRock = false;
+            ClearOnDeathEffects();
 
             CallDefaultNPC(DefaultNPCType.Die);
 

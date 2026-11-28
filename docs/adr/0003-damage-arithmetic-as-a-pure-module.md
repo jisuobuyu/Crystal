@@ -8,3 +8,5 @@ The temptation is to "fix" two things on sight, so they are recorded here. `Armo
 
 - Eight of the original twelve clamp expressions remain in `HumanObject` and `MonsterObject` (the `Attacked(MonsterObject)` and `Struck` paths, among others). Converting them is a follow-up, not part of this decision.
 - The two `Attacked` overloads and the eighty-nine `NotSupportedException` stubs are untouched: the interface still dispatches on attacker type, which is the larger and riskier problem.
+- The death sequence is now shared in the two places it was byte-identical, not as a template. `HumanObject` owns `TryRingRevival` (the revival ring only differs in which line the player reads), `MarkDead` and `ClearOnDeathEffects`; `PlayerObject.Die` and `HeroObject.Die` call them in the order they already had, because the two announce the death differently and the announcement sits between the two calls. `MonsterObject.Die` shares only `MarkDead`'s idea and keeps its own body: respawn, exp and drops have nothing in common with a human death.
+- Teleport is still copied per subclass and is not part of this decision.

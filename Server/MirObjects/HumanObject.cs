@@ -395,6 +395,64 @@ namespace Server.MirObjects
             OperateTime = Envir.Time;
         }
         public override void Die() { }
+
+        /// <summary>
+        /// Spends a revival ring's durability instead of dying. A player and a hero wear the same
+        /// ring with the same cooldown, so the sequence lives here; the caller only picks the line
+        /// the owner reads.
+        /// </summary>
+        /// <returns>True when the ring fired and the death must be abandoned.</returns>
+        protected bool TryRingRevival(ServerTextKeys message)
+        {
+            if (!SpecialMode.HasFlag(SpecialItemMode.Revival) || Envir.Time <= LastRevivalTime) return false;
+
+            LastRevivalTime = Envir.Time + 300000;
+
+            for (var i = (int)EquipmentSlot.RingL; i <= (int)EquipmentSlot.RingR; i++)
+            {
+                var item = Info.Equipment[i];
+
+                if (item == null) continue;
+                if (!(item.Info.Unique.HasFlag(SpecialItemMode.Revival)) || item.CurrentDura < 1000) continue;
+
+                SetHP(Stats[Stat.HP]);
+                item.CurrentDura = (ushort)(item.CurrentDura - 1000);
+                Enqueue(new S.DuraChanged { UniqueID = item.UniqueID, CurrentDura = item.CurrentDura });
+                RefreshStats();
+                ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(message), ChatType.System);
+
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>Stops being alive. The caller announces the death before <see cref="ClearOnDeathEffects"/>.</summary>
+        protected void MarkDead()
+        {
+            HP = 0;
+            Dead = true;
+
+            LogTime = Envir.Time;
+            BrownTime = Envir.Time;
+        }
+
+        /// <summary>Drops what death takes away: removable buffs, poison and the trap-rock flag.</summary>
+        protected void ClearOnDeathEffects()
+        {
+            for (int i = 0; i < Buffs.Count; i++)
+            {
+                Buff buff = Buffs[i];
+
+                if (!buff.Properties.HasFlag(BuffProperty.RemoveOnDeath)) continue;
+
+                RemoveBuff(buff.Type);
+            }
+
+            PoisonList.Clear();
+            InTrapRock = false;
+        }
+
         protected virtual void ProcessBuffs()
         {
             bool refresh = false;
