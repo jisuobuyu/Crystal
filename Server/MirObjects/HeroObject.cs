@@ -636,7 +636,7 @@ namespace Server.MirObjects
             SetMP(Stats[Stat.MP]);
 
             CurrentMap.RemoveObject(this);
-            Broadcast(new S.ObjectRemove { ObjectID = ObjectID });
+            BroadcastRemove();
 
             Dead = false;
             ActionTime = Envir.Time + RevivalDelay;

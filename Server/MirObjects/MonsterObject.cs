@@ -2069,7 +2069,7 @@ namespace Server.MirObjects
                 //break;
             }
 
-            Broadcast(new S.ObjectTurn { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            BroadcastTurn();
         }
 
         public virtual bool Walk(MirDirection dir)

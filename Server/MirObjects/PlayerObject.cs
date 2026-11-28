@@ -401,7 +401,7 @@ namespace Server.MirObjects
             Envir.Players.Remove(this);
 
             CurrentMap.RemoveObject(this);
-            Broadcast(new S.ObjectRemove { ObjectID = ObjectID });
+            BroadcastRemove();
 
             Despawn();
             LeaveGroup();
@@ -1386,7 +1386,7 @@ namespace Server.MirObjects
             RefreshStats();
 
             CurrentMap.RemoveObject(this);
-            Broadcast(new S.ObjectRemove { ObjectID = ObjectID });
+            BroadcastRemove();
 
             CurrentMap = temp;
             CurrentLocation = bindLocation;
@@ -4269,7 +4269,7 @@ namespace Server.MirObjects
                 if (ItemRentalPartner != null)
                     CancelItemRental();
 
-                Broadcast(new S.ObjectTurn { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                BroadcastTurn();
             }
 
             Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
@@ -4470,7 +4470,7 @@ namespace Server.MirObjects
                 if (temp == null || !temp.ValidPoint(info.Destination)) continue;
 
                 CurrentMap.RemoveObject(this);
-                Broadcast(new S.ObjectRemove { ObjectID = ObjectID });
+                BroadcastRemove();
 
                 CompleteMapMovement(temp, info.Destination, CurrentMap, CurrentLocation);
                 return true;

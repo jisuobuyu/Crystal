@@ -152,7 +152,7 @@ namespace Server.MirObjects
         {
             Direction = dir;
 
-            Broadcast(new S.ObjectTurn { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            BroadcastTurn();
         }
 
         public override void Process()

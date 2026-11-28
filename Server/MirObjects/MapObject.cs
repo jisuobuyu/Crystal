@@ -122,7 +122,7 @@ namespace Server.MirObjects
                 if (!_observer)
                     BroadcastInfo();
                 else
-                    Broadcast(new S.ObjectRemove { ObjectID = ObjectID });
+                    BroadcastRemove();
             }
         }
 
@@ -380,7 +380,7 @@ namespace Server.MirObjects
             if (Node == null)
                 throw new InvalidOperationException("Node is null, Object already Despawned");
             
-            Broadcast(new S.ObjectRemove { ObjectID = ObjectID });
+            BroadcastRemove();
             Envir.Objects.Remove(Node);
             if (Settings.Multithreaded && (Race == ObjectType.Monster))
             {
@@ -869,7 +869,7 @@ namespace Server.MirObjects
 
             CurrentMap.RemoveObject(this);
             if (effects) Broadcast(new S.ObjectTeleportOut {ObjectID = ObjectID, Type = effectnumber});
-            Broadcast(new S.ObjectRemove {ObjectID = ObjectID});
+            BroadcastRemove();
 
             OnTeleportingMap(CurrentMap, temp);
 
@@ -1062,6 +1062,27 @@ namespace Server.MirObjects
         protected void BroadcastStruck(MapObject attacker)
         {
             Broadcast(new S.ObjectStruck { ObjectID = ObjectID, AttackerID = attacker.ObjectID, Direction = Direction, Location = CurrentLocation });
+        }
+
+        /// <summary>Tells everyone in range that this object has left the map.</summary>
+        protected void BroadcastRemove()
+        {
+            BroadcastRemove();
+        }
+
+        /// <summary>
+        /// Tells everyone in range that this object died. Heroes and pets are marked, so the client
+        /// can draw them differently.
+        /// </summary>
+        protected void BroadcastDied()
+        {
+            BroadcastDied();
+        }
+
+        /// <summary>Tells everyone in range that this object turned on the spot.</summary>
+        protected void BroadcastTurn()
+        {
+            BroadcastTurn();
         }
 
         /// <summary>

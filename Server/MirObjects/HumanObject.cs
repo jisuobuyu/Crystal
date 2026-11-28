@@ -1771,7 +1771,7 @@ namespace Server.MirObjects
             SetHP(hp);
 
             CurrentMap.RemoveObject(this);
-            Broadcast(new S.ObjectRemove { ObjectID = ObjectID });
+            BroadcastRemove();
 
             CurrentMap = CurrentMap;
             CurrentLocation = CurrentLocation;
@@ -5261,7 +5261,7 @@ namespace Server.MirObjects
             if (blocked) return;
 
             CurrentMap.GetCell(CurrentLocation).Remove(this);
-            Broadcast(new S.ObjectRemove { ObjectID = ObjectID });
+            BroadcastRemove();
             RemoveObjects(Direction, 2);
 
             CurrentLocation = location;
