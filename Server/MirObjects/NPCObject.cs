@@ -49,8 +49,8 @@ namespace Server.MirObjects
             Info = info;
             NameColour = Color.Lime;
 
-            Direction = (MirDirection)Envir.Random.Next(3);
-            TurnTime = Envir.Time + Envir.Random.Next(100);
+            Direction = (MirDirection)Context.Random.Next(3);
+            TurnTime = Context.Time + Context.Random.Next(100);
 
             Envir.NPCs.Add(this);
 
@@ -159,21 +159,21 @@ namespace Server.MirObjects
         {
             base.Process();
 
-            if (Envir.Time > TurnTime)
+            if (Context.Time > TurnTime)
             {
-                TurnTime = Envir.Time + TurnDelay;
-                Turn((MirDirection)Envir.Random.Next(3));
+                TurnTime = Context.Time + TurnDelay;
+                Turn((MirDirection)Context.Random.Next(3));
             }
 
-            if (Envir.Time > UsedGoodsTime)
+            if (Context.Time > UsedGoodsTime)
             {
-                UsedGoodsTime = Envir.Time + (Settings.Minute * Settings.GoodsBuyBackTime);
+                UsedGoodsTime = Context.Time + (Settings.Minute * Settings.GoodsBuyBackTime);
                 ProcessGoods();
             }
 
-            if (Envir.Time > VisTime)
+            if (Context.Time > VisTime)
             {
-                VisTime = Envir.Time + (Settings.Minute);
+                VisTime = Context.Time + (Settings.Minute);
 
                 if (Info.DayofWeek != "" && Info.DayofWeek != Envir.Now.DayOfWeek.ToString())
                 {
@@ -199,17 +199,17 @@ namespace Server.MirObjects
                 }
             }
 
-            if (Speech.Count > 0 && Envir.Time > SpeechTime)
+            if (Speech.Count > 0 && Context.Time > SpeechTime)
             {
                 var nearby = FindNearby(4);
 
-                SpeechTime = Envir.Time + (SpeechDelay * (nearby ? Envir.Random.Next(1, 13) : 1));
+                SpeechTime = Context.Time + (SpeechDelay * (nearby ? Context.Random.Next(1, 13) : 1));
 
                 if (nearby)
                 {
                     var maxWeight = Speech.Max(x => x.Weight);
 
-                    var speech = Speech.OrderBy(x => x.GetWeight(Envir.Random, maxWeight)).Last();
+                    var speech = Speech.OrderBy(x => x.GetWeight(Context.Random, maxWeight)).Last();
 
                     Broadcast(new S.ObjectChat { ObjectID = this.ObjectID, Text = $"{Info.Name.Split('_')[0]}:{speech.Message}", Type = ChatType.Normal });
                 }
@@ -218,48 +218,48 @@ namespace Server.MirObjects
 
         public override void SetOperateTime()
         {
-            long time = Envir.Time + 2000;
+            long time = Context.Time + 2000;
 
-            if (TurnTime < time && TurnTime > Envir.Time)
+            if (TurnTime < time && TurnTime > Context.Time)
                 time = TurnTime;
 
-            if (OwnerTime < time && OwnerTime > Envir.Time)
+            if (OwnerTime < time && OwnerTime > Context.Time)
                 time = OwnerTime;
 
-            if (ExpireTime < time && ExpireTime > Envir.Time)
+            if (ExpireTime < time && ExpireTime > Context.Time)
                 time = ExpireTime;
 
-            if (PKPointTime < time && PKPointTime > Envir.Time)
+            if (PKPointTime < time && PKPointTime > Context.Time)
                 time = PKPointTime;
 
-            if (LastHitTime < time && LastHitTime > Envir.Time)
+            if (LastHitTime < time && LastHitTime > Context.Time)
                 time = LastHitTime;
 
-            if (EXPOwnerTime < time && EXPOwnerTime > Envir.Time)
+            if (EXPOwnerTime < time && EXPOwnerTime > Context.Time)
                 time = EXPOwnerTime;
 
-            if (BrownTime < time && BrownTime > Envir.Time)
+            if (BrownTime < time && BrownTime > Context.Time)
                 time = BrownTime;
 
             for (int i = 0; i < ActionList.Count; i++)
             {
-                if (ActionList[i].Time >= time && ActionList[i].Time > Envir.Time) continue;
+                if (ActionList[i].Time >= time && ActionList[i].Time > Context.Time) continue;
                 time = ActionList[i].Time;
             }
 
             for (int i = 0; i < PoisonList.Count; i++)
             {
-                if (PoisonList[i].TickTime >= time && PoisonList[i].TickTime > Envir.Time) continue;
+                if (PoisonList[i].TickTime >= time && PoisonList[i].TickTime > Context.Time) continue;
                 time = PoisonList[i].TickTime;
             }
 
             for (int i = 0; i < Buffs.Count; i++)
             {
-                if (Buffs[i].NextTime >= time && Buffs[i].NextTime > Envir.Time) continue;
+                if (Buffs[i].NextTime >= time && Buffs[i].NextTime > Context.Time) continue;
                 time = Buffs[i].NextTime;
             }
 
-            if (OperateTime <= Envir.Time || time < OperateTime)
+            if (OperateTime <= Context.Time || time < OperateTime)
                 OperateTime = time;
         }
 
@@ -281,7 +281,7 @@ namespace Server.MirObjects
                     CheckVisible(player, true);
                     if (player.CheckStacked())
                     {
-                        player.StackingTime = Envir.Time + 1000;
+                        player.StackingTime = Context.Time + 1000;
                         player.Stacking = true;
                     }
                 }

@@ -24,8 +24,8 @@ namespace Server.MirObjects.Monsters
             Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
             bool range = CurrentLocation == Target.CurrentLocation || !Functions.InRange(CurrentLocation, Target.CurrentLocation, 1);
 
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
 
             if (!range)
             {
@@ -33,22 +33,22 @@ namespace Server.MirObjects.Monsters
                 int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                 if (damage == 0) return;
 
-                DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + 600, Target, damage, DefenceType.ACAgility);
+                DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 600, Target, damage, DefenceType.ACAgility);
                 ActionList.Add(action);
             }
             else
             {
-                AttackTime = Envir.Time + AttackSpeed + 500;
+                AttackTime = Context.Time + AttackSpeed + 500;
 
                 int damage = GetAttackPower(Stats[Stat.MinMC], Stats[Stat.MaxMC]);
                 if (damage == 0) return;
 
-                if (Envir.Random.Next(3) > 0)
+                if (Context.Random.Next(3) > 0)
                 {
                     //Rhino Ranged Attack
                     BroadcastRangeAttack(Target.ObjectID, 0);
 
-                    DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Envir.Time + 600, Target, damage, DefenceType.MACAgility, false);
+                    DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Context.Time + 600, Target, damage, DefenceType.MACAgility, false);
                     ActionList.Add(action);
                 }
                 else
@@ -56,7 +56,7 @@ namespace Server.MirObjects.Monsters
                     //Blue Circle Attack
                     BroadcastRangeAttack(Target.ObjectID, 1);
 
-                    DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Envir.Time + 500, Target, damage, DefenceType.MAC, true);
+                    DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Context.Time + 500, Target, damage, DefenceType.MAC, true);
                     ActionList.Add(action);
                 }
             }
@@ -75,7 +75,7 @@ namespace Server.MirObjects.Monsters
 
             if (poison)
             {
-                if (Envir.Random.Next(4) > 0)
+                if (Context.Random.Next(4) > 0)
                 {
                     PoisonTarget(target, 2, 5, PoisonType.Slow, 1000);
                 }

@@ -13,8 +13,8 @@ namespace Server.MirObjects.Monsters
         {
             Direction = MirDirection.Up;
 
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
         }
 
         protected override bool InAttackRange()
@@ -46,8 +46,8 @@ namespace Server.MirObjects.Monsters
             }
 
 
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
         }
 
         protected override void Attack()
@@ -55,7 +55,7 @@ namespace Server.MirObjects.Monsters
             int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
             if (damage == 0) return;
 
-            DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + 300, Target, damage, DefenceType.ACAgility);
+            DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 300, Target, damage, DefenceType.ACAgility);
             ActionList.Add(action);
 
             Broadcast(Target.ObjectEffectPacket(SpellEffect.RedMoonEvil));

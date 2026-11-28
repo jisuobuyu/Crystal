@@ -29,7 +29,7 @@ namespace Server.MirObjects.Monsters
         protected internal Yimoogi(MonsterInfo info)
             : base(info)
         {
-            SpawnTime = Envir.Time + 4000;
+            SpawnTime = Context.Time + 4000;
             NoAttack = true;
         }
 
@@ -77,24 +77,24 @@ namespace Server.MirObjects.Monsters
             Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
             bool ranged = CurrentLocation == Target.CurrentLocation || !InAttackRange();
 
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
 
             int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
-            if (!ranged && Envir.Random.Next(5) > 0)
+            if (!ranged && Context.Random.Next(5) > 0)
             {
                 BroadcastAttack();
                 if (damage == 0) return;
 
-                DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + 300, Target, damage, DefenceType.MACAgility);
+                DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 300, Target, damage, DefenceType.MACAgility);
                 ActionList.Add(action);
             }
             else
             {
-                AttackTime = Envir.Time + AttackSpeed + 500;
+                AttackTime = Context.Time + AttackSpeed + 500;
                 if (damage == 0) return;
 
-                if (InRangedAttackRange(PoisonAttackRange) && Envir.Random.Next(6) == 0)
+                if (InRangedAttackRange(PoisonAttackRange) && Context.Random.Next(6) == 0)
                 {
                     BroadcastAttack(1);
 
@@ -105,7 +105,7 @@ namespace Server.MirObjects.Monsters
                 {
                     BroadcastRangeAttack(Target.ObjectID);
 
-                    DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Envir.Time + 500, Target, damage, DefenceType.MAC);
+                    DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Context.Time + 500, Target, damage, DefenceType.MAC);
                     ActionList.Add(action);
                 }
             }
@@ -132,13 +132,13 @@ namespace Server.MirObjects.Monsters
                         if (!mob.Spawn(CurrentMap, teleportlocation)) continue;
 
                         mob.Target = Target;
-                        mob.ActionTime = Envir.Time + 2000;
+                        mob.ActionTime = Context.Time + 2000;
                     }
                     Target = null;
                 }
             }
 
-            if (!IsChild && !ChildSpawned && Envir.Time > SpawnTime)
+            if (!IsChild && !ChildSpawned && Context.Time > SpawnTime)
             {
                 BroadcastAttack(2);
                 SpawnSlave();
@@ -169,7 +169,7 @@ namespace Server.MirObjects.Monsters
                 return;
             }
 
-            if (Envir.Time < ShockTime)
+            if (Context.Time < ShockTime)
             {
                 Target = null;
                 return;
@@ -180,8 +180,8 @@ namespace Server.MirObjects.Monsters
 
         protected void SpawnSlave()
         {
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
 
             MonsterObject mob = GetMonster(Envir.GetMonsterInfo(Info.Name));
 
@@ -204,7 +204,7 @@ namespace Server.MirObjects.Monsters
 
             childmob.IsChild = true;
             childmob.SisterMob = this;
-            childmob.ActionTime = Envir.Time + 2000;
+            childmob.ActionTime = Context.Time + 2000;
             SisterMob = childmob;
             ChildSpawned = true;
         }
@@ -216,10 +216,10 @@ namespace Server.MirObjects.Monsters
                 Point location;
 
                 if (distance <= 0)
-                    location = new Point(Envir.Random.Next(CurrentMap.Width), Envir.Random.Next(CurrentMap.Height));
+                    location = new Point(Context.Random.Next(CurrentMap.Width), Context.Random.Next(CurrentMap.Height));
                 else
-                    location = new Point(CurrentLocation.X + Envir.Random.Next(-distance, distance + 1),
-                                         CurrentLocation.Y + Envir.Random.Next(-distance, distance + 1));
+                    location = new Point(CurrentLocation.X + Context.Random.Next(-distance, distance + 1),
+                                         CurrentLocation.Y + Context.Random.Next(-distance, distance + 1));
 
                 if (Teleport(CurrentMap, location, true, 1)) return true;
             }

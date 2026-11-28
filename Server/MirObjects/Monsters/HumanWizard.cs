@@ -34,13 +34,13 @@ namespace Server.MirObjects.Monsters
             Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
             Broadcast(ObjectMagicPacket(Spell.ThunderBolt, Target, true, 3));
 
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
 
             int damage = GetAttackPower(Stats[Stat.MinMC], Stats[Stat.MaxMC]);
             if (damage == 0) return;
 
-            DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + 500, Target, damage, DefenceType.MAC);
+            DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 500, Target, damage, DefenceType.MAC);
             ActionList.Add(action);
         }
 
@@ -48,9 +48,9 @@ namespace Server.MirObjects.Monsters
         {
             base.ProcessAI();
 
-            if (Master != null && Master is PlayerObject && Envir.Time > DecreaseMPTime)
+            if (Master != null && Master is PlayerObject && Context.Time > DecreaseMPTime)
             {
-                DecreaseMPTime = Envir.Time + 1000;
+                DecreaseMPTime = Context.Time + 1000;
                 if (!Master.Dead) ((PlayerObject)Master).ChangeMP(-10);
 
                 if (((PlayerObject)Master).MP <= 0) Die();
@@ -64,15 +64,15 @@ namespace Server.MirObjects.Monsters
             if (Master != null)
                 MoveTo(Master.CurrentLocation);
 
-            if (InAttackRange() && (Master != null || Envir.Time < FearTime))
+            if (InAttackRange() && (Master != null || Context.Time < FearTime))
             {
                 Attack();
                 return;
             }
 
-            FearTime = Envir.Time + 5000;
+            FearTime = Context.Time + 5000;
 
-            if (Envir.Time < ShockTime)
+            if (Context.Time < ShockTime)
             {
                 Target = null;
                 return;
@@ -86,7 +86,7 @@ namespace Server.MirObjects.Monsters
 
                 if (Walk(dir)) return;
 
-                switch (Envir.Random.Next(2)) //No favour
+                switch (Context.Random.Next(2)) //No favour
                 {
                     case 0:
                         for (int i = 0; i < 7; i++)
@@ -133,7 +133,7 @@ namespace Server.MirObjects.Monsters
             HP = 0;
             Dead = true;
 
-            //DeadTime = Envir.Time + DeadDelay;
+            //DeadTime = Context.Time + DeadDelay;
             DeadTime = 0;
 
             BroadcastDied();

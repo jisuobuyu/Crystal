@@ -28,8 +28,8 @@ namespace Server.MirObjects.Monsters
         {
             if (!CanAttack) return;
 
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
 
             var targets = FindAllNearby(Info.ViewRange, CurrentLocation, true);
             targets.Shuffle();
@@ -47,17 +47,17 @@ namespace Server.MirObjects.Monsters
                 var mob = GetMonster(Envir.GetMonsterInfo(target.Info.Name));
 
                 mob.PetLevel = target.PetLevel;
-                mob.ActionTime = Envir.Time + 1000;
+                mob.ActionTime = Context.Time + 1000;
 
-                if (Envir.Random.Next(3) == 0)
+                if (Context.Random.Next(3) == 0)
                 {
                     var attempts = 4;
                     var distance = 5;
 
                     for (int j = 0; j < attempts; j++)
                     {
-                        var location = new Point(CurrentLocation.X + Envir.Random.Next(-distance, distance + 1),
-                                             CurrentLocation.Y + Envir.Random.Next(-distance, distance + 1));
+                        var location = new Point(CurrentLocation.X + Context.Random.Next(-distance, distance + 1),
+                                             CurrentLocation.Y + Context.Random.Next(-distance, distance + 1));
 
                         if (location == CurrentLocation) continue;
 
@@ -95,7 +95,7 @@ namespace Server.MirObjects.Monsters
 
             for (int i = 0; i < targets.Count; i++)
             {
-                DelayedAction action = new DelayedAction(DelayedType.Die, Envir.Time + 300, targets[i], damage, DefenceType.AC);
+                DelayedAction action = new DelayedAction(DelayedType.Die, Context.Time + 300, targets[i], damage, DefenceType.AC);
                 ActionList.Add(action);
             }
 

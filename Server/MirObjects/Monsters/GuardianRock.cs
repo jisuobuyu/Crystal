@@ -40,14 +40,14 @@ namespace Server.MirObjects.Monsters
             BroadcastRangeAttack(Target.ObjectID);
             PullAttack();
 
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
         }
 
         private void PullAttack()
         {
             MirDirection pushdir = Functions.DirectionFromPoint(Target.CurrentLocation, CurrentLocation);
-            if (Envir.Random.Next(Settings.MagicResistWeight) < Target.Stats[Stat.MagicResist]) return;
+            if (Context.Random.Next(Settings.MagicResistWeight) < Target.Stats[Stat.MagicResist]) return;
             int distance = Functions.MaxDistance(Target.CurrentLocation, CurrentLocation) -1;
             if (distance <= 0) return;
             if (distance > 4) distance = 4;
@@ -61,11 +61,11 @@ namespace Server.MirObjects.Monsters
             if (!Active) return;
             if (InAttackRange() && CanAttack)
             {
-                ActionList.Add(new DelayedAction(DelayedType.Damage, Envir.Time + 500));
+                ActionList.Add(new DelayedAction(DelayedType.Damage, Context.Time + 500));
                 return;
             }
 
-            if (Envir.Time < ShockTime)
+            if (Context.Time < ShockTime)
             {
                 Target = null;
                 return;

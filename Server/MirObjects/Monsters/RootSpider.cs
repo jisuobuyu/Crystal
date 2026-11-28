@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
         protected internal RootSpider(MonsterInfo info) 
             : base(info)
         {
-            byte randomdirection = (byte)Envir.Random.Next(3);
+            byte randomdirection = (byte)Context.Random.Next(3);
             Direction = (MirDirection)randomdirection;
         }
 
@@ -31,11 +31,11 @@ namespace Server.MirObjects.Monsters
 
             BroadcastAttack();
 
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + 3000;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + 3000;
 
             spawn.Target = Target;
-            spawn.ActionTime = Envir.Time + 1000;
+            spawn.ActionTime = Context.Time + 1000;
             Point spawnlocation = Point.Empty;
             switch (Direction)
             {
@@ -50,7 +50,7 @@ namespace Server.MirObjects.Monsters
                     break;
             }
 
-            CurrentMap.ActionList.Add(new DelayedAction(DelayedType.Spawn, Envir.Time + 500, spawn, spawnlocation, this));
+            CurrentMap.ActionList.Add(new DelayedAction(DelayedType.Spawn, Context.Time + 500, spawn, spawnlocation, this));
         }
     }
 }

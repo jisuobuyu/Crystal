@@ -32,7 +32,7 @@ namespace Server.MirObjects.Monsters
             : base(info)
         {
             Visible = false;
-            VisibleTime = Envir.Time + 2000;
+            VisibleTime = Context.Time + 2000;
             FirstAttack = true;
         }
 
@@ -54,18 +54,18 @@ namespace Server.MirObjects.Monsters
         {
             if (Dead) return;
 
-            if (Envir.Time > VisibleTime)
+            if (Context.Time > VisibleTime)
             {
-                VisibleTime = Envir.Time + 2000;
+                VisibleTime = Context.Time + 2000;
 
                 bool visible = Target != null;
 
                 if (!Visible && visible && !Target.Dead && !Target.InTrapRock)
                 {
-                    SpawnCorner = (byte)(Envir.Random.Next(4) * 2);
+                    SpawnCorner = (byte)(Context.Random.Next(4) * 2);
                     if (Teleport(CurrentMap, Functions.PointMove(Target.CurrentLocation, (MirDirection)SpawnCorner, 1), false))
                     {
-                        ActionTime = Envir.Time + 1000;
+                        ActionTime = Context.Time + 1000;
                         Show();
                         return;
                     }
@@ -95,10 +95,10 @@ namespace Server.MirObjects.Monsters
             }
             else BroadcastAttack();
 
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
 
-            if (Envir.Random.Next(8) == 0 && !ChildRock)
+            if (Context.Random.Next(8) == 0 && !ChildRock)
             {
                 Target.ApplyPoison(new Poison { PType = PoisonType.Paralysis, Duration = 3, TickSpeed = 1000 }, this, true);
             }
@@ -187,7 +187,7 @@ namespace Server.MirObjects.Monsters
         {
             TargetLocation = Target.CurrentLocation;
             Visible = true;
-            CellTime = ChildRock ? ParentRock.CellTime : Envir.Time + 500;
+            CellTime = ChildRock ? ParentRock.CellTime : Context.Time + 500;
 
             Broadcast(GetInfo());
             Broadcast(new S.ObjectShow { ObjectID = ObjectID });

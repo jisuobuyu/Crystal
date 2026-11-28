@@ -34,8 +34,8 @@ namespace Server.MirObjects.Monsters
 
             Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
 
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed + 500;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed + 500;
             ShockTime = 0;
 
             BroadcastAttack(0);

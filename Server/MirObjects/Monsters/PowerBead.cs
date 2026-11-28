@@ -30,10 +30,10 @@ namespace Server.MirObjects.Monsters
 
         protected override void ProcessSearch()
         {
-            if (Envir.Time < SearchTime) return;
+            if (Context.Time < SearchTime) return;
             if (Master != null && (Master.PMode == PetMode.MoveOnly || Master.PMode == PetMode.None || Master.PMode == PetMode.FocusMasterTarget)) return;
 
-            SearchTime = Envir.Time + SearchDelay;
+            SearchTime = Context.Time + SearchDelay;
 
             if (Info.Effect == 0)
             {
@@ -41,7 +41,7 @@ namespace Server.MirObjects.Monsters
 
                 if (targets.Count > 0)
                 {
-                    Target = targets[Envir.Random.Next(targets.Count)];
+                    Target = targets[Context.Random.Next(targets.Count)];
                 }
             }
             else if (Info.Effect == 1 || Info.Effect == 2)
@@ -52,7 +52,7 @@ namespace Server.MirObjects.Monsters
 
                     if (friends.Count > 0)
                     {
-                        Target = friends[Envir.Random.Next(friends.Count)];
+                        Target = friends[Context.Random.Next(friends.Count)];
                     }
                 }
                 else
@@ -77,12 +77,12 @@ namespace Server.MirObjects.Monsters
 
             BroadcastRangeAttack(Target.ObjectID, 0);
 
-            DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Envir.Time + 300, Target);
+            DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Context.Time + 300, Target);
 
             ActionList.Add(action);
 
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
             ShockTime = 0;
         }
 

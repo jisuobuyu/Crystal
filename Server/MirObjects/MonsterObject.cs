@@ -628,7 +628,7 @@ namespace Server.MirObjects
         }
         protected virtual bool CanRegen
         {
-            get { return Envir.Time >= RegenTime; }
+            get { return Context.Time >= RegenTime; }
         }
         protected virtual bool CanMove
         {
@@ -636,9 +636,9 @@ namespace Server.MirObjects
             {
                 return 
                     !Dead && 
-                    Envir.Time > MoveTime && 
-                    Envir.Time > ActionTime && 
-                    Envir.Time > ShockTime &&
+                    Context.Time > MoveTime && 
+                    Context.Time > ActionTime && 
+                    Context.Time > ShockTime &&
                     (Master == null || Master.PMode == PetMode.MoveOnly || Master.PMode == PetMode.Both || Master.PMode == PetMode.FocusMasterTarget) && 
                     !CurrentPoison.HasFlag(PoisonType.Paralysis) && 
                     !CurrentPoison.HasFlag(PoisonType.LRParalysis) &&
@@ -652,8 +652,8 @@ namespace Server.MirObjects
             {
                 return 
                     !Dead &&
-                    Envir.Time > AttackTime &&
-                    Envir.Time > ActionTime &&
+                    Context.Time > AttackTime &&
+                    Context.Time > ActionTime &&
                     (Master == null || Master.PMode == PetMode.AttackOnly || Master.PMode == PetMode.Both || Master.PMode == PetMode.FocusMasterTarget) &&
                     !CurrentPoison.HasFlag(PoisonType.Paralysis) &&
                     !CurrentPoison.HasFlag(PoisonType.LRParalysis) &&
@@ -670,15 +670,15 @@ namespace Server.MirObjects
 
             Undead = Info.Undead;
             AutoRev = info.AutoRev;
-            CoolEye = info.CoolEye > Envir.Random.Next(100);
-            Direction = (MirDirection)Envir.Random.Next(8);
+            CoolEye = info.CoolEye > Context.Random.Next(100);
+            Direction = (MirDirection)Context.Random.Next(8);
 
             AMode = AttackMode.All;
             PMode = PetMode.Both;
 
-            RegenTime = Envir.Random.Next(RegenDelay) + Envir.Time;
-            SearchTime = Envir.Random.Next(SearchDelay) + Envir.Time;
-            RoamTime = Envir.Random.Next(RoamDelay) + Envir.Time;
+            RegenTime = Context.Random.Next(RegenDelay) + Context.Time;
+            SearchTime = Context.Random.Next(SearchDelay) + Context.Time;
+            RoamTime = Context.Random.Next(RoamDelay) + Context.Time;
         }
 
         public void SetMonsterType(MonsterType type)
@@ -709,7 +709,7 @@ namespace Server.MirObjects
             if (Respawn.Map == null) return false;
             if (Respawn.WalkableCells == null || Respawn.WalkableCells.Count == 0) return false;
 
-            var spawnPoint = Respawn.WalkableCells[Envir.Random.Next(Respawn.WalkableCells.Count)];
+            var spawnPoint = Respawn.WalkableCells[Context.Random.Next(Respawn.WalkableCells.Count)];
 
             CurrentLocation = spawnPoint;
 
@@ -732,7 +732,7 @@ namespace Server.MirObjects
 
         public override void Spawned()
         {
-            ActionTime = Envir.Time + 2000;
+            ActionTime = Context.Time + 2000;
 
             if (Info.HasSpawnScript && (Envir.MonsterNPC != null))
             {
@@ -849,7 +849,7 @@ namespace Server.MirObjects
         }
         public virtual void RefreshNameColour(bool send = true)
         {
-            if (ShockTime < Envir.Time) BindingShotCenter = false;
+            if (ShockTime < Context.Time) BindingShotCenter = false;
 
             Color colour = Color.White;
 
@@ -885,11 +885,11 @@ namespace Server.MirObjects
                 colour = GetRarityProfile().NameColour;
             }
 
-            if (Envir.Time < ShockTime)
+            if (Context.Time < ShockTime)
                 colour = Color.Peru;
-            else if (Envir.Time < RageTime)
+            else if (Context.Time < RageTime)
                 colour = Color.Red;
-            else if (Envir.Time < HallucinationTime)
+            else if (Context.Time < HallucinationTime)
                 colour = Color.MediumOrchid;
 
             if (colour == NameColour || !send) return;
@@ -950,7 +950,7 @@ namespace Server.MirObjects
             HP = 0;
             Dead = true;
 
-            DeadTime = Envir.Time + DeadDelay;
+            DeadTime = Context.Time + DeadDelay;
 
             Broadcast(new S.ObjectDied { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
 
@@ -1001,7 +1001,7 @@ namespace Server.MirObjects
             SetHP(hp);
 
             Dead = false;
-            ActionTime = Envir.Time + RevivalDelay;
+            ActionTime = Context.Time + RevivalDelay;
 
             Broadcast(new S.ObjectRevived { ObjectID = ObjectID, Effect = effect });
 
@@ -1050,8 +1050,8 @@ namespace Server.MirObjects
                 result++;
             }
 
-            ActionTime = Envir.Time + 300 * result;
-            MoveTime = Envir.Time + 500 * result;
+            ActionTime = Context.Time + 300 * result;
+            MoveTime = Context.Time + 500 * result;
 
             if (result > 0)
             {
@@ -1132,7 +1132,7 @@ namespace Server.MirObjects
             ItemObject ob = new ItemObject(this, item)
             {
                 Owner = EXPOwner,
-                OwnerTime = Envir.Time + Settings.Minute,
+                OwnerTime = Context.Time + Settings.Minute,
             };
 
             if (!item.Info.GlobalDropNotify)
@@ -1160,7 +1160,7 @@ namespace Server.MirObjects
                 ItemObject ob = new ItemObject(this, i != count - 1 ? Settings.MaxDropGold : gold % Settings.MaxDropGold)
                 {
                     Owner = EXPOwner,
-                    OwnerTime = Envir.Time + Settings.Minute,
+                    OwnerTime = Context.Time + Settings.Minute,
                 };
 
                 ob.Drop(Settings.DropRange);
@@ -1182,7 +1182,7 @@ namespace Server.MirObjects
                 if (SlaveList[i].Dead || SlaveList[i].Node == null)
                     SlaveList.RemoveAt(i);
 
-            if (Dead && Envir.Time >= DeadTime)
+            if (Dead && Context.Time >= DeadTime)
             {
                 CurrentMap.RemoveObject(this);
                 if (Master != null)
@@ -1195,7 +1195,7 @@ namespace Server.MirObjects
                 return;
             }
 
-            if (Master != null && TameTime > 0 && Envir.Time >= TameTime)
+            if (Master != null && TameTime > 0 && Context.Time >= TameTime)
             {
                 Master.Pets.Remove(this);
                 Master = null;
@@ -1211,81 +1211,81 @@ namespace Server.MirObjects
 
         public override void SetOperateTime()
         {
-            long time = Envir.Time + 2000;
+            long time = Context.Time + 2000;
 
-            if (AloneTime < time && AloneTime > Envir.Time)
+            if (AloneTime < time && AloneTime > Context.Time)
                 time = AloneTime;
 
-            if (DeadTime < time && DeadTime > Envir.Time)
+            if (DeadTime < time && DeadTime > Context.Time)
                 time = DeadTime;
 
-            if (OwnerTime < time && OwnerTime > Envir.Time)
+            if (OwnerTime < time && OwnerTime > Context.Time)
                 time = OwnerTime;
 
-            if (ExpireTime < time && ExpireTime > Envir.Time)
+            if (ExpireTime < time && ExpireTime > Context.Time)
                 time = ExpireTime;
 
-            if (PKPointTime < time && PKPointTime > Envir.Time)
+            if (PKPointTime < time && PKPointTime > Context.Time)
                 time = PKPointTime;
 
-            if (LastHitTime < time && LastHitTime > Envir.Time)
+            if (LastHitTime < time && LastHitTime > Context.Time)
                 time = LastHitTime;
 
-            if (EXPOwnerTime < time && EXPOwnerTime > Envir.Time)
+            if (EXPOwnerTime < time && EXPOwnerTime > Context.Time)
                 time = EXPOwnerTime;
 
-            if (SearchTime < time && SearchTime > Envir.Time)
+            if (SearchTime < time && SearchTime > Context.Time)
                 time = SearchTime;
 
-            if (RoamTime < time && RoamTime > Envir.Time)
+            if (RoamTime < time && RoamTime > Context.Time)
                 time = RoamTime;
 
-            if (ShockTime < time && ShockTime > Envir.Time)
+            if (ShockTime < time && ShockTime > Context.Time)
                 time = ShockTime;
 
-            if (RegenTime < time && RegenTime > Envir.Time && Health < MaxHealth)
+            if (RegenTime < time && RegenTime > Context.Time && Health < MaxHealth)
                 time = RegenTime;
 
-            if (RageTime < time && RageTime > Envir.Time)
+            if (RageTime < time && RageTime > Context.Time)
                 time = RageTime;
 
-            if (HallucinationTime < time && HallucinationTime > Envir.Time)
+            if (HallucinationTime < time && HallucinationTime > Context.Time)
                 time = HallucinationTime;
 
-            if (ActionTime < time && ActionTime > Envir.Time)
+            if (ActionTime < time && ActionTime > Context.Time)
                 time = ActionTime;
 
-            if (MoveTime < time && MoveTime > Envir.Time)
+            if (MoveTime < time && MoveTime > Context.Time)
                 time = MoveTime;
 
-            if (AttackTime < time && AttackTime > Envir.Time)
+            if (AttackTime < time && AttackTime > Context.Time)
                 time = AttackTime;
 
-            if (HealTime < time && HealTime > Envir.Time && HealAmount > 0)
+            if (HealTime < time && HealTime > Context.Time && HealAmount > 0)
                 time = HealTime;
 
-            if (BrownTime < time && BrownTime > Envir.Time)
+            if (BrownTime < time && BrownTime > Context.Time)
                 time = BrownTime;
 
             for (int i = 0; i < ActionList.Count; i++)
             {
-                if (ActionList[i].Time >= time && ActionList[i].Time > Envir.Time) continue;
+                if (ActionList[i].Time >= time && ActionList[i].Time > Context.Time) continue;
                 time = ActionList[i].Time;
             }
 
             for (int i = 0; i < PoisonList.Count; i++)
             {
-                if (PoisonList[i].TickTime >= time && PoisonList[i].TickTime > Envir.Time) continue;
+                if (PoisonList[i].TickTime >= time && PoisonList[i].TickTime > Context.Time) continue;
                 time = PoisonList[i].TickTime;
             }
 
             for (int i = 0; i < Buffs.Count; i++)
             {
-                if (Buffs[i].NextTime >= time && Buffs[i].NextTime > Envir.Time) continue;
+                if (Buffs[i].NextTime >= time && Buffs[i].NextTime > Context.Time) continue;
                 time = Buffs[i].NextTime;
             }
 
-            if (OperateTime <= Envir.Time || time < OperateTime)
+            if (OperateTime <= Context.Time || time < OperateTime)
                 OperateTime = time;
         }
 
@@ -1395,7 +1395,7 @@ namespace Server.MirObjects
 
             if (CanRegen)
             {
-                RegenTime = Envir.Time + RegenDelay;
+                RegenTime = Context.Time + RegenDelay;
 
 
                 if (HP < Stats[Stat.HP])
@@ -1403,9 +1403,9 @@ namespace Server.MirObjects
             }
 
 
-            if (Envir.Time > HealTime)
+            if (Context.Time > HealTime)
             {
-                HealTime = Envir.Time + HealDelay;
+                HealTime = Context.Time + HealDelay;
 
                 // Healing is applied over time, scaled with the amount received. A flat 5 per tick
                 // made large heals on pets take far too long to land.
@@ -1447,16 +1447,16 @@ namespace Server.MirObjects
                     {
                         MoveSpeed = Info.MoveSpeed;
                         AttackSpeed = Info.AttackSpeed;
-                        AttackTime = Envir.Time + AttackSpeed;
+                        AttackTime = Context.Time + AttackSpeed;
                     }
                     PoisonList.RemoveAt(i);
                     continue;
                 }
 
-                if (Envir.Time > poison.TickTime)
+                if (Context.Time > poison.TickTime)
                 {
                     poison.Time++;
-                    poison.TickTime = Envir.Time + poison.TickSpeed;
+                    poison.TickTime = Context.Time + poison.TickSpeed;
 
                     if (poison.Time >= poison.Duration)
                     {
@@ -1464,7 +1464,7 @@ namespace Server.MirObjects
                         {
                             MoveSpeed = Info.MoveSpeed;
                             AttackSpeed = Info.AttackSpeed;
-                            AttackTime = Envir.Time + AttackSpeed;
+                            AttackTime = Context.Time + AttackSpeed;
                         }
                         PoisonList.RemoveAt(i);
                         continue;
@@ -1475,10 +1475,10 @@ namespace Server.MirObjects
                         if (EXPOwner == null || EXPOwner.Dead)
                         {
                             EXPOwner = poison.Owner;
-                            EXPOwnerTime = Envir.Time + EXPOwnerDelay;
+                            EXPOwnerTime = Context.Time + EXPOwnerDelay;
                         }
                         else if (EXPOwner == poison.Owner)
-                            EXPOwnerTime = Envir.Time + EXPOwnerDelay;
+                            EXPOwnerTime = Context.Time + EXPOwnerDelay;
 
                         if (poison.PType == PoisonType.Bleeding)
                         {
@@ -1489,14 +1489,14 @@ namespace Server.MirObjects
                         PoisonDamage(-poison.Value, poison.Owner);
                         BroadcastDamageIndicator(DamageType.Hit, -poison.Value);
                         if (PoisonStopRegen)
-                            RegenTime = Envir.Time + RegenDelay;
+                            RegenTime = Context.Time + RegenDelay;
                         if (poison.Owner != null && Target == null)
                             Target = poison.Owner;
                     }
 
                     if (poison.PType == PoisonType.DelayedExplosion)
                     {
-                        if (Envir.Time > ExplosionInflictedTime) ExplosionInflictedStage++;
+                        if (Context.Time > ExplosionInflictedTime) ExplosionInflictedStage++;
 
                         if (!ProcessDelayedExplosion(poison))
                         {
@@ -1530,7 +1530,7 @@ namespace Server.MirObjects
                             MoveSpeed = Info.MoveSpeed;
                             AttackSpeed = Info.AttackSpeed;
                             //Reset the Attack time
-                            AttackTime = Envir.Time + AttackSpeed;
+                            AttackTime = Context.Time + AttackSpeed;
                         }
                         break;
                 }
@@ -1559,7 +1559,7 @@ namespace Server.MirObjects
             }
             if (ExplosionInflictedStage == 1)
             {
-                if (Envir.Time > ExplosionInflictedTime)
+                if (Context.Time > ExplosionInflictedTime)
                     ExplosionInflictedTime = poison.TickTime + 3000;
                 Broadcast(ObjectEffectPacket(SpellEffect.DelayedExplosion, 1));
                 return true;
@@ -1573,7 +1573,7 @@ namespace Server.MirObjects
                     {
                         case ObjectType.Player:
                             PlayerObject caster = (PlayerObject)poison.Owner;
-                            DelayedAction action = new DelayedAction(DelayedType.Magic, Envir.Time, poison.Owner, caster.GetMagic(Spell.DelayedExplosion), poison.Value, this.CurrentLocation);
+                            DelayedAction action = new DelayedAction(DelayedType.Magic, Context.Time, poison.Owner, caster.GetMagic(Spell.DelayedExplosion), poison.Value, this.CurrentLocation);
                             CurrentMap.ActionList.Add(action);
                             //Attacked((PlayerObject)poison.Owner, poison.Value, DefenceType.MAC, false);
                             break;
@@ -1595,16 +1595,16 @@ namespace Server.MirObjects
             {
                 Buff buff = Buffs[i];
 
-                if (buff.NextTime > Envir.Time) continue;
+                if (buff.NextTime > Context.Time) continue;
 
                 if (!buff.Paused && buff.StackType != BuffStackType.Infinite)
                 {
-                    var change = Envir.Time - buff.LastTime;
+                    var change = Context.Time - buff.LastTime;
                     buff.ExpireTime -= change;
                 }
 
-                buff.LastTime = Envir.Time;
-                buff.NextTime = Envir.Time + 1000;
+                buff.LastTime = Context.Time;
+                buff.NextTime = Context.Time + 1000;
 
                 if ((buff.ExpireTime > 0 || buff.StackType == BuffStackType.Infinite) && !buff.FlagForRemoval) continue;
 
@@ -1714,9 +1714,9 @@ namespace Server.MirObjects
 
         protected virtual void CheckAlone()
         {
-            if (Envir.Time < AloneTime) return;
+            if (Context.Time < AloneTime) return;
 
-            AloneTime = Envir.Time + AloneDelay;
+            AloneTime = Context.Time + AloneDelay;
 
             if (Route.Count > 0)
             {
@@ -1754,7 +1754,7 @@ namespace Server.MirObjects
                 {
                     MirDirection dir = Direction;
 
-                    switch (Envir.Random.Next(3)) // favour Clockwise
+                    switch (Context.Random.Next(3)) // favour Clockwise
                     {
                         case 0:
                             for (int i = 0; i < 7; i++)
@@ -1783,18 +1783,18 @@ namespace Server.MirObjects
 
         protected virtual void ProcessSearch()
         {
-            if (Envir.Time < SearchTime) return;
+            if (Context.Time < SearchTime) return;
             if (Master != null && (Master.PMode == PetMode.MoveOnly || Master.PMode == PetMode.None || Master.PMode == PetMode.FocusMasterTarget)) return;
 
-            SearchTime = Envir.Time + SearchDelay;
+            SearchTime = Context.Time + SearchDelay;
 
-            if (Target == null || Envir.Random.Next(3) == 0)
+            if (Target == null || Context.Random.Next(3) == 0)
                 FindTarget();
         }
 
         protected virtual void ProcessRoam()
         {
-            if (Target != null || Envir.Time < RoamTime) return;
+            if (Target != null || Context.Time < RoamTime) return;
 
             if (ProcessRoute()) return;
 
@@ -1804,14 +1804,14 @@ namespace Server.MirObjects
                 return;
             }
 
-            RoamTime = Envir.Time + RoamDelay;
+            RoamTime = Context.Time + RoamDelay;
 
-            if (Envir.Random.Next(10) != 0) return;
+            if (Context.Random.Next(10) != 0) return;
 
-            switch (Envir.Random.Next(3)) //Face Walk
+            switch (Context.Random.Next(3)) //Face Walk
             {
                 case 0:
-                    Turn((MirDirection)Envir.Random.Next(8));
+                    Turn((MirDirection)Context.Random.Next(8));
                     break;
                 default:
                     Walk(Direction);
@@ -1835,7 +1835,7 @@ namespace Server.MirObjects
                 return;
             }
 
-            if (Envir.Time < ShockTime)
+            if (Context.Time < ShockTime)
             {
                 Target = null;
                 return;
@@ -1856,7 +1856,7 @@ namespace Server.MirObjects
             int recallRange = Math.Max(1, Settings.MonsterRecallRange);
             int recallCooldown = Math.Max(0, Settings.MonsterRecallCooldown);
 
-            if (Envir.Time < NextRecallTime) return false;
+            if (Context.Time < NextRecallTime) return false;
 
             bool needsRecall = Target.CurrentMap != CurrentMap ||
                                !Functions.InRange(CurrentLocation, Target.CurrentLocation, recallRange);
@@ -1869,8 +1869,8 @@ namespace Server.MirObjects
             if (!Teleport(Target.CurrentMap, destination, true))
                 return false;
 
-            NextRecallTime = Envir.Time + recallCooldown;
-            ActionTime = Envir.Time + 1000;
+            NextRecallTime = Context.Time + recallCooldown;
+            ActionTime = Context.Time + 1000;
             return true;
         }
 
@@ -1951,7 +1951,7 @@ namespace Server.MirObjects
 
                                     PlayerObject playerob = (PlayerObject)ob;
                                     if (!ob.IsAttackTarget(this)) continue;
-                                    if (playerob.GMGameMaster || ob.Hidden && (!CoolEye || Level < ob.Level) || Envir.Time < HallucinationTime) continue;
+                                    if (playerob.GMGameMaster || ob.Hidden && (!CoolEye || Level < ob.Level) || Context.Time < HallucinationTime) continue;
 
                                     Target = ob;
 
@@ -1980,14 +1980,14 @@ namespace Server.MirObjects
         {
             if (Route.Count < 1) return false;
 
-            RoamTime = Envir.Time + 500;
+            RoamTime = Context.Time + 500;
 
             if (CurrentLocation == Route[RoutePoint].Location)
             {
                 if (Route[RoutePoint].Delay > 0 && !Waiting)
                 {
                     Waiting = true;
-                    RoamTime = Envir.Time + RoamDelay + Route[RoutePoint].Delay;
+                    RoamTime = Context.Time + RoamDelay + Route[RoutePoint].Delay;
                     return true;
                 }
 
@@ -2027,7 +2027,7 @@ namespace Server.MirObjects
 
             if (Walk(dir)) return;
 
-            switch (Envir.Random.Next(2)) //No favour
+            switch (Context.Random.Next(2)) //No favour
             {
                 case 0:
                     for (int i = 0; i < 7; i++)
@@ -2104,9 +2104,9 @@ namespace Server.MirObjects
                 RemoveBuff(BuffType.Hiding);
             }
 
-            CellTime = Envir.Time + 500;
-            ActionTime = Envir.Time + 300;
-            MoveTime = Envir.Time + MoveSpeed;
+            CellTime = Context.Time + 500;
+            ActionTime = Context.Time + 300;
+            MoveTime = Context.Time + MoveSpeed;
             if (MoveTime > AttackTime)
                 AttackTime = MoveTime;
 
@@ -2142,13 +2142,13 @@ namespace Server.MirObjects
             Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
             BroadcastAttack();
 
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
 
             int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
             if (damage == 0) return;
 
-            DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + 300, Target, damage, DefenceType.ACAgility);
+            DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 300, Target, damage, DefenceType.ACAgility);
             ActionList.Add(action);
         }
 
@@ -2437,7 +2437,7 @@ namespace Server.MirObjects
                         return (master.MyGuild != null && attacker.MyGuild != null) && master.MyGuild.IsEnemy(attacker.MyGuild);
                     }
                 case AttackMode.RedBrown:
-                    return Master.PKPoints >= 200 || Envir.Time < Master.BrownTime;
+                    return Master.PKPoints >= 200 || Context.Time < Master.BrownTime;
                 default:
                     return true;
             }
@@ -2467,7 +2467,7 @@ namespace Server.MirObjects
                 if (Master == attacker.Master)
                     return false;
 
-                if (Envir.Time < ShockTime) //Shocked
+                if (Context.Time < ShockTime) //Shocked
                     return false;
 
                 if (Master.Race == ObjectType.Player && attacker.Master.Race == ObjectType.Player && (Master.InSafeZone || attacker.Master.InSafeZone)) return false;
@@ -2482,7 +2482,7 @@ namespace Server.MirObjects
                     case AttackMode.EnemyGuild:
                         break;
                     case AttackMode.RedBrown:
-                        if (attacker.Master.PKPoints < 200 || Envir.Time > attacker.Master.BrownTime) return false;
+                        if (attacker.Master.PKPoints < 200 || Context.Time > attacker.Master.BrownTime) return false;
                         break;
                     case AttackMode.Peace:
                         return false;
@@ -2501,7 +2501,7 @@ namespace Server.MirObjects
             }
             else if (attacker.Master != null) //Pet Attacking Wild Monster
             {
-                if (Envir.Time < ShockTime) //Shocked
+                if (Context.Time < ShockTime) //Shocked
                     return false;
 
                 for (int i = 0; i < attacker.Master.Pets.Count; i++)
@@ -2514,9 +2514,9 @@ namespace Server.MirObjects
                     return true;
             }
 
-            if (Envir.Time < attacker.HallucinationTime) return true;
+            if (Context.Time < attacker.HallucinationTime) return true;
 
-            return Envir.Time < attacker.RageTime;
+            return Context.Time < attacker.RageTime;
         }
         public override bool IsFriendlyTarget(HumanObject ally)
         {
@@ -2532,7 +2532,7 @@ namespace Server.MirObjects
                 case AttackMode.EnemyGuild:
                     return true;
                 case AttackMode.RedBrown:
-                    return Master.PKPoints < 200 & Envir.Time > Master.BrownTime;
+                    return Master.PKPoints < 200 & Context.Time > Master.BrownTime;
             }
             return true;
         }
@@ -2571,7 +2571,7 @@ namespace Server.MirObjects
                 return 0;
             }
 
-            if (Envir.Random.Next(100) < (attacker.Stats[Stat.CriticalRate] * Settings.CriticalRateWeight))
+            if (Context.Random.Next(100) < (attacker.Stats[Stat.CriticalRate] * Settings.CriticalRateWeight))
             {
                 Broadcast(ObjectEffectPacket(SpellEffect.Critical));
                 damage = DamageMath.ApplyCritical(damage, attacker.Stats[Stat.CriticalDamage], Settings.CriticalDamageWeight);
@@ -2595,8 +2595,8 @@ namespace Server.MirObjects
             ClearParalysisOnHit();
 
             if (Master != null && Master != attacker && (Master.Race != ObjectType.Hero || Master.Race == ObjectType.Hero && attacker != ((HeroObject)Master).Owner))
-                if (Envir.Time > Master.BrownTime && Master.PKPoints < 200)
-                    attacker.BrownTime = Envir.Time + Settings.Minute;
+                if (Context.Time > Master.BrownTime && Master.PKPoints < 200)
+                    attacker.BrownTime = Context.Time + Settings.Minute;
 
             if (EXPOwner == null || EXPOwner.Dead)
             {
@@ -2604,7 +2604,7 @@ namespace Server.MirObjects
             }
 
             if (EXPOwner == attacker)
-                EXPOwnerTime = Envir.Time + EXPOwnerDelay;
+                EXPOwnerTime = Context.Time + EXPOwnerDelay;
 
             ushort levelOffset = (ushort)(Level > attacker.Level ? 0 : Math.Min(10, attacker.Level - Level));
 
@@ -2630,9 +2630,9 @@ namespace Server.MirObjects
                 }
             }
 
-            if (Master != null && Master != attacker && Master.Race == ObjectType.Player && Envir.Time > Master.BrownTime && Master.PKPoints < 200 && !((PlayerObject)Master).AtWar(attacker))
+            if (Master != null && Master != attacker && Master.Race == ObjectType.Player && Context.Time > Master.BrownTime && Master.PKPoints < 200 && !((PlayerObject)Master).AtWar(attacker))
             {
-                attacker.BrownTime = Envir.Time + Settings.Minute;
+                attacker.BrownTime = Context.Time + Settings.Minute;
             }
 
             for (int i = 0; i < attacker.Pets.Count; i++)
@@ -2693,7 +2693,7 @@ namespace Server.MirObjects
                         };
 
                     if (EXPOwner == attacker.Master)
-                        EXPOwnerTime = Envir.Time + EXPOwnerDelay;
+                        EXPOwnerTime = Context.Time + EXPOwnerDelay;
                 }
 
             }
@@ -2745,8 +2745,8 @@ namespace Server.MirObjects
 
             if (Master != null && p.Owner != null && p.Owner.Race == ObjectType.Player && p.Owner != Master)
             {
-                if (Envir.Time > Master.BrownTime && Master.PKPoints < 200)
-                    p.Owner.BrownTime = Envir.Time + Settings.Minute;
+                if (Context.Time > Master.BrownTime && Master.PKPoints < 200)
+                    p.Owner.BrownTime = Context.Time + Settings.Minute;
             }
 
             if (!ignoreDefence && (p.PType == PoisonType.Green))
@@ -2774,7 +2774,7 @@ namespace Server.MirObjects
 
             if (p.PType == PoisonType.DelayedExplosion)
             {
-                ExplosionInflictedTime = Envir.Time + 4000;
+                ExplosionInflictedTime = Context.Time + 4000;
                 Broadcast(ObjectEffectPacket(SpellEffect.DelayedExplosion));
             }
             else if (p.PType == PoisonType.Dazed)
@@ -2830,7 +2830,7 @@ namespace Server.MirObjects
                 Skeleton = Harvested,
                 Poison = CurrentPoison,
                 Hidden = Hidden,
-                ShockTime = (ShockTime > 0 ? ShockTime - Envir.Time : 0),
+                ShockTime = (ShockTime > 0 ? ShockTime - Context.Time : 0),
                 BindingShotCenter = BindingShotCenter,
                 Buffs = Buffs.Where(d => d.Info.Visible).Select(e => e.Type).ToList(),
                 MasterObjectId = Master?.ObjectID ?? 0,
@@ -3449,8 +3449,8 @@ namespace Server.MirObjects
 
         public override void SendHealth(HumanObject player)
         {
-            if (!player.IsMember(Master) && !(player.IsMember(EXPOwner) && AutoRev) && Envir.Time > RevTime) return;
-            byte time = Math.Min(byte.MaxValue, (byte)Math.Max(5, (RevTime - Envir.Time) / 1000));
+            if (!player.IsMember(Master) && !(player.IsMember(EXPOwner) && AutoRev) && Context.Time > RevTime) return;
+            byte time = Math.Min(byte.MaxValue, (byte)Math.Max(5, (RevTime - Context.Time) / 1000));
             player.Enqueue(ObjectHealthPacket(time));
         }
 
@@ -3483,9 +3483,9 @@ namespace Server.MirObjects
         {
             int value = GetAttackPower(Stats[Stat.MinSC], Stats[Stat.MaxSC]);
 
-            if (Envir.Random.Next(Settings.PoisonResistWeight) >= target.Stats[Stat.PoisonResist])
+            if (Context.Random.Next(Settings.PoisonResistWeight) >= target.Stats[Stat.PoisonResist])
             {
-                if (Envir.Random.Next(chanceToPoison) == 0)
+                if (Context.Random.Next(chanceToPoison) == 0)
                 {
                     target.ApplyPoison(new Poison { Owner = this, Duration = poisonDuration, PType = poison, Value = value, TickSpeed = poisonTickSpeed }, this, noResist, ignoreDefence);
                 }
@@ -3552,7 +3552,7 @@ namespace Server.MirObjects
 
                         int delay = Functions.MaxDistance(CurrentLocation, ob.CurrentLocation) * 50 + additionalDelay; //50 MS per Step
 
-                        DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + delay, ob, damage, defenceType);
+                        DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + delay, ob, damage, defenceType);
 
                         ActionList.Add(action);
                     }
@@ -3587,7 +3587,7 @@ namespace Server.MirObjects
                         }
 
                         int delay = Functions.MaxDistance(CurrentLocation, ob.CurrentLocation) * 50 + additionalDelay; //50 MS per Step
-                        DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + delay, ob, damage, defenceType);
+                        DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + delay, ob, damage, defenceType);
                         ActionList.Add(action);
                     }
                     else continue;
@@ -3656,7 +3656,7 @@ namespace Server.MirObjects
                             }
 
                             int delay = Functions.MaxDistance(CurrentLocation, ob.CurrentLocation) * 50 + additionalDelay; //50 MS per Step
-                            DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + delay, ob, damage, defenceType);
+                            DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + delay, ob, damage, defenceType);
                             ActionList.Add(action);
                         }
                         else continue;
@@ -3687,7 +3687,7 @@ namespace Server.MirObjects
                     if (ob.Race != ObjectType.Player && ob.Race != ObjectType.Monster && ob.Race != ObjectType.Hero) continue;
                     if (!ob.IsAttackTarget(this)) continue;
 
-                    DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + delay, ob, damage, defenceType);
+                    DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + delay, ob, damage, defenceType);
                     ActionList.Add(action);
                     break;
                 }
@@ -3715,7 +3715,7 @@ namespace Server.MirObjects
                     if (ob.Race != ObjectType.Player && ob.Race != ObjectType.Monster && ob.Race != ObjectType.Hero) continue;
                     if (!ob.IsAttackTarget(this)) continue;
 
-                    DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + delay, ob, damage, defenceType);
+                    DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + delay, ob, damage, defenceType);
                     ActionList.Add(action);
                     break;
                 }
@@ -3778,7 +3778,7 @@ namespace Server.MirObjects
                             pushed = true;
                         }
 
-                        DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + delay, ob, damage, defenceType);
+                        DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + delay, ob, damage, defenceType);
                         ActionList.Add(action);
                         break;
                     }
@@ -3790,7 +3790,7 @@ namespace Server.MirObjects
         {
             int delay = Functions.MaxDistance(CurrentLocation, Target.CurrentLocation) * 50 + additionalDelay;
 
-            DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Envir.Time + delay, Target, damage, type);
+            DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Context.Time + delay, Target, damage, type);
             ActionList.Add(action);
         }
 
@@ -3806,17 +3806,17 @@ namespace Server.MirObjects
             {
                 if (Target.Pushed(this, Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation), pushDistance) > 0)
                 {
-                    AttackTime = Envir.Time + AttackSpeed + 300;
+                    AttackTime = Context.Time + AttackSpeed + 300;
                     if (damage == 0) return;
 
-                    DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + delay, Target, damage, type);
+                    DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + delay, Target, damage, type);
                     ActionList.Add(action);
                 }
                 else
                 {
                     if (damage == 0) return;
 
-                    DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + delay, Target, damage, type);
+                    DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + delay, Target, damage, type);
                     ActionList.Add(action);
                 }
             }

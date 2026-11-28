@@ -44,8 +44,8 @@ namespace Server.MirObjects.Monsters
             Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
             BroadcastRangeAttack(Target.ObjectID);
 
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
 
             int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
             if (damage == 0) return;
@@ -55,12 +55,12 @@ namespace Server.MirObjects.Monsters
             {
                 case 0: // WarriorScroll - FireWall attack?
                     BroadcastRangeAttack(Target.ObjectID);
-                    DelayedAction warriorScrollAction = new DelayedAction(DelayedType.Damage, Envir.Time + 500, Target, damage, DefenceType.MACAgility);
+                    DelayedAction warriorScrollAction = new DelayedAction(DelayedType.Damage, Context.Time + 500, Target, damage, DefenceType.MACAgility);
                     ActionList.Add(warriorScrollAction);
                     break;
                 case 1: // TaoistScroll - PoisonCloud + PoisonExplosion on death.
                     BroadcastRangeAttack(Target.ObjectID);
-                    DelayedAction taoistScrollAction = new DelayedAction(DelayedType.RangeDamage, Envir.Time + 500, Target, damage, DefenceType.MACAgility, true);
+                    DelayedAction taoistScrollAction = new DelayedAction(DelayedType.RangeDamage, Context.Time + 500, Target, damage, DefenceType.MACAgility, true);
                     ActionList.Add(taoistScrollAction);
                     break;
                 case 2: // WizardScroll - Projectile Attack (D16).
@@ -68,12 +68,12 @@ namespace Server.MirObjects.Monsters
 
                     int delay = Functions.MaxDistance(CurrentLocation, Target.CurrentLocation) * 50 + 500; //50 MS per Step
 
-                    DelayedAction wizardScrollAction = new DelayedAction(DelayedType.Damage, Envir.Time + delay, Target, damage, DefenceType.MACAgility);
+                    DelayedAction wizardScrollAction = new DelayedAction(DelayedType.Damage, Context.Time + delay, Target, damage, DefenceType.MACAgility);
                     ActionList.Add(wizardScrollAction);
                     break;
                 case 3: // AssassinScroll - ThunderBolt Attack.
                     BroadcastRangeAttack(Target.ObjectID);
-                    DelayedAction assassinScrollAction = new DelayedAction(DelayedType.Damage, Envir.Time + 500, Target, damage, DefenceType.MACAgility);
+                    DelayedAction assassinScrollAction = new DelayedAction(DelayedType.Damage, Context.Time + 500, Target, damage, DefenceType.MACAgility);
                     ActionList.Add(assassinScrollAction);
                     break;
                 default:
@@ -105,15 +105,15 @@ namespace Server.MirObjects.Monsters
         {
             if (Target == null || !CanAttack) return;
 
-            if (InAttackRange() && Envir.Time < FearTime)
+            if (InAttackRange() && Context.Time < FearTime)
             {
                 Attack();
                 return;
             }
 
-            FearTime = Envir.Time + 5000;
+            FearTime = Context.Time + 5000;
 
-            if (Envir.Time < ShockTime)
+            if (Context.Time < ShockTime)
             {
                 Target = null;
                 return;
@@ -129,7 +129,7 @@ namespace Server.MirObjects.Monsters
 
                 if (Walk(dir)) return;
 
-                switch (Envir.Random.Next(2)) //No favour
+                switch (Context.Random.Next(2)) //No favour
                 {
                     case 0:
                         for (int i = 0; i < 7; i++)
@@ -159,7 +159,7 @@ namespace Server.MirObjects.Monsters
             switch (Info.Effect)
             {
                 case 1:
-                    ActionList.Add(new DelayedAction(DelayedType.Die, Envir.Time + 500));
+                    ActionList.Add(new DelayedAction(DelayedType.Die, Context.Time + 500));
                     break;
                 case 0:
                 case 2:

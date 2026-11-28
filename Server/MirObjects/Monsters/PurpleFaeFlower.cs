@@ -27,8 +27,8 @@ namespace Server.MirObjects.Monsters
                 return;
             }
 
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
             int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
             ShockTime = 0;
 
@@ -40,18 +40,18 @@ namespace Server.MirObjects.Monsters
                 BroadcastAttack();
                 if (damage == 0) return;
 
-                DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + 300, Target, damage, DefenceType.AC);
+                DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 300, Target, damage, DefenceType.AC);
                 ActionList.Add(action);
             }
             else
             {
                 BroadcastRangeAttack(Target.ObjectID, 0);
-                AttackTime = Envir.Time + AttackSpeed + 500;
+                AttackTime = Context.Time + AttackSpeed + 500;
                 if (damage == 0) return;
 
                 int delay = Functions.MaxDistance(CurrentLocation, Target.CurrentLocation) * 50 + 500; //50 MS per Step
 
-                DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + delay, Target, damage, DefenceType.MAC);
+                DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + delay, Target, damage, DefenceType.MAC);
                 ActionList.Add(action);
             }
         }

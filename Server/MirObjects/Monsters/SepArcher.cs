@@ -30,15 +30,15 @@ namespace Server.MirObjects.Monsters
             }
 
             ShockTime = 0;
-            ActionTime = Envir.Time + 500;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 500;
+            AttackTime = Context.Time + AttackSpeed;
 
             int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
             if (damage == 0) return;
 
             Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
 
-            if (Envir.Random.Next(3) == 0 && Functions.InRange(CurrentLocation, Target.CurrentLocation, 2))
+            if (Context.Random.Next(3) == 0 && Functions.InRange(CurrentLocation, Target.CurrentLocation, 2))
             {
                 Broadcast(ObjectMagicPacket(Spell.BackStep, Target, true, 3));
                 int travel = 0;
@@ -82,7 +82,7 @@ namespace Server.MirObjects.Monsters
                 return;
             }
 
-            if (Envir.Random.Next(5) > 0)
+            if (Context.Random.Next(5) > 0)
             {
                 Broadcast(ObjectMagicPacket(Spell.DoubleShot, Target, true, 3));
 
@@ -106,8 +106,8 @@ namespace Server.MirObjects.Monsters
             {
                 if (CurrentLocation == Target.CurrentLocation)
                 {
-                    MirDirection direction = (MirDirection)Envir.Random.Next(8);
-                    int rotation = Envir.Random.Next(2) == 0 ? 1 : -1;
+                    MirDirection direction = (MirDirection)Context.Random.Next(8);
+                    int rotation = Context.Random.Next(2) == 0 ? 1 : -1;
 
                     for (int d = 0; d < 8; d++)
                     {
@@ -122,15 +122,15 @@ namespace Server.MirObjects.Monsters
 
             if (!CanAttack) return;
 
-            if (InAttackRange() && Envir.Time < FearTime)
+            if (InAttackRange() && Context.Time < FearTime)
             {
                 Attack();
                 return;
             }
 
-            FearTime = Envir.Time + 5000;
+            FearTime = Context.Time + 5000;
 
-            if (Envir.Time < ShockTime)
+            if (Context.Time < ShockTime)
             {
                 Target = null;
                 return;
@@ -144,7 +144,7 @@ namespace Server.MirObjects.Monsters
 
                 if (Walk(dir)) return;
 
-                switch (Envir.Random.Next(2)) //No favour
+                switch (Context.Random.Next(2)) //No favour
                 {
                     case 0:
                         for (int i = 0; i < 7; i++)
@@ -247,9 +247,9 @@ namespace Server.MirObjects.Monsters
             }
 
 
-            CellTime = Envir.Time + 500;
-            ActionTime = Envir.Time + 300;
-            MoveTime = Envir.Time + MoveSpeed;
+            CellTime = Context.Time + 500;
+            ActionTime = Context.Time + 300;
+            MoveTime = Context.Time + MoveSpeed;
             if (MoveTime > AttackTime)
                 AttackTime = MoveTime;
 
@@ -282,7 +282,7 @@ namespace Server.MirObjects.Monsters
             HP = 0;
             Dead = true;
 
-            //DeadTime = Envir.Time + DeadDelay;
+            //DeadTime = Context.Time + DeadDelay;
             DeadTime = 0;
 
             BroadcastDied();
@@ -325,10 +325,10 @@ namespace Server.MirObjects.Monsters
                 Name = master != null ? master.Name : Name,
                 NameColour = NameColour,
                 Class = MirClass.Archer,
-                Gender = master != null ? master.Gender : Envir.Random.Next(2) == 0 ? MirGender.Male : MirGender.Female,
+                Gender = master != null ? master.Gender : Context.Random.Next(2) == 0 ? MirGender.Male : MirGender.Female,
                 Location = CurrentLocation,
                 Direction = Direction,
-                Hair = master != null ? master.Hair : (byte)Envir.Random.Next(0, 5),
+                Hair = master != null ? master.Hair : (byte)Context.Random.Next(0, 5),
                 Weapon = 210,
                 Armour = 37,
                 Light = master != null ? master.Light : Light,

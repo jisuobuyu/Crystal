@@ -55,7 +55,7 @@ namespace Server.MirObjects.Monsters
 
         protected long NewSitDownTime()
         {
-            long newtime = Envir.Time + Envir.Random.Next(1000 * 60 * 2);
+            long newtime = Context.Time + Context.Random.Next(1000 * 60 * 2);
             return newtime < SitDownTime ? SitDownTime : newtime;
         }
 
@@ -74,8 +74,8 @@ namespace Server.MirObjects.Monsters
             Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
             bool ranged = CurrentLocation == Target.CurrentLocation || !Functions.InRange(CurrentLocation, Target.CurrentLocation, 1);
 
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
 
             int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
             if (!ranged)
@@ -83,23 +83,23 @@ namespace Server.MirObjects.Monsters
                 BroadcastAttack();
                 if (damage == 0) return;
 
-                DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + 300, Target, damage, DefenceType.ACAgility);
+                DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 300, Target, damage, DefenceType.ACAgility);
                 ActionList.Add(action);
             }
             else
             {
                 BroadcastRangeAttack(Target.ObjectID);
-                AttackTime = Envir.Time + AttackSpeed + 500;
+                AttackTime = Context.Time + AttackSpeed + 500;
                 if (damage == 0) return;
 
                 int delay = Functions.MaxDistance(CurrentLocation, Target.CurrentLocation) * 50 + 500; //50 MS per Step
 
-                DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Envir.Time + delay, Target, damage, DefenceType.MAC);
+                DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Context.Time + delay, Target, damage, DefenceType.MAC);
                 ActionList.Add(action);
 
-                if (Envir.Random.Next(Settings.PoisonResistWeight) >= Target.Stats[Stat.PoisonResist])
+                if (Context.Random.Next(Settings.PoisonResistWeight) >= Target.Stats[Stat.PoisonResist])
                 {
-                    if (Envir.Random.Next(8) == 0)
+                    if (Context.Random.Next(8) == 0)
                     {
                         if (Info.Effect == 0)
                         {
@@ -142,7 +142,7 @@ namespace Server.MirObjects.Monsters
                 return;
             }
 
-            if (Envir.Time < ShockTime)
+            if (Context.Time < ShockTime)
             {
                 Target = null;
                 return;
@@ -153,7 +153,7 @@ namespace Server.MirObjects.Monsters
 
         protected override void ProcessAI()
         {
-            if (!Dead && !Sitting && Envir.Time > SitDownTime)
+            if (!Dead && !Sitting && Context.Time > SitDownTime)
             {
                 Sitting = true;
             }

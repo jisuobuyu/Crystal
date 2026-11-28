@@ -37,14 +37,14 @@ namespace Server.MirObjects.Monsters
 
             Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
 
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
 
-            if (Envir.Random.Next(3) > 0)
+            if (Context.Random.Next(3) > 0)
             {
                 BroadcastAttack(0);
 
-                DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + 300, Target, 0, DefenceType.AC, true);
+                DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 300, Target, 0, DefenceType.AC, true);
                 ActionList.Add(action);
             }
             else

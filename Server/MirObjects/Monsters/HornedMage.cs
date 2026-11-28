@@ -31,25 +31,25 @@ namespace Server.MirObjects.Monsters
                 int damage = GetAttackPower(Stats[Stat.MinMC], Stats[Stat.MaxMC]);
                 if (damage == 0) return;
 
-                ActionTime = Envir.Time + 500;
-                AttackTime = Envir.Time + AttackSpeed;
+                ActionTime = Context.Time + 500;
+                AttackTime = Context.Time + AttackSpeed;
 
                 BroadcastAttack();
-                DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + 500, Target, damage, DefenceType.MACAgility);
+                DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 500, Target, damage, DefenceType.MACAgility);
                 ActionList.Add(action);
             }
             else
             {
-                if (Envir.Random.Next(5) > 0)
+                if (Context.Random.Next(5) > 0)
                 {
                     int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                     if (damage == 0) return;
 
-                    ActionTime = Envir.Time + 500;
-                    AttackTime = Envir.Time + AttackSpeed;
+                    ActionTime = Context.Time + 500;
+                    AttackTime = Context.Time + AttackSpeed;
 
                     BroadcastRangeAttack(Target.ObjectID, 0);
-                    DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Envir.Time + 800, Target, damage, DefenceType.AC);
+                    DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Context.Time + 800, Target, damage, DefenceType.AC);
                     ActionList.Add(action);
                 }
                 else
@@ -71,10 +71,10 @@ namespace Server.MirObjects.Monsters
                 Point location;
 
                 if (distance <= 0)
-                    location = new Point(Envir.Random.Next(CurrentMap.Width), Envir.Random.Next(CurrentMap.Height));
+                    location = new Point(Context.Random.Next(CurrentMap.Width), Context.Random.Next(CurrentMap.Height));
                 else
-                    location = new Point(CurrentLocation.X + Envir.Random.Next(-distance, distance + 1),
-                                         CurrentLocation.Y + Envir.Random.Next(-distance, distance + 1));
+                    location = new Point(CurrentLocation.X + Context.Random.Next(-distance, distance + 1),
+                                         CurrentLocation.Y + Context.Random.Next(-distance, distance + 1));
 
                 if (Target.Teleport(CurrentMap, location, true, Info.Effect)) return true;
             }

@@ -63,10 +63,10 @@ namespace Server.MirObjects.Monsters
             Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
             bool ranged = CurrentLocation == Target.CurrentLocation || !InAttackRange();
 
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
 
-            if (!ranged && Envir.Random.Next(3) > 0)
+            if (!ranged && Context.Random.Next(3) > 0)
             {
                 BroadcastAttack();
 
@@ -80,11 +80,11 @@ namespace Server.MirObjects.Monsters
                     if (targets[i].IsAttackTarget(this))
                     {
                         levelgap = 60 - targets[i].Level;
-                        if (Envir.Random.Next(20) < 4 + levelgap)
+                        if (Context.Random.Next(20) < 4 + levelgap)
                         {
-                            if (Envir.Random.Next(Settings.MagicResistWeight) < targets[i].Stats[Stat.MagicResist]) continue;
-                            if (targets[i].Pushed(this, Functions.DirectionFromPoint(CurrentLocation, targets[i].CurrentLocation), 3 + Envir.Random.Next(3)) > 0
-                            && Envir.Random.Next(8) == 0)
+                            if (Context.Random.Next(Settings.MagicResistWeight) < targets[i].Stats[Stat.MagicResist]) continue;
+                            if (targets[i].Pushed(this, Functions.DirectionFromPoint(CurrentLocation, targets[i].CurrentLocation), 3 + Context.Random.Next(3)) > 0
+                            && Context.Random.Next(8) == 0)
                             {
                                 PoisonTarget(targets[i], 1, 5, PoisonType.Paralysis, 1000, true);
                             }
@@ -99,13 +99,13 @@ namespace Server.MirObjects.Monsters
             }
             else
             {
-                AttackTime = Envir.Time + AttackSpeed + 500;
+                AttackTime = Context.Time + AttackSpeed + 500;
                 BroadcastAttack(1);
 
                 int damage = GetAttackPower(Stats[Stat.MinMC], Stats[Stat.MaxMC]);
                 if (damage == 0) return;
 
-                DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + 500, Target, damage, DefenceType.MAC);
+                DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 500, Target, damage, DefenceType.MAC);
                 ActionList.Add(action);
             }
         }
@@ -121,7 +121,7 @@ namespace Server.MirObjects.Monsters
                 return;
             }
 
-            if (Envir.Time < ShockTime)
+            if (Context.Time < ShockTime)
             {
                 Target = null;
                 return;

@@ -19,29 +19,29 @@ namespace Server.MirObjects.Monsters
                 return;
             }
 
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
             ShockTime = 0;
 
             int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
             if (damage == 0) return;
 
-            if (Envir.Random.Next(5) != 0)
+            if (Context.Random.Next(5) != 0)
             {
                 Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
                 BroadcastAttack();
-                DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + 300, Target, damage, DefenceType.ACAgility);
+                DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 300, Target, damage, DefenceType.ACAgility);
                 ActionList.Add(action);
             }
             else
             {
                 Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
                 BroadcastAttack(1);
-                DelayedAction action1 = new DelayedAction(DelayedType.Damage, Envir.Time + 350, Target, damage, DefenceType.ACAgility);
+                DelayedAction action1 = new DelayedAction(DelayedType.Damage, Context.Time + 350, Target, damage, DefenceType.ACAgility);
                 ActionList.Add(action1);
-                DelayedAction action2 = new DelayedAction(DelayedType.Damage, Envir.Time + 550, Target, damage, DefenceType.ACAgility);
+                DelayedAction action2 = new DelayedAction(DelayedType.Damage, Context.Time + 550, Target, damage, DefenceType.ACAgility);
                 ActionList.Add(action2);
-                DelayedAction action3 = new DelayedAction(DelayedType.Damage, Envir.Time + 750, Target, damage, DefenceType.ACAgility);
+                DelayedAction action3 = new DelayedAction(DelayedType.Damage, Context.Time + 750, Target, damage, DefenceType.ACAgility);
                 ActionList.Add(action3);
             }
         }        

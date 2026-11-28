@@ -32,8 +32,8 @@ namespace Server.MirObjects.Monsters
 
             ShockTime = 0;
 
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
 
             int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
             if (damage == 0) return;
@@ -48,7 +48,7 @@ namespace Server.MirObjects.Monsters
                 int power = GetAttackPower(Stats[Stat.MinSC], Stats[Stat.MaxSC]);
                 Target.ApplyPoison(new Poison
                 {
-                    Duration = power + ((Envir.Random.Next(0, 3) + 1) * 7),
+                    Duration = power + ((Context.Random.Next(0, 3) + 1) * 7),
                     Owner = this,
                     PType = PoisonType.Green,
                     TickSpeed = 2000,
@@ -63,7 +63,7 @@ namespace Server.MirObjects.Monsters
                 int power = GetAttackPower(Stats[Stat.MinSC], Stats[Stat.MaxSC]);
                 Target.ApplyPoison(new Poison
                 {
-                    Duration = power + ((Envir.Random.Next(0, 3) + 1) * 7),
+                    Duration = power + ((Context.Random.Next(0, 3) + 1) * 7),
                     Owner = this,
                     PType = PoisonType.Red,
                     TickSpeed = 2000,
@@ -77,7 +77,7 @@ namespace Server.MirObjects.Monsters
                 int power = GetAttackPower(Stats[Stat.MinSC], Stats[Stat.MaxSC]);
                 Target.ApplyPoison(new Poison
                 {
-                    Duration = power + ((Envir.Random.Next(0, 3) + 1) * 7),
+                    Duration = power + ((Context.Random.Next(0, 3) + 1) * 7),
                     Owner = this,
                     PType = PoisonType.Green,
                     TickSpeed = 2000,
@@ -86,14 +86,14 @@ namespace Server.MirObjects.Monsters
             }
 
 
-            if (!Target.Buffs.Any(e => e.Type == BuffType.Curse) && Envir.Random.Next(8) == 0)
+            if (!Target.Buffs.Any(e => e.Type == BuffType.Curse) && Context.Random.Next(8) == 0)
             {
                 Broadcast(ObjectMagicPacket(Spell.Curse, Target, true, 3));
                 PoisonTarget(Target, 1, 5, PoisonType.Slow, 1000);
                 return;
             }
 
-            if (PercentHealth <= 90 && Envir.Random.Next(8) == 0)
+            if (PercentHealth <= 90 && Context.Random.Next(8) == 0)
             {
                 Broadcast(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.MassHealing, TargetID = ObjectID, Target = CurrentLocation, Cast = true, Level = 3 });
                 TriangleAttack(damage, 2, 1, 800);
@@ -113,13 +113,13 @@ namespace Server.MirObjects.Monsters
                 monster.Master = this;
                 monster.MaxPetLevel = 7;
                 monster.Direction = Direction;
-                monster.ActionTime = Envir.Time + 1000;
+                monster.ActionTime = Context.Time + 1000;
                 monster.Target = Target;
                 Pets.Add(monster);
 
                 Broadcast(ObjectMagicPacket(Spell.SummonShinsu, Target, true, 3));
 
-                action = new DelayedAction(DelayedType.Spawn, Envir.Time + 1000, monster, Front);
+                action = new DelayedAction(DelayedType.Spawn, Context.Time + 1000, monster, Front);
 
                 CurrentMap.ActionList.Add(action);
                 return;
@@ -141,8 +141,8 @@ namespace Server.MirObjects.Monsters
             {
                 if (CurrentLocation == Target.CurrentLocation)
                 {
-                    MirDirection direction = (MirDirection)Envir.Random.Next(8);
-                    int rotation = Envir.Random.Next(2) == 0 ? 1 : -1;
+                    MirDirection direction = (MirDirection)Context.Random.Next(8);
+                    int rotation = Context.Random.Next(2) == 0 ? 1 : -1;
 
                     for (int d = 0; d < 8; d++)
                     {
@@ -157,15 +157,15 @@ namespace Server.MirObjects.Monsters
 
             if (!CanAttack) return;
 
-            if (InAttackRange() && Envir.Time < FearTime)
+            if (InAttackRange() && Context.Time < FearTime)
             {
                 Attack();
                 return;
             }
 
-            FearTime = Envir.Time + 5000;
+            FearTime = Context.Time + 5000;
 
-            if (Envir.Time < ShockTime)
+            if (Context.Time < ShockTime)
             {
                 Target = null;
                 return;
@@ -179,7 +179,7 @@ namespace Server.MirObjects.Monsters
 
                 if (Walk(dir)) return;
 
-                switch (Envir.Random.Next(2)) //No favour
+                switch (Context.Random.Next(2)) //No favour
                 {
                     case 0:
                         for (int i = 0; i < 7; i++)
@@ -283,9 +283,9 @@ namespace Server.MirObjects.Monsters
             }
 
 
-            CellTime = Envir.Time + 500;
-            ActionTime = Envir.Time + 300;
-            MoveTime = Envir.Time + MoveSpeed;
+            CellTime = Context.Time + 500;
+            ActionTime = Context.Time + 300;
+            MoveTime = Context.Time + MoveSpeed;
             if (MoveTime > AttackTime)
                 AttackTime = MoveTime;
 
@@ -319,7 +319,7 @@ namespace Server.MirObjects.Monsters
             HP = 0;
             Dead = true;
 
-            //DeadTime = Envir.Time + DeadDelay;
+            //DeadTime = Context.Time + DeadDelay;
             DeadTime = 0;
 
             BroadcastDied();
@@ -361,10 +361,10 @@ namespace Server.MirObjects.Monsters
                 Name = master != null ? master.Name : Name,
                 NameColour = NameColour,
                 Class = MirClass.Taoist,
-                Gender = master != null ? master.Gender : Envir.Random.Next(1, 2) == 1 ? MirGender.Male : MirGender.Female,
+                Gender = master != null ? master.Gender : Context.Random.Next(1, 2) == 1 ? MirGender.Male : MirGender.Female,
                 Location = CurrentLocation,
                 Direction = Direction,
-                Hair = master != null ? master.Hair : (byte)Envir.Random.Next(0, 5),
+                Hair = master != null ? master.Hair : (byte)Context.Random.Next(0, 5),
                 Weapon = 53,
                 Armour = 33,
                 Light = master != null ? master.Light : Light,

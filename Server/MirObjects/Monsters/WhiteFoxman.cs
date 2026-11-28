@@ -30,10 +30,10 @@ namespace Server.MirObjects.Monsters
 
             Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
 
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
 
-            if (Envir.Random.Next(8) != 0)
+            if (Context.Random.Next(8) != 0)
             {
                 BroadcastRangeAttack(Target.ObjectID);
 
@@ -42,14 +42,14 @@ namespace Server.MirObjects.Monsters
 
                 int delay = Functions.MaxDistance(CurrentLocation, Target.CurrentLocation) * 50 + 500; //50 MS per Step
 
-                DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Envir.Time + delay, Target, damage, DefenceType.MACAgility, false);
+                DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Context.Time + delay, Target, damage, DefenceType.MACAgility, false);
                 ActionList.Add(action);
             }
             else
             {
                 BroadcastRangeAttack(Target.ObjectID, 1);
 
-                DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + 300, Target);
+                DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 300, Target);
                 ActionList.Add(action);
             }
         }
@@ -62,7 +62,7 @@ namespace Server.MirObjects.Monsters
 
             int levelgap = 50 - target.Level;
 
-            if (Envir.Random.Next(20) < 4 + levelgap) {
+            if (Context.Random.Next(20) < 4 + levelgap) {
                 PoisonTarget(target, 1, 5, PoisonType.Slow, 1000);
             }
         }
@@ -71,15 +71,15 @@ namespace Server.MirObjects.Monsters
         {
             if (Target == null || !CanAttack) return;
 
-            if (InAttackRange() && (Envir.Time < FearTime))
+            if (InAttackRange() && (Context.Time < FearTime))
             {
                 Attack();
                 return;
             }
 
-            FearTime = Envir.Time + 5000;
+            FearTime = Context.Time + 5000;
 
-            if (Envir.Time < ShockTime)
+            if (Context.Time < ShockTime)
             {
                 Target = null;
                 return;
@@ -95,7 +95,7 @@ namespace Server.MirObjects.Monsters
 
                 if (Walk(dir)) return;
 
-                switch (Envir.Random.Next(2)) //No favour
+                switch (Context.Random.Next(2)) //No favour
                 {
                     case 0:
                         for (int i = 0; i < 7; i++)

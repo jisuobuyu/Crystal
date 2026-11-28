@@ -17,7 +17,7 @@ namespace Server.MirObjects.Monsters
             if (Target.CurrentMap != CurrentMap) return false;
             if (Target.CurrentLocation == CurrentLocation) return false;
 
-            return Functions.InRange(CurrentLocation, Target.CurrentLocation, Envir.Time > _areaTime ? 3 : 1);
+            return Functions.InRange(CurrentLocation, Target.CurrentLocation, Context.Time > _areaTime ? 3 : 1);
         }
 
         protected override void Attack()
@@ -28,20 +28,20 @@ namespace Server.MirObjects.Monsters
                 return;
             }
 
-            if (Envir.Time < _areaTime)
+            if (Context.Time < _areaTime)
             {
                 base.Attack();
                 return;
             }
 
-            _areaTime = Envir.Time + 2000 + Envir.Random.Next(3)*1000;
+            _areaTime = Context.Time + 2000 + Context.Random.Next(3)*1000;
 
             Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
             BroadcastRangeAttack();
-            ActionList.Add(new DelayedAction(DelayedType.RangeDamage, Envir.Time + 500));
+            ActionList.Add(new DelayedAction(DelayedType.RangeDamage, Context.Time + 500));
 
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
             ShockTime = 0;
         }
 

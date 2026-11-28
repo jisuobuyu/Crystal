@@ -60,12 +60,12 @@ namespace Server.MirObjects.Monsters
                                 };
 
                             if (ob.EXPOwner == attacker.Master)
-                                ob.EXPOwnerTime = Envir.Time + EXPOwnerDelay;
+                                ob.EXPOwnerTime = Context.Time + EXPOwnerDelay;
                         }
 
                     }
                 }
-                Envir.DragonSystem.GainExp(Envir.Random.Next(1, 40));
+                Envir.DragonSystem.GainExp(Context.Random.Next(1, 40));
                 return 1;
             }
 
@@ -83,13 +83,13 @@ namespace Server.MirObjects.Monsters
                         ob.EXPOwner = GetAttacker(attacker);
 
                     if (ob.EXPOwner == attacker)
-                        ob.EXPOwnerTime = Envir.Time + EXPOwnerDelay;
+                        ob.EXPOwnerTime = Context.Time + EXPOwnerDelay;
                 }
 
                 if (damageWeapon)
                     attacker.DamageWeapon();
 
-                Envir.DragonSystem.GainExp(Envir.Random.Next(1, 40));
+                Envir.DragonSystem.GainExp(Context.Random.Next(1, 40));
                 return 1;
             }
 

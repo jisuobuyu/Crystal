@@ -85,7 +85,7 @@ namespace Server.MirObjects.Monsters
 
             if (!CanAttack) return;
 
-            if (_raged && _rageTime < Envir.Time && _stage < 4 || _begin)
+            if (_raged && _rageTime < Context.Time && _stage < 4 || _begin)
             {
                 if (_begin)
                 {
@@ -99,23 +99,23 @@ namespace Server.MirObjects.Monsters
                 BroadcastAttack();
             }
 
-            if (Envir.Random.Next(_bombChance) == 0 || _raged)
+            if (Context.Random.Next(_bombChance) == 0 || _raged)
             {
                 SpawnBomb();
             }
 
             SpawnQuakes();
 
-            ActionTime = Envir.Time + 600;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 600;
+            AttackTime = Context.Time + AttackSpeed;
         }
 
         protected override void Attack() { }
 
         private void SpawnQuakes()
         {
-            int count = Envir.Random.Next(1, _raged ? _quakeCount * 2 : _quakeCount);
-            int distance = Envir.Random.Next(_quakeSpreadMin, _quakeSpreadMax);
+            int count = Context.Random.Next(1, _raged ? _quakeCount * 2 : _quakeCount);
+            int distance = Context.Random.Next(_quakeSpreadMin, _quakeSpreadMax);
 
             for (int j = 0; j < CurrentMap.Players.Count; j++)
             {
@@ -123,23 +123,23 @@ namespace Server.MirObjects.Monsters
 
                 for (int i = 0; i < count; i++)
                 {
-                    Point location = new Point(playerLocation.X + Envir.Random.Next(-distance, distance + 1),
-                                             playerLocation.Y + Envir.Random.Next(-distance, distance + 1));
+                    Point location = new Point(playerLocation.X + Context.Random.Next(-distance, distance + 1),
+                                             playerLocation.Y + Context.Random.Next(-distance, distance + 1));
 
-                    if(Envir.Random.Next(10) == 0)
+                    if(Context.Random.Next(10) == 0)
                     {
                         location = playerLocation;
                     }
 
                     if (!CurrentMap.ValidPoint(location)) continue;
 
-                    var start = Envir.Random.Next(5000);
+                    var start = Context.Random.Next(5000);
 
                     var spellObj = new SpellObject
                     {
-                        Spell = Envir.Random.Next(2) == 0 ? Spell.MapQuake1 : Spell.MapQuake2,
-                        Value = Envir.Random.Next(Envir.Random.Next(Stats[Stat.MinDC], Stats[Stat.MaxDC])),
-                        ExpireTime = Envir.Time + 2000 + start,
+                        Spell = Context.Random.Next(2) == 0 ? Spell.MapQuake1 : Spell.MapQuake2,
+                        Value = Context.Random.Next(Context.Random.Next(Stats[Stat.MinDC], Stats[Stat.MaxDC])),
+                        ExpireTime = Context.Time + 2000 + start,
                         TickSpeed = 500,
                         Caster = null,
                         CurrentLocation = location,
@@ -147,7 +147,7 @@ namespace Server.MirObjects.Monsters
                         Direction = MirDirection.Up
                     };
 
-                    DelayedAction action = new DelayedAction(DelayedType.Spawn, Envir.Time + start, spellObj);
+                    DelayedAction action = new DelayedAction(DelayedType.Spawn, Context.Time + start, spellObj);
                     CurrentMap.ActionList.Add(action);
                 }
             }
@@ -156,17 +156,17 @@ namespace Server.MirObjects.Monsters
 
         private void SpawnBomb()
         {
-            int distance = Envir.Random.Next(_bombSpreadMin, _bombSpreadMax);
+            int distance = Context.Random.Next(_bombSpreadMin, _bombSpreadMax);
 
             for (int j = 0; j < CurrentMap.Players.Count; j++)
             {
                 Point playerLocation = CurrentMap.Players[j].CurrentLocation;
 
-                Point location = new Point(playerLocation.X + Envir.Random.Next(-distance, distance + 1),
-                                             playerLocation.Y + Envir.Random.Next(-distance, distance + 1));
+                Point location = new Point(playerLocation.X + Context.Random.Next(-distance, distance + 1),
+                                             playerLocation.Y + Context.Random.Next(-distance, distance + 1));
 
                 MonsterObject mob = null;
-                switch (Envir.Random.Next(3))
+                switch (Context.Random.Next(3))
                 {
                     case 0:
                         mob = GetMonster(Envir.GetMonsterInfo(Settings.HellBomb1));
@@ -215,12 +215,12 @@ namespace Server.MirObjects.Monsters
 
             for (int i = 0; i < 50; i++)
             {
-                Point location = new Point(front.X + Envir.Random.Next(-10, 10),
-                                         front.Y + Envir.Random.Next(-10, 10));
+                Point location = new Point(front.X + Context.Random.Next(-10, 10),
+                                         front.Y + Context.Random.Next(-10, 10));
 
                 if (CurrentMap.ValidPoint(location))
                 {
-                    DelayedAction action = new DelayedAction(DelayedType.Spawn, Envir.Time + 500, knight, location);
+                    DelayedAction action = new DelayedAction(DelayedType.Spawn, Context.Time + 500, knight, location);
                     CurrentMap.ActionList.Add(action);
                     break;
                 }
@@ -229,7 +229,7 @@ namespace Server.MirObjects.Monsters
 
         public void KnightKilled()
         {
-            _rageTime = Envir.Time + _rageDelay;
+            _rageTime = Context.Time + _rageDelay;
             _raged = true;
 
             _stage += 1;

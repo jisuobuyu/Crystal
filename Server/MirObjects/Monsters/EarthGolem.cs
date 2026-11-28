@@ -29,7 +29,7 @@ namespace Server.MirObjects.Monsters
 
         protected override void ProcessAI()
         {
-            if (!Dead && Envir.Time > ActionTime)
+            if (!Dead && Context.Time > ActionTime)
             {
                 bool stoned = !FindNearby(4);
 
@@ -37,9 +37,9 @@ namespace Server.MirObjects.Monsters
                 {
                     Wake();
 
-                    AttackTime = Envir.Time + 1500;
-                    ActionTime = Envir.Time + 1500;
-                    MoveTime = Envir.Time + 1500;
+                    AttackTime = Context.Time + 1500;
+                    ActionTime = Context.Time + 1500;
+                    MoveTime = Context.Time + 1500;
                 }
             }
 
@@ -59,17 +59,17 @@ namespace Server.MirObjects.Monsters
             Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
             bool ranged = CurrentLocation == Target.CurrentLocation || !Functions.InRange(CurrentLocation, Target.CurrentLocation, 1);
 
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
 
-            if (!ranged && Envir.Random.Next(3) > 0)
+            if (!ranged && Context.Random.Next(3) > 0)
             {
                 BroadcastAttack();
 
                 int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                 if (damage == 0) return;
 
-                DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + 500, Target, damage, DefenceType.MAC);
+                DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 500, Target, damage, DefenceType.MAC);
                 ActionList.Add(action);
             }
             else
@@ -102,7 +102,7 @@ namespace Server.MirObjects.Monsters
                         {
                             Spell = Spell.EarthGolemPile,
                             Value = damage,
-                            ExpireTime = Envir.Time + 1200 + start,
+                            ExpireTime = Context.Time + 1200 + start,
                             TickSpeed = 1000,
                             CurrentLocation = new Point(x, y),
                             CastLocation = location,
@@ -111,7 +111,7 @@ namespace Server.MirObjects.Monsters
                             Caster = this
                         };
 
-                        DelayedAction action = new DelayedAction(DelayedType.Spawn, Envir.Time + start, ob);
+                        DelayedAction action = new DelayedAction(DelayedType.Spawn, Context.Time + start, ob);
                         CurrentMap.ActionList.Add(action);
                     }
                 }
@@ -122,15 +122,15 @@ namespace Server.MirObjects.Monsters
         {
             if (Target == null || !CanAttack) return;
 
-            if (InAttackRange() && Envir.Time < FearTime)
+            if (InAttackRange() && Context.Time < FearTime)
             {
                 Attack();
                 return;
             }
 
-            FearTime = Envir.Time + 2000;
+            FearTime = Context.Time + 2000;
 
-            if (Envir.Time < ShockTime)
+            if (Context.Time < ShockTime)
             {
                 Target = null;
                 return;
@@ -146,7 +146,7 @@ namespace Server.MirObjects.Monsters
 
                 if (Walk(dir)) return;
 
-                switch (Envir.Random.Next(2)) //No favour
+                switch (Context.Random.Next(2)) //No favour
                 {
                     case 0:
                         for (int i = 0; i < 7; i++)

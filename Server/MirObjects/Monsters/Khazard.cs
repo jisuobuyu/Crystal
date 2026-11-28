@@ -12,14 +12,14 @@ namespace Server.MirObjects.Monsters
         protected internal Khazard(MonsterInfo info)
             : base(info)
         {
-            PullTime = Envir.Time;
+            PullTime = Context.Time;
         }
 
         protected bool CanPull
         {
             get
             {
-                return Range && Envir.Time >= PullTime;
+                return Range && Context.Time >= PullTime;
             }
         }
 
@@ -55,9 +55,9 @@ namespace Server.MirObjects.Monsters
             {
                 PullAttack();
                 BroadcastRangeAttack();
-                ActionTime = Envir.Time + 300;
-                AttackTime = Envir.Time + AttackSpeed;
-                PullTime = Envir.Time + 5000;
+                ActionTime = Context.Time + 300;
+                AttackTime = Context.Time + AttackSpeed;
+                PullTime = Context.Time + 5000;
             }
             else
             {
@@ -73,7 +73,7 @@ namespace Server.MirObjects.Monsters
 
                 if (target == Target.CurrentLocation)
                 {
-                    if (Envir.Random.Next(Settings.MagicResistWeight) < Target.Stats[Stat.MagicResist]) continue;
+                    if (Context.Random.Next(Settings.MagicResistWeight) < Target.Stats[Stat.MagicResist]) continue;
                     MirDirection pushdir = Functions.DirectionFromPoint(Target.CurrentLocation, CurrentLocation);
                     Target.Pushed(this, pushdir, i);
                 }
@@ -93,7 +93,7 @@ namespace Server.MirObjects.Monsters
                 return;
             }
 
-            if (Envir.Time < ShockTime)
+            if (Context.Time < ShockTime)
             {
                 Target = null;
                 return;

@@ -40,12 +40,12 @@ namespace Server.MirObjects.Monsters
 
             BroadcastAttack();
 
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + 3000;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + 3000;
 
             spawn.Target = Target;
-            spawn.ActionTime = Envir.Time + 1000;
-            CurrentMap.ActionList.Add(new DelayedAction(DelayedType.Spawn, Envir.Time + 500, spawn, CurrentLocation, this));
+            spawn.ActionTime = Context.Time + 1000;
+            CurrentMap.ActionList.Add(new DelayedAction(DelayedType.Spawn, Context.Time + 500, spawn, CurrentLocation, this));
         }
 
         protected override void ProcessRoam() { }

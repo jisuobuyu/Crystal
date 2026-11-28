@@ -13,7 +13,7 @@ namespace Server.MirObjects.Monsters
 
         protected internal VampireSpider(MonsterInfo info) : base(info)
         {
-            ActionTime = Envir.Time + 1000;
+            ActionTime = Context.Time + 1000;
         }
 
         public override string Name
@@ -30,7 +30,7 @@ namespace Server.MirObjects.Monsters
                 {
                     bool selfDestruct = false;
                     if (FindObject(Master.ObjectID, 15) == null) selfDestruct = true;
-                    if (Summoned && Envir.Time > AliveTime) selfDestruct = true;
+                    if (Summoned && Context.Time > AliveTime) selfDestruct = true;
                     if (selfDestruct && Master != null) Die();
                 }
             }
@@ -132,8 +132,8 @@ namespace Server.MirObjects.Monsters
 
             AttackLogic();
 
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
             ShockTime = 0;
 
             if (Target.Dead) FindTarget();
@@ -179,7 +179,7 @@ namespace Server.MirObjects.Monsters
         private void MasterVampire(int value, MapObject ob)
         {
             if (Master == null) return;
-            if (Master.VampAmount == 0) ((PlayerObject)Master).VampTime = Envir.Time + 1000;
+            if (Master.VampAmount == 0) ((PlayerObject)Master).VampTime = Context.Time + 1000;
             Master.VampAmount += (ushort)(value * (PetLevel + 1) * 0.25F);
             ob.Broadcast(ob.ObjectEffectPacket(SpellEffect.Bleeding, 0));
         }

@@ -29,7 +29,7 @@ namespace Server.MirObjects.Monsters
 
         public override void Die()
         {
-            ActionList.Add(new DelayedAction(DelayedType.Die, Envir.Time + 1000));
+            ActionList.Add(new DelayedAction(DelayedType.Die, Context.Time + 1000));
 
             base.Die();
         }
@@ -41,8 +41,8 @@ namespace Server.MirObjects.Monsters
 
         private void SpawnSlave()
         {
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
 
             List<int> conquestAIs = new()
             {
@@ -59,7 +59,7 @@ namespace Server.MirObjects.Monsters
 
             if (validMonsters.Count > 0)
             {
-                var idx = Envir.Random.Next(validMonsters.Count);
+                var idx = Context.Random.Next(validMonsters.Count);
                 var monster = validMonsters[idx];
 
                 var mob = GetMonster(monster);
@@ -67,7 +67,7 @@ namespace Server.MirObjects.Monsters
 
                 mob.Spawn(CurrentMap, CurrentLocation);
                 mob.Target = Target;
-                mob.ActionTime = Envir.Time + 2000;
+                mob.ActionTime = Context.Time + 2000;
             }
         }
     }

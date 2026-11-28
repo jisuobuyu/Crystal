@@ -43,8 +43,8 @@ namespace Server.MirObjects.Monsters
                 return;
             }
 
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
             ShockTime = 0;
             Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
 
@@ -60,7 +60,7 @@ namespace Server.MirObjects.Monsters
                 Point location = Functions.PointMove(CurrentLocation, Functions.ReverseDirection(Direction), 3);
                 BroadcastAttack();
 
-                if (dist <= 2 && CurrentMap.ValidPoint(location) && Envir.Random.Next(3) == 0)
+                if (dist <= 2 && CurrentMap.ValidPoint(location) && Context.Random.Next(3) == 0)
                 {
                     LineAttack(damage, 3, 500, DefenceType.ACAgility, true);
                     JumpBack(3);
@@ -85,7 +85,7 @@ namespace Server.MirObjects.Monsters
                 return;
             }
 
-            if (Envir.Time < ShockTime)
+            if (Context.Time < ShockTime)
             {
                 Target = null;
                 return;

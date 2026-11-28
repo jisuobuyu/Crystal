@@ -39,21 +39,21 @@ namespace Server.MirObjects.Monsters
             //switch (type)
             //{
             //    case DefenceType.ACAgility:
-            //        if (Envir.Random.Next(Stats[Stat.Agility] + 1) > attacker.Stats[Stat.Accuracy]) return 0;
+            //        if (Context.Random.Next(Stats[Stat.Agility] + 1) > attacker.Stats[Stat.Accuracy]) return 0;
             //        armour = GetAttackPower(Stats[Stat.MinAC], Stats[Stat.MaxAC]);
             //        break;
             //    case DefenceType.AC:
             //        armour = GetAttackPower(Stats[Stat.MinAC], Stats[Stat.MaxAC]);
             //        break;
             //    case DefenceType.MACAgility:
-            //        if (Envir.Random.Next(Stats[Stat.Agility] + 1) > attacker.Stats[Stat.Accuracy]) return 0;
+            //        if (Context.Random.Next(Stats[Stat.Agility] + 1) > attacker.Stats[Stat.Accuracy]) return 0;
             //        armour = GetAttackPower(Stats[Stat.MinMAC], Stats[Stat.MaxMAC]);
             //        break;
             //    case DefenceType.MAC:
             //        armour = GetAttackPower(Stats[Stat.MinMAC], Stats[Stat.MaxMAC]);
             //        break;
             //    case DefenceType.Agility:
-            //        if (Envir.Random.Next(Stats[Stat.Agility] + 1) > attacker.Stats[Stat.Accuracy]) return 0;
+            //        if (Context.Random.Next(Stats[Stat.Agility] + 1) > attacker.Stats[Stat.Accuracy]) return 0;
             //        break;
             //}
 
@@ -63,7 +63,7 @@ namespace Server.MirObjects.Monsters
             }
             else
             {
-                if (Envir.Random.Next(Stats[Stat.Agility] + 1) > attacker.Stats[Stat.Accuracy]) return 0;
+                if (Context.Random.Next(Stats[Stat.Agility] + 1) > attacker.Stats[Stat.Accuracy]) return 0;
                 armour = GetAttackPower(Stats[Stat.MinAC], Stats[Stat.MaxAC]);
             }
 
@@ -83,7 +83,7 @@ namespace Server.MirObjects.Monsters
                     };
 
                 if (EXPOwner == attacker.Master)
-                    EXPOwnerTime = Envir.Time + EXPOwnerDelay;
+                    EXPOwnerTime = Context.Time + EXPOwnerDelay;
 
             }
 
@@ -106,21 +106,21 @@ namespace Server.MirObjects.Monsters
             //switch (type)
             //{
             //    case DefenceType.ACAgility:
-            //        if (Envir.Random.Next(Stats[Stat.Agility] + 1) > attacker.Stats[Stat.Accuracy]) return 0;
+            //        if (Context.Random.Next(Stats[Stat.Agility] + 1) > attacker.Stats[Stat.Accuracy]) return 0;
             //        armour = GetAttackPower(Stats[Stat.MinAC], Stats[Stat.MaxAC]);
             //        break;
             //    case DefenceType.AC:
             //        armour = GetAttackPower(Stats[Stat.MinAC], Stats[Stat.MaxAC]);
             //        break;
             //    case DefenceType.MACAgility:
-            //        if (Envir.Random.Next(Stats[Stat.Agility] + 1) > attacker.Stats[Stat.Accuracy]) return 0;
+            //        if (Context.Random.Next(Stats[Stat.Agility] + 1) > attacker.Stats[Stat.Accuracy]) return 0;
             //        armour = GetAttackPower(Stats[Stat.MinMAC], Stats[Stat.MaxMAC]);
             //        break;
             //    case DefenceType.MAC:
             //        armour = GetAttackPower(Stats[Stat.MinMAC], Stats[Stat.MaxMAC]);
             //        break;
             //    case DefenceType.Agility:
-            //        if (Envir.Random.Next(Stats[Stat.Agility] + 1) > attacker.Stats[Stat.Accuracy]) return 0;
+            //        if (Context.Random.Next(Stats[Stat.Agility] + 1) > attacker.Stats[Stat.Accuracy]) return 0;
             //        break;
             //}
 
@@ -130,7 +130,7 @@ namespace Server.MirObjects.Monsters
             }
             else
             {
-                if (Envir.Random.Next(Stats[Stat.Agility] + 1) > attacker.Stats[Stat.Accuracy]) return 0;
+                if (Context.Random.Next(Stats[Stat.Agility] + 1) > attacker.Stats[Stat.Accuracy]) return 0;
                 armour = GetAttackPower(Stats[Stat.MinAC], Stats[Stat.MaxAC]);
             }
 
@@ -142,14 +142,14 @@ namespace Server.MirObjects.Monsters
             ShockTime = 0;
 
             if (Master != null && Master != attacker)
-                if (Envir.Time > Master.BrownTime && Master.PKPoints < 200)
-                    attacker.BrownTime = Envir.Time + Settings.Minute;
+                if (Context.Time > Master.BrownTime && Master.PKPoints < 200)
+                    attacker.BrownTime = Context.Time + Settings.Minute;
 
             if (EXPOwner == null || EXPOwner.Dead)
                 EXPOwner = GetAttacker(attacker);
 
             if (EXPOwner == attacker)
-                EXPOwnerTime = Envir.Time + EXPOwnerDelay;
+                EXPOwnerTime = Context.Time + EXPOwnerDelay;
 
             Broadcast(ObjectStruckPacket(attacker.ObjectID));
             attacker.GatherElement();

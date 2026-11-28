@@ -37,16 +37,16 @@ namespace Server.MirObjects.Monsters
             }
 
             ShockTime = 0;
-            ActionTime = Envir.Time + 500;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 500;
+            AttackTime = Context.Time + AttackSpeed;
 
             Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
 
-            if ((HP * 100 / Stats[Stat.HP]) < 20 && MassAttackTime < Envir.Time)
+            if ((HP * 100 / Stats[Stat.HP]) < 20 && MassAttackTime < Context.Time)
             {
                 ShockTime = 0;
-                ActionTime = Envir.Time + 500;
-                AttackTime = Envir.Time + (AttackSpeed);
+                ActionTime = Context.Time + 500;
+                AttackTime = Context.Time + (AttackSpeed);
 
                 BroadcastRangeAttack(0, 0);
 
@@ -60,17 +60,17 @@ namespace Server.MirObjects.Monsters
                 {
                     int delay = Functions.MaxDistance(CurrentLocation, targets[i].CurrentLocation) * 50 + 750; //50 MS per Step
 
-                    DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Envir.Time + delay, Target, damage, DefenceType.ACAgility);
+                    DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Context.Time + delay, Target, damage, DefenceType.ACAgility);
                     ActionList.Add(action);
                 }
 
-                MassAttackTime = Envir.Time + 2000 + (Envir.Random.Next(5) * 1000);
-                ActionTime = Envir.Time + 800;
-                AttackTime = Envir.Time + AttackSpeed;
+                MassAttackTime = Context.Time + 2000 + (Context.Random.Next(5) * 1000);
+                ActionTime = Context.Time + 800;
+                AttackTime = Context.Time + AttackSpeed;
                 return;
             }
 
-            if (Functions.InRange(CurrentLocation, Target.CurrentLocation, AttackRange - 1) && Envir.Random.Next(3) == 0)
+            if (Functions.InRange(CurrentLocation, Target.CurrentLocation, AttackRange - 1) && Context.Random.Next(3) == 0)
             {
                 BroadcastAttack(1);
 

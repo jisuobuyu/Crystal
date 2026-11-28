@@ -21,25 +21,25 @@ namespace Server.MirObjects.Monsters
 
         protected override void ProcessSearch()
         {
-            if (Envir.Time < SearchTime) return;
+            if (Context.Time < SearchTime) return;
             if (Master != null && (Master.PMode == PetMode.MoveOnly || Master.PMode == PetMode.None || Master.PMode == PetMode.FocusMasterTarget)) return;
 
-            SearchTime = Envir.Time + SearchDelay;
+            SearchTime = Context.Time + SearchDelay;
 
-            if (Target == null || Envir.Random.Next(3) == 0)
+            if (Target == null || Context.Random.Next(3) == 0)
                 FindTarget();
 
-            if (Target != null && !Functions.InRange(CurrentLocation, Target.CurrentLocation, 3) && Envir.Random.Next(3) == 0)
+            if (Target != null && !Functions.InRange(CurrentLocation, Target.CurrentLocation, 3) && Context.Random.Next(3) == 0)
             {
                 Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
 
                 BroadcastRangeAttack();
 
-                DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Envir.Time + 1500, Target);
+                DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Context.Time + 1500, Target);
                 ActionList.Add(action);
 
-                ActionTime = Envir.Time + 1500;
-                MoveTime = Envir.Time + 1500;
+                ActionTime = Context.Time + 1500;
+                MoveTime = Context.Time + 1500;
             }
         }
 
@@ -56,15 +56,15 @@ namespace Server.MirObjects.Monsters
 
             ShockTime = 0;
 
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
 
             BroadcastAttack(0);
 
             int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
             if (damage == 0) return;
 
-            DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + 500, Target, damage, DefenceType.ACAgility);
+            DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 500, Target, damage, DefenceType.ACAgility);
             ActionList.Add(action);
         }
 
@@ -77,7 +77,7 @@ namespace Server.MirObjects.Monsters
             Dash(target);
 
             MoveTo(target.CurrentLocation);
-            ActionTime = Envir.Time + 300;
+            ActionTime = Context.Time + 300;
         }
 
         private void Dash(MapObject target)

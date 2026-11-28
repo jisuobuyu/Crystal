@@ -332,7 +332,7 @@ namespace Server.MirObjects
                                     {
                                         Info.Pets.Add(new PetInfo(pet)
                                         {
-                                            TameTime = pet.TameTime - Envir.Time
+                                            TameTime = pet.TameTime - Context.Time
                                         });
                                     }
 
@@ -365,9 +365,9 @@ namespace Server.MirObjects
             {
                 var magic = Info.Magics[i];
 
-                if (Envir.Time < (magic.CastTime + magic.GetDelay()))
+                if (Context.Time < (magic.CastTime + magic.GetDelay()))
                 {
-                    magic.CastTime -= Envir.Time;
+                    magic.CastTime -= Context.Time;
                 }
                 else
                 {
@@ -483,7 +483,7 @@ namespace Server.MirObjects
 
             base.Process();
 
-            if (Settings.RestedPeriod > 0 && Envir.Time > RestedTime)
+            if (Settings.RestedPeriod > 0 && Context.Time > RestedTime)
             {
                 _restedCounter = InSafeZone ? _restedCounter + 1 : _restedCounter;
 
@@ -494,7 +494,7 @@ namespace Server.MirObjects
                     GiveRestedBonus(count);
                 }
 
-                RestedTime = Envir.Time + Settings.Second;
+                RestedTime = Context.Time + Settings.Second;
             }
 
             if (NewMail)
@@ -511,7 +511,7 @@ namespace Server.MirObjects
                 Enqueue(new S.ResizeStorage { Size = Account.Storage.Length, HasExpandedStorage = Account.HasExpandedStorage, ExpiryTime = Account.ExpandedStorageExpiryDate });
             }
 
-            if (Fishing && Envir.Time > FishingTime)
+            if (Fishing && Context.Time > FishingTime)
             {
                 _fishCounter++;
                 UpdateFish();
@@ -588,7 +588,7 @@ namespace Server.MirObjects
                 {
                     hitter.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ProtectedByLaw), ChatType.System);
                 }
-                else if (Envir.Time > BrownTime && PKPoints < 200)
+                else if (Context.Time > BrownTime && PKPoints < 200)
                 {
                     UserItem weapon = hitter.Info.Equipment[(byte)EquipmentSlot.Weapon];
 
@@ -596,7 +596,7 @@ namespace Server.MirObjects
                     hitter.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.MurderPlayer), Name), ChatType.System);
                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.MurderedByPlayer), LastHitter.Name), ChatType.System);
 
-                    if (weapon != null && weapon.AddedStats[Stat.Luck] > (Settings.MaxLuck * -1) && Envir.Random.Next(4) == 0)
+                    if (weapon != null && weapon.AddedStats[Stat.Luck] > (Settings.MaxLuck * -1) && Context.Random.Next(4) == 0)
                     {
                         weapon.AddedStats[Stat.Luck]--;
                         hitter.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.WeaponHasBeenCursed), ChatType.System);
@@ -686,7 +686,7 @@ namespace Server.MirObjects
 
                         Report.ItemChanged(item, count, 1, "RedDeathDrop");
                     }
-                    else if (Envir.Random.Next(10) == 0)
+                    else if (Context.Random.Next(10) == 0)
                     {
                         if (Envir.ReturnRentalItem(item, item.RentalInformation?.OwnerName, Info))
                         {
@@ -893,9 +893,9 @@ namespace Server.MirObjects
             LevelUp();
 
             if (IsGM) return;
-            if ((LastRankUpdate + 3600 * 1000) > Envir.Time)
+            if ((LastRankUpdate + 3600 * 1000) > Context.Time)
             {
-                LastRankUpdate = Envir.Time;
+                LastRankUpdate = Context.Time;
                 Envir.CheckRankUpdate(Info);
             }
         }
@@ -1026,7 +1026,7 @@ namespace Server.MirObjects
         }
         private void SetBind()
         {
-            SafeZoneInfo szi = Envir.StartPoints[Envir.Random.Next(Envir.StartPoints.Count)];
+            SafeZoneInfo szi = Envir.StartPoints[Context.Random.Next(Envir.StartPoints.Count)];
 
             BindMapIndex = szi.Info.Index;
             BindLocation = szi.Location;
@@ -1112,9 +1112,9 @@ namespace Server.MirObjects
             for (int i = 0; i < Info.Magics.Count; i++)
             {
                 var magic = Info.Magics[i];
-                magic.CastTime += Envir.Time;
+                magic.CastTime += Context.Time;
 
-                if (magic.CastTime + magic.GetDelay() < Envir.Time)
+                if (magic.CastTime + magic.GetDelay() < Context.Time)
                 {
                     magic.CastTime = int.MinValue;
                 }
@@ -1221,7 +1221,7 @@ namespace Server.MirObjects
                     case true when Settings.PetSave is true:
                         if (monster.Info.Name == Settings.CloneName)
                         {
-                            monster.ActionTime = Envir.Time + 1000;
+                            monster.ActionTime = Context.Time + 1000;
                             monster.RefreshNameColour(false);
                         }
                         break;
@@ -1232,12 +1232,12 @@ namespace Server.MirObjects
                             case (MirClass.Wizard):
                                 if (monster.Info.Name == Settings.CloneName)
                                 {
-                                    monster.ActionTime = Envir.Time + 1000;
+                                    monster.ActionTime = Context.Time + 1000;
                                     monster.RefreshNameColour(false);
                                 }
                                 else
                                 {
-                                    monster.TameTime = Envir.Time + info.TameTime;
+                                    monster.TameTime = Context.Time + info.TameTime;
                                 }
                                 break;
                         }
@@ -1263,7 +1263,7 @@ namespace Server.MirObjects
             for (int i = 0; i < Buffs.Count; i++)
             {
                 var buff = Buffs[i];
-                buff.LastTime = Envir.Time;
+                buff.LastTime = Context.Time;
                 buff.ObjectID = ObjectID;
 
                 AddBuff(buff.Type, null, (int)buff.ExpireTime, buff.Stats, true, true, buff.Values);
@@ -1273,7 +1273,7 @@ namespace Server.MirObjects
             for (int i = 0; i < PoisonList.Count; i++)
             {
                 var poison = PoisonList[i];
-                poison.TickTime = Envir.Time;
+                poison.TickTime = Context.Time;
             }
 
             if (MyGuild != null)
@@ -1313,7 +1313,7 @@ namespace Server.MirObjects
             }
             else
             {
-                LastRankUpdate = Envir.Time;
+                LastRankUpdate = Context.Time;
                 Envir.CheckRankUpdate(Info);
                 Envir.OnlineRankingCount[0]++;
                 Envir.OnlineRankingCount[(int)Class + 1]++;
@@ -1821,7 +1821,7 @@ namespace Server.MirObjects
                 if (player.PKPoints >= 200)
                     return Color.Red;
 
-                if (Envir.Time < player.BrownTime)
+                if (Context.Time < player.BrownTime)
                     return Color.SaddleBrown;
 
                 if (player.WarZone)
@@ -1901,7 +1901,7 @@ namespace Server.MirObjects
             }
             else
             {
-                if (ChatTime > Envir.Time)
+                if (ChatTime > Context.Time)
                 {
                     if (ChatTick >= 5 & !IsGM)
                     {
@@ -1916,7 +1916,7 @@ namespace Server.MirObjects
                 else
                     ChatTick = 0;
 
-                ChatTime = Envir.Time + 2000;
+                ChatTime = Context.Time + 2000;
             }
 
             string[] parts;
@@ -2016,9 +2016,9 @@ namespace Server.MirObjects
             else if (message.StartsWith("!"))
             {
                 //Shout
-                if (Envir.Time < ShoutTime)
+                if (Context.Time < ShoutTime)
                 {
-                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.CannotShoutForSeconds), Math.Ceiling((ShoutTime - Envir.Time) / 1000D)), ChatType.System);
+                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.CannotShoutForSeconds), Math.Ceiling((ShoutTime - Context.Time) / 1000D)), ChatType.System);
                     return;
                 }
                 if (Level < 8 && (!HasMapShout && !HasServerShout))
@@ -2027,7 +2027,7 @@ namespace Server.MirObjects
                     return;
                 }
 
-                ShoutTime = Envir.Time + 10000;
+                ShoutTime = Context.Time + 10000;
                 message = String.Format("(!){0}:{1}", Name, message.Remove(0, 1));
 
                 if (HasMapShout)
@@ -2184,7 +2184,7 @@ namespace Server.MirObjects
                                     case ObjectType.Monster:
                                         if (ob.Dead) continue;
                                         ob.EXPOwner = this;
-                                        ob.ExpireTime = Envir.Time + MonsterObject.EXPOwnerDelay;
+                                        ob.ExpireTime = Context.Time + MonsterObject.EXPOwnerDelay;
                                         ob.Die();
 
                                         if (ob is PlayerObject killedPlayer)
@@ -2469,15 +2469,15 @@ namespace Server.MirObjects
                             return;
                         }
 
-                        if (Envir.Time < LastRecallTime)
+                        if (Context.Time < LastRecallTime)
                         {
-                            ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.CannotRecallForSeconds), (LastRecallTime - Envir.Time) / 1000), ChatType.System);
+                            ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.CannotRecallForSeconds), (LastRecallTime - Context.Time) / 1000), ChatType.System);
                             return;
                         }
 
                         if (ItemSets.Any(set => set.Set == ItemSet.Recall && set.SetComplete))
                         {
-                            LastRecallTime = Envir.Time + 180000;
+                            LastRecallTime = Context.Time + 180000;
                             for (var i = 1; i < GroupMembers.Count(); i++)
                             {
                                 if (GroupMembers[i].EnableGroupRecall)
@@ -2507,9 +2507,9 @@ namespace Server.MirObjects
                             return;
                         }
 
-                        if (Envir.Time < LastRecallTime)
+                        if (Context.Time < LastRecallTime)
                         {
-                            ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.CannotRecallSeconds), (LastRecallTime - Envir.Time) / 1000), ChatType.System);
+                            ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.CannotRecallSeconds), (LastRecallTime - Context.Time) / 1000), ChatType.System);
                             return;
                         }
                         if (ItemSets.Any(set => set.Set == ItemSet.Recall && set.SetComplete))
@@ -2528,7 +2528,7 @@ namespace Server.MirObjects
                                 ReceiveChat((GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.BlockingGroupRecall), player.Name)), ChatType.System);
                                 return;
                             }
-                            LastRecallTime = Envir.Time + 60000;
+                            LastRecallTime = Context.Time + 60000;
 
                             if (!player.Teleport(CurrentMap, Front))
                                 player.Teleport(CurrentMap, CurrentLocation);
@@ -2613,14 +2613,14 @@ namespace Server.MirObjects
                                 return;
                             }
 
-                            if ((Envir.Time < LastRecallTime) && (Envir.Time < player.LastRecallTime))
+                            if ((Context.Time < LastRecallTime) && (Context.Time < player.LastRecallTime))
                             {
-                                ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.CannotRecallSeconds), (LastRecallTime - Envir.Time) / 1000), ChatType.System);
+                                ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.CannotRecallSeconds), (LastRecallTime - Context.Time) / 1000), ChatType.System);
                                 return;
                             }
 
-                            LastRecallTime = Envir.Time + 60000;
-                            player.LastRecallTime = Envir.Time + 60000;
+                            LastRecallTime = Context.Time + 60000;
+                            player.LastRecallTime = Context.Time + 60000;
 
                             if (!player.Teleport(CurrentMap, Front))
                                 player.Teleport(CurrentMap, CurrentLocation);
@@ -2636,7 +2636,7 @@ namespace Server.MirObjects
                         break;
 
                     case "ROLL":
-                        int diceNum = Envir.Random.Next(5) + 1;
+                        int diceNum = Context.Random.Next(5) + 1;
 
                         if (GroupMembers == null) { return; }
 
@@ -2815,9 +2815,9 @@ namespace Server.MirObjects
                             ReceiveChat((GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CannotPositionMoveOnMap)), ChatType.System);
                             return;
                         }
-                        if (Envir.Time < LastTeleportTime)
+                        if (Context.Time < LastTeleportTime)
                         {
-                            ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.CannotTeleportSecondsLeft), (LastTeleportTime - Envir.Time) / 1000), ChatType.System);
+                            ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.CannotTeleportSecondsLeft), (LastTeleportTime - Context.Time) / 1000), ChatType.System);
                             return;
                         }
 
@@ -2826,12 +2826,12 @@ namespace Server.MirObjects
                         if (parts.Length <= 2 || !int.TryParse(parts[1], out x) || !int.TryParse(parts[2], out y))
                         {
                             if (!IsGM)
-                                LastTeleportTime = Envir.Time + 10000;
+                                LastTeleportTime = Context.Time + 10000;
                             TeleportRandom(200, 0);
                             return;
                         }
                         if (!IsGM)
-                            LastTeleportTime = Envir.Time + 10000;
+                            LastTeleportTime = Context.Time + 10000;
                         Teleport(CurrentMap, new Point(x, y));
                         break;
 
@@ -2948,7 +2948,7 @@ namespace Server.MirObjects
                                 monster.Spawn(CurrentMap, Front);
                             else
                                 for (int _ = 0; _ < 20; _++)
-                                    if (monster.Spawn(CurrentMap, CurrentLocation.Add(Envir.Random.Next(-spread, spread + 1), Envir.Random.Next(-spread, spread + 1))))
+                                    if (monster.Spawn(CurrentMap, CurrentLocation.Add(Context.Random.Next(-spread, spread + 1), Context.Random.Next(-spread, spread + 1))))
                                         break;
                         }
 
@@ -3004,7 +3004,7 @@ namespace Server.MirObjects
                             monster.Master = this;
                             monster.MaxPetLevel = 7;
                             monster.Direction = Direction;
-                            monster.ActionTime = Envir.Time + 1000;
+                            monster.ActionTime = Context.Time + 1000;
                             monster.Spawn(CurrentMap, Front);
                             Pets.Add(monster);
                         }
@@ -3194,9 +3194,9 @@ namespace Server.MirObjects
                     case "FIND":
                         if (!IsGM && !SpecialMode.HasFlag(SpecialItemMode.Probe)) return;
 
-                        if (Envir.Time < LastProbeTime)
+                        if (Context.Time < LastProbeTime)
                         {
-                            ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.CannotSearchSeconds), (LastProbeTime - Envir.Time) / 1000), ChatType.System);
+                            ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.CannotSearchSeconds), (LastProbeTime - Context.Time) / 1000), ChatType.System);
                             return;
                         }
 
@@ -3210,7 +3210,7 @@ namespace Server.MirObjects
                         }
                         if (player.CurrentMap == null) return;
                         if (!IsGM)
-                            LastProbeTime = Envir.Time + 180000;
+                            LastProbeTime = Context.Time + 180000;
                         ReceiveChat((GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerLocationInfo), player.Name, player.CurrentMap.Info.Title, player.CurrentLocation.X, player.CurrentLocation.Y)), ChatType.System);
                         break;
 
@@ -3426,7 +3426,7 @@ namespace Server.MirObjects
 
                         if (parts.Length < 2)
                         {
-                            Info.Hair = (byte)Envir.Random.Next(0, 9);
+                            Info.Hair = (byte)Context.Random.Next(0, 9);
                         }
                         else
                         {
@@ -3668,7 +3668,7 @@ namespace Server.MirObjects
                                 SummonHero();
                         else if (Hero != null)
                         {
-                            long remaining = Hero.LogTime - Envir.Time;
+                            long remaining = Hero.LogTime - Context.Time;
                             if (remaining > 0)
                             {
                                 int remainingSeconds = (int)Math.Ceiling(remaining / 1000D);
@@ -3974,7 +3974,7 @@ namespace Server.MirObjects
                             return;
                         }
 
-                        ushort flag = (ushort)Envir.Random.Next(12);
+                        ushort flag = (ushort)Context.Random.Next(12);
 
                         if (parts.Length > 1)
                         {
@@ -3999,9 +3999,9 @@ namespace Server.MirObjects
                                 return;
                             }
 
-                            byte r1 = (byte)Envir.Random.Next(255);
-                            byte g1 = (byte)Envir.Random.Next(255);
-                            byte b1 = (byte)Envir.Random.Next(255);
+                            byte r1 = (byte)Context.Random.Next(255);
+                            byte g1 = (byte)Context.Random.Next(255);
+                            byte b1 = (byte)Context.Random.Next(255);
 
                             if (parts.Length > 3)
                             {
@@ -4233,7 +4233,7 @@ namespace Server.MirObjects
 
             if (CanMove)
             {
-                ActionTime = Envir.Time + GetDelayTime(TurnDelay);
+                ActionTime = Context.Time + GetDelayTime(TurnDelay);
 
                 Direction = dir;
                 if (CheckMovement(CurrentLocation)) return;
@@ -4282,7 +4282,7 @@ namespace Server.MirObjects
                 return;
             }
 
-            ActionTime = Envir.Time + HarvestDelay;
+            ActionTime = Context.Time + HarvestDelay;
 
             Direction = dir;
 
@@ -4424,7 +4424,7 @@ namespace Server.MirObjects
         }
         public override bool CheckMovement(Point location)
         {
-            if (Envir.Time < MovementTime) return false;
+            if (Context.Time < MovementTime) return false;
 
             //Script triggered coords
             for (int s = 0; s < CurrentMap.Info.ActiveCoords.Count; s++)
@@ -4527,7 +4527,7 @@ namespace Server.MirObjects
 
             CurrentMap.AddObject(this);
 
-            MovementTime = Envir.Time + MovementDelay;
+            MovementTime = Context.Time + MovementDelay;
 
             Enqueue(new S.MapChanged
             {
@@ -4588,8 +4588,8 @@ namespace Server.MirObjects
 
             for (int i = 0; i < attempts; i++)
             {
-                Point location = new Point(BindLocation.X + Envir.Random.Next(-100, 100),
-                                           BindLocation.Y + Envir.Random.Next(-100, 100));
+                Point location = new Point(BindLocation.X + Context.Random.Next(-100, 100),
+                                           BindLocation.Y + Context.Random.Next(-100, 100));
 
                 if (Teleport(temp, location)) return true;
             }
@@ -4604,8 +4604,8 @@ namespace Server.MirObjects
 
             for (int i = 0; i < 200; i++)
             {
-                Point location = new Point(BindLocation.X + Envir.Random.Next(-mapSizeX, mapSizeX),
-                                     BindLocation.Y + Envir.Random.Next(-mapSizeY, mapSizeY));
+                Point location = new Point(BindLocation.X + Context.Random.Next(-mapSizeX, mapSizeX),
+                                     BindLocation.Y + Context.Random.Next(-mapSizeY, mapSizeY));
 
                 if (Teleport(temp, location)) return true;
             }
@@ -4633,7 +4633,7 @@ namespace Server.MirObjects
                 case AttackMode.Peace:
                     return false;
                 case AttackMode.RedBrown:
-                    return PKPoints >= 200 || Envir.Time < BrownTime;
+                    return PKPoints >= 200 || Context.Time < BrownTime;
             }
 
             return true;
@@ -4675,7 +4675,7 @@ namespace Server.MirObjects
                 case AttackMode.Peace:
                     return false;
                 case AttackMode.RedBrown:
-                    return PKPoints >= 200 || Envir.Time < BrownTime;
+                    return PKPoints >= 200 || Context.Time < BrownTime;
             }
 
             return true;
@@ -4690,7 +4690,7 @@ namespace Server.MirObjects
                 case AttackMode.Group:
                     return GroupMembers != null && GroupMembers.Contains(ally);
                 case AttackMode.RedBrown:
-                    return PKPoints < 200 & Envir.Time > BrownTime;
+                    return PKPoints < 200 & Context.Time > BrownTime;
                 case AttackMode.Guild:
                     return MyGuild != null && MyGuild == ally.MyGuild;
                 case AttackMode.EnemyGuild:
@@ -6024,32 +6024,32 @@ namespace Server.MirObjects
                             }
                             break;
                         case 12://LotteryTicket                                                                                    
-                            if (Envir.Random.Next(item.Info.Effect * 32) == 1) // 1st prize : 1,000,000
+                            if (Context.Random.Next(item.Info.Effect * 32) == 1) // 1st prize : 1,000,000
                             {
                                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.FirstPrizeGoldReward), ChatType.Hint);
                                 GainGold(1000000);
                             }
-                            else if (Envir.Random.Next(item.Info.Effect * 16) == 1)  // 2nd prize : 200,000
+                            else if (Context.Random.Next(item.Info.Effect * 16) == 1)  // 2nd prize : 200,000
                             {
                                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.WonSecondPrizeGold), ChatType.Hint);
                                 GainGold(200000);
                             }
-                            else if (Envir.Random.Next(item.Info.Effect * 8) == 1)  // 3rd prize : 100,000
+                            else if (Context.Random.Next(item.Info.Effect * 8) == 1)  // 3rd prize : 100,000
                             {
                                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.WonThirdPrizeGold), ChatType.Hint);
                                 GainGold(100000);
                             }
-                            else if (Envir.Random.Next(item.Info.Effect * 4) == 1) // 4th prize : 10,000
+                            else if (Context.Random.Next(item.Info.Effect * 4) == 1) // 4th prize : 10,000
                             {
                                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.WonFourthPrizeGold), ChatType.Hint);
                                 GainGold(10000);
                             }
-                            else if (Envir.Random.Next(item.Info.Effect * 2) == 1)  // 5th prize : 1,000
+                            else if (Context.Random.Next(item.Info.Effect * 2) == 1)  // 5th prize : 1,000
                             {
                                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.WonFifthPrizeGold), ChatType.Hint);
                                 GainGold(1000);
                             }
-                            else if (Envir.Random.Next(item.Info.Effect) == 1)  // 6th prize 500
+                            else if (Context.Random.Next(item.Info.Effect) == 1)  // 6th prize 500
                             {
                                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.WonSixthPrizeGold), ChatType.Hint);
                                 GainGold(500);
@@ -6318,7 +6318,7 @@ namespace Server.MirObjects
                     }
 
                     monster.Direction = Direction;
-                    monster.ActionTime = Envir.Time + 5000;
+                    monster.ActionTime = Context.Time + 5000;
 
                     if (!monster.Spawn(CurrentMap, Front))
                         monster.Spawn(CurrentMap, CurrentLocation);
@@ -6914,7 +6914,7 @@ namespace Server.MirObjects
                     successchance = successchance >= tempFrom.Info.Stats[Stat.CriticalRate] ? 0 : (tempFrom.Info.Stats[Stat.CriticalRate] - successchance) + Stats[Stat.GemRatePercent];
 
                     //check if combine will succeed
-                    bool succeeded = Envir.Random.Next(100) < successchance;
+                    bool succeeded = Context.Random.Next(100) < successchance;
                     canUpgrade = true;
 
                     byte itemType = (byte)tempTo.Info.Type;
@@ -7001,7 +7001,7 @@ namespace Server.MirObjects
 
                     if (!succeeded)
                     {
-                        if ((tempFrom.Info.Shape == 3) && (Envir.Random.Next(15) < 3))
+                        if ((tempFrom.Info.Shape == 3) && (Context.Random.Next(15) < 3))
                         {
                             //item destroyed
                             effects.Add(ItemEffect.Destroyed());
@@ -7040,7 +7040,7 @@ namespace Server.MirObjects
                     case 1:
                     case 2:
                         {
-                            tempTo.MaxDura = (ushort)Math.Max(0, Math.Min(tempTo.MaxDura, tempTo.MaxDura - 100 * Envir.Random.Next(10)));
+                            tempTo.MaxDura = (ushort)Math.Max(0, Math.Min(tempTo.MaxDura, tempTo.MaxDura - 100 * Context.Random.Next(10)));
                         }
                         break;
                     default:
@@ -7794,7 +7794,7 @@ namespace Server.MirObjects
 
             key = string.Format("[@_{0}]", key);
 
-            DelayedAction action = new DelayedAction(DelayedType.NPC, Envir.Time, Envir.DefaultNPC.LoadedObjectID, Envir.DefaultNPC.ScriptID, key);
+            DelayedAction action = new DelayedAction(DelayedType.NPC, Context.Time, Envir.DefaultNPC.LoadedObjectID, Envir.DefaultNPC.ScriptID, key);
             ActionList.Add(action);
 
             Enqueue(new S.NPCUpdate { NPCID = Envir.DefaultNPC.LoadedObjectID });
@@ -8260,7 +8260,7 @@ namespace Server.MirObjects
 
         public void MarketPage(int page)
         {
-            if (Dead || Envir.Time < SearchTime) return;
+            if (Dead || Context.Time < SearchTime) return;
 
             if (MarketPanelType != MarketPanelType.GameShop)
             {
@@ -8268,7 +8268,7 @@ namespace Server.MirObjects
 
                 if (NPCPage == null || (!String.Equals(NPCPage.Key, NPCScript.MarketKey, StringComparison.CurrentCultureIgnoreCase)) || page <= PageSent) return;
 
-                SearchTime = Envir.Time + Globals.SearchDelay;
+                SearchTime = Context.Time + Globals.SearchDelay;
 
                 for (int n = 0; n < CurrentMap.NPCs.Count; n++)
                 {
@@ -8357,9 +8357,9 @@ namespace Server.MirObjects
 
         public void MarketSearch(string match, ItemType type)
         {
-            if (Dead || Envir.Time < SearchTime) return;
+            if (Dead || Context.Time < SearchTime) return;
 
-            SearchTime = Envir.Time + Globals.SearchDelay;
+            SearchTime = Context.Time + Globals.SearchDelay;
 
             if (MarketPanelType == MarketPanelType.GameShop)
             {
@@ -8841,7 +8841,7 @@ namespace Server.MirObjects
                                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.RemoveFailedLevel0), item.FriendlyName), ChatType.System);
                                     break;
                                 case 1:
-                                    ushort maxDura = (Envir.Random.Next(20) == 0) ? (ushort)Math.Max(1000, item.MaxDura - 1000) : item.MaxDura;
+                                    ushort maxDura = (Context.Random.Next(20) == 0) ? (ushort)Math.Max(1000, item.MaxDura - 1000) : item.MaxDura;
                                     if (maxDura < 1000) maxDura = 1000;
 
                                     Info.Inventory[i].CurrentDura = (Info.Inventory[i].CurrentDura >= maxDura) ? maxDura : Info.Inventory[i].CurrentDura;
@@ -8890,7 +8890,7 @@ namespace Server.MirObjects
                         if (drop.Item.Grade == item.Info.Grade - 1 ||
                             drop.Item.Grade == item.Info.Grade + 1)
                         {
-                            if (Envir.Random.Next((drop.Chance <= 0) ? 1 : drop.Chance) == 0)
+                            if (Context.Random.Next((drop.Chance <= 0) ? 1 : drop.Chance) == 0)
                             {
                                 dropList.Add(drop.Item);
                             }
@@ -8904,9 +8904,9 @@ namespace Server.MirObjects
 
                     if (dropList.Count == 0) continue;
 
-                    UserItem gainItem = Envir.CreateDropItem(dropList[Envir.Random.Next(dropList.Count)]);
+                    UserItem gainItem = Envir.CreateDropItem(dropList[Context.Random.Next(dropList.Count)]);
                     if (gainItem == null) continue;
-                    gainItem.Count = (ushort)Envir.Random.Next(Math.Min(ushort.MaxValue, (int)((((byte)item.Info.Grade * item.Info.RequiredAmount) / 10) + item.Quality())));
+                    gainItem.Count = (ushort)Context.Random.Next(Math.Min(ushort.MaxValue, (int)((((byte)item.Info.Grade * item.Info.RequiredAmount) / 10) + item.Quality())));
                     if (gainItem.Count < 1) gainItem.Count = 1;
 
                     if (!CanGainItem(gainItem)) return;
@@ -8946,7 +8946,7 @@ namespace Server.MirObjects
 
                             UserItem newItem = new UserItem(item.Info);
 
-                            ushort maxDura = (Envir.Random.Next(20) == 0) ? (ushort)Math.Max(1000, item.MaxDura - 1000) : item.MaxDura;
+                            ushort maxDura = (Context.Random.Next(20) == 0) ? (ushort)Math.Max(1000, item.MaxDura - 1000) : item.MaxDura;
                             if (maxDura < 1000) maxDura = 1000;
 
                             newItem.UniqueID = item.UniqueID;
@@ -9215,8 +9215,8 @@ namespace Server.MirObjects
 
         public void AddMember(string name)
         {
-            if (Envir.Time < NextGroupInviteTime) return;
-            NextGroupInviteTime = Envir.Time + Settings.GroupInviteDelay;
+            if (Context.Time < NextGroupInviteTime) return;
+            NextGroupInviteTime = Context.Time + Settings.GroupInviteDelay;
 
             if (GroupMembers != null && GroupMembers[0] != this)
             {
@@ -9389,7 +9389,7 @@ namespace Server.MirObjects
 
                 if (CurrentMap == member.CurrentMap && Functions.InRange(CurrentLocation, member.CurrentLocation, Globals.DataRange))
                 {
-                    byte time = Math.Min(byte.MaxValue, (byte)Math.Max(5, (RevTime - Envir.Time) / 1000));
+                    byte time = Math.Min(byte.MaxValue, (byte)Math.Max(5, (RevTime - Context.Time) / 1000));
 
                     member.Enqueue(ObjectHealthPacket(time));
                     Enqueue(member.ObjectHealthPacket(time));
@@ -10455,7 +10455,7 @@ namespace Server.MirObjects
             MyGuild.GTIndex = gt.Index;
             MyGuild.GTRent = DateTime.Now.AddDays(Settings.GTDays + 1);
             MyGuild.GTBegin = DateTime.Now.AddDays(1);
-            MyGuild.GTKey = Envir.Random.Next(100, int.MaxValue - 100);
+            MyGuild.GTKey = Context.Random.Next(100, int.MaxValue - 100);
             MyGuild.GTPrice = 0;
             gt.Owner = MyGuild.Name;
             gt.Leader = MyGuild.Ranks[0].Members[0].Name;
@@ -10565,8 +10565,8 @@ namespace Server.MirObjects
 
         public void TradeRequest()
         {
-            if (Envir.Time < NextTradeTime) return;
-            NextTradeTime = Envir.Time + Settings.TradeDelay;
+            if (Context.Time < NextTradeTime) return;
+            NextTradeTime = Context.Time + Settings.TradeDelay;
 
             if (TradePartner != null)
             {
@@ -11001,9 +11001,9 @@ namespace Server.MirObjects
                 }
             }
 
-            FishingNibbleChance = 5 + Envir.Random.Next(nibbleMin, nibbleMax);
+            FishingNibbleChance = 5 + Context.Random.Next(nibbleMin, nibbleMax);
 
-            if (cast) FishingChance = Settings.FishingSuccessStart + (int)successStat + (FishingChanceCounter != 0 ? Envir.Random.Next(failedAddSuccessMin, failedAddSuccessMax) : 0) + (FishingChanceCounter * Settings.FishingSuccessMultiplier); //10 //10
+            if (cast) FishingChance = Settings.FishingSuccessStart + (int)successStat + (FishingChanceCounter != 0 ? Context.Random.Next(failedAddSuccessMin, failedAddSuccessMax) : 0) + (FishingChanceCounter * Settings.FishingSuccessMultiplier); //10 //10
             if (FishingChanceCounter != 0) DamagedFishingItem(FishingSlot.Finder, 1);
             FishingChance += Stats[Stat.FishRatePercent];
 
@@ -11011,7 +11011,7 @@ namespace Server.MirObjects
             FishingNibbleChance = Math.Min(100, Math.Max(0, FishingNibbleChance));
             FishingAutoReelChance = Math.Min(100, Math.Max(0, FishingAutoReelChance));
 
-            FishingTime = Envir.Time + FishingCastDelay + Settings.FishingDelay;
+            FishingTime = Context.Time + FishingCastDelay + Settings.FishingDelay;
 
             if (cast)
             {
@@ -11048,10 +11048,10 @@ namespace Server.MirObjects
 
                 if (FishFound)
                 {
-                    int getChance = FishingChance + Envir.Random.Next(10, 24) + (FishingProgress > 50 ? flexibilityStat / 2 : 0);
+                    int getChance = FishingChance + Context.Random.Next(10, 24) + (FishingProgress > 50 ? flexibilityStat / 2 : 0);
                     getChance = Math.Min(100, Math.Max(0, getChance));
 
-                    if (Envir.Random.Next(0, 100) <= getChance)
+                    if (Context.Random.Next(0, 100) <= getChance)
                     {
                         FishingChanceCounter = 0;
 
@@ -11087,7 +11087,7 @@ namespace Server.MirObjects
                             Report.ItemChanged(dropItem, dropItem.Count, 2);
                         }
 
-                        if (Envir.Random.Next(100 - Settings.FishingMobSpawnChance) == 0)
+                        if (Context.Random.Next(100 - Settings.FishingMobSpawnChance) == 0)
                         {
                             MonsterObject mob = MonsterObject.GetMonster(Envir.GetMonsterInfo(Settings.FishingMonster));
 
@@ -11118,8 +11118,8 @@ namespace Server.MirObjects
 
             if (FishingAutocast && !cast && !cancel)
             {
-                FishingTime = Envir.Time + (FishingCastDelay * 2);
-                FishingFoundTime = Envir.Time;
+                FishingTime = Context.Time + (FishingCastDelay * 2);
+                FishingFoundTime = Context.Time;
                 FishingAutoReelChance = 0;
                 FishingNibbleChance = 0;
                 FishFirstFound = false;
@@ -11147,8 +11147,8 @@ namespace Server.MirObjects
         {
             if (FishFound != true && FishFirstFound != true)
             {
-                FishFound = Envir.Random.Next(0, 100) <= FishingNibbleChance;
-                FishingFoundTime = FishFound ? Envir.Time + 3000 : Envir.Time;
+                FishFound = Context.Random.Next(0, 100) <= FishingNibbleChance;
+                FishingFoundTime = FishFound ? Context.Time + 3000 : Context.Time;
 
                 if (FishFound)
                 {
@@ -11158,16 +11158,16 @@ namespace Server.MirObjects
             }
             else
             {
-                if (FishingAutoReelChance != 0 && Envir.Random.Next(0, 100) <= FishingAutoReelChance)
+                if (FishingAutoReelChance != 0 && Context.Random.Next(0, 100) <= FishingAutoReelChance)
                 {
                     FishingCast(false);
                 }
             }
 
-            if (FishingFoundTime < Envir.Time)
+            if (FishingFoundTime < Context.Time)
                 FishFound = false;
 
-            FishingTime = Envir.Time + FishingDelay;
+            FishingTime = Context.Time + FishingDelay;
 
             Enqueue(GetFishInfo());
 
@@ -11621,13 +11621,13 @@ namespace Server.MirObjects
 
         public void SendMail(string name, string message)
         {
-            if (Envir.Time < NextMailTime)
+            if (Context.Time < NextMailTime)
             {
                 //not even an error: users shouldnt be sending mails so fast only bots do.
                 return;
             }
 
-            NextMailTime = Envir.Time + 10000;
+            NextMailTime = Context.Time + 10000;
 
             if (message.Length > 500)
             {
@@ -11674,13 +11674,13 @@ namespace Server.MirObjects
 
         public void SendMail(string name, string message, uint gold, ulong[] items, bool stamped)
         {
-            if (Envir.Time < NextMailTime)
+            if (Context.Time < NextMailTime)
             {
                 //not even an error: users shouldnt be sending mails so fast only bots do.
                 return;
             }
 
-            NextMailTime = Envir.Time + 10000;
+            NextMailTime = Context.Time + 10000;
 
             if (message.Length > 500)
             {
@@ -11984,7 +11984,7 @@ namespace Server.MirObjects
                 monster.Master = this;
                 monster.MaxPetLevel = 7;
                 monster.Direction = Direction;
-                monster.ActionTime = Envir.Time + 1000;
+                monster.ActionTime = Context.Time + 1000;
 
                 var pet = (IntelligentCreatureObject)monster;
 
@@ -12094,11 +12094,11 @@ namespace Server.MirObjects
         {
             if (Info.IntelligentCreatures.Count == 0) return;
 
-            if (Envir.Time > CreatureTimeLeftTicker)
+            if (Context.Time > CreatureTimeLeftTicker)
             {
                 //ExpireTime
                 List<int> releasedPets = new List<int>();
-                CreatureTimeLeftTicker = Envir.Time + Settings.Second;
+                CreatureTimeLeftTicker = Context.Time + Settings.Second;
 
                 for (int i = 0; i < Info.IntelligentCreatures.Count; i++)
                 {
@@ -12242,7 +12242,7 @@ namespace Server.MirObjects
 
             foreach (DropInfo drop in Envir.StrongboxDrops)
             {
-                int rate = (int)(Envir.Random.Next(0, drop.Chance) / Settings.DropRate);
+                int rate = (int)(Context.Random.Next(0, drop.Chance) / Settings.DropRate);
                 if (rate < 1) rate = 1;
 
                 if (highRate > rate)
@@ -12280,7 +12280,7 @@ namespace Server.MirObjects
             UserItem dropItem = null;
             foreach (DropInfo drop in Envir.BlackstoneDrops)
             {
-                int rate = (int)(Envir.Random.Next(0, drop.Chance) / Settings.DropRate); if (rate < 1) rate = 1;
+                int rate = (int)(Context.Random.Next(0, drop.Chance) / Settings.DropRate); if (rate < 1) rate = 1;
 
                 if (highRate > rate)
                 {
@@ -12657,7 +12657,7 @@ namespace Server.MirObjects
 
             Info.CurrentRefine = Info.Inventory[index];
             Info.Inventory[index] = null;
-            Info.CollectTime = (Envir.Time + (Settings.RefineTime * Settings.Minute));
+            Info.CollectTime = (Context.Time + (Settings.RefineTime * Settings.Minute));
             Enqueue(new S.RefineItem { UniqueID = uniqueID });
 
 
@@ -12820,9 +12820,9 @@ namespace Server.MirObjects
                 return;
             }
 
-            if (Info.CollectTime > Envir.Time)
+            if (Info.CollectTime > Context.Time)
             {
-                ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.ItemReadyInMinutes), Info.CurrentRefine.FriendlyName, ((Info.CollectTime - Envir.Time) / Settings.Minute)), ChatType.System);
+                ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.ItemReadyInMinutes), Info.CurrentRefine.FriendlyName, ((Info.CollectTime - Context.Time) / Settings.Minute)), ChatType.System);
                 Enqueue(p);
                 return;
             }
@@ -12876,12 +12876,12 @@ namespace Server.MirObjects
                 return;
             }
 
-            if (Envir.Random.Next(1, 100) > Info.Inventory[index].RefineSuccessChance)
+            if (Context.Random.Next(1, 100) > Info.Inventory[index].RefineSuccessChance)
             {
                 Info.Inventory[index].RefinedValue = RefinedValue.None;
             }
 
-            if (Envir.Random.Next(1, 100) < Settings.RefineCritChance)
+            if (Context.Random.Next(1, 100) < Settings.RefineCritChance)
             {
                 Info.Inventory[index].RefineAdded = (byte)(Info.Inventory[index].RefineAdded * Settings.RefineCritIncrease);
             }
@@ -14481,7 +14481,7 @@ namespace Server.MirObjects
                 _ => new HeroObject(CurrentHero, this)
             };
 
-            hero.ActionTime = Envir.Time + 1000;
+            hero.ActionTime = Context.Time + 1000;
             hero.RefreshNameColour();
 
             if (!hero.Dead)
@@ -14501,7 +14501,7 @@ namespace Server.MirObjects
             for (int i = 0; i < hero.Buffs.Count; i++)
             {
                 var buff = hero.Buffs[i];
-                buff.LastTime = Envir.Time;
+                buff.LastTime = Context.Time;
                 buff.ObjectID = hero.ObjectID;
 
                 hero.AddBuff(buff.Type, null, (int)buff.ExpireTime, buff.Stats, true, true, buff.Values);

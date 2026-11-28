@@ -61,8 +61,8 @@ namespace Server.MirObjects.Monsters
 
             ShockTime = 0;
 
-            ActionTime = Envir.Time + 500;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 500;
+            AttackTime = Context.Time + AttackSpeed;
 
             bool ranged = CurrentLocation == Target.CurrentLocation || !Functions.InRange(CurrentLocation, Target.CurrentLocation, 2);
 
@@ -70,7 +70,7 @@ namespace Server.MirObjects.Monsters
             {
                 _notNear = false;
 
-                if (Envir.Random.Next(2) > 0)
+                if (Context.Random.Next(2) > 0)
                 {
                     // Fire Bombardment Spell
                     BroadcastAttack(0);
@@ -78,7 +78,7 @@ namespace Server.MirObjects.Monsters
                     int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                     if (damage == 0) return;
 
-                    DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + 500, Target, damage, DefenceType.MACAgility, true, false);
+                    DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 500, Target, damage, DefenceType.MACAgility, true, false);
                     ActionList.Add(action);                    
                 }
                 else
@@ -89,7 +89,7 @@ namespace Server.MirObjects.Monsters
                     int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                     if (damage == 0) return;
 
-                    DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + 500, Target, damage, DefenceType.MACAgility, false, true);
+                    DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 500, Target, damage, DefenceType.MACAgility, false, true);
                     ActionList.Add(action);
                 }
             }
@@ -136,8 +136,8 @@ namespace Server.MirObjects.Monsters
         {
             if (Dead) return;
 
-            int count = Envir.Random.Next(1, _rootCount);
-            int distance = Envir.Random.Next(_rootSpreadMin, _rootSpreadMax);
+            int count = Context.Random.Next(1, _rootCount);
+            int distance = Context.Random.Next(_rootSpreadMin, _rootSpreadMax);
 
             for (int j = 0; j < CurrentMap.Players.Count; j++)
             {
@@ -147,10 +147,10 @@ namespace Server.MirObjects.Monsters
 
                 for (int i = 0; i < count; i++)
                 {
-                    Point location = new Point(playerLocation.X + Envir.Random.Next(-distance, distance + 1),
-                                             playerLocation.Y + Envir.Random.Next(-distance, distance + 1));
+                    Point location = new Point(playerLocation.X + Context.Random.Next(-distance, distance + 1),
+                                             playerLocation.Y + Context.Random.Next(-distance, distance + 1));
 
-                    if (Envir.Random.Next(3) == 0)
+                    if (Context.Random.Next(3) == 0)
                     {
                         location = playerLocation;
                         hit = true;
@@ -158,13 +158,13 @@ namespace Server.MirObjects.Monsters
 
                     if (!CurrentMap.ValidPoint(location)) continue;
 
-                    var start = Envir.Random.Next(2000);
+                    var start = Context.Random.Next(2000);
 
                     SpellObject spellObj = new SpellObject
                     {
                         Spell = Spell.TreeQueenRoot,
-                        Value = Envir.Random.Next(Envir.Random.Next(Stats[Stat.MinMC], Stats[Stat.MaxMC])),
-                        ExpireTime = Envir.Time + 1500 + start,
+                        Value = Context.Random.Next(Context.Random.Next(Stats[Stat.MinMC], Stats[Stat.MaxMC])),
+                        ExpireTime = Context.Time + 1500 + start,
                         TickSpeed = 2000,
                         Caster = this,
                         CurrentLocation = location,
@@ -172,7 +172,7 @@ namespace Server.MirObjects.Monsters
                         Direction = MirDirection.Up
                     };
 
-                    DelayedAction action = new DelayedAction(DelayedType.Spawn, Envir.Time + start, spellObj);
+                    DelayedAction action = new DelayedAction(DelayedType.Spawn, Context.Time + start, spellObj);
                     CurrentMap.ActionList.Add(action);
 
                     if (hit)
@@ -191,7 +191,7 @@ namespace Server.MirObjects.Monsters
 
             if (count == 0) return;
 
-            var target = CurrentMap.Players[Envir.Random.Next(count)];
+            var target = CurrentMap.Players[Context.Random.Next(count)];
 
             var location = target.CurrentLocation;
 
@@ -221,7 +221,7 @@ namespace Server.MirObjects.Monsters
                     {
                         Spell = Spell.TreeQueenMassRoots,
                         Value = damage,
-                        ExpireTime = Envir.Time + 1500 + start,
+                        ExpireTime = Context.Time + 1500 + start,
                         TickSpeed = 1000,
                         CurrentLocation = new Point(x, y),
                         CastLocation = location,
@@ -230,7 +230,7 @@ namespace Server.MirObjects.Monsters
                         Caster = this
                     };
 
-                    DelayedAction action = new DelayedAction(DelayedType.Spawn, Envir.Time + start, ob);
+                    DelayedAction action = new DelayedAction(DelayedType.Spawn, Context.Time + start, ob);
                     CurrentMap.ActionList.Add(action);
                 }
             }
@@ -242,8 +242,8 @@ namespace Server.MirObjects.Monsters
 
             for (int i = 0; i < CurrentMap.Players.Count; i++)
             {
-                Point location = new Point(CurrentLocation.X + Envir.Random.Next(-_groundrootSpread, _groundrootSpread + 1),
-                                         CurrentLocation.Y + Envir.Random.Next(-_groundrootSpread, _groundrootSpread + 1));
+                Point location = new Point(CurrentLocation.X + Context.Random.Next(-_groundrootSpread, _groundrootSpread + 1),
+                                         CurrentLocation.Y + Context.Random.Next(-_groundrootSpread, _groundrootSpread + 1));
 
                 for (int y = location.Y - 2; y <= location.Y + 2; y++)
                 {
@@ -263,13 +263,13 @@ namespace Server.MirObjects.Monsters
 
                         int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
 
-                        var start = Envir.Random.Next(4000);
+                        var start = Context.Random.Next(4000);
 
                         SpellObject ob = new SpellObject
                         {
                             Spell = Spell.TreeQueenGroundRoots,
                             Value = damage,
-                            ExpireTime = Envir.Time + 900 + start,
+                            ExpireTime = Context.Time + 900 + start,
                             TickSpeed = 1000,
                             CurrentLocation = new Point(x, y),
                             CastLocation = location,
@@ -278,7 +278,7 @@ namespace Server.MirObjects.Monsters
                             Caster = this
                         };
 
-                        DelayedAction action = new DelayedAction(DelayedType.Spawn, Envir.Time + start, ob);
+                        DelayedAction action = new DelayedAction(DelayedType.Spawn, Context.Time + start, ob);
                         CurrentMap.ActionList.Add(action);
                     }
                 }
@@ -289,8 +289,8 @@ namespace Server.MirObjects.Monsters
         public override void Spawned()
         {
             // Begin timers (stops players from being bombarded with attacks when they enter the room / map).
-            _rootSpawnTime = Envir.Time + (Settings.Second * 5);
-            _groundRootSpawnTime = Envir.Time + (Settings.Second * 15);
+            _rootSpawnTime = Context.Time + (Settings.Second * 5);
+            _groundRootSpawnTime = Context.Time + (Settings.Second * 15);
 
             base.Spawned();
         }
@@ -299,9 +299,9 @@ namespace Server.MirObjects.Monsters
         {
             if (CurrentMap.Players.Count == 0) return;
 
-            if (Envir.Time > _rootSpawnTime)
+            if (Context.Time > _rootSpawnTime)
             {
-                if (Envir.Random.Next(4) > 0)
+                if (Context.Random.Next(4) > 0)
                 {
                     SpawnRoots();
                 }
@@ -310,18 +310,18 @@ namespace Server.MirObjects.Monsters
                     SpawnMassRoots();
                 }
 
-                var next = Envir.Random.Next(1, 4);
+                var next = Context.Random.Next(1, 4);
 
-                _rootSpawnTime = Envir.Time + (Settings.Second * (_notNear ? next : next * _nearMultiplier));
+                _rootSpawnTime = Context.Time + (Settings.Second * (_notNear ? next : next * _nearMultiplier));
             }
 
-            if (Envir.Time > _groundRootSpawnTime)
+            if (Context.Time > _groundRootSpawnTime)
             {
                 SpawnGroundRoots();
 
-                var next = Envir.Random.Next(2, 3);
+                var next = Context.Random.Next(2, 3);
 
-                _groundRootSpawnTime = Envir.Time + (Settings.Second * (_notNear ? next : next * _nearMultiplier));
+                _groundRootSpawnTime = Context.Time + (Settings.Second * (_notNear ? next : next * _nearMultiplier));
             }
 
             if (Target == null || !CanAttack) return;

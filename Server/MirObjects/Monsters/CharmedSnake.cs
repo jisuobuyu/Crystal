@@ -12,7 +12,7 @@ namespace Server.MirObjects.Monsters
 
         protected internal CharmedSnake(MonsterInfo info) : base(info)
         {
-            ActionTime = Envir.Time + 1000;
+            ActionTime = Context.Time + 1000;
         }
 
         public override string Name
@@ -29,7 +29,7 @@ namespace Server.MirObjects.Monsters
                 if (Master != null)
                 {
                     if (FindObject(Master.ObjectID, 15) == null) selfDestruct = true;
-                    if (Summoned && Envir.Time > AliveTime) selfDestruct = true;
+                    if (Summoned && Context.Time > AliveTime) selfDestruct = true;
                     if (selfDestruct && Master != null) Die();
                 }
             }
@@ -64,8 +64,8 @@ namespace Server.MirObjects.Monsters
 
         protected override void ProcessSearch()
         {
-            if (Envir.Time < SearchTime) return;
-            SearchTime = Envir.Time + SearchDelay;
+            if (Context.Time < SearchTime) return;
+            SearchTime = Context.Time + SearchDelay;
 
             //Stacking or Infront of master - Move
             bool stacking = false;
@@ -88,7 +88,7 @@ namespace Server.MirObjects.Monsters
                 {
                     MirDirection dir = Direction;
 
-                    switch (Envir.Random.Next(3)) // favour Clockwise
+                    switch (Context.Random.Next(3)) // favour Clockwise
                     {
                         case 0:
                             for (int i = 0; i < 7; i++)
@@ -112,12 +112,12 @@ namespace Server.MirObjects.Monsters
                 }
             }
 
-            if (Target == null || Envir.Random.Next(3) == 0) FindTarget();
+            if (Target == null || Context.Random.Next(3) == 0) FindTarget();
         }
 
         protected override void ProcessRoam()
         {
-            if (Target != null || Envir.Time < RoamTime) return;
+            if (Target != null || Context.Time < RoamTime) return;
 
             if (ProcessRoute()) return;
 
@@ -127,13 +127,13 @@ namespace Server.MirObjects.Monsters
                 return;
             }
 
-            RoamTime = Envir.Time + RoamDelay;
-            if (Envir.Random.Next(10) != 0) return;
+            RoamTime = Context.Time + RoamDelay;
+            if (Context.Random.Next(10) != 0) return;
 
-            switch (Envir.Random.Next(3)) //Face Walk
+            switch (Context.Random.Next(3)) //Face Walk
             {
                 case 0:
-                    Turn((MirDirection)Envir.Random.Next(8));
+                    Turn((MirDirection)Context.Random.Next(8));
                     break;
                 default:
                     Walk(Direction);
@@ -154,7 +154,7 @@ namespace Server.MirObjects.Monsters
                 return;
             }
 
-            if (Envir.Time < ShockTime)
+            if (Context.Time < ShockTime)
             {
                 Target = null;
                 return;
@@ -177,12 +177,12 @@ namespace Server.MirObjects.Monsters
             int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
             if (damage > 0)
             {
-                DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + 300, Target, damage, DefenceType.MAC);
+                DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 300, Target, damage, DefenceType.MAC);
                 ActionList.Add(action);
             }
 
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
             ShockTime = 0;
         }
 

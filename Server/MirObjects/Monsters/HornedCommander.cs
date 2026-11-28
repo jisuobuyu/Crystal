@@ -100,10 +100,10 @@ namespace Server.MirObjects.Monsters
                 }
             }
 
-            if (_CalledRockSpikes && Envir.Time > _RockSpikeTime)
+            if (_CalledRockSpikes && Context.Time > _RockSpikeTime)
             {
                 var spawned = SpawnRockSpikes();
-                _RockSpikeTime = Envir.Time + 5000;
+                _RockSpikeTime = Context.Time + 5000;
 
                 if (!spawned)
                 {
@@ -141,8 +141,8 @@ namespace Server.MirObjects.Monsters
             if (buff.Type == BuffType.HornedCommanderShield)
             {
                 _Immune = false;
-                AttackTime = Envir.Time + AttackSpeed;
-                ActionTime = Envir.Time + 300;
+                AttackTime = Context.Time + AttackSpeed;
+                ActionTime = Context.Time + 300;
             }
         }
 
@@ -162,7 +162,7 @@ namespace Server.MirObjects.Monsters
                 return;
             }
 
-            if (Envir.Time < ShockTime)
+            if (Context.Time < ShockTime)
             {
                 Target = null;
                 return;
@@ -179,20 +179,20 @@ namespace Server.MirObjects.Monsters
                 return;
             }
 
-            AttackTime = Envir.Time + AttackSpeed;
+            AttackTime = Context.Time + AttackSpeed;
             ShockTime = 0;
 
             Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
 
             //Charge-Up AOE Rock Fall
-            if (_StartAdvanced && Envir.Random.Next(20) == 0)
+            if (_StartAdvanced && Context.Random.Next(20) == 0)
             {
-                byte rockFallLoops = (byte)Envir.Random.Next(5, 10);
+                byte rockFallLoops = (byte)Context.Random.Next(5, 10);
                 int rockFallDuration = rockFallLoops * 500;
 
                 _Immune = true;
-                ActionTime = Envir.Time + (rockFallDuration) + 500;
-                AttackTime = Envir.Time + (rockFallDuration) + 500 + AttackSpeed;
+                ActionTime = Context.Time + (rockFallDuration) + 500;
+                AttackTime = Context.Time + (rockFallDuration) + 500 + AttackSpeed;
 
                 Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = 3, Level = rockFallLoops });
 
@@ -202,68 +202,68 @@ namespace Server.MirObjects.Monsters
 
                 int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]) * rockFallLoops;
 
-                DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Envir.Time + (rockFallDuration) + 500, Target, damage, DefenceType.AC, 5);
+                DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Context.Time + (rockFallDuration) + 500, Target, damage, DefenceType.AC, 5);
                 ActionList.Add(action);
 
                 return;
             }
 
             //Charge-Up Spin Hit
-            if (_StartAdvanced && Envir.Random.Next(15) == 0)
+            if (_StartAdvanced && Context.Random.Next(15) == 0)
             {
-                byte spinLoops = (byte)Envir.Random.Next(5, 10);
+                byte spinLoops = (byte)Context.Random.Next(5, 10);
                 int spinDuration = spinLoops * 700;
 
                 _Immune = true;
-                ActionTime = Envir.Time + spinDuration + 1500;
-                AttackTime = Envir.Time + spinDuration + 1500 + AttackSpeed;
+                ActionTime = Context.Time + spinDuration + 1500;
+                AttackTime = Context.Time + spinDuration + 1500 + AttackSpeed;
 
                 Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = 2, Level = spinLoops });
 
                 int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]) * spinLoops;
 
-                DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + spinDuration + 500, Target, damage, DefenceType.AC, true);
+                DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + spinDuration + 500, Target, damage, DefenceType.AC, true);
                 ActionList.Add(action);
 
-                action = new DelayedAction(DelayedType.Damage, Envir.Time + spinDuration + 1000, Target, damage, DefenceType.AC, true);
+                action = new DelayedAction(DelayedType.Damage, Context.Time + spinDuration + 1000, Target, damage, DefenceType.AC, true);
                 ActionList.Add(action);
 
                 return;
             }
 
             //Hammer Smash
-            if (_StartAdvanced && Envir.Random.Next(10) == 0)
+            if (_StartAdvanced && Context.Random.Next(10) == 0)
             {
                 BroadcastRangeAttack(0, 1);
 
                 int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                 if (damage == 0) return;
 
-                DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Envir.Time + 300, Target, damage, DefenceType.AC, 3);
+                DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Context.Time + 300, Target, damage, DefenceType.AC, 3);
                 ActionList.Add(action);
                 return;
             }
             
             //Teleport
-            if (_StartAdvanced && Envir.Random.Next(10) == 0)
+            if (_StartAdvanced && Context.Random.Next(10) == 0)
             {
                 BroadcastRangeAttack(0, 0);
 
-                DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Envir.Time + 300);
+                DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Context.Time + 300);
                 ActionList.Add(action);
 
                 return;
             }
 
             //Normal Attacks
-            if (Envir.Random.Next(2) == 0)
+            if (Context.Random.Next(2) == 0)
             {
                 BroadcastAttack(0);
 
                 int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                 if (damage == 0) return;
 
-                DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + 500, Target, damage, DefenceType.ACAgility, false);
+                DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 500, Target, damage, DefenceType.ACAgility, false);
                 ActionList.Add(action);
             }
             else
@@ -273,7 +273,7 @@ namespace Server.MirObjects.Monsters
                 int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                 if (damage == 0) return;
 
-                DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + 500, Target, damage, DefenceType.ACAgility, false);
+                DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 500, Target, damage, DefenceType.ACAgility, false);
                 ActionList.Add(action);
             }
         }
@@ -342,10 +342,10 @@ namespace Server.MirObjects.Monsters
                 Point location;
 
                 if (distance <= 0)
-                    location = new Point(Envir.Random.Next(CurrentMap.Width), Envir.Random.Next(CurrentMap.Height));
+                    location = new Point(Context.Random.Next(CurrentMap.Width), Context.Random.Next(CurrentMap.Height));
                 else
-                    location = new Point(CurrentLocation.X + Envir.Random.Next(-distance, distance + 1),
-                                         CurrentLocation.Y + Envir.Random.Next(-distance, distance + 1));
+                    location = new Point(CurrentLocation.X + Context.Random.Next(-distance, distance + 1),
+                                         CurrentLocation.Y + Context.Random.Next(-distance, distance + 1));
 
                 if (Teleport(CurrentMap, location, true, 10)) return true;
             }
@@ -363,7 +363,7 @@ namespace Server.MirObjects.Monsters
                 {
                     var location = new Point(centerPoint.X + x, centerPoint.Y + y);
 
-                    SpawnRockFall(location, Envir.Random.Next(0, 200), duration);
+                    SpawnRockFall(location, Context.Random.Next(0, 200), duration);
                 }
             }
         }
@@ -396,7 +396,7 @@ namespace Server.MirObjects.Monsters
                     {
                         Spell = Spell.HornedCommanderRockFall,
                         Value = damage,
-                        ExpireTime = Envir.Time + duration + start,
+                        ExpireTime = Context.Time + duration + start,
                         TickSpeed = 2000,
                         CurrentLocation = new Point(x, y),
                         CastLocation = location,
@@ -405,7 +405,7 @@ namespace Server.MirObjects.Monsters
                         Caster = this
                     };
 
-                    DelayedAction action = new DelayedAction(DelayedType.Spawn, Envir.Time + start, ob);
+                    DelayedAction action = new DelayedAction(DelayedType.Spawn, Context.Time + start, ob);
                     CurrentMap.ActionList.Add(action);
                 }
             }
@@ -503,7 +503,7 @@ namespace Server.MirObjects.Monsters
                     {
                         Spell = Spell.HornedCommanderRockSpike,
                         Value = damage,
-                        ExpireTime = Envir.Time + start + (Settings.Minute * 10),
+                        ExpireTime = Context.Time + start + (Settings.Minute * 10),
                         TickSpeed = 1000,
                         CurrentLocation = new Point(x, y),
                         CastLocation = location,
@@ -512,7 +512,7 @@ namespace Server.MirObjects.Monsters
                         Caster = this
                     };
 
-                    DelayedAction action = new DelayedAction(DelayedType.Spawn, Envir.Time + start, ob);
+                    DelayedAction action = new DelayedAction(DelayedType.Spawn, Context.Time + start, ob);
                     CurrentMap.ActionList.Add(action);
 
                     _RockSpikeEffects.Add(ob);
@@ -546,7 +546,7 @@ namespace Server.MirObjects.Monsters
                 if (mob.Spawn(CurrentMap, point))
                 {
                     mob.Target = Target;
-                    mob.ActionTime = Envir.Time;
+                    mob.ActionTime = Context.Time;
                     SlaveList.Add(mob);
                 }
             }
@@ -554,8 +554,8 @@ namespace Server.MirObjects.Monsters
 
         private void SpawnSlave()
         {
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
 
             var mob = GetMonster(Envir.GetMonsterInfo(Settings.HornedCommanderMob));
 
@@ -565,7 +565,7 @@ namespace Server.MirObjects.Monsters
                 mob.Spawn(CurrentMap, CurrentLocation);
 
             mob.Target = Target;
-            mob.ActionTime = Envir.Time;
+            mob.ActionTime = Context.Time;
             SlaveList.Add(mob);
         }
 
@@ -575,7 +575,7 @@ namespace Server.MirObjects.Monsters
 
             foreach (var effect in _RockSpikeEffects)
             {
-                effect.ExpireTime = Envir.Time;
+                effect.ExpireTime = Context.Time;
             }
 
             _RockSpikeEffects.Clear();

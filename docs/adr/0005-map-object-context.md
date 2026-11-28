@@ -4,10 +4,13 @@
 
 `MapObject` now takes an `IWorldContext` — the clock it reads, the `RandomProvider` it rolls against, and `uint NextObjectId()` — and allocates its id from that. `Envir` implements the interface, so the parameterless constructor still resolves to `Envir.Main` and not one of the sixty subclasses changed. The thirty-one static reads inside `MapObject` became `Context` reads.
 
-This is deliberately one step, not the destination. `Envir` itself is unchanged: it still owns the world, the database, the clock and the login path, and roughly 2,870 `Envir.*` reads remain in the subclasses through the retained static shim. Narrowing those is a separate, much larger change.
+This is deliberately one step, not the destination. `Envir` itself is unchanged: it still owns the world, the database, the clock and the login path. The subclasses were then migrated by the clock and the random source, which are the two reads that actually belong to the interface: they went from 2,347 static reads to 30 in seven files, and `Envir.*` inside `Server/MirObjects` from 2,949 to 645. What remains is mostly lookups — `GetMonsterInfo`, `GetPlayer`, `GetItemInfo`, the guild and conquest collections — which the interface does not carry yet.
+
+The 30 holdouts are not laziness: a static method has no instance to hold a context, and a field initializer runs before the constructor assigns one. They are listed by name in a test, so the migration cannot regress and the list can only shrink.
 
 ## Consequences
 
 - `ObjectID` is now assigned in the constructor rather than a field initializer, so constructing with a fake context yields a different id sequence — which is exactly what the test asserts.
 - `RandomProvider` comes from the context, but the provider itself still funnels to a static thread-local `Random`. Routing randomness per instance is a further step.
-- Subclasses keep reading the static shim until they are migrated one by one; the shim must stay until the last of them is.
+- Subclasses kept reading the static shim until they were migrated; the shim must stay until the last of them is, and the remaining lookups are what keeps it alive.
+- `Envir.Now` is a separate property from `Envir.Time` and is still read statically 77 times inside the object model; adding it to the interface is the obvious next line, not part of this one.

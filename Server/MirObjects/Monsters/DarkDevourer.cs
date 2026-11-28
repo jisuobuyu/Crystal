@@ -30,25 +30,25 @@ namespace Server.MirObjects.Monsters
             {
                 BroadcastAttack();
 
-                ActionTime = Envir.Time + AttackSpeed + 300;
+                ActionTime = Context.Time + AttackSpeed + 300;
 
                 int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
-                DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + 300, Target, damage, DefenceType.AC);
+                DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 300, Target, damage, DefenceType.AC);
                 ActionList.Add(action);
             }
             else
             {
                 BroadcastRangeAttack(Target.ObjectID);
 
-                AttackTime = Envir.Time + AttackSpeed + 500;
+                AttackTime = Context.Time + AttackSpeed + 500;
 
                 int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
-                DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Envir.Time + 500, Target, damage, DefenceType.MACAgility);
+                DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Context.Time + 500, Target, damage, DefenceType.MACAgility);
                 ActionList.Add(action);
             }
 
             ShockTime = 0;
-            AttackTime = Envir.Time + AttackSpeed;
+            AttackTime = Context.Time + AttackSpeed;
         }
 
         protected override void CompleteRangeAttack(IList<object> data)
@@ -77,7 +77,7 @@ namespace Server.MirObjects.Monsters
                 return;
             }
 
-            if (Envir.Time < ShockTime)
+            if (Context.Time < ShockTime)
             {
                 Target = null;
                 return;

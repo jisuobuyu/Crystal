@@ -110,7 +110,7 @@ namespace Server.MirObjects.Monsters
                 Master != null)
             {
                 if (Master.CurrentMap != CurrentMap ||
-                    Envir.Time > DieTime ||
+                    Context.Time > DieTime ||
                     !Functions.InRange(Master.CurrentLocation, CurrentLocation, 15))
                 {
                     Die();

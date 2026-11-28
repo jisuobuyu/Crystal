@@ -51,8 +51,8 @@ namespace Server.MirObjects.Monsters
             Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
             bool ranged = CurrentLocation == Target.CurrentLocation || !Functions.InRange(CurrentLocation, Target.CurrentLocation, 2);
 
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
 
             /* Energy Shield Logic:
                When mob gets to certain health percentages (i.e. 80% / 60% / 40% / 20%) active Energy Shield.
@@ -79,7 +79,7 @@ namespace Server.MirObjects.Monsters
 
                     AddBuff(BuffType.GeneralMeowMeowShield, this, ShieldUpDuration, stats);                 
 
-                    if (Envir.Time > ThunderAttackTime)
+                    if (Context.Time > ThunderAttackTime)
                     {
                         MassThunderAttack();
                     }
@@ -90,13 +90,13 @@ namespace Server.MirObjects.Monsters
 
             if (!ranged)
             {
-                if (Envir.Random.Next(9) != 0)
+                if (Context.Random.Next(9) != 0)
                 {
                     BroadcastAttack(0);
                     int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                     if (damage == 0) return;
 
-                    DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + 500, Target, damage, DefenceType.ACAgility, false);
+                    DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 500, Target, damage, DefenceType.ACAgility, false);
                     ActionList.Add(action);
                 }
                 else
@@ -105,7 +105,7 @@ namespace Server.MirObjects.Monsters
                     int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]) * 3;
                     if (damage == 0) return;
 
-                    DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + 500, Target, damage, DefenceType.AC, true);
+                    DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 500, Target, damage, DefenceType.AC, true);
                     ActionList.Add(action);
                 }
             }
@@ -115,7 +115,7 @@ namespace Server.MirObjects.Monsters
                 int damage = GetAttackPower(Stats[Stat.MinMC], Stats[Stat.MaxMC]);
                 if (damage == 0) return;
 
-                DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Envir.Time + 500, Target, damage, DefenceType.MACAgility);
+                DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Context.Time + 500, Target, damage, DefenceType.MACAgility);
                 ActionList.Add(action);
             }
         }
@@ -125,10 +125,10 @@ namespace Server.MirObjects.Monsters
             if (Dead) return;
 
             // After first 60 seconds: spawn mobs, then every 60 seconds after, spawn more mobs.
-            if (Target != null && Envir.Time > SlaveSpawnTime)
+            if (Target != null && Context.Time > SlaveSpawnTime)
             {
                 SpawnSlaves();
-                SlaveSpawnTime = Envir.Time + (Settings.Second * 60);
+                SlaveSpawnTime = Context.Time + (Settings.Second * 60);
             }
 
             base.ProcessAI();
@@ -137,7 +137,7 @@ namespace Server.MirObjects.Monsters
         public void MassThunderAttack()
         {
             // Whilst Energy Shield is up, attack all players every few seconds.
-            if (Envir.Time > ThunderAttackTime)
+            if (Context.Time > ThunderAttackTime)
             {
                 List<MapObject> targets = FindAllTargets(AttackRange, Target.CurrentLocation);
                 if (targets.Count == 0) return;
@@ -149,8 +149,8 @@ namespace Server.MirObjects.Monsters
                         var spellObj = new SpellObject
                         {
                             Spell = Spell.GeneralMeowMeowThunder,
-                            Value = Envir.Random.Next(Stats[Stat.MinMC], Stats[Stat.MaxMC]),
-                            ExpireTime = Envir.Time + 1000,
+                            Value = Context.Random.Next(Stats[Stat.MinMC], Stats[Stat.MaxMC]),
+                            ExpireTime = Context.Time + 1000,
                             TickSpeed = 500,
                             Caster = this,
                             CurrentLocation = targets[i].CurrentLocation,
@@ -158,19 +158,19 @@ namespace Server.MirObjects.Monsters
                             Direction = MirDirection.Up
                         };
 
-                        DelayedAction action = new DelayedAction(DelayedType.Spawn, Envir.Time + 2000, spellObj);
+                        DelayedAction action = new DelayedAction(DelayedType.Spawn, Context.Time + 2000, spellObj);
                         CurrentMap.ActionList.Add(action);
                     }
                 }
             }
 
-            ThunderAttackTime = Envir.Time + Math.Max(Envir.Random.Next(2000), Envir.Random.Next(4000));
+            ThunderAttackTime = Context.Time + Math.Max(Context.Random.Next(2000), Context.Random.Next(4000));
         }
 
         public override void Spawned()
         {
             // Begin countdown timer
-            SlaveSpawnTime = Envir.Time + (Settings.Second * 60);
+            SlaveSpawnTime = Context.Time + (Settings.Second * 60);
 
             base.Spawned();
         }
@@ -211,7 +211,7 @@ namespace Server.MirObjects.Monsters
             for (int i = 0; i < count; i++)
             {
                 MonsterObject mob = null;
-                switch (Envir.Random.Next(4))
+                switch (Context.Random.Next(4))
                 {
                     case 0:
                         mob = GetMonster(Envir.GetMonsterInfo(Settings.GeneralMeowMeowMob1));
@@ -235,7 +235,7 @@ namespace Server.MirObjects.Monsters
                 }
 
                 mob.Target = Target;
-                mob.ActionTime = Envir.Time + 2000;
+                mob.ActionTime = Context.Time + 2000;
                 SlaveList.Add(mob);
             }
         }
@@ -252,7 +252,7 @@ namespace Server.MirObjects.Monsters
                 return;
             }
 
-            if (Envir.Time < ShockTime)
+            if (Context.Time < ShockTime)
             {
                 Target = null;
                 return;

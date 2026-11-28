@@ -20,26 +20,26 @@ namespace Server.MirObjects.Monsters
 
         protected internal Shinsu(MonsterInfo info) : base(info)
         {
-            ActionTime = Envir.Time + 1000;
+            ActionTime = Context.Time + 1000;
         }
 
         protected override void ProcessAI()
         {
-            if (!Dead && Envir.Time > ActionTime)
+            if (!Dead && Context.Time > ActionTime)
             {
-                if (Target != null) ModeTime = Envir.Time + 30000;
+                if (Target != null) ModeTime = Context.Time + 30000;
 
-                if (!Mode && Envir.Time < ModeTime)
+                if (!Mode && Context.Time < ModeTime)
                 {
                     Mode = true;
                     Broadcast(new S.ObjectShow { ObjectID = ObjectID });
-                    ActionTime = Envir.Time + 1000;
+                    ActionTime = Context.Time + 1000;
                 }
-                else if (Mode && Envir.Time > ModeTime)
+                else if (Mode && Context.Time > ModeTime)
                 {
                     Mode = false;
                     Broadcast(new S.ObjectHide { ObjectID = ObjectID });
-                    ActionTime = Envir.Time + 1000;
+                    ActionTime = Context.Time + 1000;
                 }
             }
 
@@ -68,8 +68,8 @@ namespace Server.MirObjects.Monsters
                 return;
             }
 
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
             ShockTime = 0;
 
             Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);

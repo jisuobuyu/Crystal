@@ -50,9 +50,9 @@ namespace Server.MirObjects.Monsters
             ShockTime = 0;
 
             BroadcastAttack();
-            ActionList.Add(new DelayedAction(DelayedType.Damage, Envir.Time + 500));
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionList.Add(new DelayedAction(DelayedType.Damage, Context.Time + 500));
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
         }
     }
 }

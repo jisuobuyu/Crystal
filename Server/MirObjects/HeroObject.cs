@@ -165,7 +165,7 @@ namespace Server.MirObjects
         protected override void NewCharacter()
         {
             base.NewCharacter();
-            Grade = (byte)Envir.Random.Next(4);
+            Grade = (byte)Context.Random.Next(4);
         }
 
         public override void Enqueue(Packet p) 
@@ -583,7 +583,7 @@ namespace Server.MirObjects
                     }
 
                     monster.Direction = Direction;
-                    monster.ActionTime = Envir.Time + 5000;
+                    monster.ActionTime = Context.Time + 5000;
 
                     if (!monster.Spawn(CurrentMap, Front))
                         monster.Spawn(CurrentMap, CurrentLocation);
@@ -639,7 +639,7 @@ namespace Server.MirObjects
             BroadcastRemove();
 
             Dead = false;
-            ActionTime = Envir.Time + RevivalDelay;
+            ActionTime = Context.Time + RevivalDelay;
 
             CurrentMap.AddObject(this);
             BroadcastInfo();
@@ -661,10 +661,10 @@ namespace Server.MirObjects
 
         public override void BroadcastHealthChange()
         {
-            byte time = Math.Min(byte.MaxValue, (byte)Math.Max(5, (RevTime - Envir.Time) / 1000));
+            byte time = Math.Min(byte.MaxValue, (byte)Math.Max(5, (RevTime - Context.Time) / 1000));
             Packet p = ObjectHealthPacket(time);
 
-            if (Envir.Time < RevTime)
+            if (Context.Time < RevTime)
             {
                 CurrentMap.Broadcast(p, CurrentLocation);
                 return;
@@ -762,9 +762,9 @@ namespace Server.MirObjects
 
         protected void ProcessAutoPot()
         {
-            if (Envir.Time < AutoPotTime) return;
+            if (Context.Time < AutoPotTime) return;
 
-            AutoPotTime = Envir.Time + AutoPotDelay;
+            AutoPotTime = Context.Time + AutoPotDelay;
 
             if (PercentHealth < AutoHPPercent && HPItemIndex > 0 && PotHealthAmount <= 0)
                 TryAutoPot(HPItemIndex);
@@ -805,7 +805,7 @@ namespace Server.MirObjects
                 {
                     MirDirection dir = Direction;
 
-                    switch (Envir.Random.Next(3)) 
+                    switch (Context.Random.Next(3)) 
                     {
                         case 0:
                             for (int i = 0; i < 7; i++)
@@ -834,18 +834,18 @@ namespace Server.MirObjects
 
         protected virtual void ProcessSearch()
         {
-            if (Envir.Time < SearchTime) return;
+            if (Context.Time < SearchTime) return;
             if (Owner.Info.HeroBehaviour == HeroBehaviour.Follow || !Mount.CanAttack) return;
 
-            SearchTime = Envir.Time + SearchDelay;
+            SearchTime = Context.Time + SearchDelay;
 
-            if (Target == null || Envir.Random.Next(3) == 0)
+            if (Target == null || Context.Random.Next(3) == 0)
                 FindTarget();
         }
 
         protected virtual void ProcessRoam()
         {
-            if (Target != null || Envir.Time < RoamTime) return;
+            if (Target != null || Context.Time < RoamTime) return;
 
             if (Owner != null)
             {
@@ -853,7 +853,7 @@ namespace Server.MirObjects
                 return;
             }
 
-            RoamTime = Envir.Time + RoamDelay;
+            RoamTime = Context.Time + RoamDelay;
         }
         protected virtual void ProcessFriend() { }
         protected virtual void ProcessAttack() { }
@@ -975,7 +975,7 @@ namespace Server.MirObjects
 
             if (Walk(dir)) return;
 
-            switch (Envir.Random.Next(2))
+            switch (Context.Random.Next(2))
             {
                 case 0:
                     for (int i = 0; i < 7; i++)
@@ -1196,11 +1196,11 @@ namespace Server.MirObjects
 
         public override void SendHealth(HumanObject player)
         {
-            byte time = Math.Min(byte.MaxValue, (byte)Math.Max(5, (RevTime - Envir.Time) / 1000));
+            byte time = Math.Min(byte.MaxValue, (byte)Math.Max(5, (RevTime - Context.Time) / 1000));
 
             Packet p = ObjectHealthPacket(time);
 
-            if (Envir.Time < RevTime)
+            if (Context.Time < RevTime)
             {
                 CurrentMap.Broadcast(p, CurrentLocation);
                 return;

@@ -13,7 +13,7 @@ namespace Server.MirObjects.Monsters
 
         protected override bool CanMove
         {
-            get { return Route.Count > 0 && !Dead && Envir.Time > MoveTime && Envir.Time > ActionTime && Envir.Time > ShockTime; }
+            get { return Route.Count > 0 && !Dead && Context.Time > MoveTime && Context.Time > ActionTime && Context.Time > ShockTime; }
         }
 
         protected override bool CanRegen
@@ -69,8 +69,8 @@ namespace Server.MirObjects.Monsters
             Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = dir, Location = target });
             BroadcastTurn();
 
-            ActionTime = Envir.Time + 500;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 500;
+            AttackTime = Context.Time + AttackSpeed;
 
             int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
 
@@ -78,7 +78,7 @@ namespace Server.MirObjects.Monsters
 
             if (damage == 0) return;
 
-            DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + 300, Target, damage, DefenceType.AC);
+            DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 300, Target, damage, DefenceType.AC);
             ActionList.Add(action);
         }
     }

@@ -54,19 +54,19 @@ namespace Server.MirObjects
 
             if (Caster != null && Caster.Node == null) Caster = null;
 
-            if (Envir.Time > ExpireTime || ((Spell == Spell.FireWall || Spell == Spell.Portal || Spell == Spell.ExplosiveTrap || Spell == Spell.Reincarnation || Spell == Spell.HealingCircle) && Caster == null) || (Spell == Spell.TrapHexagon && Target != null) || (Spell == Spell.Trap && Target != null))
+            if (Context.Time > ExpireTime || ((Spell == Spell.FireWall || Spell == Spell.Portal || Spell == Spell.ExplosiveTrap || Spell == Spell.Reincarnation || Spell == Spell.HealingCircle) && Caster == null) || (Spell == Spell.TrapHexagon && Target != null) || (Spell == Spell.Trap && Target != null))
             {
                 if (Spell == Spell.TrapHexagon && Target != null || Spell == Spell.Trap && Target != null)
                 {
                     MonsterObject ob = (MonsterObject)Target;
 
-                    if (Envir.Time < ExpireTime && ob.ShockTime != 0) return;
+                    if (Context.Time < ExpireTime && ob.ShockTime != 0) return;
                 }
 
                 if (Spell == Spell.Reincarnation && Caster != null)
                 {
                     ((HumanObject)Caster).ReincarnationReady = true;
-                    ((HumanObject)Caster).ReincarnationExpireTime = Envir.Time + 6000;
+                    ((HumanObject)Caster).ReincarnationExpireTime = Context.Time + 6000;
                 }
 
                 if ((Spell == Spell.Blizzard || Spell == Spell.MeteorStrike) &&  Caster != null)
@@ -108,8 +108,8 @@ namespace Server.MirObjects
                 Despawn();
                 return;
             }
-            if (Envir.Time < TickTime) return;
-            TickTime = Envir.Time + TickSpeed;
+            if (Context.Time < TickTime) return;
+            TickTime = Context.Time + TickSpeed;
 
             Cell cell = CurrentMap.GetCell(CurrentLocation);
             for (int i = 0; i < cell.Objects.Count; i++)
@@ -122,7 +122,7 @@ namespace Server.MirObjects
         }
         public void ProcessSpell(MapObject ob)
         {
-            if (Envir.Time < StartTime) return;
+            if (Context.Time < StartTime) return;
             switch (Spell)
             {
                 case Spell.FireWall:
@@ -172,10 +172,10 @@ namespace Server.MirObjects
                         if (Caster != null && ((HumanObject)Caster).ActiveBlizzard == false) return;
                         if (!ob.IsAttackTarget(Caster)) return;
                         ob.Attacked(((HumanObject)Caster), Value, DefenceType.MAC, false);
-                        if (!ob.Dead && Envir.Random.Next(8) == 0)
+                        if (!ob.Dead && Context.Random.Next(8) == 0)
                             ob.ApplyPoison(new Poison
                             {
-                                Duration = 5 + Envir.Random.Next(Caster.Stats[Stat.Freezing]),
+                                Duration = 5 + Context.Random.Next(Caster.Stats[Stat.Freezing]),
                                 Owner = Caster,
                                 PType = PoisonType.Slow,
                                 TickSpeed = 2000,
@@ -262,7 +262,7 @@ namespace Server.MirObjects
 
                         ob.Struck(Value, DefenceType.MAC);
 
-                        if (Envir.Random.Next(3) > 0)
+                        if (Context.Random.Next(3) > 0)
                         {
                             ob.ApplyPoison(new Poison { PType = PoisonType.Paralysis, Duration = 5, TickSpeed = 1000 }, this);
                         }
@@ -336,7 +336,7 @@ namespace Server.MirObjects
 
                         ob.Struck(Value, DefenceType.MAC);
 
-                        if (Envir.Random.Next(8) == 0)
+                        if (Context.Random.Next(8) == 0)
                         {
                             ob.ApplyPoison(new Poison { PType = PoisonType.Slow, Duration = 5, TickSpeed = 1000 }, this);
                         }
@@ -398,7 +398,7 @@ namespace Server.MirObjects
                         ob.ApplyPoison(new Poison
                         {
                             Owner = Caster,
-                            Duration = ob.Race == ObjectType.Player ? 4 : 5 + Envir.Random.Next(5),
+                            Duration = ob.Race == ObjectType.Player ? 4 : 5 + Context.Random.Next(5),
                             PType = PoisonType.Slow,
                             TickSpeed = 1000,
                         }, Caster);
@@ -412,53 +412,53 @@ namespace Server.MirObjects
         {
             DetonatedTrap = true;
             Broadcast(GetInfo());
-            ExpireTime = Envir.Time + 1000;
+            ExpireTime = Context.Time + 1000;
         }
 
         public override void SetOperateTime()
         {
-            long time = Envir.Time + 2000;
+            long time = Context.Time + 2000;
 
-            if (TickTime < time && TickTime > Envir.Time)
+            if (TickTime < time && TickTime > Context.Time)
                 time = TickTime;
 
-            if (OwnerTime < time && OwnerTime > Envir.Time)
+            if (OwnerTime < time && OwnerTime > Context.Time)
                 time = OwnerTime;
 
-            if (ExpireTime < time && ExpireTime > Envir.Time)
+            if (ExpireTime < time && ExpireTime > Context.Time)
                 time = ExpireTime;
 
-            if (PKPointTime < time && PKPointTime > Envir.Time)
+            if (PKPointTime < time && PKPointTime > Context.Time)
                 time = PKPointTime;
 
-            if (LastHitTime < time && LastHitTime > Envir.Time)
+            if (LastHitTime < time && LastHitTime > Context.Time)
                 time = LastHitTime;
 
-            if (EXPOwnerTime < time && EXPOwnerTime > Envir.Time)
+            if (EXPOwnerTime < time && EXPOwnerTime > Context.Time)
                 time = EXPOwnerTime;
 
-            if (BrownTime < time && BrownTime > Envir.Time)
+            if (BrownTime < time && BrownTime > Context.Time)
                 time = BrownTime;
 
             for (int i = 0; i < ActionList.Count; i++)
             {
-                if (ActionList[i].Time >= time && ActionList[i].Time > Envir.Time) continue;
+                if (ActionList[i].Time >= time && ActionList[i].Time > Context.Time) continue;
                 time = ActionList[i].Time;
             }
 
             for (int i = 0; i < PoisonList.Count; i++)
             {
-                if (PoisonList[i].TickTime >= time && PoisonList[i].TickTime > Envir.Time) continue;
+                if (PoisonList[i].TickTime >= time && PoisonList[i].TickTime > Context.Time) continue;
                 time = PoisonList[i].TickTime;
             }
 
             for (int i = 0; i < Buffs.Count; i++)
             {
-                if (Buffs[i].NextTime >= time && Buffs[i].NextTime > Envir.Time) continue;
+                if (Buffs[i].NextTime >= time && Buffs[i].NextTime > Context.Time) continue;
                 time = Buffs[i].NextTime;
             }
 
-            if (OperateTime <= Envir.Time || time < OperateTime)
+            if (OperateTime <= Context.Time || time < OperateTime)
                 OperateTime = time;
         }
 

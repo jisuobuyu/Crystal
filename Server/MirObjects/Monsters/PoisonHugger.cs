@@ -12,7 +12,7 @@ namespace Server.MirObjects.Monsters
         protected internal PoisonHugger(MonsterInfo info)
             : base(info)
         {
-            ExplosionTime = Envir.Time + 1000 * 60 * 5;
+            ExplosionTime = Context.Time + 1000 * 60 * 5;
         }
 
         protected override bool InAttackRange()
@@ -24,7 +24,7 @@ namespace Server.MirObjects.Monsters
         {
             if (!CanAttack) return;
 
-            if (Target == null || Envir.Time > ExplosionTime || !Target.IsAttackTarget(this))
+            if (Target == null || Context.Time > ExplosionTime || !Target.IsAttackTarget(this))
             {
                 Die(); return;
             }
@@ -35,20 +35,20 @@ namespace Server.MirObjects.Monsters
             {
                 if (ranged)
                 {
-                    if(Envir.Random.Next(5) == 0)
+                    if(Context.Random.Next(5) == 0)
                     {
                         Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
                         BroadcastRangeAttack(Target.ObjectID);
 
-                        ActionTime = Envir.Time + 300;
-                        AttackTime = Envir.Time + AttackSpeed;
+                        ActionTime = Context.Time + 300;
+                        AttackTime = Context.Time + AttackSpeed;
 
                         int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                         if (damage == 0) return;
 
                         int delay = Functions.MaxDistance(CurrentLocation, Target.CurrentLocation) * 50 + 500; //50 MS per Step
 
-                        DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Envir.Time + delay, Target, damage, DefenceType.ACAgility);
+                        DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Context.Time + delay, Target, damage, DefenceType.ACAgility);
                         ActionList.Add(action);
 
                         return;
@@ -64,7 +64,7 @@ namespace Server.MirObjects.Monsters
                 }
             }
 
-            if (Envir.Time < ShockTime)
+            if (Context.Time < ShockTime)
             {
                 Target = null;
                 return;
@@ -79,7 +79,7 @@ namespace Server.MirObjects.Monsters
 
             for (int i = 0; i < targets.Count; i++)
             {
-                ActionList.Add(new DelayedAction(DelayedType.Die, Envir.Time + 500, targets[i], GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]), DefenceType.ACAgility));
+                ActionList.Add(new DelayedAction(DelayedType.Die, Context.Time + 500, targets[i], GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]), DefenceType.ACAgility));
             }
 
             base.Die();

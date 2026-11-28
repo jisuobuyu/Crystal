@@ -16,7 +16,7 @@ namespace Server.MirObjects.Monsters
                 if (_target == value) return;
                 _target = value;
 
-                if (value == null && DragonLink) Envir.DragonSystem.DeLevelTime = Envir.Time + Envir.DragonSystem.DeLevelDelay;
+                if (value == null && DragonLink) Envir.DragonSystem.DeLevelTime = Context.Time + Envir.DragonSystem.DeLevelDelay;
             }
         }
 
@@ -76,7 +76,7 @@ namespace Server.MirObjects.Monsters
 
         protected override void ProcessAI()
         {
-            if (!Dead && Sleeping && Envir.Time > WakeUpTime)
+            if (!Dead && Sleeping && Context.Time > WakeUpTime)
             {
                 Sleeping = false;
                 HP = Stats[Stat.HP];
@@ -110,30 +110,30 @@ namespace Server.MirObjects.Monsters
             if (DragonLink)
             {
                 if (Envir.DragonSystem.Info.Level < Globals.MaxDragonLevel)
-                    Envir.DragonSystem.DeLevelTime = Envir.Time + Envir.DragonSystem.DeLevelDelay;
+                    Envir.DragonSystem.DeLevelTime = Context.Time + Envir.DragonSystem.DeLevelDelay;
                 else
-                    Envir.DragonSystem.DeLevelTime = Envir.Time + (6 * Envir.DragonSystem.DeLevelDelay);
+                    Envir.DragonSystem.DeLevelTime = Context.Time + (6 * Envir.DragonSystem.DeLevelDelay);
             }
 
             byte random = DragonLink ? (byte)(Envir.DragonSystem.MaxLevel + 3 - Envir.DragonSystem.Info.Level) : (byte)8;
 
-            if (Envir.Random.Next(random) > 0 /*&& Target.CurrentLocation.Y >= CurrentLocation.Y - 1*/)//in theory it shouldnt fire 'behind' it, but it should shoot at stuff in it's top left corner (and this code made it only hit below him not 'infront' of him)
+            if (Context.Random.Next(random) > 0 /*&& Target.CurrentLocation.Y >= CurrentLocation.Y - 1*/)//in theory it shouldnt fire 'behind' it, but it should shoot at stuff in it's top left corner (and this code made it only hit below him not 'infront' of him)
             {
                 MassAttack = false;
                 Direction = SetDirection(Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation));
                 BroadcastRangeAttack(Target.ObjectID);
                 int delay = Functions.MaxDistance(CurrentLocation, Target.CurrentLocation) * 50 + 620; //50 MS per Step
 
-                ActionList.Add(new DelayedAction(DelayedType.Damage, Envir.Time + delay));
+                ActionList.Add(new DelayedAction(DelayedType.Damage, Context.Time + delay));
             }
             else
             {
                 MassAttack = true;
                 BroadcastAttack();
-                ActionList.Add(new DelayedAction(DelayedType.Damage, Envir.Time + 500));
+                ActionList.Add(new DelayedAction(DelayedType.Damage, Context.Time + 500));
             }
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
         }
 
         protected override void Attack()
@@ -166,7 +166,7 @@ namespace Server.MirObjects.Monsters
 
         public override void ChangeHP(int amount)
         {
-            if (DragonLink && amount < 0) Envir.DragonSystem.GainExp(Envir.Random.Next(1, 40));
+            if (DragonLink && amount < 0) Envir.DragonSystem.GainExp(Context.Random.Next(1, 40));
             base.ChangeHP(amount);
         }
 
@@ -183,7 +183,7 @@ namespace Server.MirObjects.Monsters
                 }
                 Envir.DragonSystem.GainExp(250);//why would hitting em give you so little 'points', while hitting them gives so much
                 Sleeping = true;
-                WakeUpTime = Envir.Time + 5 * (60 * 1000);
+                WakeUpTime = Context.Time + 5 * (60 * 1000);
             }
         }
 

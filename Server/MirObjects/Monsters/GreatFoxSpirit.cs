@@ -53,18 +53,18 @@ namespace Server.MirObjects.Monsters
         {
             if (Target == null) return;
             //remark: does this mean nobody gets teleported if the main target is standing closeby + does it mean it always try's to teleport the person with lowest x/y coords?)
-            if (Functions.MaxDistance(CurrentLocation, Target.CurrentLocation) > 3 && Envir.Random.Next(10) == 0 && Envir.Time >= RecallTime)
+            if (Functions.MaxDistance(CurrentLocation, Target.CurrentLocation) > 3 && Context.Random.Next(10) == 0 && Context.Time >= RecallTime)
             {
-                RecallTime = Envir.Time + 10000;
+                RecallTime = Context.Time + 10000;
                 List<MapObject> targets = FindAllTargets(30, CurrentLocation);
-                if (targets.Count != 0 && Envir.Random.Next(4) > 0)
+                if (targets.Count != 0 && Context.Random.Next(4) > 0)
                 {
                     for (int i = 0; i < targets.Count; i++)
                     {
                         if (Functions.MaxDistance(CurrentLocation, targets[i].CurrentLocation) > 3)
                         {
-                            if (Envir.Random.Next(Settings.MagicResistWeight) < targets[i].Stats[Stat.MagicResist]) continue;
-                            if (!targets[i].Teleport(CurrentMap, Functions.PointMove(CurrentLocation, (MirDirection)((byte)Envir.Random.Next(7)), 1)))
+                            if (Context.Random.Next(Settings.MagicResistWeight) < targets[i].Stats[Stat.MagicResist]) continue;
+                            if (!targets[i].Teleport(CurrentMap, Functions.PointMove(CurrentLocation, (MirDirection)((byte)Context.Random.Next(7)), 1)))
                             targets[i].Teleport(CurrentMap, CurrentLocation);
                             return;
                         }
@@ -82,7 +82,7 @@ namespace Server.MirObjects.Monsters
                 return;
             }
 
-            if (Envir.Time < ShockTime)
+            if (Context.Time < ShockTime)
             {
                 Target = null;
                 return;
@@ -101,8 +101,8 @@ namespace Server.MirObjects.Monsters
             if (damage == 0) return;
 
             ShockTime = 0;
-            ActionTime = Envir.Time + 300;
-            AttackTime = Envir.Time + AttackSpeed;
+            ActionTime = Context.Time + 300;
+            AttackTime = Context.Time + AttackSpeed;
 
             bool ranged = CurrentLocation == Target.CurrentLocation || Functions.MaxDistance(CurrentLocation, Target.CurrentLocation) > 2;
             
@@ -117,7 +117,7 @@ namespace Server.MirObjects.Monsters
                 Target = targets[i];
                 if (ranged) Broadcast(Target.ObjectEffectPacket(SpellEffect.GreatFoxSpirit));
 
-                DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + 300, Target, damage, DefenceType.MAC);
+                DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 300, Target, damage, DefenceType.MAC);
                 ActionList.Add(action);
             }
         }
