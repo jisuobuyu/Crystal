@@ -126,7 +126,7 @@ namespace Server.MirObjects.Monsters
                     MonsterObject mob = null;
                     for (int i = 0; i < WhiteSnakeCount; i++)
                     {
-                        mob = GetMonster(Envir.GetMonsterInfo(Settings.WhiteSnake));
+                        mob = GetMonster(Context.GetMonsterInfo(Settings.WhiteSnake));
                         if (mob == null) continue;
 
                         if (!mob.Spawn(CurrentMap, teleportlocation)) continue;
@@ -183,7 +183,7 @@ namespace Server.MirObjects.Monsters
             ActionTime = Context.Time + 300;
             AttackTime = Context.Time + AttackSpeed;
 
-            MonsterObject mob = GetMonster(Envir.GetMonsterInfo(Info.Name));
+            MonsterObject mob = GetMonster(Context.GetMonsterInfo(Info.Name));
 
             if (mob == null)
             {

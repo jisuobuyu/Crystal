@@ -44,7 +44,7 @@ namespace Server.MirObjects.Monsters
 
                 if (target.Info.AI == Info.AI) continue;
 
-                var mob = GetMonster(Envir.GetMonsterInfo(target.Info.Name));
+                var mob = GetMonster(Context.GetMonsterInfo(target.Info.Name));
 
                 mob.PetLevel = target.PetLevel;
                 mob.ActionTime = Context.Time + 1000;

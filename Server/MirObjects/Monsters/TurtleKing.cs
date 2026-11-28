@@ -165,19 +165,19 @@ namespace Server.MirObjects.Monsters
                 switch (Context.Random.Next(7))
                 {
                     case 0:
-                        mob = GetMonster(Envir.GetMonsterInfo(Settings.Turtle1));
+                        mob = GetMonster(Context.GetMonsterInfo(Settings.Turtle1));
                         break;
                     case 1:
-                        mob = GetMonster(Envir.GetMonsterInfo(Settings.Turtle2));
+                        mob = GetMonster(Context.GetMonsterInfo(Settings.Turtle2));
                         break;
                     case 2:
-                        mob = GetMonster(Envir.GetMonsterInfo(Settings.Turtle3));
+                        mob = GetMonster(Context.GetMonsterInfo(Settings.Turtle3));
                         break;
                     case 3:
-                        mob = GetMonster(Envir.GetMonsterInfo(Settings.Turtle4));
+                        mob = GetMonster(Context.GetMonsterInfo(Settings.Turtle4));
                         break;
                     case 4:
-                        mob = GetMonster(Envir.GetMonsterInfo(Settings.Turtle5));
+                        mob = GetMonster(Context.GetMonsterInfo(Settings.Turtle5));
                         break;
                 }
 

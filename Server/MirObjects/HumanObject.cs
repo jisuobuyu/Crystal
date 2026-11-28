@@ -838,7 +838,7 @@ namespace Server.MirObjects
             {
                 var item = Info.Inventory[i];
 
-                if (item?.ExpireInfo?.ExpiryDate <= Envir.Now)
+                if (item?.ExpireInfo?.ExpiryDate <= Context.Now)
                 {
                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.ItemHasExpiredFromInventory), item.Info.FriendlyName), ChatType.Hint);
                     Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
@@ -846,7 +846,7 @@ namespace Server.MirObjects
                     continue;
                 }
 
-                if (item?.RentalInformation?.RentalLocked == true && item?.RentalInformation?.ExpiryDate <= Envir.Now)
+                if (item?.RentalInformation?.RentalLocked == true && item?.RentalInformation?.ExpiryDate <= Context.Now)
                 {
                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.RentalLockRemovedFrom), item.Info.FriendlyName), ChatType.Hint);
                     item.RentalInformation = null;
@@ -857,7 +857,7 @@ namespace Server.MirObjects
             {
                 var item = Info.Equipment[i];
 
-                if (item?.ExpireInfo?.ExpiryDate <= Envir.Now)
+                if (item?.ExpireInfo?.ExpiryDate <= Context.Now)
                 {
                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.EquipmentExpired), item.Info.FriendlyName), ChatType.Hint);
                     Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
@@ -865,7 +865,7 @@ namespace Server.MirObjects
                     continue;
                 }
 
-                if (item?.RentalInformation?.RentalLocked == true && item?.RentalInformation?.ExpiryDate <= Envir.Now)
+                if (item?.RentalInformation?.RentalLocked == true && item?.RentalInformation?.ExpiryDate <= Context.Now)
                 {
                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.RentalLockRemovedFrom), item.Info.FriendlyName), ChatType.Hint);
                     item.RentalInformation = null;
@@ -877,7 +877,7 @@ namespace Server.MirObjects
             for (int i = 0; i < Info.AccountInfo.Storage.Length; i++)
             {
                 var item = Info.AccountInfo.Storage[i];
-                if (item?.ExpireInfo?.ExpiryDate <= Envir.Now)
+                if (item?.ExpireInfo?.ExpiryDate <= Context.Now)
                 {
                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.ItemExpiredFromStorage), item.Info.FriendlyName), ChatType.Hint);
                     Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
@@ -1487,7 +1487,7 @@ namespace Server.MirObjects
                     if (item.WeddingRing != -1 && Info.Equipment[(int)EquipmentSlot.RingL].UniqueID == item.UniqueID)
                         continue;
 
-                    if (item.SealedInfo != null && item.SealedInfo.ExpiryDate > Envir.Now)
+                    if (item.SealedInfo != null && item.SealedInfo.ExpiryDate > Context.Now)
                         continue;
 
                     if (((killer == null) || ((killer != null) && ((killer.Race != ObjectType.Player) || (killer.Race != ObjectType.Hero)))))
@@ -1581,7 +1581,7 @@ namespace Server.MirObjects
                 if (item.WeddingRing != -1)
                     continue;
 
-                if (item.SealedInfo != null && item.SealedInfo.ExpiryDate > Envir.Now)
+                if (item.SealedInfo != null && item.SealedInfo.ExpiryDate > Context.Now)
                     continue;
 
                 if (item.Count > 1)
@@ -4364,7 +4364,7 @@ namespace Server.MirObjects
                 return;
             }
 
-            MonsterInfo info = Envir.GetMonsterInfo(Settings.CloneName);
+            MonsterInfo info = Context.GetMonsterInfo(Settings.CloneName);
             if (info == null) return;
 
             LevelMagic(magic);
@@ -4495,7 +4495,7 @@ namespace Server.MirObjects
             UserItem item = GetAmulet(1);
             if (item == null) return;
 
-            MonsterInfo info = Envir.GetMonsterInfo(Settings.SkeletonName);
+            MonsterInfo info = Context.GetMonsterInfo(Settings.SkeletonName);
             if (info == null) return;
 
             LevelMagic(magic);
@@ -4544,7 +4544,7 @@ namespace Server.MirObjects
             UserItem item = GetAmulet(5);
             if (item == null) return;
 
-            MonsterInfo info = Envir.GetMonsterInfo(Settings.ShinsuName);
+            MonsterInfo info = Context.GetMonsterInfo(Settings.ShinsuName);
             if (info == null) return;
 
             LevelMagic(magic);
@@ -4795,7 +4795,7 @@ namespace Server.MirObjects
             UserItem item = GetAmulet(2);
             if (item == null) return;
 
-            MonsterInfo info = Envir.GetMonsterInfo(Settings.AngelName);
+            MonsterInfo info = Context.GetMonsterInfo(Settings.AngelName);
             if (info == null) return;
 
             LevelMagic(magic);
@@ -5416,7 +5416,7 @@ namespace Server.MirObjects
                 return;
             }
 
-            MonsterInfo info = Envir.GetMonsterInfo(Settings.AssassinCloneName);
+            MonsterInfo info = Context.GetMonsterInfo(Settings.AssassinCloneName);
             if (info == null) return;
 
             monster = MonsterObject.GetMonster(info);
@@ -6774,7 +6774,7 @@ namespace Server.MirObjects
                     //UserItem item = GetAmulet(5);
                     //if (item == null) return;
 
-                    MonsterInfo info = Envir.GetMonsterInfo((SummonType == 1 ? Settings.VampireName : (SummonType == 2 ? Settings.ToadName : Settings.SnakeTotemName)));
+                    MonsterInfo info = Context.GetMonsterInfo((SummonType == 1 ? Settings.VampireName : (SummonType == 2 ? Settings.ToadName : Settings.SnakeTotemName)));
                     if (info == null) return;
 
                     LevelMagic(magic);
@@ -6807,7 +6807,7 @@ namespace Server.MirObjects
 
                         if (Pets.Where(x => x.Race == ObjectType.Monster).Count() >= magic.Level + 1) return;
 
-                        MonsterInfo mInfo = Envir.GetMonsterInfo(Settings.StoneName);
+                        MonsterInfo mInfo = Context.GetMonsterInfo(Settings.StoneName);
                         if (mInfo == null) return;
 
                         LevelMagic(magic);

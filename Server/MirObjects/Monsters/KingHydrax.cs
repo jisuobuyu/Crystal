@@ -123,7 +123,7 @@ namespace Server.MirObjects.Monsters
         {
             for (int i = 0; i < 2; i++)
             {
-                var mob = GetMonster(Envir.GetMonsterInfo(Settings.KingHydraxMob));
+                var mob = GetMonster(Context.GetMonsterInfo(Settings.KingHydraxMob));
 
                 if (mob == null) continue;
 

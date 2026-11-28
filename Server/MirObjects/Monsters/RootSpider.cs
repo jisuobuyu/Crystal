@@ -25,7 +25,7 @@ namespace Server.MirObjects.Monsters
 
             if (SlaveList.Count >= 20) return;
 
-            MonsterObject spawn = GetMonster(Envir.GetMonsterInfo(Settings.BombSpiderName));
+            MonsterObject spawn = GetMonster(Context.GetMonsterInfo(Settings.BombSpiderName));
 
             if (spawn == null) return;
 

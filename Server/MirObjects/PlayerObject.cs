@@ -1205,7 +1205,7 @@ namespace Server.MirObjects
 
                 PetInfo info = Info.Pets[i];
 
-                var monsterInfo = Envir.GetMonsterInfo(info.MonsterIndex);
+                var monsterInfo = Context.GetMonsterInfo(info.MonsterIndex);
                 if (monsterInfo == null) continue;
 
                 monster = MonsterObject.GetMonster(monsterInfo);
@@ -2906,7 +2906,7 @@ namespace Server.MirObjects
                         }
                         else
                         {
-                            mInfo = Envir.GetMonsterInfo(parts[1]);
+                            mInfo = Context.GetMonsterInfo(parts[1]);
                         }
 
                         if (mInfo == null)
@@ -2967,7 +2967,7 @@ namespace Server.MirObjects
                         }
                         else
                         {
-                            mInfo2 = Envir.GetMonsterInfo(parts[1]);
+                            mInfo2 = Context.GetMonsterInfo(parts[1]);
                         }
 
                         if (mInfo2 == null) return;
@@ -6284,7 +6284,7 @@ namespace Server.MirObjects
                     var spawnAsPet = item.Info.Shape == 1;
                     var conquestOnly = item.Info.Shape == 2;
 
-                    var monsterInfo = Envir.GetMonsterInfo(monsterID);
+                    var monsterInfo = Context.GetMonsterInfo(monsterID);
                     if (monsterInfo == null) break;
 
                     MonsterObject monster = MonsterObject.GetMonster(monsterInfo);
@@ -7462,7 +7462,7 @@ namespace Server.MirObjects
         {
             if (monsterIndex <= 0 || Connection == null) return;
 
-            var info = Envir.GetMonsterInfo(monsterIndex);
+            var info = Context.GetMonsterInfo(monsterIndex);
             if (info == null) return;
 
             Connection.CheckMonsterInfo(info);
@@ -11089,7 +11089,7 @@ namespace Server.MirObjects
 
                         if (Context.Random.Next(100 - Settings.FishingMobSpawnChance) == 0)
                         {
-                            MonsterObject mob = MonsterObject.GetMonster(Envir.GetMonsterInfo(Settings.FishingMonster));
+                            MonsterObject mob = MonsterObject.GetMonster(Context.GetMonsterInfo(Settings.FishingMonster));
 
                             if (mob == null) return;
 

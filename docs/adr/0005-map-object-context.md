@@ -4,7 +4,9 @@
 
 `MapObject` now takes an `IWorldContext` — the clock it reads, the `RandomProvider` it rolls against, and `uint NextObjectId()` — and allocates its id from that. `Envir` implements the interface, so the parameterless constructor still resolves to `Envir.Main` and not one of the sixty subclasses changed. The thirty-one static reads inside `MapObject` became `Context` reads.
 
-This is deliberately one step, not the destination. `Envir` itself is unchanged: it still owns the world, the database, the clock and the login path. The subclasses were then migrated by the clock and the random source, which are the two reads that actually belong to the interface: they went from 2,347 static reads to 30 in seven files, and `Envir.*` inside `Server/MirObjects` from 2,949 to 645. What remains is mostly lookups — `GetMonsterInfo`, `GetPlayer`, `GetItemInfo`, the guild and conquest collections — which the interface does not carry yet.
+This is deliberately one step, not the destination. `Envir` itself is unchanged: it still owns the world, the database, the clock and the login path. The subclasses were then migrated by the clock and the random source, which are the two reads that actually belong to the interface: they went from 2,347 static reads to 30 in seven files, and `Envir.*` inside `Server/MirObjects` from 2,949 to 645. `Now` followed into the interface and took its eleven reads with it.
+
+`GetMonsterInfo` was the first lookup to move: sixty-three call sites now ask the context, and the interface carries both the index and the name overloads. Thirteen calls that use the other overloads — the `(ai, effect)` pair and the strict-id form — stayed on `Envir`, because adding every overload to a narrow interface defeats the point. That took `Envir.*` inside `Server/MirObjects` to 571.
 
 The 30 holdouts are not laziness: a static method has no instance to hold a context, and a field initializer runs before the constructor assigns one. They are listed by name in a test, so the migration cannot regress and the list can only shrink.
 

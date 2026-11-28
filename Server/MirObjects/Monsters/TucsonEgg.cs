@@ -201,7 +201,7 @@ namespace Server.MirObjects.Monsters
             ActionTime = Context.Time + 300;
             AttackTime = Context.Time + AttackSpeed;
 
-            var mob = GetMonster(Envir.GetMonsterInfo(Settings.TucsonGeneralEgg));
+            var mob = GetMonster(Context.GetMonsterInfo(Settings.TucsonGeneralEgg));
 
             if (mob == null) return;
 

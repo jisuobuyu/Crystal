@@ -169,13 +169,13 @@ namespace Server.MirObjects.Monsters
                 switch (Context.Random.Next(3))
                 {
                     case 0:
-                        mob = GetMonster(Envir.GetMonsterInfo(Settings.HellBomb1));
+                        mob = GetMonster(Context.GetMonsterInfo(Settings.HellBomb1));
                         break;
                     case 1:
-                        mob = GetMonster(Envir.GetMonsterInfo(Settings.HellBomb2));
+                        mob = GetMonster(Context.GetMonsterInfo(Settings.HellBomb2));
                         break;
                     case 2:
-                        mob = GetMonster(Envir.GetMonsterInfo(Settings.HellBomb3));
+                        mob = GetMonster(Context.GetMonsterInfo(Settings.HellBomb3));
                         break;
                 }
 
@@ -192,16 +192,16 @@ namespace Server.MirObjects.Monsters
             switch (_stage)
             {
                 case 0:
-                    mob = GetMonster(Envir.GetMonsterInfo(Settings.HellKnight1));
+                    mob = GetMonster(Context.GetMonsterInfo(Settings.HellKnight1));
                     break;
                 case 1:
-                    mob = GetMonster(Envir.GetMonsterInfo(Settings.HellKnight2));
+                    mob = GetMonster(Context.GetMonsterInfo(Settings.HellKnight2));
                     break;
                 case 2:
-                    mob = GetMonster(Envir.GetMonsterInfo(Settings.HellKnight3));
+                    mob = GetMonster(Context.GetMonsterInfo(Settings.HellKnight3));
                     break;
                 case 3:
-                    mob = GetMonster(Envir.GetMonsterInfo(Settings.HellKnight4));
+                    mob = GetMonster(Context.GetMonsterInfo(Settings.HellKnight4));
                     break;
             }
 

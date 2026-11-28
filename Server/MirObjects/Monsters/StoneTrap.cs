@@ -60,7 +60,7 @@ namespace Server.MirObjects.Monsters
                                 case ObjectType.Monster:
                                 case ObjectType.Hero:
 
-                                    MonsterInfo mInfo = Envir.GetMonsterInfo(ob.Name);
+                                    MonsterInfo mInfo = Context.GetMonsterInfo(ob.Name);
                                     if (mInfo == null)
                                     {
                                         continue;

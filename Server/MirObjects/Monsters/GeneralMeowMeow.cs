@@ -214,16 +214,16 @@ namespace Server.MirObjects.Monsters
                 switch (Context.Random.Next(4))
                 {
                     case 0:
-                        mob = GetMonster(Envir.GetMonsterInfo(Settings.GeneralMeowMeowMob1));
+                        mob = GetMonster(Context.GetMonsterInfo(Settings.GeneralMeowMeowMob1));
                         break;
                     case 1:
-                        mob = GetMonster(Envir.GetMonsterInfo(Settings.GeneralMeowMeowMob2));
+                        mob = GetMonster(Context.GetMonsterInfo(Settings.GeneralMeowMeowMob2));
                         break;
                     case 2:
-                        mob = GetMonster(Envir.GetMonsterInfo(Settings.GeneralMeowMeowMob3));
+                        mob = GetMonster(Context.GetMonsterInfo(Settings.GeneralMeowMeowMob3));
                         break;
                     case 3:
-                        mob = GetMonster(Envir.GetMonsterInfo(Settings.GeneralMeowMeowMob4));
+                        mob = GetMonster(Context.GetMonsterInfo(Settings.GeneralMeowMeowMob4));
                         break;
                 }
 

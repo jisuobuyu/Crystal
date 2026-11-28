@@ -549,7 +549,7 @@ namespace Server.MirObjects
                     var spawnAsPet = item.Info.Shape == 1;
                     var conquestOnly = item.Info.Shape == 2;
 
-                    var monsterInfo = Envir.GetMonsterInfo(monsterID);
+                    var monsterInfo = Context.GetMonsterInfo(monsterID);
                     if (monsterInfo == null) break;
 
                     MonsterObject monster = MonsterObject.GetMonster(monsterInfo);

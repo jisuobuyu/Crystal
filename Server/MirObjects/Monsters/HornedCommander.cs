@@ -533,7 +533,7 @@ namespace Server.MirObjects.Monsters
 
             for (int i = 0; i < 8; i++)
             {
-                var mob = GetMonster(Envir.GetMonsterInfo(Settings.HornedCommanderBombMob));
+                var mob = GetMonster(Context.GetMonsterInfo(Settings.HornedCommanderBombMob));
 
                 var odd = i % 2 != 0;
 
@@ -557,7 +557,7 @@ namespace Server.MirObjects.Monsters
             ActionTime = Context.Time + 300;
             AttackTime = Context.Time + AttackSpeed;
 
-            var mob = GetMonster(Envir.GetMonsterInfo(Settings.HornedCommanderMob));
+            var mob = GetMonster(Context.GetMonsterInfo(Settings.HornedCommanderMob));
 
             if (mob == null) return;
 

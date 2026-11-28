@@ -105,7 +105,7 @@ namespace Server.MirObjects.Monsters
             {
                 MonsterObject monster;
 
-                MonsterInfo info = Envir.GetMonsterInfo(Settings.ShinsuName);
+                MonsterInfo info = Context.GetMonsterInfo(Settings.ShinsuName);
                 if (info == null) return;
 
                 monster = MonsterObject.GetMonster(info);

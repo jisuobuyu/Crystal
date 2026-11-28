@@ -161,7 +161,7 @@ namespace Server.MirObjects.Monsters
 
             for (int i = 0; i < count; i++)
             {
-                MonsterObject mob = GetMonster(Envir.GetMonsterInfo(Settings.AncientBatName));                
+                MonsterObject mob = GetMonster(Context.GetMonsterInfo(Settings.AncientBatName));                
                 if (mob == null) continue;
 
                 if (!mob.Spawn(CurrentMap, Target.CurrentLocation))

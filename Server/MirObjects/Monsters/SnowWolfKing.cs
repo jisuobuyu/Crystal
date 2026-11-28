@@ -209,7 +209,7 @@ namespace Server.MirObjects.Monsters
 
             for (int i = 0; i < 3; i++)
             {
-                MonsterObject mob = GetMonster(Envir.GetMonsterInfo(Settings.SnowWolfKingMob));
+                MonsterObject mob = GetMonster(Context.GetMonsterInfo(Settings.SnowWolfKingMob));
                 if (mob == null) continue;
 
                 if (!mob.Spawn(CurrentMap, Target.Back))

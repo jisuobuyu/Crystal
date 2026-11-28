@@ -180,13 +180,13 @@ namespace Server.MirObjects.Monsters
                 switch (Context.Random.Next(4))
                 {
                     case 0:
-                        mob = GetMonster(Envir.GetMonsterInfo(Settings.BehemothMonster1));
+                        mob = GetMonster(Context.GetMonsterInfo(Settings.BehemothMonster1));
                         break;
                     case 1:
-                        mob = GetMonster(Envir.GetMonsterInfo(Settings.BehemothMonster2));
+                        mob = GetMonster(Context.GetMonsterInfo(Settings.BehemothMonster2));
                         break;
                     case 2:
-                        mob = GetMonster(Envir.GetMonsterInfo(Settings.BehemothMonster3));
+                        mob = GetMonster(Context.GetMonsterInfo(Settings.BehemothMonster3));
                         break;
                 }
 

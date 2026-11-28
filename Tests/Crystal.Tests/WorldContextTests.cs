@@ -1,4 +1,5 @@
 using System.Drawing;
+using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirObjects;
 using Xunit;
@@ -16,9 +17,14 @@ namespace Crystal.Tests
         }
 
         public long Time { get; set; }
+        public DateTime Now => new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddMilliseconds(Time);
         public RandomProvider Random { get; } = new RandomProvider();
 
         public uint NextObjectId() => ++_nextId;
+
+        public MonsterInfo GetMonsterInfo(int index) => null;
+
+        public MonsterInfo GetMonsterInfo(string name, bool strict = false) => null;
     }
 
     /// <summary>

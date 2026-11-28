@@ -83,7 +83,7 @@ namespace Server.MirObjects
                 {
                     UserItem item = items[i];
 
-                    if (DateTime.Compare(item.BuybackExpiryDate.AddMinutes(Settings.GoodsBuyBackTime), Envir.Now) <= 0 || clear)
+                    if (DateTime.Compare(item.BuybackExpiryDate.AddMinutes(Settings.GoodsBuyBackTime), Context.Now) <= 0 || clear)
                     {
                         deleteList.Add(item);
 
@@ -175,7 +175,7 @@ namespace Server.MirObjects
             {
                 VisTime = Context.Time + (Settings.Minute);
 
-                if (Info.DayofWeek != "" && Info.DayofWeek != Envir.Now.DayOfWeek.ToString())
+                if (Info.DayofWeek != "" && Info.DayofWeek != Context.Now.DayOfWeek.ToString())
                 {
                     if (Visible) Hide();
                 }
@@ -183,7 +183,7 @@ namespace Server.MirObjects
                 {
                     int StartTime = ((Info.HourStart * 60) + Info.MinuteStart);
                     int FinishTime = ((Info.HourEnd * 60) + Info.MinuteEnd);
-                    int CurrentTime = ((Envir.Now.Hour * 60) + Envir.Now.Minute);
+                    int CurrentTime = ((Context.Now.Hour * 60) + Context.Now.Minute);
 
                     if (Info.TimeVisible)
                     {

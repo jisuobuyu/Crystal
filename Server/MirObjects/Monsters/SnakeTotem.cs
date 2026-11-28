@@ -131,7 +131,7 @@ namespace Server.MirObjects.Monsters
         {
             if (Pets.Count >= MaxMinions) return false;
 
-            MonsterInfo info = Envir.GetMonsterInfo(Settings.SnakesName);
+            MonsterInfo info = Context.GetMonsterInfo(Settings.SnakesName);
             if (info == null) return false;
 
             MonsterObject monster;

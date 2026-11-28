@@ -23,8 +23,8 @@ namespace Crystal.Tests
             "PowerBead.cs",
         };
 
-        /// <summary>Matches <c>Envir.Time</c> and <c>Envir.Random</c> but not <c>Envir.Timers</c> or <c>Envir.RandomomRange</c>.</summary>
-        private static readonly Regex StaticRead = new Regex(@"(?<![\w.])Envir\.(Time|Random)\b", RegexOptions.Compiled);
+        /// <summary>Matches <c>Envir.Time</c>, <c>Envir.Now</c> and <c>Envir.Random</c> but not <c>Envir.Timers</c> or <c>Envir.RandomomRange</c>.</summary>
+        private static readonly Regex StaticRead = new Regex(@"(?<![\w.])Envir\.(Time|Now|Random)\b", RegexOptions.Compiled);
 
         [Fact]
         public void OnlyTheKnownFilesReadTheStaticClockOrRandom()

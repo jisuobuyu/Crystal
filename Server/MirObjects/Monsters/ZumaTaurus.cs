@@ -62,25 +62,25 @@ namespace Server.MirObjects.Monsters
                 switch (Context.Random.Next(7))
                 {
                     case 0:
-                        mob = GetMonster(Envir.GetMonsterInfo(Settings.Zuma1));
+                        mob = GetMonster(Context.GetMonsterInfo(Settings.Zuma1));
                         break;
                     case 1:
-                        mob = GetMonster(Envir.GetMonsterInfo(Settings.Zuma2));
+                        mob = GetMonster(Context.GetMonsterInfo(Settings.Zuma2));
                         break;
                     case 2:
-                        mob = GetMonster(Envir.GetMonsterInfo(Settings.Zuma3));
+                        mob = GetMonster(Context.GetMonsterInfo(Settings.Zuma3));
                         break;
                     case 3:
-                        mob = GetMonster(Envir.GetMonsterInfo(Settings.Zuma4));
+                        mob = GetMonster(Context.GetMonsterInfo(Settings.Zuma4));
                         break;
                     case 4:
-                        mob = GetMonster(Envir.GetMonsterInfo(Settings.Zuma5));
+                        mob = GetMonster(Context.GetMonsterInfo(Settings.Zuma5));
                         break;
                     case 5:
-                        mob = GetMonster(Envir.GetMonsterInfo(Settings.Zuma6));
+                        mob = GetMonster(Context.GetMonsterInfo(Settings.Zuma6));
                         break;
                     case 6:
-                        mob = GetMonster(Envir.GetMonsterInfo(Settings.Zuma7));
+                        mob = GetMonster(Context.GetMonsterInfo(Settings.Zuma7));
                         break;
                 }
 

@@ -113,10 +113,10 @@ namespace Server.MirObjects.Monsters
                     switch (Context.Random.Next(2))
                     {
                         case 0:
-                            mob = GetMonster(Envir.GetMonsterInfo(Settings.ScrollMob1));
+                            mob = GetMonster(Context.GetMonsterInfo(Settings.ScrollMob1));
                             break;
                         case 1:
-                            mob = GetMonster(Envir.GetMonsterInfo(Settings.ScrollMob2));
+                            mob = GetMonster(Context.GetMonsterInfo(Settings.ScrollMob2));
                             break;
                     }
                 }
@@ -126,10 +126,10 @@ namespace Server.MirObjects.Monsters
                     switch (Context.Random.Next(2))
                     {
                         case 0:
-                            mob = GetMonster(Envir.GetMonsterInfo(Settings.ScrollMob3));
+                            mob = GetMonster(Context.GetMonsterInfo(Settings.ScrollMob3));
                             break;
                         case 1:
-                            mob = GetMonster(Envir.GetMonsterInfo(Settings.ScrollMob4));
+                            mob = GetMonster(Context.GetMonsterInfo(Settings.ScrollMob4));
                             break;
                     }
                 }

@@ -1,3 +1,5 @@
+using Server.MirDatabase;
+
 namespace Server.MirEnvir
 {
     /// <summary>
@@ -8,7 +10,17 @@ namespace Server.MirEnvir
     public interface IWorldContext
     {
         long Time { get; }
+
+        /// <summary>The same instant as <see cref="Time"/>, as a calendar date.</summary>
+        DateTime Now { get; }
+
         RandomProvider Random { get; }
         uint NextObjectId();
+
+        /// <summary>Monster definitions, for the AI that has to know what it is fighting.</summary>
+        MonsterInfo GetMonsterInfo(int index);
+
+        /// <inheritdoc cref="GetMonsterInfo(int)"/>
+        MonsterInfo GetMonsterInfo(string name, bool strict = false);
     }
 }

@@ -200,7 +200,7 @@ namespace Server.MirObjects.Monsters
                 for (byte i = 0; i <= 6; i += 2)
                 {
                     if (i == SpawnCorner) continue;
-                    var mob = GetMonster(Envir.GetMonsterInfo(Name));
+                    var mob = GetMonster(Context.GetMonsterInfo(Name));
 
                     if (mob == null) return;
                     var childmob = (TrapRock)mob;
