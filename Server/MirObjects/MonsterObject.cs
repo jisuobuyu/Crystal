@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 ﻿using Server.MirDatabase;
 using Server.MirEnvir;
+using Server.MirObjects.Combat;
 using Server.MirObjects.Monsters;
 using System.Diagnostics.Eventing.Reader;
 using Shared;
@@ -2578,14 +2579,14 @@ namespace Server.MirObjects
             if (!hit)
                 return 0;
 
-            armour = (int)Math.Max(int.MinValue, (Math.Min(int.MaxValue, (decimal)(armour * ArmourRate))));
-            damage = (int)Math.Max(int.MinValue, (Math.Min(int.MaxValue, (decimal)(damage * DamageRate))));
+            armour = DamageMath.Scale(armour, ArmourRate);
+            damage = DamageMath.Scale(damage, DamageRate);
 
             if (damageWeapon)
                 attacker.DamageWeapon();
             damage += attacker.Stats[Stat.AttackBonus];
 
-            if (armour >= damage)
+            if (DamageMath.IsMiss(armour, damage))
             {
                 BroadcastDamageIndicator(DamageType.Miss);
                 return 0;
@@ -2640,7 +2641,7 @@ namespace Server.MirObjects
 
             if (attacker.Stats[Stat.HPDrainRatePercent] > 0 && damageWeapon)
             {
-                attacker.HpDrain += Math.Max(0, ((float)(damage - armour) / 100) * attacker.Stats[Stat.HPDrainRatePercent]);
+                attacker.HpDrain += DamageMath.HpDrainGain(damage, armour, attacker.Stats[Stat.HPDrainRatePercent]);
                 if (attacker.HpDrain > 2)
                 {
                     int hpGain = (int)Math.Floor(attacker.HpDrain);
@@ -2677,10 +2678,12 @@ namespace Server.MirObjects
                 if (IsAttackTarget(ob) && (ob.Target == null)) ob.Target = this;
             }
 
-            BroadcastDamageIndicator(DamageType.Hit, armour - damage);
+            var applied = DamageMath.AppliedDamage(damage, armour);
 
-            ChangeHP(armour - damage);
-            return damage - armour;
+            BroadcastDamageIndicator(DamageType.Hit, -applied);
+
+            ChangeHP(-applied);
+            return applied;
         }
 
         public override int Attacked(MonsterObject attacker, int damage, DefenceType type = DefenceType.ACAgility)
