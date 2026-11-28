@@ -153,6 +153,36 @@ namespace Crystal.Tests
         }
 
         [Fact]
+        public void StripBigButtons_LeavesInlineMarkupAlone()
+        {
+            Assert.Equal("<Buy/@buy>", DialogueLineParser.StripBigButtons("<Buy/@buy>"));
+            Assert.Equal("<$ITEM:1>", DialogueLineParser.StripBigButtons("<$ITEM:1>"));
+            Assert.Equal("[ITEM:1|Sword]", DialogueLineParser.StripBigButtons("[ITEM:1|Sword]"));
+            Assert.Equal("{danger/red}", DialogueLineParser.StripBigButtons("{danger/red}"));
+            Assert.Equal("(site/http://x)", DialogueLineParser.StripBigButtons("(site/http://x)"));
+        }
+
+        [Fact]
+        public void StripBigButtons_RemovesOnlyTheDirectives()
+        {
+            Assert.Equal("Hi  there", DialogueLineParser.StripBigButtons("Hi <<B/@b>> there"));
+            Assert.Equal(" text ", DialogueLineParser.StripBigButtons("<<A/@a>> text <<B/@b>>"));
+        }
+
+        [Fact]
+        public void StrippingBigButtons_KeepsLinksClickable()
+        {
+            // Regression: the stripped line is what the renderer parses, so it must still contain
+            // the link markup. Rebuilding it from segment text silently deleted every link.
+            const string line = "Take <$ITEM:1> and [ITEM:2|Sword] now";
+
+            var stripped = DialogueLineParser.StripBigButtons(line);
+
+            Assert.Equal(line, stripped);
+            Assert.Equal(2, DialogueLineParser.Inline(stripped).Count(s => s.Kind == DialogueSegmentKind.EntityLink));
+        }
+
+        [Fact]
         public void HasInlineMarkup_IsFalseForPlainText()
         {
             var plain = "just words";

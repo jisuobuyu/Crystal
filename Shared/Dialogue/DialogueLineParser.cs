@@ -110,14 +110,21 @@ namespace Shared.Dialogue
             return merged;
         }
 
-        /// <summary>The line with every big-button directive cut out.</summary>
+        /// <summary>
+        /// The line with every big-button directive cut out — and nothing else touched.
+        /// </summary>
+        /// <remarks>
+        /// This must remove the directives' source spans, not rebuild the line from segment text:
+        /// an entity link's segment carries no text (its label is resolved by the client), and an
+        /// action segment carries only the words inside the brackets. Rebuilding dropped links and
+        /// left nothing for the renderer to parse, which is exactly the regression this replaced.
+        /// </remarks>
         public static string StripBigButtons(string line)
         {
             if (string.IsNullOrEmpty(line)) return line;
+            if (!line.Contains("<<")) return line;
 
-            return string.Concat(Parse(line)
-                .Where(segment => segment.Kind != DialogueSegmentKind.BigButton)
-                .Select(segment => segment.Text));
+            return BigButtonRegex.Replace(line, string.Empty);
         }
 
         /// <summary>True when the line carries markup worth drawing segment by segment.</summary>
