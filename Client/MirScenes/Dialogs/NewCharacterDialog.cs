@@ -333,7 +333,7 @@ namespace Client.MirScenes.Dialogs
                 case MirClass.Archer:
                     ArcherButton.Index = 2439;
                     Description.Text = ArcherDescription;
-                    CharacterDisplay.Index = (byte)Gender == 0 ? 100 : 140; //160 : 180;
+                    CharacterDisplay.Index = (byte)Gender == 0 ? 100 : 380;
                     break;
             }
 

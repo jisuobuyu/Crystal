@@ -8,7 +8,8 @@ namespace Client.Resolution
         w1024h768 = 1024,
         w1280h800 = 1280,
         w1366h768 = 1366,
-        w1920h1080 = 1920
+        w1920h1080 = 1920,
+        w2560h1440 = 2560
     }
 
     public static class SupportedResolution
@@ -36,6 +37,8 @@ namespace Client.Resolution
                     return new Size(1366, 768);
                 case eSupportedResolution.w1920h1080:
                     return new Size(1920, 1080);
+                case eSupportedResolution.w2560h1440:
+                    return new Size(2560, 1440);
                 default:
                     return new Size(1024, 768);
             }

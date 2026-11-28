@@ -314,7 +314,7 @@
     "CreatingNewCharactersDisabled": "Creating new characters is currently disabled.",
     "YourCharacterNameNotAcceptable": "Your Character Name is not acceptable.",
     "GenderNotExistContactGM": "The gender you selected does not exist.\n Contact a GM for assistance.",
-    "ClassNotExistContactGM": "The class you selected does not exist.\n Contact a GM for assistance.",
+    "ClassNotExistContactGM": "This class is not available on this server.\n Contact a GM for assistance.",
     "YouCannotMakeMoreCharacters": "You cannot make anymore then {0} Characters.",
     "YourCharacterCreatedSuccessfully": "Your character was created successfully.",
     "ConfirmDeleteCharacter": "Are you sure you want to Delete the character {0}?",

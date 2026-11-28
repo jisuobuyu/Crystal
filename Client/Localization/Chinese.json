@@ -314,7 +314,7 @@
     "CreatingNewCharactersDisabled": "当前禁止创建新角色。",
     "YourCharacterNameNotAcceptable": "您的角色名称不符合要求。",
     "GenderNotExistContactGM": "您选择的性别不存在。\n请联系GM寻求帮助。",
-    "ClassNotExistContactGM": "您选择的职业不存在。\n请联系GM寻求帮助。",
+    "ClassNotExistContactGM": "本服未开放该职业。\n请联系GM寻求帮助。",
     "YouCannotMakeMoreCharacters": "您不能创建超过 {0} 个角色。",
     "YourCharacterCreatedSuccessfully": "您的角色已成功创建。",
     "ConfirmDeleteCharacter": "您确定要删除角色 {0} 吗？",
