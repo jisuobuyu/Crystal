@@ -14,7 +14,6 @@ namespace Crystal.Tests
     {
         private static readonly string[] StillStatic =
         {
-            "NPCSegment.cs",
             "PlayerObject.cs",
             "GuildObject.cs",
             "ConquestObject.cs",

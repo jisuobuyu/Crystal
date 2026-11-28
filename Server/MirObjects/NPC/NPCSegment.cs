@@ -18,6 +18,16 @@ namespace Server.MirObjects
             get { return Envir.Main; }
         }
 
+        private readonly IWorldContext _context = Server.MirEnvir.Envir.Main;
+
+        /// <summary>
+        /// The world this segment reads. Injected so a script can be evaluated against a context
+        /// instead of the running server.
+        /// </summary>
+        protected IWorldContext Context
+        {
+            get { return _context; }
+        }
         protected static MessageQueue MessageQueue
         {
             get { return MessageQueue.Instance; }
@@ -34,6 +44,12 @@ namespace Server.MirObjects
         public int Param1Instance, Param2, Param3;
 
         public List<string> Args = new List<string>();
+
+        public NPCSegment(NPCPage page, List<string> say, List<string> buttons, List<string> elseSay, List<string> elseButtons, List<string> gotoButtons, IWorldContext context)
+            : this(page, say, buttons, elseSay, elseButtons, gotoButtons)
+        {
+            _context = context;
+        }
 
         public NPCSegment(NPCPage page, List<string> say, List<string> buttons, List<string> elseSay, List<string> elseButtons, List<string> gotoButtons)
         {
@@ -1299,7 +1315,7 @@ namespace Server.MirObjects
             switch (innerMatch)
             {
                 case "MONSTERCOUNT()":
-                    Map map = Envir.GetMapByNameAndInstance(oneValMatch.Groups[2].Captures[0].Value.ToUpper());
+                    Map map = Context.GetMapByNameAndInstance(oneValMatch.Groups[2].Captures[0].Value.ToUpper());
                     newValue = map == null ? "N/A" : map.MonsterCount.ToString();
                     break;
                 case "CONQUESTGUARD()":
@@ -1311,7 +1327,7 @@ namespace Server.MirObjects
                     if (int.TryParse(val1.Replace("%", ""), out intVal1) && int.TryParse(val2.Replace("%", ""), out intVal2))
                     {
 
-                        Conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == intVal1);
+                        Conquest = Context.ConquestByIndex(intVal1);
                         if (Conquest == null) return GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.NotFound);
 
                         Archer = Conquest.ArcherList.FirstOrDefault(x => x.Index == intVal2);
@@ -1334,7 +1350,7 @@ namespace Server.MirObjects
 
                     if (int.TryParse(val1.Replace("%", ""), out intVal1) && int.TryParse(val2.Replace("%", ""), out intVal2))
                     {
-                        Conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == intVal1);
+                        Conquest = Context.ConquestByIndex(intVal1);
                         if (Conquest == null) return GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.NotFound);
 
                         Gate = Conquest.GateList.FirstOrDefault(x => x.Index == intVal2);
@@ -1357,7 +1373,7 @@ namespace Server.MirObjects
 
                     if (int.TryParse(val1.Replace("%", ""), out intVal1) && int.TryParse(val2.Replace("%", ""), out intVal2))
                     {
-                        Conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == intVal1);
+                        Conquest = Context.ConquestByIndex(intVal1);
                         if (Conquest == null) return GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.NotFound);
 
                         Wall = Conquest.WallList.FirstOrDefault(x => x.Index == intVal2);
@@ -1380,7 +1396,7 @@ namespace Server.MirObjects
 
                     if (int.TryParse(val1.Replace("%", ""), out intVal1) && int.TryParse(val2.Replace("%", ""), out intVal2))
                     {
-                        Conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == intVal1);
+                        Conquest = Context.ConquestByIndex(intVal1);
                         if (Conquest == null) return GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.NotFound);
 
                         Siege = Conquest.SiegeList.FirstOrDefault(x => x.Index == intVal2);
@@ -1402,7 +1418,7 @@ namespace Server.MirObjects
 
                     if (int.TryParse(val1.Replace("%", ""), out intVal1))
                     {
-                        Conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == intVal1);
+                        Conquest = Context.ConquestByIndex(intVal1);
                         if (Conquest == null) return string.Empty;
                         if (Conquest.Guild == null) return GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.NoOwner);
 
@@ -1414,7 +1430,7 @@ namespace Server.MirObjects
 
                     if (int.TryParse(val1.Replace("%", ""), out intVal1))
                     {
-                        Conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == intVal1);
+                        Conquest = Context.ConquestByIndex(intVal1);
                         if (Conquest == null) return string.Empty;
 
                         newValue = Conquest.GuildInfo.GoldStorage.ToString();
@@ -1425,7 +1441,7 @@ namespace Server.MirObjects
 
                     if (int.TryParse(val1.Replace("%", ""), out intVal1))
                     {
-                        Conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == intVal1);
+                        Conquest = Context.ConquestByIndex(intVal1);
                         if (Conquest == null) return string.Empty;
 
                         newValue = Conquest.GuildInfo.NPCRate.ToString() + "%";
@@ -1436,7 +1452,7 @@ namespace Server.MirObjects
 
                     if (int.TryParse(val1.Replace("%", ""), out intVal1))
                     {
-                        Conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == intVal1);
+                        Conquest = Context.ConquestByIndex(intVal1);
                         if (Conquest == null) return GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ConquestNotFound);
                         if (Conquest.GuildInfo.AttackerID == -1) return GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.NoWarScheduled);
 
@@ -1551,7 +1567,7 @@ namespace Server.MirObjects
                     break;
 
                 case "DATE":
-                    newValue = Envir.Now.ToShortDateString();
+                    newValue = Context.Now.ToShortDateString();
                     break;
                 case "MAPLIGHT":
                     newValue = Envir.Lights.ToString();
@@ -1626,7 +1642,7 @@ namespace Server.MirObjects
                         newValue = "0";
                         break;
                     }
-                    newValue = (player.MyGuild.GTRent - Envir.Now).Days.ToString();
+                    newValue = (player.MyGuild.GTRent - Context.Now).Days.ToString();
                     break;
                 case "AGITGUILDNAME":
                     if (player.MyGuild == null)
@@ -1686,7 +1702,7 @@ namespace Server.MirObjects
                     newValue = Monster.Stats[Stat.HP].ToString(CultureInfo.InvariantCulture);
                     break;
                 case "DATE":
-                    newValue = Envir.Now.ToShortDateString();
+                    newValue = Context.Now.ToShortDateString();
                     break;
                 case "MAPLIGHT":
                     newValue = Envir.Lights.ToString();
@@ -1726,7 +1742,7 @@ namespace Server.MirObjects
                 switch (check.Type)
                 {
                     case CheckType.CheckDay:
-                        var day = Envir.Now.DayOfWeek.ToString().ToUpper();
+                        var day = Context.Now.DayOfWeek.ToString().ToUpper();
                         var dayToCheck = param[0].ToUpper();
 
                         failed = day != dayToCheck;
@@ -1739,7 +1755,7 @@ namespace Server.MirObjects
                             break;
                         }
 
-                        var hour = Envir.Now.Hour;
+                        var hour = Context.Now.Hour;
                         var hourToCheck = tempUint;
 
                         failed = hour != hourToCheck;
@@ -1752,7 +1768,7 @@ namespace Server.MirObjects
                             break;
                         }
 
-                        var minute = Envir.Now.Minute;
+                        var minute = Context.Now.Minute;
                         var minuteToCheck = tempUint;
 
                         failed = minute != minuteToCheck;
@@ -1770,7 +1786,7 @@ namespace Server.MirObjects
                             break;
                         }
 
-                        map = Envir.GetMapByNameAndInstance(param[2], tempInt2);
+                        map = Context.GetMapByNameAndInstance(param[2], tempInt2);
                         if (map == null)
                         {
                             failed = true;
@@ -1788,7 +1804,7 @@ namespace Server.MirObjects
                             break;
                         }
 
-                        map = Envir.GetMapByNameAndInstance(param[2], tempInt2);
+                        map = Context.GetMapByNameAndInstance(param[2], tempInt2);
                         if (map == null)
                         {
                             failed = true;
@@ -1800,7 +1816,7 @@ namespace Server.MirObjects
                         break;
 
                     case CheckType.CheckExactMon:
-                        if (Envir.GetMonsterInfo(param[0]) == null)
+                        if (Context.GetMonsterInfo(param[0]) == null)
                         {
                             failed = true;
                             break;
@@ -1812,7 +1828,7 @@ namespace Server.MirObjects
                             break;
                         }
 
-                        map = Envir.GetMapByNameAndInstance(param[3], tempInt2);
+                        map = Context.GetMapByNameAndInstance(param[3], tempInt2);
                         if (map == null)
                         {
                             failed = true;
@@ -1834,7 +1850,7 @@ namespace Server.MirObjects
                             break;
                         }
 
-                        failed = 0 != Envir.Random.Next(0, tempInt);
+                        failed = 0 != Context.Random.Next(0, tempInt);
                         break;
                     case CheckType.CheckCalc:
                         int left;
@@ -1916,7 +1932,7 @@ namespace Server.MirObjects
                         }
                         break;
                     case CheckType.CheckDay:
-                        var day = Envir.Now.DayOfWeek.ToString().ToUpper();
+                        var day = Context.Now.DayOfWeek.ToString().ToUpper();
                         var dayToCheck = param[0].ToUpper();
 
                         failed = day != dayToCheck;
@@ -1929,7 +1945,7 @@ namespace Server.MirObjects
                             break;
                         }
 
-                        var hour = Envir.Now.Hour;
+                        var hour = Context.Now.Hour;
                         var hourToCheck = tempUint;
 
                         failed = hour != hourToCheck;
@@ -1942,7 +1958,7 @@ namespace Server.MirObjects
                             break;
                         }
 
-                        var minute = Envir.Now.Minute;
+                        var minute = Context.Now.Minute;
                         var minuteToCheck = tempUint;
 
                         failed = minute != minuteToCheck;
@@ -1962,7 +1978,7 @@ namespace Server.MirObjects
                         break;
 
                     case CheckType.CheckMap:
-                        map = Envir.GetMapByNameAndInstance(param[0]);
+                        map = Context.GetMapByNameAndInstance(param[0]);
 
                         failed = monster.CurrentMap != map;
                         break;
@@ -1978,7 +1994,7 @@ namespace Server.MirObjects
                             break;
                         }
 
-                        map = Envir.GetMapByNameAndInstance(param[2], tempInt2);
+                        map = Context.GetMapByNameAndInstance(param[2], tempInt2);
                         if (map == null)
                         {
                             failed = true;
@@ -1996,7 +2012,7 @@ namespace Server.MirObjects
                             break;
                         }
 
-                        map = Envir.GetMapByNameAndInstance(param[2], tempInt2);
+                        map = Context.GetMapByNameAndInstance(param[2], tempInt2);
                         if (map == null)
                         {
                             failed = true;
@@ -2008,7 +2024,7 @@ namespace Server.MirObjects
                         break;
 
                     case CheckType.CheckExactMon:
-                        if (Envir.GetMonsterInfo(param[0]) == null)
+                        if (Context.GetMonsterInfo(param[0]) == null)
                         {
                             failed = true;
                             break;
@@ -2020,7 +2036,7 @@ namespace Server.MirObjects
                             break;
                         }
 
-                        map = Envir.GetMapByNameAndInstance(param[3], tempInt2);
+                        map = Context.GetMapByNameAndInstance(param[3], tempInt2);
                         if (map == null)
                         {
                             failed = true;
@@ -2042,7 +2058,7 @@ namespace Server.MirObjects
                             break;
                         }
 
-                        failed = 0 != Envir.Random.Next(0, tempInt);
+                        failed = 0 != Context.Random.Next(0, tempInt);
                         break;
                     case CheckType.CheckCalc:
                         int left;
@@ -2187,7 +2203,7 @@ namespace Server.MirObjects
 
                         bool checkDura = ushort.TryParse(param[2], out dura);
 
-                        var info = Envir.GetItemInfo(param[0]);
+                        var info = Context.GetItemInfo(param[0]);
 
                         foreach (var item in player.Info.Inventory.Where(item => item != null && item.Info == info))
                         {
@@ -2233,7 +2249,7 @@ namespace Server.MirObjects
                         break;
 
                     case CheckType.CheckDay:
-                        var day = Envir.Now.DayOfWeek.ToString().ToUpper();
+                        var day = Context.Now.DayOfWeek.ToString().ToUpper();
                         var dayToCheck = param[0].ToUpper();
 
                         failed = day != dayToCheck;
@@ -2246,7 +2262,7 @@ namespace Server.MirObjects
                             break;
                         }
 
-                        var hour = Envir.Now.Hour;
+                        var hour = Context.Now.Hour;
                         var hourToCheck = tempUint;
 
                         failed = hour != hourToCheck;
@@ -2259,7 +2275,7 @@ namespace Server.MirObjects
                             break;
                         }
 
-                        var minute = Envir.Now.Minute;
+                        var minute = Context.Now.Minute;
                         var minuteToCheck = tempUint;
 
                         failed = minute != minuteToCheck;
@@ -2323,7 +2339,7 @@ namespace Server.MirObjects
                         break;
 
                     case CheckType.CheckMap:
-                        Map map = Envir.GetMapByNameAndInstance(param[0]);
+                        Map map = Context.GetMapByNameAndInstance(param[0]);
 
                         failed = player.CurrentMap != map;
                         break;
@@ -2356,7 +2372,7 @@ namespace Server.MirObjects
                             break;
                         }
 
-                        map = Envir.GetMapByNameAndInstance(param[2], tempInt2);
+                        map = Context.GetMapByNameAndInstance(param[2], tempInt2);
                         if (map == null)
                         {
                             failed = true;
@@ -2374,7 +2390,7 @@ namespace Server.MirObjects
                             break;
                         }
 
-                        map = Envir.GetMapByNameAndInstance(param[2], tempInt2);
+                        map = Context.GetMapByNameAndInstance(param[2], tempInt2);
                         if (map == null)
                         {
                             failed = true;
@@ -2386,7 +2402,7 @@ namespace Server.MirObjects
                         break;
 
                     case CheckType.CheckExactMon:
-                        if (Envir.GetMonsterInfo(param[0]) == null)
+                        if (Context.GetMonsterInfo(param[0]) == null)
                         {
                             failed = true;
                             break;
@@ -2398,7 +2414,7 @@ namespace Server.MirObjects
                             break;
                         }
 
-                        map = Envir.GetMapByNameAndInstance(param[3], tempInt2);
+                        map = Context.GetMapByNameAndInstance(param[3], tempInt2);
                         if (map == null)
                         {
                             failed = true;
@@ -2420,7 +2436,7 @@ namespace Server.MirObjects
                             break;
                         }
 
-                        failed = 0 != Envir.Random.Next(0, tempInt);
+                        failed = 0 != Context.Random.Next(0, tempInt);
                         break;
 
                     case CheckType.Groupleader:
@@ -2584,7 +2600,7 @@ namespace Server.MirObjects
 
                         try
                         {
-                            ConquestObject Conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == tempInt);
+                            ConquestObject Conquest = Context.ConquestByIndex(tempInt);
                             if (Conquest == null)
                             {
                                 failed = true;
@@ -2607,7 +2623,7 @@ namespace Server.MirObjects
 
                         try
                         {
-                            ConquestObject Conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == tempInt);
+                            ConquestObject Conquest = Context.ConquestByIndex(tempInt);
                             if (Conquest == null)
                             {
                                 failed = true;
@@ -2640,7 +2656,7 @@ namespace Server.MirObjects
 
                         try
                         {
-                            ConquestObject Conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == tempInt);
+                            ConquestObject Conquest = Context.ConquestByIndex(tempInt);
                             if (Conquest == null)
                             {
                                 failed = true;
@@ -2673,7 +2689,7 @@ namespace Server.MirObjects
 
                         try
                         {
-                            ConquestObject Conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == tempInt);
+                            ConquestObject Conquest = Context.ConquestByIndex(tempInt);
                             if (Conquest == null)
                             {
                                 failed = true;
@@ -2706,7 +2722,7 @@ namespace Server.MirObjects
 
                         try
                         {
-                            ConquestObject Conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == tempInt);
+                            ConquestObject Conquest = Context.ConquestByIndex(tempInt);
                             if (Conquest == null)
                             {
                                 failed = true;
@@ -2756,7 +2772,7 @@ namespace Server.MirObjects
 
                         try
                         {
-                            ConquestObject Conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == tempInt);
+                            ConquestObject Conquest = Context.ConquestByIndex(tempInt);
                             if (Conquest == null)
                             {
                                 failed = true;
@@ -2783,7 +2799,7 @@ namespace Server.MirObjects
 
                         try
                         {
-                            ConquestObject Conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == tempInt);
+                            ConquestObject Conquest = Context.ConquestByIndex(tempInt);
                             if (Conquest == null)
                             {
                                 failed = true;
@@ -2828,7 +2844,7 @@ namespace Server.MirObjects
 
                                 if (timer != null)
                                 {
-                                    remainingTime = (timer.RelativeTime - Envir.Time) / 1000;
+                                    remainingTime = (timer.RelativeTime - Context.Time) / 1000;
                                     break;
                                 }
 
@@ -2904,7 +2920,7 @@ namespace Server.MirObjects
 
                         bool heroCheckDura = ushort.TryParse(param[2], out heroItemDura);
 
-                        var heroItemInfo = Envir.GetItemInfo(param[0]);
+                        var heroItemInfo = Context.GetItemInfo(param[0]);
 
                         if (player.CurrentHero == null || player.CurrentHero.Inventory == null)
                         {
@@ -3007,10 +3023,10 @@ namespace Server.MirObjects
                         if (Param1 == null || Param2 == 0 || Param3 == 0) return;
                         if (!byte.TryParse(param[1], out tempByte)) return;
 
-                        map = Envir.GetMapByNameAndInstance(Param1, Param1Instance);
+                        map = Context.GetMapByNameAndInstance(Param1, Param1Instance);
                         if (map == null) return;
 
-                        monInfo = Envir.GetMonsterInfo(param[0]);
+                        monInfo = Context.GetMonsterInfo(param[0]);
                         if (monInfo == null) return;
 
                         for (int j = 0; j < tempByte; j++)
@@ -3018,7 +3034,7 @@ namespace Server.MirObjects
                             MonsterObject monster = MonsterObject.GetMonster(monInfo);
                             if (monster == null) return;
                             monster.Direction = 0;
-                            monster.ActionTime = Envir.Time + 1000;
+                            monster.ActionTime = Context.Time + 1000;
                             monster.Spawn(map, new Point(Param2, Param3));
                         }
                         break;
@@ -3026,7 +3042,7 @@ namespace Server.MirObjects
                     case ActionType.MonClear:
                         if (!int.TryParse(param[1], out tempInt)) return;
 
-                        map = Envir.GetMapByNameAndInstance(param[0], tempInt);
+                        map = Context.GetMapByNameAndInstance(param[0], tempInt);
                         if (map == null) return;
 
                         foreach (var cell in map.Cells)
@@ -3076,7 +3092,7 @@ namespace Server.MirObjects
                 {
                     case ActionType.Move:
                         {
-                            Map targetmap = Envir.GetMapByNameAndInstance(param[0]);
+                            Map targetmap = Context.GetMapByNameAndInstance(param[0]);
                             if (targetmap == null) return;
 
                             if (!int.TryParse(param[1], out int x)) return;
@@ -3095,7 +3111,7 @@ namespace Server.MirObjects
                             if (!int.TryParse(param[2], out int x)) return;
                             if (!int.TryParse(param[3], out int y)) return;
 
-                            var targetmap = Envir.GetMapByNameAndInstance(param[0], instanceId);
+                            var targetmap = Context.GetMapByNameAndInstance(param[0], instanceId);
                             if (targetmap == null) return;
                             player.Teleport(targetmap, new Point(x, y));
                         }
@@ -3142,7 +3158,7 @@ namespace Server.MirObjects
                         player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YouRentedGuildTerritory), ChatType.System);
                         player.MyGuild.GTIndex = GTmap.Index;
                         player.MyGuild.GTRent = DateTime.Now.AddDays(Settings.GTDays);
-                        player.MyGuild.GTKey = Envir.Random.Next(100, int.MaxValue - 100);
+                        player.MyGuild.GTKey = Context.Random.Next(100, int.MaxValue - 100);
                         player.MyGuild.GTPrice = 0;
                         GTmap.Owner = player.MyGuild.Name;
                         GTmap.Leader = player.MyGuild.Ranks[0].Members[0].Name;
@@ -3188,7 +3204,7 @@ namespace Server.MirObjects
                             return;
                         }
 
-                        if (player.MyGuild.GTBegin > Envir.Now)
+                        if (player.MyGuild.GTBegin > Context.Now)
                         {
                             player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.RecentSalePending), ChatType.System);
                             return;
@@ -3332,7 +3348,7 @@ namespace Server.MirObjects
                         {
                             if (param.Count < 2 || !ushort.TryParse(param[1], out ushort count)) count = 1;
 
-                            var info = Envir.GetItemInfo(param[0]);
+                            var info = Context.GetItemInfo(param[0]);
 
                             if (info == null)
                             {
@@ -3370,7 +3386,7 @@ namespace Server.MirObjects
                     case ActionType.TakeItem:
                         {
                             if (param.Count < 2 || !ushort.TryParse(param[1], out ushort count)) count = 1;
-                            var info = Envir.GetItemInfo(param[0]);
+                            var info = Context.GetItemInfo(param[0]);
 
                             ushort dura;
                             bool checkDura = ushort.TryParse(param[2], out dura);
@@ -3425,7 +3441,7 @@ namespace Server.MirObjects
                             byte petcount = 0;
                             byte petlevel = 0;
 
-                            var monInfo = Envir.GetMonsterInfo(param[0]);
+                            var monInfo = Context.GetMonsterInfo(param[0]);
                             if (monInfo == null) return;
 
                             if (param.Count > 1)
@@ -3442,7 +3458,7 @@ namespace Server.MirObjects
                                 monster.Master = player;
                                 monster.MaxPetLevel = 7;
                                 monster.Direction = player.Direction;
-                                monster.ActionTime = Envir.Time + 1000;
+                                monster.ActionTime = Context.Time + 1000;
                                 monster.Spawn(player.CurrentMap, player.CurrentLocation);
                                 player.Pets.Add(monster);
                             }
@@ -3590,7 +3606,7 @@ namespace Server.MirObjects
                         {
                             if (param.Count < 1)
                             {
-                                player.Info.Hair = (byte)Envir.Random.Next(0, 9);
+                                player.Info.Hair = (byte)Context.Random.Next(0, 9);
                             }
                             else
                             {
@@ -3757,10 +3773,10 @@ namespace Server.MirObjects
                             if (Param1 == null || Param2 == 0 || Param3 == 0) return;
                             if (!byte.TryParse(param[1], out byte tempByte)) return;
 
-                            Map targetmap = Envir.GetMapByNameAndInstance(Param1, Param1Instance);
+                            Map targetmap = Context.GetMapByNameAndInstance(Param1, Param1Instance);
                             if (targetmap == null) return;
 
-                            var monInfo = Envir.GetMonsterInfo(param[0]);
+                            var monInfo = Context.GetMonsterInfo(param[0]);
                             if (monInfo == null) return;
 
                             for (int j = 0; j < tempByte; j++)
@@ -3768,7 +3784,7 @@ namespace Server.MirObjects
                                 MonsterObject monster = MonsterObject.GetMonster(monInfo);
                                 if (monster == null) return;
                                 monster.Direction = 0;
-                                monster.ActionTime = Envir.Time + 1000;
+                                monster.ActionTime = Context.Time + 1000;
                                 monster.Spawn(targetmap, new Point(Param2, Param3));
                             }
                         }
@@ -3784,7 +3800,7 @@ namespace Server.MirObjects
                             Map tempMap = player.CurrentMap;
                             Point tempPoint = player.CurrentLocation;
 
-                            var action = new DelayedAction(DelayedType.NPC, Envir.Time + (tempLong * 1000), player.NPCObjectID, player.NPCScriptID, tempString, tempMap, tempPoint);
+                            var action = new DelayedAction(DelayedType.NPC, Context.Time + (tempLong * 1000), player.NPCObjectID, player.NPCScriptID, tempString, tempMap, tempPoint);
                             player.ActionList.Add(action);
                         }
                         break;
@@ -3800,7 +3816,7 @@ namespace Server.MirObjects
                             {
                                 var groupMember = player.GroupMembers[j];
 
-                                var action = new DelayedAction(DelayedType.NPC, Envir.Time + (tempLong * 1000), player.NPCObjectID, player.NPCScriptID, tempString, player.CurrentMap, player.CurrentLocation);
+                                var action = new DelayedAction(DelayedType.NPC, Context.Time + (tempLong * 1000), player.NPCObjectID, player.NPCScriptID, tempString, player.CurrentMap, player.CurrentLocation);
                                 groupMember.ActionList.Add(action);
                             }
                         }
@@ -3819,7 +3835,7 @@ namespace Server.MirObjects
                         {
                             if (!long.TryParse(param[0], out long tempLong)) return;
 
-                            var action = new DelayedAction(DelayedType.NPC, Envir.Time + (tempLong * 1000), player.NPCObjectID, player.NPCScriptID, "[" + param[1] + "]");
+                            var action = new DelayedAction(DelayedType.NPC, Context.Time + (tempLong * 1000), player.NPCObjectID, player.NPCScriptID, "[" + param[1] + "]");
                             player.ActionList.Add(action);
                         }
                         break;
@@ -3828,7 +3844,7 @@ namespace Server.MirObjects
                         {
                             if (!int.TryParse(param[1], out int tempInt)) return;
 
-                            var targetmap = Envir.GetMapByNameAndInstance(param[0], tempInt);
+                            var targetmap = Context.GetMapByNameAndInstance(param[0], tempInt);
                             if (targetmap == null) return;
 
                             foreach (var cell in targetmap.Cells)
@@ -3868,7 +3884,7 @@ namespace Server.MirObjects
                             if (!int.TryParse(param[2], out int x)) return;
                             if (!int.TryParse(param[3], out int y)) return;
 
-                            var targetmap = Envir.GetMapByNameAndInstance(param[0], tempInt);
+                            var targetmap = Context.GetMapByNameAndInstance(param[0], tempInt);
                             if (targetmap == null) return;
 
                             for (int j = 0; j < player.GroupMembers.Count(); j++)
@@ -4010,7 +4026,7 @@ namespace Server.MirObjects
 
                             if (param.Count < 2 || !ushort.TryParse(param[1], out ushort count)) count = 1;
 
-                            var info = Envir.GetItemInfo(param[0]);
+                            var info = Context.GetItemInfo(param[0]);
 
                             if (info == null)
                             {
@@ -4058,7 +4074,7 @@ namespace Server.MirObjects
 
                             for (int j = 0; j < player.GroupMembers.Count(); j++)
                             {
-                                var action = new DelayedAction(DelayedType.NPC, Envir.Time, player.NPCObjectID, player.NPCScriptID, "[" + param[0] + "]");
+                                var action = new DelayedAction(DelayedType.NPC, Context.Time, player.NPCObjectID, player.NPCScriptID, "[" + param[0] + "]");
                                 player.GroupMembers[j].ActionList.Add(action);
                             }
                         }
@@ -4116,7 +4132,7 @@ namespace Server.MirObjects
                     case ActionType.ConquestGuard:
                         {
                             if (!int.TryParse(param[0], out int tempInt)) return;
-                            var conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == tempInt);
+                            var conquest = Context.ConquestByIndex(tempInt);
                             if (conquest == null) return;
 
                             if (!int.TryParse(param[1], out tempInt)) return;
@@ -4144,7 +4160,7 @@ namespace Server.MirObjects
                     case ActionType.ConquestGate:
                         {
                             if (!int.TryParse(param[0], out int tempInt)) return;
-                            var conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == tempInt);
+                            var conquest = Context.ConquestByIndex(tempInt);
                             if (conquest == null) return;
 
                             if (!int.TryParse(param[1], out tempInt)) return;
@@ -4169,7 +4185,7 @@ namespace Server.MirObjects
                     case ActionType.ConquestWall:
                         {
                             if (!int.TryParse(param[0], out int tempInt)) return;
-                            var conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == tempInt);
+                            var conquest = Context.ConquestByIndex(tempInt);
                             if (conquest == null) return;
 
                             if (!int.TryParse(param[1], out tempInt)) return;
@@ -4195,7 +4211,7 @@ namespace Server.MirObjects
                     case ActionType.ConquestSiege:
                         {
                             if (!int.TryParse(param[0], out int tempInt)) return;
-                            var conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == tempInt);
+                            var conquest = Context.ConquestByIndex(tempInt);
                             if (conquest == null) return;
 
                             if (!int.TryParse(param[1], out tempInt)) return;
@@ -4225,7 +4241,7 @@ namespace Server.MirObjects
                     case ActionType.TakeConquestGold:
                         {
                             if (!int.TryParse(param[0], out int tempInt)) return;
-                            var conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == tempInt);
+                            var conquest = Context.ConquestByIndex(tempInt);
                             if (conquest == null) return;
 
                             if (player.MyGuild != null && player.MyGuild.Guildindex == conquest.GuildInfo.Owner)
@@ -4239,7 +4255,7 @@ namespace Server.MirObjects
                     case ActionType.SetConquestRate:
                         {
                             if (!int.TryParse(param[0], out int tempInt)) return;
-                            var conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == tempInt);
+                            var conquest = Context.ConquestByIndex(tempInt);
                             if (conquest == null) return;
 
                             if (!byte.TryParse(param[1], out byte tempByte)) return;
@@ -4252,7 +4268,7 @@ namespace Server.MirObjects
                     case ActionType.StartConquest:
                         {
                             if (!int.TryParse(param[0], out int tempInt)) return;
-                            var conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == tempInt);
+                            var conquest = Context.ConquestByIndex(tempInt);
                             if (conquest == null) return;
 
                             if (!conquest.WarIsOn)
@@ -4289,7 +4305,7 @@ namespace Server.MirObjects
                     case ActionType.ScheduleConquest:
                         {
                             if (!int.TryParse(param[0], out int tempInt)) return;
-                            var conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == tempInt);
+                            var conquest = Context.ConquestByIndex(tempInt);
                             if (conquest == null) return;
 
                             if (player.MyGuild != null && player.MyGuild.Guildindex != conquest.GuildInfo.Owner && !conquest.WarIsOn)
@@ -4301,7 +4317,7 @@ namespace Server.MirObjects
                     case ActionType.OpenGate:
                         {
                             if (!int.TryParse(param[0], out int tempInt)) return;
-                            var Conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == tempInt);
+                            var Conquest = Context.ConquestByIndex(tempInt);
                             if (Conquest == null) return;
 
                             if (!int.TryParse(param[1], out tempInt)) return;
@@ -4314,7 +4330,7 @@ namespace Server.MirObjects
                     case ActionType.CloseGate:
                         {
                             if (!int.TryParse(param[0], out int tempInt)) return;
-                            var conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == tempInt);
+                            var conquest = Context.ConquestByIndex(tempInt);
                             if (conquest == null) return;
 
                             if (!int.TryParse(param[1], out tempInt)) return;
@@ -4339,7 +4355,7 @@ namespace Server.MirObjects
                             else
                             {
                                 var lines = File.ReadAllLines(randomTextPath);
-                                int index = Envir.Random.Next(0, lines.Length);
+                                int index = Context.Random.Next(0, lines.Length);
                                 string randomText = lines[index];
                                 AddVariable(player, param[1], randomText);
                             }
@@ -4468,7 +4484,7 @@ namespace Server.MirObjects
                             {
                                 continue;//dont try to recall yourself
                             }
-                            ob.Teleport(player.CurrentMap, new Point(player.CurrentLocation.X + Envir.Random.Next(4), player.CurrentLocation.Y + Envir.Random.Next(4)));
+                            ob.Teleport(player.CurrentMap, new Point(player.CurrentLocation.X + Context.Random.Next(4), player.CurrentLocation.Y + Context.Random.Next(4)));
                             ob.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YouHaveBeenSummoned)+player.Name, ChatType.System);
                         }
                         break;
@@ -4484,7 +4500,7 @@ namespace Server.MirObjects
                             player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.LeaderMaySummonMembers), player.MyGuild.Name), ChatType.System);
                             return;
                         }
-                        PlayerObject guildmember = Envir.GetPlayer(param[0]);
+                        PlayerObject guildmember = Context.GetPlayer(param[0]);
                         if (guildmember == null)
                         {
                             player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.ICanNotSummonNotExist), param[0]), ChatType.System);
@@ -4510,7 +4526,7 @@ namespace Server.MirObjects
                             player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerNotInGuildButInAnother), param[0], player.MyGuild.Name, guildmember.MyGuild.Name), ChatType.System);
                             return;
                         }
-                        guildmember.Teleport(player.CurrentMap, new Point(player.CurrentLocation.X + Envir.Random.Next(4), player.CurrentLocation.Y + Envir.Random.Next(4)));
+                        guildmember.Teleport(player.CurrentMap, new Point(player.CurrentLocation.X + Context.Random.Next(4), player.CurrentLocation.Y + Context.Random.Next(4)));
                         guildmember.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.YouHaveBeenSummonedBy), player.Name), ChatType.System);
                         break;
 
@@ -4560,7 +4576,7 @@ namespace Server.MirObjects
                         {
                             bool.TryParse(param[1], out bool autoRoll);
 
-                            var result = Envir.Random.Next(1, 7);
+                            var result = Context.Random.Next(1, 7);
 
                             S.Roll p = new S.Roll { Type = 0, Page = param[0], AutoRoll = autoRoll, Result = result };
 
@@ -4572,7 +4588,7 @@ namespace Server.MirObjects
                         {
                             bool.TryParse(param[1], out bool autoRoll);
 
-                            var result = Envir.Random.Next(1, 7);
+                            var result = Context.Random.Next(1, 7);
 
                             S.Roll p = new S.Roll { Type = 1, Page = param[0], AutoRoll = autoRoll, Result = result };
 
@@ -4682,7 +4698,7 @@ namespace Server.MirObjects
                             }
 
                             if (!int.TryParse(param[0], out int tempInt)) return;
-                            var conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == tempInt);
+                            var conquest = Context.ConquestByIndex(tempInt);
                             if (conquest == null) return;
 
                             MessageQueue.Enqueue(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.ConquestRepairAllInvokedByGM), player.Name, player.Info.AccountInfo.Index));
@@ -4829,10 +4845,10 @@ namespace Server.MirObjects
                             if (Param1 == null || Param2 == 0 || Param3 == 0) return;
                             if (!byte.TryParse(param[1], out byte tempByte)) return;
 
-                            var map = Envir.GetMapByNameAndInstance(Param1, Param1Instance);
+                            var map = Context.GetMapByNameAndInstance(Param1, Param1Instance);
                             if (map == null) return;
 
-                            var monInfo = Envir.GetMonsterInfo(param[0]);
+                            var monInfo = Context.GetMonsterInfo(param[0]);
                             if (monInfo == null) return;
 
                             for (int j = 0; j < tempByte; j++)
@@ -4840,7 +4856,7 @@ namespace Server.MirObjects
                                 MonsterObject mob = MonsterObject.GetMonster(monInfo);
                                 if (mob == null) return;
                                 mob.Direction = 0;
-                                mob.ActionTime = Envir.Time + 1000;
+                                mob.ActionTime = Context.Time + 1000;
                                 mob.Spawn(map, new Point(Param2, Param3));
                             }
                         }
@@ -4849,7 +4865,7 @@ namespace Server.MirObjects
                         {
                             if (!int.TryParse(param[1], out int tempInt)) return;
 
-                            var map = Envir.GetMapByNameAndInstance(param[0], tempInt);
+                            var map = Context.GetMapByNameAndInstance(param[0], tempInt);
                             if (map == null) return;
 
                             foreach (var cell in map.Cells)

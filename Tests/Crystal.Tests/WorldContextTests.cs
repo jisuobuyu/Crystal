@@ -175,6 +175,28 @@ namespace Crystal.Tests
             Assert.Equal(0, mapObject.Struck(500));
         }
 
+        /// <summary>
+        /// The NPC script evaluator used to reach the running server through a static shim. It now
+        /// takes a context, so a segment can be built without one — which is what makes the script
+        /// grammar testable at all.
+        /// </summary>
+        [Fact]
+        public void NPCSegment_CanBeBuiltAgainstAFakeContext()
+        {
+            var context = new FakeWorldContext();
+
+            var segment = new Server.MirObjects.NPCSegment(
+                null,
+                new System.Collections.Generic.List<string>(),
+                new System.Collections.Generic.List<string>(),
+                new System.Collections.Generic.List<string>(),
+                new System.Collections.Generic.List<string>(),
+                new System.Collections.Generic.List<string>(),
+                context);
+
+            Assert.NotNull(segment);
+        }
+
         /// <summary>An object on nobody's side is nobody's ally.</summary>
         [Fact]
         public void IsFriendlyTarget_ByDefault_IsFalseForEitherAllyType()

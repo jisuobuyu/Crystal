@@ -14,6 +14,10 @@ This is deliberately one step, not the destination. `Envir` itself is unchanged:
 
 The collections were then attacked by purpose rather than by type: the object model is not given `MonsterCount` or `Conquests`, it is given `MonsterSpawned()`, `MonsterDespawned()` and `ConquestByIndex(index)`. The first two removed all eighteen raw `++`/`--` on a global counter; the third moved only two of twenty-eight call sites, because the rest live in the same static script surface. The tally and the lookup are now named operations the object model can be held to, which is the point — an object can no longer read the world's monster count or walk the conquest list.
 
+`NPCSegment` was the reason so much of that lookup migration stalled. It is an instance class, but it reached the world through the same `protected static Envir Envir => Envir.Main` shim `MapObject` used to have, so nothing inside it could be given a context. It now holds a `readonly IWorldContext _context`, exposed as `Context`, with a constructor overload that accepts one; the extraction of the script grammar became testable for the first time. Ninety-four of its 125 static reads moved to `Context`; the 31 that stayed name members the interface does not carry (`Timers`, `Lights`, `GTMapList`, `Objects`, `Broadcast`, `Players`, `CreateFreshItem`). `Envir.*` inside `Server/MirObjects` went from 2,949 to 352.
+
+A test builds a segment against a fake context. It is a weak assertion — construction does not throw — but it is the assertion that could not be written before, and it is the one that keeps the constructor honest.
+
 The 30 holdouts are not laziness: a static method has no instance to hold a context, and a field initializer runs before the constructor assigns one. They are listed by name in a test, so the migration cannot regress and the list can only shrink.
 
 ## Consequences
