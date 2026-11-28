@@ -453,13 +453,13 @@ namespace Server.MirObjects
         /// <param name="type">Attack animation index; 0 means the default swing.</param>
         protected void BroadcastAttack(byte type = 0)
         {
-            BroadcastAttack(type);
+            Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = type });
         }
 
         /// <summary>Announces a ranged attack. <paramref name="targetId"/> 0 means "animation only".</summary>
         protected void BroadcastRangeAttack(uint targetId = 0, byte type = 0)
         {
-            BroadcastRangeAttack(targetId, type);
+            Broadcast(new S.ObjectRangeAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, TargetID = targetId, Type = type });
         }
 
         public bool IsAttackTarget(MapObject attacker)
@@ -1126,7 +1126,7 @@ namespace Server.MirObjects
         /// <summary>Tells everyone in range that this object has left the map.</summary>
         protected void BroadcastRemove()
         {
-            BroadcastRemove();
+            Broadcast(new S.ObjectRemove { ObjectID = ObjectID });
         }
 
         /// <summary>
@@ -1135,13 +1135,13 @@ namespace Server.MirObjects
         /// </summary>
         protected void BroadcastDied()
         {
-            BroadcastDied();
+            Broadcast(new S.ObjectDied { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = (byte)(Master != null ? 1 : 0) });
         }
 
         /// <summary>Tells everyone in range that this object turned on the spot.</summary>
         protected void BroadcastTurn()
         {
-            BroadcastTurn();
+            Broadcast(new S.ObjectTurn { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
         }
 
         /// <summary>
