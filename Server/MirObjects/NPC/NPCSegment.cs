@@ -1240,7 +1240,9 @@ namespace Server.MirObjects
                 }
             }
 
-            return LinkFormatter.ReplacePlaceholders(speech, (type, index) => EnsureLinkInfo(player, type, index)) ?? speech;
+            EntityLinkScanner.Scan(speech, (type, index) => EnsureLinkInfo(player, type, index));
+
+            return speech;
         }
 
         private static void EnsureLinkInfo(PlayerObject player, string linkType, int index)

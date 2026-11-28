@@ -1,4 +1,4 @@
-﻿using Server.MirObjects;
+using Server.MirObjects;
 using System.Text.RegularExpressions;
 using Server.MirEnvir;
 
@@ -384,10 +384,10 @@ namespace Server.MirDatabase
 
         public ClientQuestInfo CreateClientQuestInfo(PlayerObject viewer = null)
         {
-            var description = LinkFormatter.ReplacePlaceholders(Description, (type, index) => EnsureLinkInfo(viewer, type, index)) ?? new List<string>();
-            var taskDescription = LinkFormatter.ReplacePlaceholders(TaskDescription, (type, index) => EnsureLinkInfo(viewer, type, index)) ?? new List<string>();
-            var returnDescription = LinkFormatter.ReplacePlaceholders(ReturnDescription, (type, index) => EnsureLinkInfo(viewer, type, index)) ?? new List<string>();
-            var completionDescription = LinkFormatter.ReplacePlaceholders(CompletionDescription, (type, index) => EnsureLinkInfo(viewer, type, index)) ?? new List<string>();
+            var description = Linked(Description, viewer);
+            var taskDescription = Linked(TaskDescription, viewer);
+            var returnDescription = Linked(ReturnDescription, viewer);
+            var completionDescription = Linked(CompletionDescription, viewer);
 
             return new ClientQuestInfo
             {
@@ -412,6 +412,17 @@ namespace Server.MirDatabase
                 RewardsFixedItem = FixedRewards,
                 RewardsSelectItem = SelectRewards
             };
+        }
+
+        /// <summary>
+        /// Returns the lines unchanged; the only work is telling the client about every link they
+        /// carry, so it can resolve the name itself.
+        /// </summary>
+        private List<string> Linked(List<string> lines, PlayerObject viewer)
+        {
+            EntityLinkScanner.Scan(lines, (type, index) => EnsureLinkInfo(viewer, type, index));
+
+            return lines ?? new List<string>();
         }
 
         private void EnsureLinkInfo(PlayerObject viewer, string linkType, int index)
