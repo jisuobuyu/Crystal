@@ -7238,13 +7238,13 @@ namespace Server.MirObjects
 
             if (HasBuff(BuffType.MagicShield, out Buff magicShield))
             {
-                var duration = (int)Math.Min(int.MaxValue, magicShield.ExpireTime - ((damage - armour) * 60));
+                var duration = ShortenShield(magicShield.ExpireTime, damage, armour);
                 AddBuff(BuffType.MagicShield, this, duration, null);
             }
 
             if (HasBuff(BuffType.ElementalBarrier, out Buff elementalBarrier))
             {
-                var duration = (int)Math.Min(int.MaxValue, elementalBarrier.ExpireTime - ((damage - armour) * 60));
+                var duration = ShortenShield(elementalBarrier.ExpireTime, damage, armour);
                 AddBuff(BuffType.ElementalBarrier, this, duration, null);
             }
 
@@ -7299,7 +7299,7 @@ namespace Server.MirObjects
                 return 0;
             }
 
-            armour = (int)Math.Max(int.MinValue, (Math.Min(int.MaxValue, (decimal)(armour * ArmourRate))));
+            armour = DamageMath.Scale(armour, ArmourRate);
             damage = DamageMath.Scale(damage, DamageRate);
 
             //MagicShield, ElementalBarrier
@@ -7333,13 +7333,13 @@ namespace Server.MirObjects
 
             if (HasBuff(BuffType.MagicShield, out Buff magicShield))
             {
-                var duration = (int)Math.Min(int.MaxValue, magicShield.ExpireTime - ((damage - armour) * 60));
+                var duration = ShortenShield(magicShield.ExpireTime, damage, armour);
                 AddBuff(BuffType.MagicShield, this, duration, null);
             }
 
             if (HasBuff(BuffType.ElementalBarrier, out Buff elementalBarrier))
             {
-                var duration = (int)Math.Min(int.MaxValue, elementalBarrier.ExpireTime - ((damage - armour) * 60));
+                var duration = ShortenShield(elementalBarrier.ExpireTime, damage, armour);
                 AddBuff(BuffType.ElementalBarrier, this, duration, null);
             }
 
@@ -7402,7 +7402,7 @@ namespace Server.MirObjects
                     break;
             }
 
-            armour = (int)Math.Max(int.MinValue, (Math.Min(int.MaxValue, (decimal)(armour * ArmourRate))));
+            armour = DamageMath.Scale(armour, ArmourRate);
             damage = DamageMath.Scale(damage, DamageRate);
 
             //MagicShield, ElementalBarrier
@@ -7415,13 +7415,13 @@ namespace Server.MirObjects
 
             if (HasBuff(BuffType.MagicShield, out Buff magicShield))
             {
-                var duration = (int)Math.Min(int.MaxValue, magicShield.ExpireTime - ((damage - armour) * 60));
+                var duration = ShortenShield(magicShield.ExpireTime, damage, armour);
                 AddBuff(BuffType.MagicShield, this, duration, null);
             }
 
             if (HasBuff(BuffType.ElementalBarrier, out Buff elementalBarrier))
             {
-                var duration = (int)Math.Min(int.MaxValue, elementalBarrier.ExpireTime - ((damage - armour) * 60));
+                var duration = ShortenShield(elementalBarrier.ExpireTime, damage, armour);
                 AddBuff(BuffType.ElementalBarrier, this, duration, null);
             }
 

@@ -1086,6 +1086,15 @@ namespace Server.MirObjects
         }
 
         /// <summary>
+        /// MagicShield and ElementalBarrier burn their remaining time in proportion to the damage
+        /// that got through, so a soft hit barely scratches them. Appears six times inline.
+        /// </summary>
+        protected static int ShortenShield(long expireTime, int damage, int armour)
+        {
+            return (int)Math.Min(int.MaxValue, expireTime - ((damage - armour) * 60));
+        }
+
+        /// <summary>
         /// Life-steal. The attacker banks what the hit drained and pockets it once it adds up past
         /// two, so fractional gains are not lost.
         /// </summary>

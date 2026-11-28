@@ -2658,7 +2658,7 @@ namespace Server.MirObjects
             if (!hit)
                 return 0;
 
-            armour = (int)Math.Max(int.MinValue, (Math.Min(int.MaxValue, (decimal)(armour * ArmourRate))));
+            armour = DamageMath.Scale(armour, ArmourRate);
             damage = DamageMath.Scale(damage, DamageRate);
 
             if (armour >= damage)
@@ -2728,7 +2728,7 @@ namespace Server.MirObjects
                     break;
             }
 
-            armour = (int)Math.Max(int.MinValue, (Math.Min(int.MaxValue, (decimal)(armour * ArmourRate))));
+            armour = DamageMath.Scale(armour, ArmourRate);
             damage = DamageMath.Scale(damage, DamageRate);
 
             if (armour >= damage) return 0;
