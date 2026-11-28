@@ -1311,7 +1311,7 @@ namespace Server.MirObjects
                     if (int.TryParse(val1.Replace("%", ""), out intVal1) && int.TryParse(val2.Replace("%", ""), out intVal2))
                     {
 
-                        Conquest = Envir.Conquests.FirstOrDefault(x => x.Info.Index == intVal1);
+                        Conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == intVal1);
                         if (Conquest == null) return GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.NotFound);
 
                         Archer = Conquest.ArcherList.FirstOrDefault(x => x.Index == intVal2);
@@ -1334,7 +1334,7 @@ namespace Server.MirObjects
 
                     if (int.TryParse(val1.Replace("%", ""), out intVal1) && int.TryParse(val2.Replace("%", ""), out intVal2))
                     {
-                        Conquest = Envir.Conquests.FirstOrDefault(x => x.Info.Index == intVal1);
+                        Conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == intVal1);
                         if (Conquest == null) return GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.NotFound);
 
                         Gate = Conquest.GateList.FirstOrDefault(x => x.Index == intVal2);
@@ -1357,7 +1357,7 @@ namespace Server.MirObjects
 
                     if (int.TryParse(val1.Replace("%", ""), out intVal1) && int.TryParse(val2.Replace("%", ""), out intVal2))
                     {
-                        Conquest = Envir.Conquests.FirstOrDefault(x => x.Info.Index == intVal1);
+                        Conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == intVal1);
                         if (Conquest == null) return GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.NotFound);
 
                         Wall = Conquest.WallList.FirstOrDefault(x => x.Index == intVal2);
@@ -1380,7 +1380,7 @@ namespace Server.MirObjects
 
                     if (int.TryParse(val1.Replace("%", ""), out intVal1) && int.TryParse(val2.Replace("%", ""), out intVal2))
                     {
-                        Conquest = Envir.Conquests.FirstOrDefault(x => x.Info.Index == intVal1);
+                        Conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == intVal1);
                         if (Conquest == null) return GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.NotFound);
 
                         Siege = Conquest.SiegeList.FirstOrDefault(x => x.Index == intVal2);
@@ -1402,7 +1402,7 @@ namespace Server.MirObjects
 
                     if (int.TryParse(val1.Replace("%", ""), out intVal1))
                     {
-                        Conquest = Envir.Conquests.FirstOrDefault(x => x.Info.Index == intVal1);
+                        Conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == intVal1);
                         if (Conquest == null) return string.Empty;
                         if (Conquest.Guild == null) return GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.NoOwner);
 
@@ -1414,7 +1414,7 @@ namespace Server.MirObjects
 
                     if (int.TryParse(val1.Replace("%", ""), out intVal1))
                     {
-                        Conquest = Envir.Conquests.FirstOrDefault(x => x.Info.Index == intVal1);
+                        Conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == intVal1);
                         if (Conquest == null) return string.Empty;
 
                         newValue = Conquest.GuildInfo.GoldStorage.ToString();
@@ -1425,7 +1425,7 @@ namespace Server.MirObjects
 
                     if (int.TryParse(val1.Replace("%", ""), out intVal1))
                     {
-                        Conquest = Envir.Conquests.FirstOrDefault(x => x.Info.Index == intVal1);
+                        Conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == intVal1);
                         if (Conquest == null) return string.Empty;
 
                         newValue = Conquest.GuildInfo.NPCRate.ToString() + "%";
@@ -1436,7 +1436,7 @@ namespace Server.MirObjects
 
                     if (int.TryParse(val1.Replace("%", ""), out intVal1))
                     {
-                        Conquest = Envir.Conquests.FirstOrDefault(x => x.Info.Index == intVal1);
+                        Conquest = Envir.Conquests.FirstOrDefault(z => z.Info.Index == intVal1);
                         if (Conquest == null) return GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ConquestNotFound);
                         if (Conquest.GuildInfo.AttackerID == -1) return GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.NoWarScheduled);
 

@@ -698,7 +698,7 @@ namespace Server.MirObjects
             SetHP(Stats[Stat.HP]);
 
             Spawned();
-            Envir.MonsterCount++;
+            Context.MonsterSpawned();
             CurrentMap.MonsterCount++;
             return true;
         }
@@ -726,7 +726,7 @@ namespace Server.MirObjects
             Spawned();
             Respawn.Count++;
             respawn.Map.MonsterCount++;
-            Envir.MonsterCount++;
+            Context.MonsterSpawned();
             return true;
         }
 
@@ -980,7 +980,7 @@ namespace Server.MirObjects
             Master = null;
 
             PoisonList.Clear();
-            Envir.MonsterCount--;
+            Context.MonsterDespawned();
             if (CurrentMap != null)
             CurrentMap.MonsterCount--;
         }
@@ -1008,7 +1008,7 @@ namespace Server.MirObjects
             if (Respawn != null)
                 Respawn.Count++;
 
-            Envir.MonsterCount++;
+            Context.MonsterSpawned();
             CurrentMap.MonsterCount++;
         }
 

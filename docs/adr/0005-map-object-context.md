@@ -12,6 +12,8 @@ This is deliberately one step, not the destination. `Envir` itself is unchanged:
 
 `GetCharacterInfo`, `GetMap` and `GetMapByNameAndInstance` came next and behaved differently: 46 of 73 moved. The 21 that stayed are almost all in `NPCSegment`, which is a script surface built out of static methods — there is no instance to hold a context, so those calls keep reading the server until the script evaluator is given one. `Envir.*` inside `Server/MirObjects` went from 2,949 to 466 across these steps.
 
+The collections were then attacked by purpose rather than by type: the object model is not given `MonsterCount` or `Conquests`, it is given `MonsterSpawned()`, `MonsterDespawned()` and `ConquestByIndex(index)`. The first two removed all eighteen raw `++`/`--` on a global counter; the third moved only two of twenty-eight call sites, because the rest live in the same static script surface. The tally and the lookup are now named operations the object model can be held to, which is the point — an object can no longer read the world's monster count or walk the conquest list.
+
 The 30 holdouts are not laziness: a static method has no instance to hold a context, and a field initializer runs before the constructor assigns one. They are listed by name in a test, so the migration cannot regress and the list can only shrink.
 
 ## Consequences

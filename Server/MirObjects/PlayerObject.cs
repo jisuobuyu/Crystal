@@ -348,7 +348,7 @@ namespace Server.MirObjects
                             break;
                     }
 
-                    Envir.MonsterCount--;
+                    Context.MonsterDespawned();
                     pet.CurrentMap.MonsterCount--;
 
                     pet.CurrentMap.RemoveObject(pet);
@@ -3836,7 +3836,7 @@ namespace Server.MirObjects
 
                             else if (!int.TryParse(parts[1], out conquestID)) return;
 
-                            ConquestObject tempConq = Envir.Conquests.FirstOrDefault(t => t.Info.Index == conquestID);
+                            ConquestObject tempConq = Context.ConquestByIndex(conquestID);
 
                             if (tempConq != null)
                             {
@@ -3882,7 +3882,7 @@ namespace Server.MirObjects
 
                             else if (!int.TryParse(parts[1], out conquestID)) return;
 
-                            ConquestObject resetConq = Envir.Conquests.FirstOrDefault(t => t.Info.Index == conquestID);
+                            ConquestObject resetConq = Context.ConquestByIndex(conquestID);
 
                             if (resetConq != null && !resetConq.WarIsOn)
                             {

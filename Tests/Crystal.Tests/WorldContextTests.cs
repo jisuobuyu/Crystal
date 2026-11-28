@@ -43,6 +43,16 @@ namespace Crystal.Tests
         public Map GetMap(string name, bool strict = true) => null;
 
         public Map GetMapByNameAndInstance(string name, int instanceValue = 0) => null;
+
+        public int MonsterSpawns { get; private set; }
+
+        public int MonsterDespawns { get; private set; }
+
+        public void MonsterSpawned() => MonsterSpawns++;
+
+        public void MonsterDespawned() => MonsterDespawns++;
+
+        public ConquestObject ConquestByIndex(int index) => null;
     }
 
     /// <summary>

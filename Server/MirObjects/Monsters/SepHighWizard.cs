@@ -283,7 +283,7 @@ namespace Server.MirObjects.Monsters
             Master = null;
 
             PoisonList.Clear();
-            Envir.MonsterCount--;
+            Context.MonsterDespawned();
 
             if (CurrentMap != null)
                 CurrentMap.MonsterCount--;

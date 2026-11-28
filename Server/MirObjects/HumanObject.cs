@@ -4154,7 +4154,7 @@ namespace Server.MirObjects
             else if (target.Respawn != null)
             {
                 target.Respawn.Count--;
-                Envir.MonsterCount--;
+                Context.MonsterDespawned();
                 CurrentMap.MonsterCount--;
                 target.Respawn = null;
             }

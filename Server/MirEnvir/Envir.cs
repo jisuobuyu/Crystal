@@ -201,6 +201,21 @@ namespace Server.MirEnvir
         public static long LastRunTime = 0;
         public int MonsterCount;
 
+        public void MonsterSpawned()
+        {
+            MonsterCount++;
+        }
+
+        public void MonsterDespawned()
+        {
+            MonsterCount--;
+        }
+
+        public ConquestObject ConquestByIndex(int index)
+        {
+            return Conquests.FirstOrDefault(conquest => conquest.Info.Index == index);
+        }
+
         private long warTime, guildTime, conquestTime, rentalItemsTime, auctionTime, spawnTime, robotTime, timerTime;
         private int dailyTime = DateTime.UtcNow.Day;
         private bool MagicExists(Spell spell)

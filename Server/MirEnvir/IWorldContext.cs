@@ -50,5 +50,17 @@ namespace Server.MirEnvir
 
         /// <summary>A named map instance, which is how dungeons are addressed.</summary>
         Map GetMapByNameAndInstance(string name, int instanceValue = 0);
+
+        /// <summary>
+        /// Keeps the world's monster tally right. The object model adjusts it when a monster appears
+        /// or dies; it must not be able to read or set the tally directly.
+        /// </summary>
+        void MonsterSpawned();
+
+        /// <inheritdoc cref="MonsterSpawned"/>
+        void MonsterDespawned();
+
+        /// <summary>The conquest with this index, or null. Every caller looked it up the same way.</summary>
+        ConquestObject ConquestByIndex(int index);
     }
 }
