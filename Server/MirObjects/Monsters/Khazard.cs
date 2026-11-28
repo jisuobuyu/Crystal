@@ -54,7 +54,7 @@ namespace Server.MirObjects.Monsters
             if (Range && CanPull)
             {
                 PullAttack();
-                Broadcast(new S.ObjectRangeAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                BroadcastRangeAttack();
                 ActionTime = Envir.Time + 300;
                 AttackTime = Envir.Time + AttackSpeed;
                 PullTime = Envir.Time + 5000;

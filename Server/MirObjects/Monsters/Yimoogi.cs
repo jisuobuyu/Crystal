@@ -83,7 +83,7 @@ namespace Server.MirObjects.Monsters
             int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
             if (!ranged && Envir.Random.Next(5) > 0)
             {
-                Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                BroadcastAttack();
                 if (damage == 0) return;
 
                 DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + 300, Target, damage, DefenceType.MACAgility);
@@ -96,14 +96,14 @@ namespace Server.MirObjects.Monsters
 
                 if (InRangedAttackRange(PoisonAttackRange) && Envir.Random.Next(6) == 0)
                 {
-                    Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = 1 });
+                    BroadcastAttack(1);
 
                     //TODO - Delay this
                     PoisonTarget(Target, 1, 6, PoisonType.Red, 2000);           
                 }
                 else
                 {
-                    Broadcast(new S.ObjectRangeAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, TargetID = Target.ObjectID });
+                    BroadcastRangeAttack(Target.ObjectID);
 
                     DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Envir.Time + 500, Target, damage, DefenceType.MAC);
                     ActionList.Add(action);
@@ -140,7 +140,7 @@ namespace Server.MirObjects.Monsters
 
             if (!IsChild && !ChildSpawned && Envir.Time > SpawnTime)
             {
-                Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = 2 });
+                BroadcastAttack(2);
                 SpawnSlave();
                 return;
             }

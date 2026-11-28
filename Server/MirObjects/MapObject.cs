@@ -441,6 +441,23 @@ namespace Server.MirObjects
             return;
         }
 
+        /// <summary>
+        /// Announces a melee attack. Every monster subclass used to build this packet by hand — 232
+        /// of the 243 copies were the same three fields with a different <paramref name="type"/> —
+        /// so the shape now lives here. See docs/adr/0007-attack-packet-shape.md.
+        /// </summary>
+        /// <param name="type">Attack animation index; 0 means the default swing.</param>
+        protected void BroadcastAttack(byte type = 0)
+        {
+            BroadcastAttack(type);
+        }
+
+        /// <summary>Announces a ranged attack. <paramref name="targetId"/> 0 means "animation only".</summary>
+        protected void BroadcastRangeAttack(uint targetId = 0, byte type = 0)
+        {
+            BroadcastRangeAttack(targetId, type);
+        }
+
         public bool IsAttackTarget(MapObject attacker)
         {
             if (attacker == null || attacker.Node == null) return false;

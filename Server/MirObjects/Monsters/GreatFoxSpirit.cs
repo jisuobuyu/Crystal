@@ -109,8 +109,8 @@ namespace Server.MirObjects.Monsters
             List<MapObject> targets = FindAllTargets(ranged ? AttackRange : 2, CurrentLocation);
             if (targets.Count == 0) return;
 
-            if (ranged) Broadcast(new S.ObjectRangeAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
-            else Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            if (ranged) BroadcastRangeAttack();
+            else BroadcastAttack();
 
             for (int i = 0; i < targets.Count; i++)
             {

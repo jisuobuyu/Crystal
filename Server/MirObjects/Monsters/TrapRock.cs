@@ -91,9 +91,9 @@ namespace Server.MirObjects.Monsters
 
             if (!ChildRock)
             {
-                Broadcast(new S.ObjectRangeAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, TargetID = Target.ObjectID });
+                BroadcastRangeAttack(Target.ObjectID);
             }
-            else Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            else BroadcastAttack();
 
             ActionTime = Envir.Time + 300;
             AttackTime = Envir.Time + AttackSpeed;

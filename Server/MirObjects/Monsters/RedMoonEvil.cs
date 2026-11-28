@@ -38,7 +38,7 @@ namespace Server.MirObjects.Monsters
 
             ShockTime = 0;
 
-            Broadcast(new S.ObjectAttack {ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation});
+            BroadcastAttack();
             for (int i = 0; i < targets.Count; i++)
             {
                 Target = targets[i];

@@ -33,7 +33,7 @@ namespace Server.MirObjects.Monsters
             {
                 Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
 
-                Broadcast(new S.ObjectRangeAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                BroadcastRangeAttack();
 
                 DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Envir.Time + 1500, Target);
                 ActionList.Add(action);
@@ -59,7 +59,7 @@ namespace Server.MirObjects.Monsters
             ActionTime = Envir.Time + 300;
             AttackTime = Envir.Time + AttackSpeed;
 
-            Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = 0 });
+            BroadcastAttack(0);
 
             int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
             if (damage == 0) return;

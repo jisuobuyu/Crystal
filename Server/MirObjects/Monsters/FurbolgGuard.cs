@@ -58,7 +58,7 @@ namespace Server.MirObjects.Monsters
             {
                 int dist = Functions.MaxDistance(CurrentLocation, Target.CurrentLocation);
                 Point location = Functions.PointMove(CurrentLocation, Functions.ReverseDirection(Direction), 3);
-                Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                BroadcastAttack();
 
                 if (dist <= 2 && CurrentMap.ValidPoint(location) && Envir.Random.Next(3) == 0)
                 {
@@ -70,7 +70,7 @@ namespace Server.MirObjects.Monsters
             }
             else
             {
-                Broadcast(new S.ObjectRangeAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, TargetID = Target.ObjectID });
+                BroadcastRangeAttack(Target.ObjectID);
                 ProjectileAttack(damage);
             }
         }

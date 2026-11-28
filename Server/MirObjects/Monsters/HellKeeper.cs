@@ -164,7 +164,7 @@ namespace Server.MirObjects.Monsters
         {
             byte attacktype1 = (byte)(Envir.Random.Next(3) > 0 ? 0 : 1);
 
-            Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = attacktype1 });
+            BroadcastAttack(attacktype1);
 
             DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + 300, attacktype1);
             ActionList.Add(action);

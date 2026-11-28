@@ -44,7 +44,7 @@ namespace Server.MirObjects.Monsters
 
                 if (Envir.Random.Next(4) > 0)
                 {
-                    Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                    BroadcastAttack();
 
                     //Blood Attack
                     int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
@@ -55,7 +55,7 @@ namespace Server.MirObjects.Monsters
                 }
                 else
                 {
-                    Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = 1 });
+                    BroadcastAttack(1);
 
                     //Green Splash Attack
                     int damage = GetAttackPower(Stats[Stat.MinMC], Stats[Stat.MaxMC]);
@@ -74,7 +74,7 @@ namespace Server.MirObjects.Monsters
                 
                 if (Envir.Random.Next(5) > 0)
                 {
-                    Broadcast(new S.ObjectRangeAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, TargetID = Target.ObjectID, Type = 0 });
+                    BroadcastRangeAttack(Target.ObjectID, 0);
                     if (damage == 0) return;
 
                     //Echo Shout
@@ -83,7 +83,7 @@ namespace Server.MirObjects.Monsters
                 }
                 else
                 {
-                    Broadcast(new S.ObjectRangeAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, TargetID = Target.ObjectID, Type = 1 });
+                    BroadcastRangeAttack(Target.ObjectID, 1);
                     if (damage == 0) return;
 
                     //Stomp

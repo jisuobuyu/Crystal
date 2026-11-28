@@ -28,7 +28,7 @@ namespace Server.MirObjects.Monsters
             }
             else
             {
-                Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = 1 });
+                BroadcastAttack(1);
 
                 ActionTime = Envir.Time + 300;
                 AttackTime = Envir.Time + AttackSpeed;

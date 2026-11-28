@@ -5513,7 +5513,7 @@ namespace Server.MirObjects
             }
             else
             {
-                Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                BroadcastAttack();
             }
 
             if (travel == 0) location = CurrentLocation;

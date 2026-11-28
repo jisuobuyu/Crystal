@@ -34,7 +34,7 @@ namespace Server.MirObjects.Monsters
                 ActionTime = Envir.Time + 500;
                 AttackTime = Envir.Time + AttackSpeed;
 
-                Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                BroadcastAttack();
                 DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + 500, Target, damage, DefenceType.MACAgility);
                 ActionList.Add(action);
             }
@@ -48,13 +48,13 @@ namespace Server.MirObjects.Monsters
                     ActionTime = Envir.Time + 500;
                     AttackTime = Envir.Time + AttackSpeed;
 
-                    Broadcast(new S.ObjectRangeAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, TargetID = Target.ObjectID, Type = 0 });
+                    BroadcastRangeAttack(Target.ObjectID, 0);
                     DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Envir.Time + 800, Target, damage, DefenceType.AC);
                     ActionList.Add(action);
                 }
                 else
                 {
-                    Broadcast(new S.ObjectRangeAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, TargetID = Target.ObjectID, Type = 1 });
+                    BroadcastRangeAttack(Target.ObjectID, 1);
 
                     TeleportTarget(4, 4);
 

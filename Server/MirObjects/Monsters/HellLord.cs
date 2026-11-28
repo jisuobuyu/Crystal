@@ -96,7 +96,7 @@ namespace Server.MirObjects.Monsters
 
                 SpawnKnight();
 
-                Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                BroadcastAttack();
             }
 
             if (Envir.Random.Next(_bombChance) == 0 || _raged)

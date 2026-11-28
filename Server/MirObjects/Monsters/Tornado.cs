@@ -34,7 +34,7 @@ namespace Server.MirObjects.Monsters
             }
             else
             {
-                Broadcast(new S.ObjectRangeAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = 0 });
+                BroadcastRangeAttack(0, 0);
 
                 List<MapObject> targets = FindAllTargets(AttackRange, CurrentLocation, false);
 

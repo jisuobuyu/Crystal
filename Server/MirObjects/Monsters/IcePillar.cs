@@ -147,7 +147,7 @@ namespace Server.MirObjects.Monsters
 
         private void CloseAttack(int damage)
         {
-            Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            BroadcastAttack();
 
             List<MapObject> targets = FindAllTargets(1, CurrentLocation);
 
@@ -165,7 +165,7 @@ namespace Server.MirObjects.Monsters
 
         public override void Die()
         {
-            Broadcast(new S.ObjectRangeAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            BroadcastRangeAttack();
 
             int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
 

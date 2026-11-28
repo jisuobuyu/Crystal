@@ -75,7 +75,7 @@ namespace Server.MirObjects.Monsters
                 return;
             }
 
-            Broadcast(new S.ObjectRangeAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, TargetID = Target.ObjectID, Type = 0 });
+            BroadcastRangeAttack(Target.ObjectID, 0);
 
             DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Envir.Time + 300, Target);
 

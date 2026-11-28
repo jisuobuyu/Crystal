@@ -28,7 +28,7 @@ namespace Server.MirObjects.Monsters
                 target.Attacked(this, damage, defence);
             }
 
-            Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            BroadcastAttack();
         }
 
         protected override void ProcessTarget()

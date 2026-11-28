@@ -199,33 +199,33 @@ namespace Server.MirObjects
                     case IntelligentCreatureType.BabyDragon:
                     case IntelligentCreatureType.OlympicFlame:
                         if (Envir.Random.Next(10) > 5)
-                            Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = 1 });
+                            BroadcastAttack(1);
                         else
-                            Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = 2 });
+                            BroadcastAttack(2);
                         break;
                     case IntelligentCreatureType.BabySnowMan:
-                        Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = 1 });
+                        BroadcastAttack(1);
                         break;
                     default:
                         switch(Envir.Random.Next(10))
                         {
                             case 0:
-                                Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                                BroadcastAttack();
                                 break;
                             case 1:
                             case 2:
                             case 3:
-                                Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = 1 });
+                                BroadcastAttack(1);
                                 break;
                             case 4:
                             case 5:
                             case 6:
-                                Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = 2 });
+                                BroadcastAttack(2);
                                 break;
                             case 7:
                             case 8:
                             case 9:
-                                Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = 3 });
+                                BroadcastAttack(3);
                                 break;
                         }
                         break;
@@ -549,7 +549,7 @@ namespace Server.MirObjects
 
             if (Target.CurrentLocation != CurrentLocation)
                 Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
-            Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            BroadcastAttack();
 
             Target = null;
 
@@ -566,7 +566,7 @@ namespace Server.MirObjects
 
             if (Target.CurrentLocation != CurrentLocation)
                 Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
-            Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            BroadcastAttack();
 
             ActionTime = Envir.Time + 300;
             AttackTime = Envir.Time + AttackSpeed;

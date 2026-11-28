@@ -96,7 +96,7 @@ namespace Server.MirObjects.Monsters
                     SetupRockSpike();
 
                     _CalledRockSpikes = true;
-                    Broadcast(new S.ObjectRangeAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = 2 });
+                    BroadcastRangeAttack(0, 2);
                 }
             }
 
@@ -234,7 +234,7 @@ namespace Server.MirObjects.Monsters
             //Hammer Smash
             if (_StartAdvanced && Envir.Random.Next(10) == 0)
             {
-                Broadcast(new S.ObjectRangeAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = 1 });
+                BroadcastRangeAttack(0, 1);
 
                 int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                 if (damage == 0) return;
@@ -247,7 +247,7 @@ namespace Server.MirObjects.Monsters
             //Teleport
             if (_StartAdvanced && Envir.Random.Next(10) == 0)
             {
-                Broadcast(new S.ObjectRangeAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = 0 });
+                BroadcastRangeAttack(0, 0);
 
                 DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Envir.Time + 300);
                 ActionList.Add(action);
@@ -258,7 +258,7 @@ namespace Server.MirObjects.Monsters
             //Normal Attacks
             if (Envir.Random.Next(2) == 0)
             {
-                Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = 0 });
+                BroadcastAttack(0);
 
                 int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                 if (damage == 0) return;
@@ -268,7 +268,7 @@ namespace Server.MirObjects.Monsters
             }
             else
             {
-                Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = 1 });
+                BroadcastAttack(1);
 
                 int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                 if (damage == 0) return;

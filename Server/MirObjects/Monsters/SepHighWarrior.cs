@@ -113,7 +113,7 @@ namespace Server.MirObjects.Monsters
 
             List<MapObject> targets = FindAllTargets(1, CurrentLocation, false);
             if (targets.Count == 0) return;
-            Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            BroadcastAttack();
 
             for (int i = 0; i < targets.Count; i++)
             {
