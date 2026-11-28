@@ -1321,12 +1321,18 @@ namespace Client.MirScenes.Dialogs
 
                     Capture capture = match.Groups[1].Captures[0];
                     string[] values = capture.Value.Split('/');
-                    currentLine = currentLine.Remove(capture.Index - 1 - offSet, capture.Length + 2).Insert(capture.Index - 1 - offSet, values[0]);
-                    string text = currentLine.Substring(0, capture.Index - 1 - offSet) + " ";
-                    Size size = TextRenderer.MeasureText(CMain.Graphics, text, _textLabel[i - TopLine].Font, _textLabel[i - TopLine].Size, TextFormatFlags.TextBoxControl);
+                    int colourStart = capture.Index - 1 - offSet;
+                    currentLine = currentLine.Remove(colourStart, capture.Length + 2).Insert(colourStart, values[0]);
 
                     if (C.Match(match.Value).Success)
-                        NewColour(values[0], values[1], _textLabel[i - TopLine].Location.Add(new Point(size.Width - 10, 0)));
+                    {
+                        // Place the coloured run the same way links are placed. The old code measured
+                        // the whole prefix with TextBoxControl and shifted by a hard-coded -10, which
+                        // drifts on CJK text and leaves the white copy of the word showing beside the
+                        // coloured one.
+                        Point colourOffset = NPCDialog.CalculateLinkOffset(currentLine.Substring(0, colourStart), _textLabel[i - TopLine]);
+                        NewColour(values[0], values[1], _textLabel[i - TopLine].Location.Add(colourOffset));
+                    }
                 }
 
                 _textLabel[i - TopLine].Text = currentLine;
