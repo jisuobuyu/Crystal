@@ -155,7 +155,7 @@ namespace Server.MirObjects.Monsters
             
             for (int i = 0; i < targets.Count; i++)
             {
-                Broadcast(new S.ObjectEffect { ObjectID = targets[i].ObjectID, Effect = SpellEffect.IcePillar });
+                Broadcast(targets[i].ObjectEffectPacket(SpellEffect.IcePillar));
 
                 if (targets[i].Attacked(this, damage, DefenceType.MACAgility) <= 0) continue;
 

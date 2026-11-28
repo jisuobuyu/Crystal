@@ -181,7 +181,7 @@ namespace Server.MirObjects.Monsters
             if (Master == null) return;
             if (Master.VampAmount == 0) ((PlayerObject)Master).VampTime = Envir.Time + 1000;
             Master.VampAmount += (ushort)(value * (PetLevel + 1) * 0.25F);
-            ob.Broadcast(new S.ObjectEffect { ObjectID = ob.ObjectID, Effect = SpellEffect.Bleeding, EffectType = 0 });
+            ob.Broadcast(ob.ObjectEffectPacket(SpellEffect.Bleeding, 0));
         }
 
         public override void Spawned()

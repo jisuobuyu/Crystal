@@ -937,7 +937,7 @@ namespace Server.MirObjects
             if (Race != ObjectType.Player && Race != ObjectType.Monster) return;
 
             byte time = Math.Min(byte.MaxValue, (byte)Math.Max(5, (RevTime - Context.Time) / 1000));
-            Packet p = new S.ObjectHealth { ObjectID = ObjectID, Percent = PercentHealth, Expire = time };
+            Packet p = ObjectHealthPacket(time);
 
             if (Context.Time < RevTime)
             {
@@ -1062,6 +1062,28 @@ namespace Server.MirObjects
         protected void BroadcastStruck(MapObject attacker)
         {
             Broadcast(new S.ObjectStruck { ObjectID = ObjectID, AttackerID = attacker.ObjectID, Direction = Direction, Location = CurrentLocation });
+        }
+
+        /// <summary>
+        /// The health bar for this object, as a value the caller sends wherever it belongs. Six
+        /// call sites used to assemble this packet by hand. See
+        /// docs/adr/0009-packets-as-values.md.
+        /// </summary>
+        public Packet ObjectHealthPacket(byte expire)
+        {
+            return new S.ObjectHealth { ObjectID = ObjectID, Percent = PercentHealth, Expire = expire };
+        }
+
+        /// <summary>A spell effect anchored on this object, as a value the caller sends.</summary>
+        public Packet ObjectEffectPacket(SpellEffect effect, uint effectType = 0, uint time = 0, uint delayTime = 0)
+        {
+            return new S.ObjectEffect { ObjectID = ObjectID, Effect = effect, EffectType = effectType, Time = time, DelayTime = delayTime };
+        }
+
+        /// <summary>Tells everyone in range about an effect on this object.</summary>
+        protected void ShowEffect(SpellEffect effect, uint effectType = 0, uint time = 0, uint delayTime = 0)
+        {
+            Broadcast(ObjectEffectPacket(effect, effectType, time, delayTime));
         }
 
         /// <summary>Tells everyone in range that this object has left the map.</summary>

@@ -147,7 +147,7 @@ namespace Server.MirObjects.Monsters
 
             for (int i = 0; i < targets.Count; i++)
             {
-                Broadcast(new S.ObjectEffect { ObjectID = Target.ObjectID, Effect = SpellEffect.TurtleKing });
+                Broadcast(Target.ObjectEffectPacket(SpellEffect.TurtleKing));
                 if (targets[i].Attacked(this, damage, DefenceType.MAC) <= 0) return;
 
                 PoisonTarget(targets[i], 5, 15, PoisonType.Slow, 1000);

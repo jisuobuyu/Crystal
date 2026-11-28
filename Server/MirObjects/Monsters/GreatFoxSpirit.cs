@@ -115,7 +115,7 @@ namespace Server.MirObjects.Monsters
             for (int i = 0; i < targets.Count; i++)
             {
                 Target = targets[i];
-                if (ranged) Broadcast(new S.ObjectEffect { ObjectID = Target.ObjectID, Effect = SpellEffect.GreatFoxSpirit });
+                if (ranged) Broadcast(Target.ObjectEffectPacket(SpellEffect.GreatFoxSpirit));
 
                 DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + 300, Target, damage, DefenceType.MAC);
                 ActionList.Add(action);

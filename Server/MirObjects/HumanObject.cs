@@ -542,10 +542,10 @@ namespace Server.MirObjects
                         ActiveSwiftFeet = false;
                         break;
                     case BuffType.MagicShield:
-                        CurrentMap.Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.MagicShieldDown }, CurrentLocation);
+                        CurrentMap.Broadcast(ObjectEffectPacket(SpellEffect.MagicShieldDown), CurrentLocation);
                         break;
                     case BuffType.ElementalBarrier:
-                        CurrentMap.Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.ElementalBarrierDown }, CurrentLocation);
+                        CurrentMap.Broadcast(ObjectEffectPacket(SpellEffect.ElementalBarrierDown), CurrentLocation);
                         break;
                 }
 
@@ -741,7 +741,7 @@ namespace Server.MirObjects
 
                         if (poison.PType == PoisonType.Bleeding)
                         {
-                            Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.Bleeding, EffectType = 0 });
+                            Broadcast(ObjectEffectPacket(SpellEffect.Bleeding, 0));
                         }
 
                         PoisonDamage(-poison.Value, poison.Owner);
@@ -796,22 +796,22 @@ namespace Server.MirObjects
 
             if (ExplosionInflictedStage == 0)
             {
-                Enqueue(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.DelayedExplosion, EffectType = 0 });
-                Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.DelayedExplosion, EffectType = 0 });
+                Enqueue(ObjectEffectPacket(SpellEffect.DelayedExplosion, 0));
+                Broadcast(ObjectEffectPacket(SpellEffect.DelayedExplosion, 0));
                 return true;
             }
             if (ExplosionInflictedStage == 1)
             {
                 if (Envir.Time > ExplosionInflictedTime)
                     ExplosionInflictedTime = poison.TickTime + 3000;
-                Enqueue(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.DelayedExplosion, EffectType = 1 });
-                Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.DelayedExplosion, EffectType = 1 });
+                Enqueue(ObjectEffectPacket(SpellEffect.DelayedExplosion, 1));
+                Broadcast(ObjectEffectPacket(SpellEffect.DelayedExplosion, 1));
                 return true;
             }
             if (ExplosionInflictedStage == 2)
             {
-                Enqueue(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.DelayedExplosion, EffectType = 2 });
-                Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.DelayedExplosion, EffectType = 2 });
+                Enqueue(ObjectEffectPacket(SpellEffect.DelayedExplosion, 2));
+                Broadcast(ObjectEffectPacket(SpellEffect.DelayedExplosion, 2));
                 if (poison.Owner != null)
                 {
                     switch (poison.Owner.Race)
@@ -3165,7 +3165,7 @@ namespace Server.MirObjects
                         damageFinal = magic.GetDamage(damageBase);
                         defence = DefenceType.ACAgility;
 
-                        S.ObjectEffect p = new S.ObjectEffect { ObjectID = ob.ObjectID, Effect = SpellEffect.MPEater, EffectType = ObjectID };
+                        Packet p = ob.ObjectEffectPacket(SpellEffect.MPEater, ObjectID);
                         CurrentMap.Broadcast(p, ob.CurrentLocation);
 
                         int addMp = 5 * (magic.Level + Stats[Stat.Accuracy] / 4);
@@ -3193,7 +3193,7 @@ namespace Server.MirObjects
                     {
                         damageFinal = magic.GetDamage(damageBase);
                         LevelMagic(magic);
-                        S.ObjectEffect ef = new S.ObjectEffect { ObjectID = ob.ObjectID, Effect = SpellEffect.Hemorrhage };
+                        Packet ef = ob.ObjectEffectPacket(SpellEffect.Hemorrhage);
 
                         CurrentMap.Broadcast(ef, ob.CurrentLocation);
 
@@ -4647,7 +4647,7 @@ namespace Server.MirObjects
 
             AddBuff(BuffType.MoonLight, this, (time + (magic.Level + 1) * 5) * 500, new Stats());
 
-            CurrentMap.Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.MoonMist }, CurrentLocation);
+            CurrentMap.Broadcast(ObjectEffectPacket(SpellEffect.MoonMist), CurrentLocation);
             int damage = magic.GetDamage(GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]));
             DelayedAction action = new DelayedAction(DelayedType.Magic, Envir.Time + 500, this, magic, damage, CurrentLocation, Direction);
             CurrentMap.ActionList.Add(action);
@@ -6161,7 +6161,7 @@ namespace Server.MirObjects
                         return;
                     }
                     if (!CurrentMap.ValidPoint(location) || Envir.Random.Next(4) >= magic.Level + 1 || !Teleport(CurrentMap, location, false)) return;
-                    CurrentMap.Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.StormEscape }, CurrentLocation);
+                    CurrentMap.Broadcast(ObjectEffectPacket(SpellEffect.StormEscape), CurrentLocation);
 
                     AddBuff(BuffType.TemporalFlux, this, Settings.Second * 30, new Stats { [Stat.TeleportManaPenaltyPercent] = 30 });
                     LevelMagic(magic);
@@ -6197,7 +6197,7 @@ namespace Server.MirObjects
                         }
                         if (Functions.InRange(CurrentLocation, location, magic.Info.Range) == false) return;
                         if (!CurrentMap.ValidPoint(location) || Envir.Random.Next(4) >= magic.Level + 1 || !Teleport(CurrentMap, location, false)) return;
-                        CurrentMap.Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.Teleport }, CurrentLocation);
+                        CurrentMap.Broadcast(ObjectEffectPacket(SpellEffect.Teleport), CurrentLocation);
                         LevelMagic(magic);
 
                         AddBuff(BuffType.TemporalFlux, this, Settings.Second * 30, new Stats { [Stat.TeleportManaPenaltyPercent] = 30 });
@@ -6407,7 +6407,7 @@ namespace Server.MirObjects
 
                     int duration = target.Race == ObjectType.Player ? (int)Math.Round((magic.Level + 1) * 1.6) : (int)Math.Round((magic.Level + 1) * 0.8);
                     if (duration > 0) target.ApplyPoison(new Poison { PType = PoisonType.Paralysis, Duration = duration, TickSpeed = 1000 }, this);
-                    CurrentMap.Broadcast(new S.ObjectEffect { ObjectID = target.ObjectID, Effect = SpellEffect.Entrapment }, target.CurrentLocation);
+                    CurrentMap.Broadcast(target.ObjectEffectPacket(SpellEffect.Entrapment), target.CurrentLocation);
                     if (target.Pushed(this, pulldirection, pulldistance) > 0) LevelMagic(magic);
                     break;
 
@@ -6508,7 +6508,7 @@ namespace Server.MirObjects
                         LevelMagic(magic);
 
                         AddBuff(BuffType.ElementalBarrier, this, Settings.Second * ((int)data[1] + barrierPower), new Stats { [Stat.DamageReductionPercent] = (magic.Level + 1) * 10 });
-                        CurrentMap.Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.ElementalBarrierUp }, CurrentLocation);
+                        CurrentMap.Broadcast(ObjectEffectPacket(SpellEffect.ElementalBarrierUp), CurrentLocation);
                     }
                     break;
 
@@ -6843,7 +6843,7 @@ namespace Server.MirObjects
             MapObject target = (MapObject)data[0];
             if (target == null) return;
             target.Broadcast(new S.MapEffect { Effect = SpellEffect.Mine, Location = target.CurrentLocation, Value = (byte)Direction });
-            //target.Broadcast(new S.ObjectEffect { ObjectID = target.ObjectID, Effect = SpellEffect.Mine });
+            //target.Broadcast(target.ObjectEffectPacket(SpellEffect.Mine));
             if ((byte)target.Direction < 6)
                 target.Direction++;
             target.Broadcast(target.GetInfo());
@@ -6868,7 +6868,7 @@ namespace Server.MirObjects
             if (target.Attacked(this, damage, defence, damageWeapon) <= 0) return;
             if (FatalSword)
             {
-                S.ObjectEffect p = new S.ObjectEffect { ObjectID = target.ObjectID, Effect = SpellEffect.FatalSword };
+                Packet p = target.ObjectEffectPacket(SpellEffect.FatalSword);
                 CurrentMap.Broadcast(p, target.CurrentLocation);
                 FatalSword = false;
                 var magic = GetMagic(Spell.FatalSword);
@@ -6883,7 +6883,7 @@ namespace Server.MirObjects
                         (target.Level < Level + 10 && Envir.Random.Next(target.Race == ObjectType.Player ? 40 : 20) <= userMagic.Level + 1))
                     {
                         target.ApplyPoison(new Poison { PType = PoisonType.Stun, Duration = target.Race == ObjectType.Player ? 2 : 2 + userMagic.Level, TickSpeed = 1000 }, this);
-                        target.Broadcast(new S.ObjectEffect { ObjectID = target.ObjectID, Effect = SpellEffect.TwinDrakeBlade });
+                        target.Broadcast(target.ObjectEffectPacket(SpellEffect.TwinDrakeBlade));
                     }
                 }
             }
@@ -6916,7 +6916,7 @@ namespace Server.MirObjects
 
             if (target == null || !target.IsAttackTarget(this) || target.CurrentMap != CurrentMap || target.Node == null) return;
 
-            S.ObjectEffect p = new S.ObjectEffect { ObjectID = target.ObjectID, Effect = effect };
+            Packet p = target.ObjectEffectPacket(effect);
             CurrentMap.Broadcast(p, target.CurrentLocation);
         }
         protected void CompletePoison(IList<object> data)
@@ -6930,7 +6930,7 @@ namespace Server.MirObjects
             if (target == null) return;
 
             target.ApplyPoison(new Poison { PType = pt, Duration = duration, TickSpeed = tickSpeed }, this);
-            target.Broadcast(new S.ObjectEffect { ObjectID = target.ObjectID, Effect = sp });
+            target.Broadcast(target.ObjectEffectPacket(sp));
         }
         protected UserItem GetAmulet(int count, int shape = 0)
         {
@@ -7194,7 +7194,7 @@ namespace Server.MirObjects
                 if (attacker.IsAttackTarget(this))
                 {
                     attacker.Attacked(this, damage, type, false);
-                    CurrentMap.Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.Reflect }, CurrentLocation);
+                    CurrentMap.Broadcast(ObjectEffectPacket(SpellEffect.Reflect), CurrentLocation);
                 }
                 return 0;
             }
@@ -7231,7 +7231,7 @@ namespace Server.MirObjects
 
             if (Envir.Random.Next(100) < (attacker.Stats[Stat.CriticalRate] * Settings.CriticalRateWeight))
             {
-                CurrentMap.Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.Critical }, CurrentLocation);
+                CurrentMap.Broadcast(ObjectEffectPacket(SpellEffect.Critical), CurrentLocation);
                 damage = DamageMath.ApplyCritical(damage, attacker.Stats[Stat.CriticalDamage], Settings.CriticalDamageWeight);
                 BroadcastDamageIndicator(DamageType.Critical);
             }
@@ -7294,7 +7294,7 @@ namespace Server.MirObjects
                 if (attacker.IsAttackTarget(this))
                 {
                     attacker.Attacked(this, damage, type, false);
-                    CurrentMap.Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.Reflect }, CurrentLocation);
+                    CurrentMap.Broadcast(ObjectEffectPacket(SpellEffect.Reflect), CurrentLocation);
                 }
                 return 0;
             }
@@ -7490,15 +7490,15 @@ namespace Server.MirObjects
                 case PoisonType.DelayedExplosion:
                     {
                         ExplosionInflictedTime = Envir.Time + 4000;
-                        Enqueue(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.DelayedExplosion });
-                        Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.DelayedExplosion });
+                        Enqueue(ObjectEffectPacket(SpellEffect.DelayedExplosion));
+                        Broadcast(ObjectEffectPacket(SpellEffect.DelayedExplosion));
                         ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YouAreWalkingExplosive), ChatType.System);
                     }
                     break;
                 case PoisonType.Dazed:
                     {
-                        Enqueue(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.Stunned, Time = (uint)(p.Duration * p.TickSpeed) });
-                        Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.Stunned, Time = (uint)(p.Duration * p.TickSpeed) });
+                        Enqueue(ObjectEffectPacket(SpellEffect.Stunned, 0, (uint)(p.Duration * p.TickSpeed)));
+                        Broadcast(ObjectEffectPacket(SpellEffect.Stunned, 0, (uint)(p.Duration * p.TickSpeed)));
                         ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.BeenPoisoned), ChatType.System2);
                     }
                     break;
@@ -7525,10 +7525,10 @@ namespace Server.MirObjects
             switch (b.Type)
             {
                 case BuffType.MagicShield:
-                    CurrentMap.Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.MagicShieldUp }, CurrentLocation);
+                    CurrentMap.Broadcast(ObjectEffectPacket(SpellEffect.MagicShieldUp), CurrentLocation);
                     break;
                 case BuffType.ElementalBarrier:
-                    CurrentMap.Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.ElementalBarrierUp }, CurrentLocation);
+                    CurrentMap.Broadcast(ObjectEffectPacket(SpellEffect.ElementalBarrierUp), CurrentLocation);
                     break;
             }
 
@@ -8530,7 +8530,7 @@ namespace Server.MirObjects
         {
             if (!player.IsMember(this) && Envir.Time > RevTime) return;
             byte time = Math.Min(byte.MaxValue, (byte)Math.Max(5, (RevTime - Envir.Time) / 1000));
-            player.Enqueue(new S.ObjectHealth { ObjectID = ObjectID, Percent = PercentHealth, Expire = time });
+            player.Enqueue(ObjectHealthPacket(time));
         }
         protected virtual void CleanUp()
         {

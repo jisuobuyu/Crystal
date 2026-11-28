@@ -9034,12 +9034,12 @@ namespace Server.MirObjects
         {
             for (int i = 0; i < 5; i++)
             {
-                Enqueue(new S.ObjectEffect { ObjectID = ObjectID, Effect = isHit[i] ? SpellEffect.AwakeningHit : SpellEffect.AwakeningMiss, EffectType = 0, DelayTime = (uint)(i * 500) });
-                Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = isHit[i] ? SpellEffect.AwakeningHit : SpellEffect.AwakeningMiss, EffectType = 0, DelayTime = (uint)(i * 500) });
+                Enqueue(ObjectEffectPacket(isHit[i] ? SpellEffect.AwakeningHit : SpellEffect.AwakeningMiss, 0, 0, (uint)(i * 500)));
+                Broadcast(ObjectEffectPacket(isHit[i] ? SpellEffect.AwakeningHit : SpellEffect.AwakeningMiss, 0, 0, (uint)(i * 500)));
             }
 
-            Enqueue(new S.ObjectEffect { ObjectID = ObjectID, Effect = isSuccess ? SpellEffect.AwakeningSuccess : SpellEffect.AwakeningFail, EffectType = 0, DelayTime = 2500 });
-            Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = isSuccess ? SpellEffect.AwakeningSuccess : SpellEffect.AwakeningFail, EffectType = 0, DelayTime = 2500 });
+            Enqueue(ObjectEffectPacket(isSuccess ? SpellEffect.AwakeningSuccess : SpellEffect.AwakeningFail, 0, 0, 2500));
+            Broadcast(ObjectEffectPacket(isSuccess ? SpellEffect.AwakeningSuccess : SpellEffect.AwakeningFail, 0, 0, 2500));
         }
 
         public bool HasAwakeningNeedMaterials(UserItem item, AwakeType type)
@@ -9391,19 +9391,19 @@ namespace Server.MirObjects
                 {
                     byte time = Math.Min(byte.MaxValue, (byte)Math.Max(5, (RevTime - Envir.Time) / 1000));
 
-                    member.Enqueue(new S.ObjectHealth { ObjectID = ObjectID, Percent = PercentHealth, Expire = time });
-                    Enqueue(new S.ObjectHealth { ObjectID = member.ObjectID, Percent = member.PercentHealth, Expire = time });
+                    member.Enqueue(ObjectHealthPacket(time));
+                    Enqueue(member.ObjectHealthPacket(time));
 
                     if (Hero != null)
-                        member.Enqueue(new S.ObjectHealth { ObjectID = Hero.ObjectID, Percent = Hero.PercentHealth, Expire = time });
+                        member.Enqueue(Hero.ObjectHealthPacket(time));
 
                     if (member.Hero != null)
-                        Enqueue(new S.ObjectHealth { ObjectID = member.Hero.ObjectID, Percent = member.Hero.PercentHealth, Expire = time });
+                        Enqueue(member.Hero.ObjectHealthPacket(time));
 
                     for (int j = 0; j < member.Pets.Count; j++)
                     {
                         MonsterObject pet = member.Pets[j];
-                        Enqueue(new S.ObjectHealth { ObjectID = pet.ObjectID, Percent = pet.PercentHealth, Expire = time });
+                        Enqueue(pet.ObjectHealthPacket(time));
                     }
                 }
             }

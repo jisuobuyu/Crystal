@@ -58,7 +58,7 @@ namespace Server.MirObjects.Monsters
             DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + 300, Target, damage, DefenceType.ACAgility);
             ActionList.Add(action);
 
-            Broadcast(new S.ObjectEffect{ ObjectID = Target.ObjectID, Effect = SpellEffect.RedMoonEvil});
+            Broadcast(Target.ObjectEffectPacket(SpellEffect.RedMoonEvil));
         }
 
     }

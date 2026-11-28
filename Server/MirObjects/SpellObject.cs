@@ -142,7 +142,7 @@ namespace Server.MirObjects
                         if (ob.Race == ObjectType.Player || ob.Race == ObjectType.Hero || (ob.Race == ObjectType.Monster && ob.Master.Race == ObjectType.Player))
                         {
                             ob.HealAmount += 25;
-                            Broadcast(new S.ObjectEffect { ObjectID = ob.ObjectID, Effect = SpellEffect.Healing });
+                            Broadcast(ob.ObjectEffectPacket(SpellEffect.Healing));
                         }
 
                     }
@@ -384,7 +384,7 @@ namespace Server.MirObjects
                         if (ob.Dead || ob.HealAmount != 0 || ob.PercentHealth == 100) return;
 
                         ob.HealAmount += 25;
-                        Broadcast(new S.ObjectEffect { ObjectID = ob.ObjectID, Effect = SpellEffect.Healing });
+                        Broadcast(ob.ObjectEffectPacket(SpellEffect.Healing));
                     }
                     else if (ob.IsAttackTarget(Caster))
                     {

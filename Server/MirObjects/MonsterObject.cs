@@ -1383,7 +1383,7 @@ namespace Server.MirObjects
 
             if (target == null || !target.IsAttackTarget(this) || target.CurrentMap != CurrentMap || target.Node == null) return;
 
-            S.ObjectEffect p = new S.ObjectEffect { ObjectID = target.ObjectID, Effect = effect };
+            Packet p = target.ObjectEffectPacket(effect);
             CurrentMap.Broadcast(p, target.CurrentLocation);
         }
 
@@ -1482,7 +1482,7 @@ namespace Server.MirObjects
 
                         if (poison.PType == PoisonType.Bleeding)
                         {
-                            Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.Bleeding, EffectType = 0 });
+                            Broadcast(ObjectEffectPacket(SpellEffect.Bleeding, 0));
                         }
 
                         //ChangeHP(-poison.Value);
@@ -1554,19 +1554,19 @@ namespace Server.MirObjects
 
             if (ExplosionInflictedStage == 0)
             {
-                Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.DelayedExplosion, EffectType = 0 });
+                Broadcast(ObjectEffectPacket(SpellEffect.DelayedExplosion, 0));
                 return true;
             }
             if (ExplosionInflictedStage == 1)
             {
                 if (Envir.Time > ExplosionInflictedTime)
                     ExplosionInflictedTime = poison.TickTime + 3000;
-                Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.DelayedExplosion, EffectType = 1 });
+                Broadcast(ObjectEffectPacket(SpellEffect.DelayedExplosion, 1));
                 return true;
             }
             if (ExplosionInflictedStage == 2)
             {
-                Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.DelayedExplosion, EffectType = 2 });
+                Broadcast(ObjectEffectPacket(SpellEffect.DelayedExplosion, 2));
                 if (poison.Owner != null)
                 {
                     switch (poison.Owner.Race)
@@ -2573,7 +2573,7 @@ namespace Server.MirObjects
 
             if (Envir.Random.Next(100) < (attacker.Stats[Stat.CriticalRate] * Settings.CriticalRateWeight))
             {
-                Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.Critical });
+                Broadcast(ObjectEffectPacket(SpellEffect.Critical));
                 damage = DamageMath.ApplyCritical(damage, attacker.Stats[Stat.CriticalDamage], Settings.CriticalDamageWeight);
                 BroadcastDamageIndicator(DamageType.Critical);
             }
@@ -2775,11 +2775,11 @@ namespace Server.MirObjects
             if (p.PType == PoisonType.DelayedExplosion)
             {
                 ExplosionInflictedTime = Envir.Time + 4000;
-                Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.DelayedExplosion });
+                Broadcast(ObjectEffectPacket(SpellEffect.DelayedExplosion));
             }
             else if (p.PType == PoisonType.Dazed)
             {
-                Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.Stunned, Time = (uint)(p.Duration * p.TickSpeed) });
+                Broadcast(ObjectEffectPacket(SpellEffect.Stunned, 0, (uint)(p.Duration * p.TickSpeed)));
             }
             else if (p.PType == PoisonType.Blindness)
             {
@@ -3451,7 +3451,7 @@ namespace Server.MirObjects
         {
             if (!player.IsMember(Master) && !(player.IsMember(EXPOwner) && AutoRev) && Envir.Time > RevTime) return;
             byte time = Math.Min(byte.MaxValue, (byte)Math.Max(5, (RevTime - Envir.Time) / 1000));
-            player.Enqueue(new S.ObjectHealth { ObjectID = ObjectID, Percent = PercentHealth, Expire = time });
+            player.Enqueue(ObjectHealthPacket(time));
         }
 
         public void PetExp(uint amount)

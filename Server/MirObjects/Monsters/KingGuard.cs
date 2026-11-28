@@ -134,12 +134,12 @@ namespace Server.MirObjects.Monsters
 
                     if (Envir.Random.Next(3) >= 0)
                     {
-                        Broadcast(new S.ObjectEffect { ObjectID = targets[i].ObjectID, Effect = SpellEffect.KingGuard, EffectType = 0 });
+                        Broadcast(targets[i].ObjectEffectPacket(SpellEffect.KingGuard, 0));
                         PoisonTarget(targets[i], 5, 10, PoisonType.Slow, 1000);
                     }
                     else
                     {
-                        Broadcast(new S.ObjectEffect { ObjectID = targets[i].ObjectID, Effect = SpellEffect.KingGuard, EffectType = 1 });
+                        Broadcast(targets[i].ObjectEffectPacket(SpellEffect.KingGuard, 1));
                         PoisonTarget(targets[i], 5, 10, PoisonType.Paralysis, 1000);
                     }
                 }

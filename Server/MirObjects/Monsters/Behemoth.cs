@@ -112,7 +112,7 @@ namespace Server.MirObjects.Monsters
 
             for (int i = 0; i < targets.Count; i++)
             {
-                Broadcast(new S.ObjectEffect { ObjectID = targets[i].ObjectID, Effect = SpellEffect.Behemoth });
+                Broadcast(targets[i].ObjectEffectPacket(SpellEffect.Behemoth));
 
                 if (targets[i].Attacked(this, damage, defence) <= 0) continue;
 

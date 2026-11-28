@@ -78,7 +78,7 @@ namespace Server.MirObjects.Monsters
                 if (((Target.Race != ObjectType.Player || Settings.PvpCanResistPoison) && (Envir.Random.Next(Settings.PoisonAttackWeight) >= Target.Stats[Stat.PoisonResist])) && (Target.Level <= Level + 8 && Envir.Random.Next(20) <= 5))
                 {
                     Target.ApplyPoison(new Poison { PType = PoisonType.Stun, Duration = 5, TickSpeed = 1000 }, this);
-                    Target.Broadcast(new S.ObjectEffect { ObjectID = Target.ObjectID, Effect = SpellEffect.TwinDrakeBlade });
+                    Target.Broadcast(Target.ObjectEffectPacket(SpellEffect.TwinDrakeBlade));
                 }
             }
             else

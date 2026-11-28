@@ -95,7 +95,7 @@ namespace Server.MirObjects.Monsters
                 if (Envir.Random.Next(2) == 0)
                 {
                     PoisonTarget(targets[i], 1, 5, PoisonType.Paralysis, 1000);
-                    Broadcast(new S.ObjectEffect { ObjectID = targets[i].ObjectID, Effect = SpellEffect.FlamingMutantWeb, Time = 5000 });
+                    Broadcast(targets[i].ObjectEffectPacket(SpellEffect.FlamingMutantWeb, 0, 5000));
                 }
             }
         }

@@ -131,6 +131,42 @@ namespace Crystal.Tests
             Assert.False(mapObject.IsFriendlyTarget((MonsterObject)null));
         }
 
+        /// <summary>
+        /// The health packet is a value the object produces, not something every caller assembles.
+        /// A bare object has 1 of 1 health, so the percentage is 100.
+        /// </summary>
+        [Fact]
+        public void ObjectHealthPacket_CarriesTheObjectsOwnHealth()
+        {
+            var mapObject = new TestMapObject(new FakeWorldContext());
+
+            var packet = Assert.IsType<ServerPackets.ObjectHealth>(mapObject.ObjectHealthPacket(7));
+
+            Assert.Equal(mapObject.ObjectID, packet.ObjectID);
+            Assert.Equal(100, packet.Percent);
+            Assert.Equal(7, packet.Expire);
+        }
+
+        [Fact]
+        public void ObjectEffectPacket_CarriesEffectAndTheOptionalFields()
+        {
+            var mapObject = new TestMapObject(new FakeWorldContext());
+
+            var plain = Assert.IsType<ServerPackets.ObjectEffect>(mapObject.ObjectEffectPacket(SpellEffect.Critical));
+
+            Assert.Equal(mapObject.ObjectID, plain.ObjectID);
+            Assert.Equal(SpellEffect.Critical, plain.Effect);
+            Assert.Equal(0u, plain.EffectType);
+            Assert.Equal(0u, plain.Time);
+            Assert.Equal(0u, plain.DelayTime);
+
+            var timed = Assert.IsType<ServerPackets.ObjectEffect>(mapObject.ObjectEffectPacket(SpellEffect.Stunned, 2, 1234, 500));
+
+            Assert.Equal(2u, timed.EffectType);
+            Assert.Equal(1234u, timed.Time);
+            Assert.Equal(500u, timed.DelayTime);
+        }
+
         /// <summary>Nothing that cannot be shoved moves.</summary>
         [Fact]
         public void Pushed_ByDefault_StaysPut()
