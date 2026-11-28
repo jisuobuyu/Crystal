@@ -454,8 +454,6 @@ namespace Server.MirObjects
                 case 203:
                     return new GlacierWarrior(info);
 
-
-
                 case 210:
                     return new HoodedSummonerScrolls(info);
                 case 211:
@@ -2863,10 +2861,6 @@ namespace Server.MirObjects
             };
         }
 
-        public override void ReceiveChat(string text, ChatType type)
-        {
-            throw new NotSupportedException();
-        }
 
         public void RemoveObjects(MirDirection dir, int count)
         {

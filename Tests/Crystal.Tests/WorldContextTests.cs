@@ -44,15 +44,7 @@ namespace Crystal.Tests
         public override int MaxHealth => 1;
 
         public override void SetOperateTime() { }
-        public override void Process(DelayedAction action) { }
-        public override bool IsFriendlyTarget(HumanObject ally) => false;
-        public override bool IsFriendlyTarget(MonsterObject ally) => false;
-        public override void ReceiveChat(string text, ChatType type) { }
         public override Packet GetInfo() => null;
-        public override void ApplyPoison(Poison p, MapObject Caster = null, bool NoResist = false, bool ignoreDefence = true) { }
-        public override void Die() { }
-        public override int Pushed(MapObject pusher, MirDirection dir, int distance) => 0;
-        public override void SendHealth(HumanObject player) { }
     }
 
     /// <summary>
@@ -129,6 +121,43 @@ namespace Crystal.Tests
             Assert.Equal(0, mapObject.Struck(500));
         }
 
+        /// <summary>An object on nobody's side is nobody's ally.</summary>
+        [Fact]
+        public void IsFriendlyTarget_ByDefault_IsFalseForEitherAllyType()
+        {
+            var mapObject = new TestMapObject(new FakeWorldContext());
+
+            Assert.False(mapObject.IsFriendlyTarget((HumanObject)null));
+            Assert.False(mapObject.IsFriendlyTarget((MonsterObject)null));
+        }
+
+        /// <summary>Nothing that cannot be shoved moves.</summary>
+        [Fact]
+        public void Pushed_ByDefault_StaysPut()
+        {
+            var mapObject = new TestMapObject(new FakeWorldContext());
+
+            Assert.Equal(0, mapObject.Pushed(null, MirDirection.Up, 3));
+        }
+
+        /// <summary>
+        /// The remaining defaults are inert: an object that cannot die, be poisoned, store a
+        /// delayed action or hold a conversation is not disturbed by being told about one.
+        /// </summary>
+        [Fact]
+        public void RemainingDefaults_AreInert()
+        {
+            var mapObject = new TestMapObject(new FakeWorldContext());
+
+            mapObject.Die();
+            mapObject.ApplyPoison(null);
+            mapObject.Process(null);
+            mapObject.ReceiveChat("hello", ChatType.System);
+            mapObject.SendHealth(null);
+
+            Assert.False(mapObject.Dead);
+        }
+
         /// <summary>
         /// The defaults must not swallow the real combat logic: the two types that can be hit and
         /// take damage still answer all three questions themselves.
@@ -149,38 +178,66 @@ namespace Crystal.Tests
         }
 
         /// <summary>
-        /// These four can never be hit, so they must inherit the answers rather than restate them.
-        /// If one of them grows its own override again, it is either a real behaviour change or a
-        /// stub creeping back in — both worth a failing test.
+        /// These four can never be hit, die, be shoved or hold a conversation, so they must inherit
+        /// the answers rather than restate them. If one of them grows its own override again, it is
+        /// either a real behaviour change or a stub creeping back in — both worth a failing test.
         /// </summary>
         [Theory]
         [InlineData(typeof(ItemObject))]
         [InlineData(typeof(DecoObject))]
         [InlineData(typeof(NPCObject))]
         [InlineData(typeof(SpellObject))]
-        public void UntouchableTypes_InheritTheirCombatAnswers(Type type)
+        public void UntouchableTypes_InheritTheirAnswers(Type type)
         {
+            var inherited = InertDefaults().Select(Signature).ToHashSet();
+
             var declared = type
                 .GetMethods(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.DeclaredOnly)
-                .Select(method => method.Name)
+                .Select(Signature)
+                .Where(inherited.Contains)
                 .ToList();
 
-            Assert.DoesNotContain("Attacked", declared);
-            Assert.DoesNotContain("IsAttackTarget", declared);
-            Assert.DoesNotContain("Struck", declared);
+            Assert.Empty(declared);
         }
 
         /// <summary>
-        /// The three combat questions must be answerable without a subclass. Anything that cannot
-        /// be hit has a sensible answer, so forcing every leaf to write one was only busywork. A
-        /// concrete dispatcher such as <c>IsAttackTarget(MapObject)</c> is fine — it only has to
-        /// have a body.
+        /// The members these types should be inheriting. <c>Process()</c> (the per-tick work) is not
+        /// one of them: an item really does tick itself out of existence. <c>AddBuff</c> is not
+        /// either: the base implementation is real behaviour, not an inert default.
+        /// </summary>
+        private static IEnumerable<System.Reflection.MethodInfo> InertDefaults()
+        {
+            var names = new[] { "Attacked", "IsAttackTarget", "IsFriendlyTarget", "Struck", "Die", "Pushed", "SendHealth", "ReceiveChat", "ApplyPoison", "Process" };
+
+            return typeof(MapObject)
+                .GetMethods(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.DeclaredOnly)
+                .Where(method => names.Contains(method.Name))
+                .Where(method => method.Name != "Process" || method.GetParameters().Length > 0);
+        }
+
+        private static string Signature(System.Reflection.MethodInfo method)
+        {
+            return method.Name + "(" + string.Join(",", method.GetParameters().Select(parameter => parameter.ParameterType.Name)) + ")";
+        }
+
+        /// <summary>
+        /// The questions every map object must answer must be answerable without a subclass.
+        /// Anything that cannot be hit, die, be pushed, be poisoned or hold a conversation has a
+        /// sensible answer, so forcing every leaf to write one was only busywork. A concrete
+        /// dispatcher such as <c>IsAttackTarget(MapObject)</c> is fine — it only has to have a body.
         /// </summary>
         [Theory]
         [InlineData(nameof(MapObject.Attacked))]
         [InlineData(nameof(MapObject.IsAttackTarget))]
+        [InlineData(nameof(MapObject.IsFriendlyTarget))]
         [InlineData(nameof(MapObject.Struck))]
-        public void MapObject_AnswersCombatQuestionsWithoutASubclass(string member)
+        [InlineData(nameof(MapObject.Die))]
+        [InlineData(nameof(MapObject.Pushed))]
+        [InlineData(nameof(MapObject.SendHealth))]
+        [InlineData(nameof(MapObject.ReceiveChat))]
+        [InlineData(nameof(MapObject.ApplyPoison))]
+        [InlineData(nameof(MapObject.Process))]
+        public void MapObject_AnswersWithoutASubclass(string member)
         {
             var declared = typeof(MapObject)
                 .GetMethods(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.DeclaredOnly)

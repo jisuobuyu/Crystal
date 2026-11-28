@@ -331,7 +331,10 @@ namespace Server.MirObjects
 
         }
 
-        public abstract void Process(DelayedAction action);
+        /// <summary>Delayed actions an object schedules for itself. Ignoring one is harmless.</summary>
+        public virtual void Process(DelayedAction action)
+        {
+        }
 
 
         public bool CanFly(Point target)
@@ -608,10 +611,22 @@ namespace Server.MirObjects
             }
         }
 
-        public abstract bool IsFriendlyTarget(HumanObject ally);
-        public abstract bool IsFriendlyTarget(MonsterObject ally);
+        /// <summary>An object that can never take a side is on nobody's side.</summary>
+        public virtual bool IsFriendlyTarget(HumanObject ally)
+        {
+            return false;
+        }
 
-        public abstract void ReceiveChat(string text, ChatType type);
+        /// <inheritdoc cref="IsFriendlyTarget(HumanObject)"/>
+        public virtual bool IsFriendlyTarget(MonsterObject ally)
+        {
+            return false;
+        }
+
+        /// <summary>Objects that cannot speak have nothing to say back.</summary>
+        public virtual void ReceiveChat(string text, ChatType type)
+        {
+        }
 
         public abstract Packet GetInfo();
 
@@ -632,7 +647,10 @@ namespace Server.MirObjects
 
         public virtual bool Harvest(PlayerObject player) { return false; }
 
-        public abstract void ApplyPoison(Poison p, MapObject Caster = null, bool NoResist = false, bool ignoreDefence = true);
+        /// <summary>Objects that cannot be poisoned simply do not keep the poison.</summary>
+        public virtual void ApplyPoison(Poison p, MapObject Caster = null, bool NoResist = false, bool ignoreDefence = true)
+        {
+        }
 
         public virtual Buff AddBuff(BuffType type, MapObject owner, int duration, Stats stats, bool refreshStats = true, bool updateOnly = false, params int[] values)
         {
@@ -1000,9 +1018,16 @@ namespace Server.MirObjects
             Broadcast(p);
         }
 
-        public abstract void Die();
+        /// <summary>Objects that cannot be killed have nothing to do here.</summary>
+        public virtual void Die()
+        {
+        }
 
-        public abstract int Pushed(MapObject pusher, MirDirection dir, int distance);
+        /// <summary>Objects that cannot be shoved stay where they are.</summary>
+        public virtual int Pushed(MapObject pusher, MirDirection dir, int distance)
+        {
+            return 0;
+        }
 
         public bool IsMember(MapObject member)
         {
@@ -1015,7 +1040,10 @@ namespace Server.MirObjects
             return false;
         }
 
-        public abstract void SendHealth(HumanObject player);
+        /// <summary>Objects with no health bar never send one.</summary>
+        public virtual void SendHealth(HumanObject player)
+        {
+        }
 
         public bool InTrapRock
         {

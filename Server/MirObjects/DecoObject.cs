@@ -90,24 +90,6 @@ namespace Server.MirObjects
                 OperateTime = time;
         }
 
-        public override void Process(DelayedAction action)
-        {
-            throw new NotSupportedException();
-        }
-
-        public override bool IsFriendlyTarget(HumanObject ally)
-        {
-            throw new NotSupportedException();
-        }
-        public override bool IsFriendlyTarget(MonsterObject ally)
-        {
-            throw new NotSupportedException();
-        }
-        public override void ReceiveChat(string text, ChatType type)
-        {
-            throw new NotSupportedException();
-        }
-
         public override Packet GetInfo()
         {
             return new S.ObjectDeco
@@ -118,22 +100,6 @@ namespace Server.MirObjects
             };
         }
 
-        public override void ApplyPoison(Poison p, MapObject Caster = null, bool NoResist = false, bool ignoreDefence = true)
-        {
-            throw new NotSupportedException();
-        }
-        public override void Die()
-        {
-            throw new NotSupportedException();
-        }
-        public override int Pushed(MapObject pusher, MirDirection dir, int distance)
-        {
-            throw new NotSupportedException();
-        }
-        public override void SendHealth(HumanObject player)
-        {
-            throw new NotSupportedException();
-        }
         public override void Despawn()
         {
             base.Despawn();
