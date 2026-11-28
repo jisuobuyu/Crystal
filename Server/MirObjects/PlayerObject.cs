@@ -826,7 +826,7 @@ namespace Server.MirObjects
                 if (HasBuff(BuffType.Lover, out Buff buff))
                 {
                     CharacterInfo lover = Envir.GetCharacterInfo(Info.Married);
-                    PlayerObject loverPlayer = Envir.GetPlayer(lover.Name);
+                    PlayerObject loverPlayer = Context.GetPlayer(lover.Name);
                     if (loverPlayer != null && loverPlayer.CurrentMap == CurrentMap && Functions.InRange(loverPlayer.CurrentLocation, CurrentLocation, Globals.DataRange) && !loverPlayer.Dead)
                     {
                         amount += (uint)Math.Max(0, (amount * Stats[Stat.LoverExpRatePercent]) / 100);
@@ -839,7 +839,7 @@ namespace Server.MirObjects
                 if (HasBuff(BuffType.Mentee, out _))
                 {
                     CharacterInfo mentor = Envir.GetCharacterInfo(Info.Mentor);
-                    PlayerObject mentorPlayer = Envir.GetPlayer(mentor.Name);
+                    PlayerObject mentorPlayer = Context.GetPlayer(mentor.Name);
                     if (mentorPlayer != null && mentorPlayer.CurrentMap == CurrentMap && Functions.InRange(mentorPlayer.CurrentLocation, CurrentLocation, Globals.DataRange) && !mentorPlayer.Dead)
                     {
                         if (GroupMembers != null && GroupMembers.Contains(mentorPlayer))
@@ -1933,7 +1933,7 @@ namespace Server.MirObjects
 
                 if (parts.Length == 0) return;
 
-                PlayerObject player = Envir.GetPlayer(parts[0]);
+                PlayerObject player = Context.GetPlayer(parts[0]);
 
                 if (player == null)
                 {
@@ -2000,7 +2000,7 @@ namespace Server.MirObjects
                 if (Info.Mentor == 0) return;
 
                 CharacterInfo Mentor = Envir.GetCharacterInfo(Info.Mentor);
-                PlayerObject player = Envir.GetPlayer(Mentor.Name);
+                PlayerObject player = Context.GetPlayer(Mentor.Name);
 
                 if (player == null)
                 {
@@ -2090,7 +2090,7 @@ namespace Server.MirObjects
                 if (Info.Married == 0) return;
 
                 CharacterInfo Lover = Envir.GetCharacterInfo(Info.Married);
-                PlayerObject player = Envir.GetPlayer(Lover.Name);
+                PlayerObject player = Context.GetPlayer(Lover.Name);
 
                 if (player == null)
                 {
@@ -2150,7 +2150,7 @@ namespace Server.MirObjects
 
                         if (parts.Length >= 2)
                         {
-                            player = Envir.GetPlayer(parts[1]);
+                            player = Context.GetPlayer(parts[1]);
 
                             if (player == null)
                             {
@@ -2239,7 +2239,7 @@ namespace Server.MirObjects
                             if (ushort.TryParse(parts[2], out level))
                             {
                                 if (level == 0) return;
-                                player = Envir.GetPlayer(parts[1]);
+                                player = Context.GetPlayer(parts[1]);
                                 if (player == null) return;
                                 old = player.Level;
                                 player.Level = level;
@@ -2285,7 +2285,7 @@ namespace Server.MirObjects
                             if (ushort.TryParse(parts[2], out level))
                             {
                                 if (level == 0) return;
-                                player = Envir.GetPlayer(parts[1]);
+                                player = Context.GetPlayer(parts[1]);
                                 if (player == null) return;
                                 HeroObject hero = player.GetHero();
                                 if (hero == null) return;
@@ -2334,11 +2334,11 @@ namespace Server.MirObjects
 
                             if (Int32.TryParse(parts[1], out itemIndex))
                             {
-                                iInfo = Envir.GetItemInfo(itemIndex);
+                                iInfo = Context.GetItemInfo(itemIndex);
                             }
                             else
                             {
-                                iInfo = Envir.GetItemInfo(parts[1]);
+                                iInfo = Context.GetItemInfo(parts[1]);
                             }
 
                             if (iInfo == null) return;
@@ -2387,7 +2387,7 @@ namespace Server.MirObjects
                         player = this;
 
                         if (parts.Length >= 2)
-                            player = Envir.GetPlayer(parts[1]);
+                            player = Context.GetPlayer(parts[1]);
 
                         if (player == null) return;
                         for (int i = 0; i < player.Info.Inventory.Length; i++)
@@ -2438,7 +2438,7 @@ namespace Server.MirObjects
                         if (!IsGM) return;
 
                         if (parts.Length < 2) return;
-                        player = Envir.GetPlayer(parts[1]);
+                        player = Context.GetPlayer(parts[1]);
 
                         if (player == null) return;
 
@@ -2446,7 +2446,7 @@ namespace Server.MirObjects
                         break;
                     case "OBSERVE":
                         if (parts.Length < 2) return;
-                        player = Envir.GetPlayer(parts[1]);
+                        player = Context.GetPlayer(parts[1]);
 
                         if (player == null) return;
                         if ((!player.AllowObserve || !Settings.AllowObserve) && !IsGM) return;
@@ -2515,7 +2515,7 @@ namespace Server.MirObjects
                         if (ItemSets.Any(set => set.Set == ItemSet.Recall && set.SetComplete))
                         {
                             if (parts.Length < 2) return;
-                            player = Envir.GetPlayer(parts[1]);
+                            player = Context.GetPlayer(parts[1]);
 
                             if (player == null || !IsMember(player) || this == player)
                             {
@@ -2572,7 +2572,7 @@ namespace Server.MirObjects
 
                             if (Lover == null) return;
 
-                            player = Envir.GetPlayer(Lover.Name);
+                            player = Context.GetPlayer(Lover.Name);
 
                             if (!Settings.WeddingRingRecall)
                             {
@@ -2882,7 +2882,7 @@ namespace Server.MirObjects
                         if (!IsGM) return;
 
                         if (parts.Length < 2) return;
-                        player = Envir.GetPlayer(parts[1]);
+                        player = Context.GetPlayer(parts[1]);
 
                         if (player == null) return;
 
@@ -3044,7 +3044,7 @@ namespace Server.MirObjects
                             if (!IsGM) return;
 
                             if (!uint.TryParse(parts[2], out count)) return;
-                            player = Envir.GetPlayer(parts[1]);
+                            player = Context.GetPlayer(parts[1]);
 
                             if (player == null)
                             {
@@ -3076,7 +3076,7 @@ namespace Server.MirObjects
                             if (!IsGM) return;
 
                             if (!uint.TryParse(parts[2], out count)) return;
-                            player = Envir.GetPlayer(parts[1]);
+                            player = Context.GetPlayer(parts[1]);
 
                             if (player == null)
                             {
@@ -3108,7 +3108,7 @@ namespace Server.MirObjects
                             if (!IsGM) return;
 
                             if (!uint.TryParse(parts[2], out count)) return;
-                            player = Envir.GetPlayer(parts[1]);
+                            player = Context.GetPlayer(parts[1]);
 
                             if (player == null)
                             {
@@ -3148,7 +3148,7 @@ namespace Server.MirObjects
                         {
                             if (!IsGM) return;
 
-                            player = Envir.GetPlayer(parts[1]);
+                            player = Context.GetPlayer(parts[1]);
 
                             if (player == null)
                             {
@@ -3201,7 +3201,7 @@ namespace Server.MirObjects
                         }
 
                         if (parts.Length < 2) return;
-                        player = Envir.GetPlayer(parts[1]);
+                        player = Context.GetPlayer(parts[1]);
 
                         if (player == null)
                         {
@@ -3231,7 +3231,7 @@ namespace Server.MirObjects
 
                         if ((!IsGM && !Settings.TestServer) || parts.Length < 2) return;
 
-                        player = parts.Length < 3 ? this : Envir.GetPlayer(parts[1]);
+                        player = parts.Length < 3 ? this : Context.GetPlayer(parts[1]);
 
                         if (player == null)
                         {
@@ -3287,7 +3287,7 @@ namespace Server.MirObjects
 
                         if (parts.Length >= 3)
                         {
-                            player = Envir.GetPlayer(parts[2]);
+                            player = Context.GetPlayer(parts[2]);
 
                             if (player == null)
                             {
@@ -3349,7 +3349,7 @@ namespace Server.MirObjects
                     case "CLEARFLAGS":
                         if (!IsGM && !Settings.TestServer) return;
 
-                        player = parts.Length > 1 && IsGM ? Envir.GetPlayer(parts[1]) : this;
+                        player = parts.Length > 1 && IsGM ? Context.GetPlayer(parts[1]) : this;
 
                         if (player == null)
                         {
@@ -3464,7 +3464,7 @@ namespace Server.MirObjects
                         {
                             if (!IsGM) return;
 
-                            player = Envir.GetPlayer(parts[1]);
+                            player = Context.GetPlayer(parts[1]);
 
                             if (player == null) return;
 
@@ -3705,7 +3705,7 @@ namespace Server.MirObjects
                             }
                             else
                             {
-                                ob = Envir.GetPlayer(parts[1]);
+                                ob = Context.GetPlayer(parts[1]);
                             }
 
                             if (ob == null) return;
@@ -3738,7 +3738,7 @@ namespace Server.MirObjects
                     case "CLEARQUESTS":
                         if (!IsGM && !Settings.TestServer) return;
 
-                        player = parts.Length > 1 && IsGM ? Envir.GetPlayer(parts[1]) : this;
+                        player = parts.Length > 1 && IsGM ? Context.GetPlayer(parts[1]) : this;
 
                         if (player == null)
                         {
@@ -3759,7 +3759,7 @@ namespace Server.MirObjects
                     case "SETQUEST":
                         if ((!IsGM && !Settings.TestServer) || parts.Length < 3) return;
 
-                        player = parts.Length > 3 && IsGM ? Envir.GetPlayer(parts[3]) : this;
+                        player = parts.Length > 3 && IsGM ? Context.GetPlayer(parts[3]) : this;
 
                         if (player == null)
                         {
@@ -4030,7 +4030,7 @@ namespace Server.MirObjects
                         }
                         else
                         {
-                            player = Envir.GetPlayer(parts[1]);
+                            player = Context.GetPlayer(parts[1]);
                             if (player == null) return;
 
                             player.Revive(MaxHealth, true);
@@ -4049,7 +4049,7 @@ namespace Server.MirObjects
                         if (parts.Length > 2)
                         {
                             if (!IsGM) return;
-                            player = Envir.GetPlayer(parts[1]);
+                            player = Context.GetPlayer(parts[1]);
 
                             if (player == null)
                             {
@@ -4576,7 +4576,7 @@ namespace Server.MirObjects
             if (Info.Married != 0)
             {
                 CharacterInfo lover = Envir.GetCharacterInfo(Info.Married);
-                PlayerObject ply = Envir.GetPlayer(lover.Name);
+                PlayerObject ply = Context.GetPlayer(lover.Name);
                 if (ply != null) ply.GetRelationship(false);
             }
 
@@ -7452,7 +7452,7 @@ namespace Server.MirObjects
         {
             if (itemIndex <= 0 || Connection == null) return;
 
-            var info = Envir.GetItemInfo(itemIndex);
+            var info = Context.GetItemInfo(itemIndex);
             if (info == null) return;
 
             Connection.CheckItemInfo(info);
@@ -9237,7 +9237,7 @@ namespace Server.MirObjects
                 return;
             }
 
-            PlayerObject player = Envir.GetPlayer(name);
+            PlayerObject player = Context.GetPlayer(name);
 
             if (player == null)
             {
@@ -9543,7 +9543,7 @@ namespace Server.MirObjects
             }
 
             bool passedItemCheck = true;
-            ItemInfo itemInfo = Envir.GetItemInfo(Settings.HeroSealItemName);
+            ItemInfo itemInfo = Context.GetItemInfo(Settings.HeroSealItemName);
             if (itemInfo != null && FreeSpace(Info.Inventory) == 0)
                 passedItemCheck = false;
 
@@ -9595,7 +9595,7 @@ namespace Server.MirObjects
         {
             if (!HeroSpawned || !Hero.AutoPot) return;
 
-            if (Envir.GetItemInfo(ItemIndex) == null)
+            if (Context.GetItemInfo(ItemIndex) == null)
                 ItemIndex = 0;
 
             if (Grid == MirGridType.HeroHPItem)
@@ -9798,7 +9798,7 @@ namespace Server.MirObjects
 
                     if (Name == "") return;
 
-                    PlayerObject player = Envir.GetPlayer(Name);
+                    PlayerObject player = Context.GetPlayer(Name);
                     if (player == null)
                     {
                         ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerIsNotOnline), Name), ChatType.System);
@@ -10591,7 +10591,7 @@ namespace Server.MirObjects
                 MapObject ob = cell.Objects[i];
                 if (ob.Race != ObjectType.Player) continue;
 
-                player = Envir.GetPlayer(ob.Name);
+                player = Context.GetPlayer(ob.Name);
             }
 
             if (player == null)
@@ -12194,7 +12194,7 @@ namespace Server.MirObjects
         }
         public bool IntelligentCreatureProduceBlackStone()
         {
-            ItemInfo iInfo = Envir.GetItemInfo(Settings.CreatureBlackStoneName);
+            ItemInfo iInfo = Context.GetItemInfo(Settings.CreatureBlackStoneName);
             if (iInfo == null) return false;
 
             UserItem item = Envir.CreateDropItem(iInfo);
@@ -12938,7 +12938,7 @@ namespace Server.MirObjects
             }
 
             CharacterInfo lover = Envir.GetCharacterInfo(Info.Married);
-            PlayerObject player = Envir.GetPlayer(lover.Name);
+            PlayerObject player = Context.GetPlayer(lover.Name);
 
             Info.Married = 0;
             Info.MarriedDate = Envir.Now;
@@ -13116,7 +13116,7 @@ namespace Server.MirObjects
                 MapObject ob = cell.Objects[i];
                 if (ob.Race != ObjectType.Player) continue;
 
-                player = Envir.GetPlayer(ob.Name);
+                player = Context.GetPlayer(ob.Name);
             }
 
 
@@ -13256,7 +13256,7 @@ namespace Server.MirObjects
                 MapObject ob = cell.Objects[i];
                 if (ob.Race != ObjectType.Player) continue;
 
-                player = Envir.GetPlayer(ob.Name);
+                player = Context.GetPlayer(ob.Name);
             }
 
             if (player == null)
@@ -13363,7 +13363,7 @@ namespace Server.MirObjects
             {
                 CharacterInfo Lover = Envir.GetCharacterInfo(Info.Married);
 
-                PlayerObject player = Envir.GetPlayer(Lover.Name);
+                PlayerObject player = Context.GetPlayer(Lover.Name);
 
                 if (player == null)
                     Enqueue(new S.LoverUpdate { Name = Lover.Name, Date = Info.MarriedDate, MapName = "", MarriedDays = (short)(Envir.Now - Info.MarriedDate).TotalDays });
@@ -13389,7 +13389,7 @@ namespace Server.MirObjects
                 return;
             }
 
-            PlayerObject player = Envir.GetPlayer(lover.Name);
+            PlayerObject player = Context.GetPlayer(lover.Name);
             if (player != null)
             {
                 player.Enqueue(new S.LoverUpdate { Name = Info.Name, Date = player.Info.MarriedDate, MapName = "", MarriedDays = (short)(Envir.Now - Info.MarriedDate).TotalDays });
@@ -13410,7 +13410,7 @@ namespace Server.MirObjects
             }
 
             CharacterInfo partner = Envir.GetCharacterInfo(Info.Mentor);
-            PlayerObject partnerP = Envir.GetPlayer(partner.Name);
+            PlayerObject partnerP = Context.GetPlayer(partner.Name);
 
             if (force)
             {
@@ -13495,7 +13495,7 @@ namespace Server.MirObjects
                 return;
             }
 
-            PlayerObject mentor = Envir.GetPlayer(Name);
+            PlayerObject mentor = Context.GetPlayer(Name);
 
             if (mentor == null)
             {
@@ -13562,7 +13562,7 @@ namespace Server.MirObjects
                 return;
             }
 
-            PlayerObject student = Envir.GetPlayer(MentorRequest.Info.Name);
+            PlayerObject student = Context.GetPlayer(MentorRequest.Info.Name);
             MentorRequest = null;
 
             if (student == null)
@@ -13612,7 +13612,7 @@ namespace Server.MirObjects
             {
                 CharacterInfo mentor = Envir.GetCharacterInfo(Info.Mentor);
 
-                PlayerObject player = Envir.GetPlayer(mentor.Name);
+                PlayerObject player = Context.GetPlayer(mentor.Name);
 
                 Enqueue(new S.MentorUpdate { Name = mentor.Name, Level = mentor.Level, Online = player != null, MenteeEXP = Info.MentorExp });
 
@@ -13636,7 +13636,7 @@ namespace Server.MirObjects
                 return;
             }
 
-            PlayerObject player = Envir.GetPlayer(mentor.Name);
+            PlayerObject player = Context.GetPlayer(mentor.Name);
 
             if (!Info.IsMentor)
             {
@@ -13827,7 +13827,7 @@ namespace Server.MirObjects
             {
                 for (int i = 0; i < quantity; i++)
                 {
-                    UserItem mailItem = Envir.CreateFreshItem(Envir.GetItemInfo(Product.Info.Index));
+                    UserItem mailItem = Envir.CreateFreshItem(Context.GetItemInfo(Product.Info.Index));
 
                     mailItems.Add(mailItem);
                 }
@@ -13836,7 +13836,7 @@ namespace Server.MirObjects
             {
                 while (quantity > 0)
                 {
-                    UserItem mailItem = Envir.CreateFreshItem(Envir.GetItemInfo(Product.Info.Index));
+                    UserItem mailItem = Envir.CreateFreshItem(Context.GetItemInfo(Product.Info.Index));
                     mailItem.Count = 0;
                     for (int i = 0; i < mailItem.Info.StackSize; i++)
                     {
@@ -13967,7 +13967,7 @@ namespace Server.MirObjects
                 if (mapObject.Race != ObjectType.Player)
                     continue;
 
-                targetPlayer = Envir.GetPlayer(mapObject.Name);
+                targetPlayer = Context.GetPlayer(mapObject.Name);
             }
 
             if (targetPlayer == null)
@@ -14557,7 +14557,7 @@ namespace Server.MirObjects
                 return;
             }
 
-            ItemInfo itemInfo = Envir.GetItemInfo(Settings.HeroSealItemName);
+            ItemInfo itemInfo = Context.GetItemInfo(Settings.HeroSealItemName);
             if (itemInfo == null) return;
 
             if (Hero != null)

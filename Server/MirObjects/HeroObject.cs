@@ -282,9 +282,9 @@ namespace Server.MirObjects
             }
 
             if (HPItemIndex > 0)
-                Owner.CheckItemInfo(Envir.GetItemInfo(HPItemIndex));
+                Owner.CheckItemInfo(Context.GetItemInfo(HPItemIndex));
             if (MPItemIndex > 0)
-                Owner.CheckItemInfo(Envir.GetItemInfo(MPItemIndex));
+                Owner.CheckItemInfo(Context.GetItemInfo(MPItemIndex));
         }
         public override void SendMagicInfo(UserMagic magic)
         {

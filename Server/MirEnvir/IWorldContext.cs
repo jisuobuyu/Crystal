@@ -1,3 +1,4 @@
+using Server.MirObjects;
 using Server.MirDatabase;
 
 namespace Server.MirEnvir
@@ -22,5 +23,17 @@ namespace Server.MirEnvir
 
         /// <inheritdoc cref="GetMonsterInfo(int)"/>
         MonsterInfo GetMonsterInfo(string name, bool strict = false);
+
+        /// <summary>Online players, for the code that has to find one by name or id.</summary>
+        PlayerObject GetPlayer(string name);
+
+        /// <inheritdoc cref="GetPlayer(string)"/>
+        PlayerObject GetPlayer(uint playerId);
+
+        /// <summary>Item definitions, for anything that has to name or build an item.</summary>
+        ItemInfo GetItemInfo(int index);
+
+        /// <inheritdoc cref="GetItemInfo(int)"/>
+        ItemInfo GetItemInfo(string name);
     }
 }

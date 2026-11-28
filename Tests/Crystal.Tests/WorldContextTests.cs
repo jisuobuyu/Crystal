@@ -25,6 +25,14 @@ namespace Crystal.Tests
         public MonsterInfo GetMonsterInfo(int index) => null;
 
         public MonsterInfo GetMonsterInfo(string name, bool strict = false) => null;
+
+        public PlayerObject GetPlayer(string name) => null;
+
+        public PlayerObject GetPlayer(uint playerId) => null;
+
+        public ItemInfo GetItemInfo(int index) => null;
+
+        public ItemInfo GetItemInfo(string name) => null;
     }
 
     /// <summary>

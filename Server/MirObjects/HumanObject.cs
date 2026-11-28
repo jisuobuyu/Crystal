@@ -570,7 +570,7 @@ namespace Server.MirObjects
             if (Info.Mentor != 0 && !mentor)
             {
                 CharacterInfo partnerC = Envir.GetCharacterInfo(Info.Mentor);
-                PlayerObject partnerP = partnerC != null ? Envir.GetPlayer(partnerC.Name) : null;
+                PlayerObject partnerP = partnerC != null ? Context.GetPlayer(partnerC.Name) : null;
 
                 if (partnerP != null)
                 {
@@ -588,7 +588,7 @@ namespace Server.MirObjects
             if (Info.Married != 0 && !lover)
             {
                 CharacterInfo loverC = Envir.GetCharacterInfo(Info.Married);
-                PlayerObject loverP = loverC != null ? Envir.GetPlayer(loverC.Name) : null;
+                PlayerObject loverP = loverC != null ? Context.GetPlayer(loverC.Name) : null;
 
                 if (loverP != null)
                 {
@@ -1009,7 +1009,7 @@ namespace Server.MirObjects
                 MineDrop Drop = Mine.Drops[i];
                 if ((Drop.MinSlot <= Slot) && (Drop.MaxSlot >= Slot) && (Drop.Item != null))
                 {
-                    var info = Envir.GetItemInfo(Drop.Item.Index);
+                    var info = Context.GetItemInfo(Drop.Item.Index);
 
                     UserItem item = Envir.CreateDropItem(info);
                     if (item.Info.Type == ItemType.Ore)
@@ -6985,7 +6985,7 @@ namespace Server.MirObjects
                 if (HasBuff(BuffType.Mentee, out _))
                 {
                     CharacterInfo mentor = Envir.GetCharacterInfo(Info.Mentor);
-                    PlayerObject player = Envir.GetPlayer(mentor.Name);
+                    PlayerObject player = Context.GetPlayer(mentor.Name);
                     if (player.CurrentMap == CurrentMap && Functions.InRange(player.CurrentLocation, CurrentLocation, Globals.DataRange) && !player.Dead)
                     {
                         if (Stats[Stat.SkillGainMultiplier] == 1)

@@ -6,7 +6,9 @@
 
 This is deliberately one step, not the destination. `Envir` itself is unchanged: it still owns the world, the database, the clock and the login path. The subclasses were then migrated by the clock and the random source, which are the two reads that actually belong to the interface: they went from 2,347 static reads to 30 in seven files, and `Envir.*` inside `Server/MirObjects` from 2,949 to 645. `Now` followed into the interface and took its eleven reads with it.
 
-`GetMonsterInfo` was the first lookup to move: sixty-three call sites now ask the context, and the interface carries both the index and the name overloads. Thirteen calls that use the other overloads — the `(ai, effect)` pair and the strict-id form — stayed on `Envir`, because adding every overload to a narrow interface defeats the point. That took `Envir.*` inside `Server/MirObjects` to 571.
+`GetMonsterInfo` was the first lookup to move: sixty-three call sites now ask the context, and the interface carries both the index and the name overloads. Thirteen calls that use the other overloads — the `(ai, effect)` pair and the strict-id form — stayed on `Envir`, because adding every overload to a narrow interface defeats the point.
+
+`GetPlayer` and `GetItemInfo` followed: 59 of their 68 call sites now ask the context. The nine that did not are exactly the ones the compiler rejected — static context, field initializer, or a call shape the interface does not carry. `Envir.*` inside `Server/MirObjects` went from 2,949 to 512 across these steps.
 
 The 30 holdouts are not laziness: a static method has no instance to hold a context, and a field initializer runs before the constructor assigns one. They are listed by name in a test, so the migration cannot regress and the list can only shrink.
 
