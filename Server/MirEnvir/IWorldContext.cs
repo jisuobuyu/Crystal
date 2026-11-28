@@ -22,8 +22,12 @@ namespace Server.MirEnvir
         /// <summary>Monster definitions, for the AI that has to know what it is fighting.</summary>
         MonsterInfo GetMonsterInfo(int index);
 
-        /// <inheritdoc cref="GetMonsterInfo(int)"/>
+        /// <summary>
+        /// A monster definition by name. Loose by default — case and spaces are forgiven, which is
+        /// why the same call can match two spellings of one name.
+        /// </summary>
         MonsterInfo GetMonsterInfo(string name, bool strict = false);
+
         /// <summary>
         /// A monster definition by index, resolved through its name — which is how duplicate names
         /// collapse. Distinct from <see cref="GetMonsterInfo(int)"/>, which matches the index directly.
