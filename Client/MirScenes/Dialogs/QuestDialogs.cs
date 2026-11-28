@@ -1,10 +1,11 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirObjects;
+using Shared.Dialogue;
 using Client.MirSounds;
 using SlimDX.Direct3D9;
 using C = ClientPackets;
@@ -1278,9 +1279,9 @@ namespace Client.MirScenes.Dialogs
                 List<Match> matchList = C.Matches(currentLine).Cast<Match>().ToList();
 
                 // Add link patterns (using static patterns from NPCDialog)
-                matchList.AddRange(NPCDialog.MonsterLink.Matches(currentLine).Cast<Match>());
-                matchList.AddRange(NPCDialog.NPCLink.Matches(currentLine).Cast<Match>());
-                matchList.AddRange(NPCDialog.ItemLink.Matches(currentLine).Cast<Match>());
+                matchList.AddRange(DialogueLineParser.MonsterLink.Matches(currentLine).Cast<Match>());
+                matchList.AddRange(DialogueLineParser.NpcLink.Matches(currentLine).Cast<Match>());
+                matchList.AddRange(DialogueLineParser.ItemLink.Matches(currentLine).Cast<Match>());
                 
                 int oldLength = currentLine.Length;
 
@@ -1290,11 +1291,11 @@ namespace Client.MirScenes.Dialogs
 
                     // Check if this is a link type
                     string linkType = null;
-                    if (NPCDialog.MonsterLink.Match(match.Value).Success)
+                    if (DialogueLineParser.MonsterLink.Match(match.Value).Success)
                         linkType = "MONSTER";
-                    else if (NPCDialog.NPCLink.Match(match.Value).Success)
+                    else if (DialogueLineParser.NpcLink.Match(match.Value).Success)
                         linkType = "NPC";
-                    else if (NPCDialog.ItemLink.Match(match.Value).Success)
+                    else if (DialogueLineParser.ItemLink.Match(match.Value).Success)
                         linkType = "ITEM";
 
                     if (linkType != null)

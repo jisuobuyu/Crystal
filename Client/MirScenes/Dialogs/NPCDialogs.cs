@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Client.MirControls;
@@ -9,21 +9,13 @@ using Client.MirSounds;
 using Font = System.Drawing.Font;
 using C = ClientPackets;
 using S = ServerPackets;
+using Shared.Dialogue;
 using System.Diagnostics;
 
 namespace Client.MirScenes.Dialogs
 {
     public sealed class NPCDialog : MirImageControl
     {
-        public static Regex R = new Regex(@"<((.*?)\/(\@.*?))>");
-        public static Regex C = new Regex(@"{((.*?)\/(.*?))}");
-        public static Regex L = new Regex(@"\(((.*?)\/(.*?))\)");
-        public static Regex B = new Regex(@"<<((.*?)\/(\@.*?))>>");
-
-        // New regex patterns for NPC/Monster/Item linking (using IDX)
-        public static Regex MonsterLink = new Regex(@"\[MONSTER:(?<idx>\d+)(\|(?<name>[^\]]+))?\]|<\$MONSTER:(?<idx>\d+)>", RegexOptions.IgnoreCase);
-        public static Regex NPCLink = new Regex(@"\[NPC:(?<idx>\d+)(\|(?<name>[^\]]+))?\]|<\$NPC:(?<idx>\d+)>", RegexOptions.IgnoreCase);
-        public static Regex ItemLink = new Regex(@"\[ITEM:(?<idx>\d+)(\|(?<name>[^\]]+))?\]|<\$ITEM:(?<idx>\d+)>", RegexOptions.IgnoreCase);
 
         public MirButton CloseButton, UpButton, DownButton, PositionBar, QuestButton, HelpButton;
         public MirLabel[] TextLabel;
@@ -313,23 +305,12 @@ namespace Client.MirScenes.Dialogs
                 {
                     string currentLine = lines[i];
 
-                    List<Match> bigButtonSortedList = B.Matches(currentLine).Cast<Match>().OrderBy(o => o.Index).ToList();
-
-                    for (int j = 0; j < bigButtonSortedList.Count; j++)
+                    foreach (var segment in DialogueLineParser.Parse(currentLine))
                     {
-                        Match match = bigButtonSortedList[j];
-                        Capture capture = match.Groups[1].Captures[0];
-                        string txt = match.Groups[2].Captures[0].Value;
-                        string action = match.Groups[3].Captures[0].Value;
-                        string colourString = "RoyalBlue";
+                        if (segment.Kind != DialogueSegmentKind.BigButton) continue;
 
-                        string[] actionSplit = action.Split('/');
-
-                        action = actionSplit[0];
-                        if (actionSplit.Length > 1)
-                            colourString = actionSplit[1];
-
-                        Color color = Color.FromName(colourString);
+                        Color colour = Color.FromName(segment.ColourName);
+                        string action = segment.Action;
 
                         BigButton button = new BigButton
                         {
@@ -338,9 +319,9 @@ namespace Client.MirScenes.Dialogs
                             PressedIndex = 843,
                             Library = Libraries.Title,
                             Sound = SoundList.ButtonA,
-                            Text = txt,
+                            Text = segment.Text,
                             FontColour = Color.White,
-                            ForeColour = color
+                            ForeColour = colour
                         };
 
                         button.Click += (o, e) =>
@@ -350,11 +331,9 @@ namespace Client.MirScenes.Dialogs
                         BigButtons.Insert(0, button);
                     }
 
-                    var bigButtonString = B.ToString();
-
                     var oldCurrentLine = currentLine;
 
-                    currentLine = Regex.Replace(currentLine, bigButtonString, "");
+                    currentLine = DialogueLineParser.StripBigButtons(currentLine);
 
                     if (string.IsNullOrWhiteSpace(currentLine) && oldCurrentLine != currentLine)
                         lines.RemoveAt(i);
@@ -424,34 +403,12 @@ namespace Client.MirScenes.Dialogs
                     continue;
                 }
 
-                string currentLine = Regex.Replace(lines[i], B.ToString(), "");
+                string currentLine = DialogueLineParser.StripBigButtons(lines[i]);
 
                 if (!RenderLinkedLine(TextLabel[i], currentLine))
                     TextLabel[i].Text = currentLine;
 
                 TextLabel[i].MouseWheel += NPCDialog_MouseWheel;
-            }
-        }
-
-        private sealed class LineSegment
-        {
-            public int Start;
-            public int Length;
-            public string Text;
-            public Color Colour;
-            public string Action;
-            public string LinkType;
-            public string LinkIdx;
-
-            public LineSegment(int start, int length, string text, Color colour, string action, string linkType, string linkIdx)
-            {
-                Start = start;
-                Length = length;
-                Text = text;
-                Colour = colour;
-                Action = action;
-                LinkType = linkType;
-                LinkIdx = linkIdx;
             }
         }
 
@@ -462,90 +419,44 @@ namespace Client.MirScenes.Dialogs
             return colour.ToArgb() == 0 ? fallback : colour;
         }
 
-        private void AddEntityLinks(List<LineSegment> links, string line, Regex regex, string linkType)
-        {
-            foreach (Match match in regex.Matches(line))
-            {
-                string linkIdx = match.Groups["idx"].Success ? match.Groups["idx"].Value : null;
-                string providedName = match.Groups["name"].Success ? match.Groups["name"].Value : null;
-                if (string.IsNullOrEmpty(linkIdx)) continue;
-
-                string displayName = GetDisplayNameForLink(linkType, linkIdx, providedName);
-                if (string.IsNullOrEmpty(displayName)) displayName = "LINK_" + linkIdx;
-
-                links.Add(new LineSegment(match.Index, match.Length, displayName, Color.Cyan, null, linkType, linkIdx));
-            }
-        }
-
         // Renders one dialogue line as a sequence of coloured segments, so a clickable
         /// coloured piece of text is drawn exactly once (no duplicated/ghosted labels).
         private bool RenderLinkedLine(MirLabel baseLabel, string line)
         {
-            var links = new List<LineSegment>();
+            var segments = DialogueLineParser.Inline(line);
 
-            foreach (Match match in R.Matches(line))
-            {
-                string action = match.Groups[3].Value;
-                string colourName = null;
-                int slash = action.IndexOf('/');
-                if (slash >= 0)
-                {
-                    colourName = action.Substring(slash + 1);
-                    action = action.Substring(0, slash);
-                }
-
-                links.Add(new LineSegment(match.Index, match.Length, match.Groups[2].Value, ParseDialogueColour(colourName, Color.Yellow), action, null, null));
-            }
-
-            foreach (Match match in C.Matches(line))
-                links.Add(new LineSegment(match.Index, match.Length, match.Groups[2].Value, ParseDialogueColour(match.Groups[3].Value, Color.White), null, null, null));
-
-            foreach (Match match in L.Matches(line))
-                links.Add(new LineSegment(match.Index, match.Length, match.Groups[2].Value, Color.Yellow, "URL:" + match.Groups[3].Value, null, null));
-
-            AddEntityLinks(links, line, MonsterLink, "MONSTER");
-            AddEntityLinks(links, line, NPCLink, "NPC");
-            AddEntityLinks(links, line, ItemLink, "ITEM");
-
-            if (links.Count == 0) return false;
-
-            links.Sort((a, b) => a.Start.CompareTo(b.Start));
-
-            var segments = new List<LineSegment>();
-            int cursor = 0;
-            foreach (var link in links)
-            {
-                if (link.Start < cursor) continue;
-                if (link.Start > cursor)
-                    segments.Add(new LineSegment(cursor, link.Start - cursor, line.Substring(cursor, link.Start - cursor), Color.White, null, null, null));
-                segments.Add(link);
-                cursor = link.Start + link.Length;
-            }
-            if (cursor < line.Length)
-                segments.Add(new LineSegment(cursor, line.Length - cursor, line.Substring(cursor), Color.White, null, null, null));
+            if (!DialogueLineParser.HasInlineMarkup(segments, line)) return false;
 
             int x = baseLabel.Location.X;
             int y = baseLabel.Location.Y;
 
             foreach (var segment in segments)
             {
-                if (string.IsNullOrEmpty(segment.Text)) continue;
+                string text = segment.Text;
+
+                if (segment.LinkType != null)
+                {
+                    text = GetDisplayNameForLink(segment.LinkType, segment.LinkIdx, segment.ProvidedName);
+                    if (string.IsNullOrEmpty(text)) text = "LINK_" + segment.LinkIdx;
+                }
+
+                if (string.IsNullOrEmpty(text)) continue;
 
                 bool clickable = segment.Action != null || segment.LinkType != null;
+                Color baseColour = ParseDialogueColour(segment.ColourName, Color.White);
+
                 var label = new MirLabel
                 {
                     AutoSize = true,
                     Visible = true,
                     Parent = this,
                     Location = new Point(x, y),
-                    Text = segment.Text,
-                    ForeColour = segment.Colour,
+                    Text = text,
+                    ForeColour = baseColour,
                     Font = font,
                     NotControl = !clickable
                 };
                 label.MouseWheel += NPCDialog_MouseWheel;
-
-                Color baseColour = segment.Colour;
 
                 if (segment.LinkType != null)
                 {
@@ -577,7 +488,7 @@ namespace Client.MirScenes.Dialogs
                 }
 
                 TextButtons.Add(label);
-                x += TextRenderer.MeasureText(CMain.Graphics, segment.Text, font).Width;
+                x += TextRenderer.MeasureText(CMain.Graphics, text, font).Width;
             }
 
             return true;
