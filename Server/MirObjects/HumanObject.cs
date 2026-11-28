@@ -914,6 +914,22 @@ namespace Server.MirObjects
             return NameColour;
         }
         public virtual void RefreshNameColour() { }
+
+        /// <summary>
+        /// Applies a computed name colour and tells whoever needs to know. A player and a hero
+        /// differ only in how the colour is chosen and in whether the owner is spared the packet
+        /// while their guild is at war.
+        /// </summary>
+        protected void ApplyNameColour(Color colour, bool notifyOwner = true)
+        {
+            if (colour == NameColour) return;
+
+            NameColour = colour;
+
+            if (notifyOwner) Enqueue(new S.ColourChanged { NameColour = NameColour });
+
+            BroadcastColourChange();
+        }
         protected void SetHP(int amount)
         {
             if (HP == amount) return;

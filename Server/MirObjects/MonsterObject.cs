@@ -936,33 +936,14 @@ namespace Server.MirObjects
         }
 
 
-        public override bool Teleport(Map temp, Point location, bool effects = true, byte effectnumber = 0)
+        /// <summary>
+        /// Keeps the per-map monster counts in step while <see cref="MapObject.Teleport"/> moves us.
+        /// </summary>
+        protected override void OnTeleportingMap(Map from, Map to)
         {
-            if (temp == null || !temp.ValidPoint(location)) return false;
-
-            CurrentMap.RemoveObject(this);
-            if (effects) Broadcast(new S.ObjectTeleportOut { ObjectID = ObjectID, Type = effectnumber });
-            Broadcast(new S.ObjectRemove { ObjectID = ObjectID });
-
-            CurrentMap.MonsterCount--;
-
-            CurrentMap = temp;
-            CurrentLocation = location;
-
-            CurrentMap.MonsterCount++;
-
-            InTrapRock = false;
-
-            CurrentMap.AddObject(this);
-            BroadcastInfo();
-
-            if (effects) Broadcast(new S.ObjectTeleportIn { ObjectID = ObjectID, Type = effectnumber });
-
-            BroadcastHealthChange();
-
-            return true;
+            from.MonsterCount--;
+            to.MonsterCount++;
         }
-
 
         public override void Die()
         {

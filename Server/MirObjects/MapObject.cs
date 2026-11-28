@@ -817,7 +817,9 @@ namespace Server.MirObjects
             CurrentMap.RemoveObject(this);
             if (effects) Broadcast(new S.ObjectTeleportOut {ObjectID = ObjectID, Type = effectnumber});
             Broadcast(new S.ObjectRemove {ObjectID = ObjectID});
-            
+
+            OnTeleportingMap(CurrentMap, temp);
+
             CurrentMap = temp;
             CurrentLocation = location;
 
@@ -832,6 +834,12 @@ namespace Server.MirObjects
             
             return true;
         }
+
+        /// <summary>
+        /// Called after leaving the old map and before joining the new one, so a subclass can keep
+        /// per-map bookkeeping in step without copying the whole teleport sequence.
+        /// </summary>
+        protected virtual void OnTeleportingMap(Map from, Map to) { }
 
         public virtual bool TeleportRandom(int attempts, int distance, Map map = null)
         {

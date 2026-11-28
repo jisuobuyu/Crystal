@@ -188,15 +188,7 @@ namespace Server.MirObjects
 
         public override void RefreshNameColour()
         {
-            Color colour = Color.MediumOrchid;
-
-            if (colour == NameColour) return;
-
-            NameColour = colour;
-            if ((Owner.MyGuild == null) || (!Owner.MyGuild.IsAtWar()))
-                Enqueue(new S.ColourChanged { NameColour = NameColour });
-
-            BroadcastColourChange();
+            ApplyNameColour(Color.MediumOrchid, (Owner.MyGuild == null) || (!Owner.MyGuild.IsAtWar()));
         }
 
         public void Spawn(Map map, Point p)

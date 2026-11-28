@@ -1809,13 +1809,7 @@ namespace Server.MirObjects
 
         public override void RefreshNameColour()
         {
-            var prevColor = NameColour;
-            NameColour = GetNameColour(this);
-
-            if (prevColor == NameColour) return;
-
-            Enqueue(new S.ColourChanged { NameColour = NameColour });
-            BroadcastColourChange();
+            ApplyNameColour(GetNameColour(this));
         }
 
         public override Color GetNameColour(HumanObject human)
