@@ -487,8 +487,22 @@ namespace Server.MirObjects
 
         public abstract bool IsAttackTarget(HumanObject attacker);
         public abstract bool IsAttackTarget(MonsterObject attacker);
-        public abstract int Attacked(HumanObject attacker, int damage, DefenceType type = DefenceType.ACAgility, bool damageWeapon = true);
-        public abstract int Attacked(MonsterObject attacker, int damage, DefenceType type = DefenceType.ACAgility);
+        /// <summary>
+        /// Nothing that relies on this default can be hit, so no damage lands and the caller's
+        /// attack loop stops. The decorative types that used to throw here — items, spells,
+        /// decorations, NPCs and guards — all report <c>IsAttackTarget == false</c>, so the default
+        /// says the same thing without an identical stub in each of them.
+        /// </summary>
+        public virtual int Attacked(HumanObject attacker, int damage, DefenceType type = DefenceType.ACAgility, bool damageWeapon = true)
+        {
+            return 0;
+        }
+
+        /// <inheritdoc cref="Attacked(HumanObject, int, DefenceType, bool)"/>
+        public virtual int Attacked(MonsterObject attacker, int damage, DefenceType type = DefenceType.ACAgility)
+        {
+            return 0;
+        }
 
         public virtual int GetArmour(DefenceType type, MapObject attacker, out bool hit)
         {

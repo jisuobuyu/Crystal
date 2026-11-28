@@ -161,16 +161,6 @@ namespace Server.MirObjects
             throw new NotSupportedException();
         }
 
-        public override int Attacked(HumanObject attacker, int damage, DefenceType type = DefenceType.ACAgility, bool damageWeapon = true)
-        {
-            throw new NotSupportedException();
-        }
-
-        public override int Attacked(MonsterObject attacker, int damage, DefenceType type = DefenceType.ACAgility)
-        {
-            throw new NotSupportedException();
-        }
-
         public override int Struck(int damage, DefenceType type = DefenceType.ACAgility)
         {
             throw new NotSupportedException();

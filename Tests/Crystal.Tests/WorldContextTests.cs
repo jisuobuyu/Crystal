@@ -47,8 +47,6 @@ namespace Crystal.Tests
         public override void Process(DelayedAction action) { }
         public override bool IsAttackTarget(HumanObject attacker) => false;
         public override bool IsAttackTarget(MonsterObject attacker) => false;
-        public override int Attacked(HumanObject attacker, int damage, DefenceType type = DefenceType.ACAgility, bool damageWeapon = true) => 0;
-        public override int Attacked(MonsterObject attacker, int damage, DefenceType type = DefenceType.ACAgility) => 0;
         public override int Struck(int damage, DefenceType type = DefenceType.ACAgility) => 0;
         public override bool IsFriendlyTarget(HumanObject ally) => false;
         public override bool IsFriendlyTarget(MonsterObject ally) => false;
@@ -100,6 +98,19 @@ namespace Crystal.Tests
             context.Time = 999;
 
             Assert.Equal(999, mapObject.ObservedTime);
+        }
+
+        /// <summary>
+        /// Items, spells, decorations, NPCs and guards cannot be hit, so they inherit this default
+        /// instead of each throwing from both overloads.
+        /// </summary>
+        [Fact]
+        public void Attacked_ByDefault_TakesNoDamageFromEitherAttackerType()
+        {
+            var mapObject = new TestMapObject(new FakeWorldContext());
+
+            Assert.Equal(0, mapObject.Attacked((HumanObject)null, 500));
+            Assert.Equal(0, mapObject.Attacked((MonsterObject)null, 500));
         }
     }
 }
