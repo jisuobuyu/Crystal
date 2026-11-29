@@ -1597,13 +1597,15 @@ namespace Server.MirObjects
 
             return true;
         }
+        // A hero has no connection of its own — HeroObject never assigns one, because its items are
+        // shown to the owner — so these cannot assume there is a client to inform.
         public void CheckItemInfo(ItemInfo info, bool dontLoop = false)
         {
-            Connection.CheckItemInfo(info, dontLoop);
+            Connection?.CheckItemInfo(info, dontLoop);
         }
         public void CheckItem(UserItem item)
         {
-            Connection.CheckItem(item);         
+            Connection?.CheckItem(item);
         }
         public void SetLevelEffects()
         {

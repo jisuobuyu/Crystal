@@ -58,6 +58,12 @@ namespace Server.MirNetwork
                             told.Enqueue(new S.TradeAccept { Name = effect.Counterpart.Info.Name });
 
                         break;
+                    case ItemEffectKind.TradeConfirmed:
+                        told.Enqueue(new S.TradeConfirm());
+                        break;
+                    case ItemEffectKind.TradeUnlocked:
+                        told.Enqueue(new S.TradeCancel { Unlock = true });
+                        break;
                     case ItemEffectKind.Refreshed:
                         told.Enqueue(new S.RefreshItem { Item = effect.Item });
                         break;

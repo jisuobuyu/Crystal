@@ -10271,107 +10271,103 @@ namespace Server.MirObjects
             }
         }
 
-        public void TradeConfirm(bool confirm)
+        public OperationResult TradeConfirm(bool confirm)
         {
             if (!confirm)
             {
                 TradeLocked = false;
-                return;
+
+                return OperationResult.Fail(ItemActionReason.TradeNotConfirmed);
             }
 
             if (TradePartner == null)
             {
                 TradeCancel();
-                return;
+
+                return OperationResult.Fail(ItemActionReason.NoTradePartner);
             }
 
             if (!Functions.InRange(TradePartner.CurrentLocation, CurrentLocation, Globals.DataRange) || TradePartner.CurrentMap != CurrentMap ||
                 !Functions.FacingEachOther(Direction, CurrentLocation, TradePartner.Direction, TradePartner.CurrentLocation))
             {
                 TradeCancel();
-                return;
+
+                return OperationResult.Fail(ItemActionReason.TradeNotInReach);
             }
 
             TradeLocked = true;
 
-            if (TradeLocked && !TradePartner.TradeLocked)
+            if (!TradePartner.TradeLocked)
             {
                 TradePartner.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerWaitingConfirmTrade), Info.Name), ChatType.System);
-            }
 
-            if (!TradeLocked || !TradePartner.TradeLocked) return;
+                return OperationResult.Fail(ItemActionReason.WaitingForPartner);
+            }
 
             PlayerObject[] TradePair = new PlayerObject[2] { TradePartner, this };
 
-            bool CanTrade = true;
-            UserItem u;
-
-            //check if both people can accept the others items
             for (int p = 0; p < 2; p++)
             {
                 int o = p == 0 ? 1 : 0;
 
                 if (!TradePair[o].CanGainItems(TradePair[p].Info.Trade))
                 {
-                    CanTrade = false;
                     TradePair[p].ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.TradingPartnerCannotAcceptAllItems), ChatType.System);
-                    TradePair[p].Enqueue(new S.TradeCancel { Unlock = true });
-
                     TradePair[o].ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.UnableAcceptAllItems), ChatType.System);
-                    TradePair[o].Enqueue(new S.TradeCancel { Unlock = true });
 
                     TradeUnlock();
-                    return;
+
+                    return OperationResult.Fail(ItemActionReason.PartnerCannotAcceptItems,
+                        ItemEffect.TradeUnlocked(TradePair[0]),
+                        ItemEffect.TradeUnlocked(TradePair[1]));
                 }
 
                 if (!TradePair[o].CanGainGold(TradePair[p].TradeGoldAmount))
                 {
-                    CanTrade = false;
                     TradePair[p].ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.PartnerCannotAcceptMoreGold), ChatType.System);
-                    TradePair[p].Enqueue(new S.TradeCancel { Unlock = true });
-
                     TradePair[o].ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.UnableAcceptMoreGold), ChatType.System);
-                    TradePair[o].Enqueue(new S.TradeCancel { Unlock = true });
 
                     TradeUnlock();
-                    return;
+
+                    return OperationResult.Fail(ItemActionReason.PartnerCannotAcceptGold,
+                        ItemEffect.TradeUnlocked(TradePair[0]),
+                        ItemEffect.TradeUnlocked(TradePair[1]));
                 }
             }
 
-            //swap items
-            if (CanTrade)
+            for (int p = 0; p < 2; p++)
             {
-                for (int p = 0; p < 2; p++)
+                int o = p == 0 ? 1 : 0;
+
+                for (int i = 0; i < TradePair[p].Info.Trade.Length; i++)
                 {
-                    int o = p == 0 ? 1 : 0;
+                    UserItem u = TradePair[p].Info.Trade[i];
 
-                    for (int i = 0; i < TradePair[p].Info.Trade.Length; i++)
-                    {
-                        u = TradePair[p].Info.Trade[i];
+                    if (u == null) continue;
 
-                        if (u == null) continue;
+                    TradePair[o].GainItem(u);
+                    TradePair[p].Info.Trade[i] = null;
 
-                        TradePair[o].GainItem(u);
-                        TradePair[p].Info.Trade[i] = null;
-
-                        Report.ItemMoved(u, MirGridType.Trade, MirGridType.Inventory, i, -99, GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.TradeFromTo), TradePair[p].Name, TradePair[o].Name));
-                    }
-
-                    if (TradePair[p].TradeGoldAmount > 0)
-                    {
-                        Report.GoldChanged(TradePair[p].TradeGoldAmount, true, GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.TradeFromTo), TradePair[p].Name, TradePair[o].Name));
-
-                        TradePair[o].GainGold(TradePair[p].TradeGoldAmount);
-                        TradePair[p].TradeGoldAmount = 0;
-                    }
-
-                    TradePair[p].ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.TradeSuccessful), ChatType.System);
-                    TradePair[p].Enqueue(new S.TradeConfirm());
-
-                    TradePair[p].TradeLocked = false;
-                    TradePair[p].TradePartner = null;
+                    Report.ItemMoved(u, MirGridType.Trade, MirGridType.Inventory, i, -99, GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.TradeFromTo), TradePair[p].Name, TradePair[o].Name));
                 }
+
+                if (TradePair[p].TradeGoldAmount > 0)
+                {
+                    Report.GoldChanged(TradePair[p].TradeGoldAmount, true, GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.TradeFromTo), TradePair[p].Name, TradePair[o].Name));
+
+                    TradePair[o].GainGold(TradePair[p].TradeGoldAmount);
+                    TradePair[p].TradeGoldAmount = 0;
+                }
+
+                TradePair[p].ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.TradeSuccessful), ChatType.System);
+
+                TradePair[p].TradeLocked = false;
+                TradePair[p].TradePartner = null;
             }
+
+            return OperationResult.Ok(
+                ItemEffect.TradeConfirmed(TradePair[0]),
+                ItemEffect.TradeConfirmed(TradePair[1]));
         }
         public void TradeCancel()
         {
@@ -10411,7 +10407,14 @@ namespace Server.MirObjects
                             //Put item back in inventory
                             if (TradePair[p].CanGainItem(temp))
                             {
-                                TradePair[p].RetrieveTradeItem(t, i);
+                                var returned = TradePair[p].RetrieveTradeItem(t, i);
+
+                                // This is not a client request, so there is no echo for the adapter
+                                // to build: the two slots are known right here. Without it the client
+                                // never learns where the item went, and a cancelled trade shows it
+                                // nowhere. See docs/adr/0008-item-moves-return-outcomes.md.
+                                if (returned.Success)
+                                    TradePair[p].Enqueue(new S.RetrieveTradeItem { From = t, To = i, Success = true });
                             }
                             else //Send item to mailbox if it can no longer be stored
                             {

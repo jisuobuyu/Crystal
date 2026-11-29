@@ -66,6 +66,11 @@ namespace Server.MirObjects.Items
         TradeDeclined,
         AlreadyTrading,
         PartnerAlreadyTrading,
+        TradeNotConfirmed,
+        TradeNotInReach,
+        WaitingForPartner,
+        PartnerCannotAcceptItems,
+        PartnerCannotAcceptGold,
         FishingBusy,
         InvalidEquipmentSlot,
         TargetCursed,
@@ -104,6 +109,8 @@ namespace Server.MirObjects.Items
         Destroyed,
         Refreshed,
         TradeAccepted,
+        TradeConfirmed,
+        TradeUnlocked,
         Hint
     }
 
@@ -162,6 +169,13 @@ namespace Server.MirObjects.Items
 
         /// <summary>The same hint, said to someone other than the player who asked.</summary>
         /// <summary>Starts the trade for both sides, each told the name of the other.</summary>
+        /// <summary>The trade went through; both sides get the same confirmation.</summary>
+        public static ItemEffect TradeConfirmed(PlayerObject told) =>
+            new ItemEffect { Kind = ItemEffectKind.TradeConfirmed, Recipient = told };
+
+        /// <summary>The trade is off but the window stays open, so both sides are told to unlock.</summary>
+        public static ItemEffect TradeUnlocked(PlayerObject told) =>
+            new ItemEffect { Kind = ItemEffectKind.TradeUnlocked, Recipient = told };
         public static ItemEffect TradeAccepted(PlayerObject told, PlayerObject about) =>
             new ItemEffect { Kind = ItemEffectKind.TradeAccepted, Recipient = told, Counterpart = about };
         public static ItemEffect HintTo(PlayerObject recipient, ServerTextKeys key, params object[] args) =>

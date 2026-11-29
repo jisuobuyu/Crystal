@@ -84,6 +84,10 @@ Recommended: **1**. It is the only one that keeps both properties the rest of th
 
 **Adopted: 1.** `ItemEffect.Counterpart` exists, `ItemEffect.TradeAccepted(told, about)` fills both references, and the presenter writes `Counterpart.Info.Name`. `TradeReply` was the first consumer and its tests assert both directions: the actor is told the name of the invited player and the invited player is told the name of the actor.
 
+`TradeConfirm` followed and needed nothing new: `TradeConfirmed(told)` and `TradeUnlocked(told)` carry only a recipient, because the two packets they stand for — `S.TradeConfirm` and `S.TradeCancel { Unlock = true }` — carry no payload. The settlement was converted with eight tests that were first written against the old `void` signature and passed before the change; only the invocation moved, from a bare call to a call through the presenter, which is what a behaviour-preserving conversion should look like.
+
+One thing the conversion found: cancelling a trade stopped telling the owner where its items went. The echo of a retrieve is built by the adapter from the request, and `TradeCancel` is not a request, so `RetrieveTradeItem` returning an outcome meant the packet was simply never sent — live on master since the trade-window moves landed. `TradeCancel` now sends that one echo itself, because it knows the two slots and there is no request to echo. It is the one exception to "the adapter owns the packet", and it exists because the cancel path has no request.
+
 ## The prerequisite: a two-player harness exists, and it is broken
 
 ADR-0008 assumed one would have to be written. It existed: `Tests/ItemSecurity`, a tracked console app that built two `PlayerObject`s with `RuntimeHelpers.GetUninitializedObject`, overrode `Enqueue` to capture packets per side, and already asserted two-player outcomes — trade consent locks, rental cancellation escrow, per-side mail. Those twenty cases now live in `Tests/Crystal.Tests/ItemSecurityTests.cs`; the console app is gone, because two test entry points where only one runs is how this rotted in the first place.

@@ -1964,7 +1964,9 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            Player.TradeConfirm(p.Locked);
+            var result = Player.TradeConfirm(p.Locked);
+
+            ApplyItemEffects(result);
         }
         private void TradeCancel(C.TradeCancel p)
         {
