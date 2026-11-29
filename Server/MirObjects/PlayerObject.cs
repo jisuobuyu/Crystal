@@ -11349,22 +11349,21 @@ namespace Server.MirObjects
             GetMail();
         }
 
-        public void CollectMail(ulong mailID)
+        public OperationResult CollectMail(ulong mailID)
         {
             MailInfo mail = Info.Mail.SingleOrDefault(e => e.MailID == mailID);
 
-            if (mail == null) return;
+            if (mail == null) return OperationResult.SilentFail(ItemActionReason.ItemNotFound);
 
             if (!mail.Collected)
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.MailCollectFromPostOffice), ChatType.System);
-                return;
+                return OperationResult.SilentFail(ItemActionReason.MailNotCollected);
             }
 
             if (!CanGainGold(mail.Gold))
             {
-                Enqueue(new S.ParcelCollected { Result = -1 });
-                return;
+                return OperationResult.Fail(ItemActionReason.GoldOverflow);
             }
 
             if (mail.Items.Count > 0)
@@ -11372,7 +11371,7 @@ namespace Server.MirObjects
                 if (!CanGainItems(mail.Items.ToArray()))
                 {
                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CannotCollectWhenBagFull), ChatType.System);
-                    return;
+                    return OperationResult.SilentFail(ItemActionReason.NoBagSpace);
                 }
 
                 for (int i = 0; i < mail.Items.Count; i++)
@@ -11391,9 +11390,9 @@ namespace Server.MirObjects
 
             mail.Collected = true;
 
-            Enqueue(new S.ParcelCollected { Result = 1 });
-
             GetMail();
+
+            return OperationResult.Ok();
         }
 
         public void DeleteMail(ulong mailID)

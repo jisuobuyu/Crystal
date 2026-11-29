@@ -1,4 +1,5 @@
 using Server.MirDatabase;
+using Server.MirEnvir;
 using Server.MirNetwork;
 using Server.MirObjects;
 using Server.MirObjects.Items;
@@ -184,8 +185,7 @@ namespace Crystal.Tests
 
         /// <summary>An unknown recipient is answered by chat alone; nothing is sent back.</summary>
         [Fact]
-        public void PostingToANameNobodyHasSaysNothingButTheChat()
-        {
+        public void PostingToANameNobodyHasSaysNothingButTheChat()        {
             var sender = SenderAtPostbox(out var recipient);
             var gift = Item(7);
             sender.Info.Inventory[0] = gift;
@@ -200,6 +200,100 @@ namespace Crystal.Tests
             Assert.Empty(sender.Packets);
             Assert.Single(sender.Chats);
             Assert.Same(gift, sender.Info.Inventory[0]);
+        }
+
+        private static MailInfo ParcelInBox(TestPlayer player, ulong mailID, uint gold = 0, UserItem item = null)
+        {
+            var mail = new MailInfo(player.Info.Index)
+            {
+                MailID = mailID,
+                Sender = "Sender",
+                Message = "hello",
+                Collected = true,
+                Gold = gold,
+                Items = item == null ? new List<UserItem>() : new List<UserItem> { item }
+            };
+
+            player.Info.Mail.Add(mail);
+
+            return mail;
+        }
+
+        /// <summary>The connection's handler for a collection, minus the socket.</summary>
+        private static OperationResult Collect(TestPlayer player, ulong mailID)
+        {
+            var result = player.CollectMail(mailID);
+
+            if (!result.Silent)
+                player.Enqueue(new S.ParcelCollected { Result = (sbyte)(result.Success ? 1 : -1) });
+
+            return result;
+        }
+
+        [Fact]
+        public void CollectingAParcelTakesTheGoldAndTheItems()
+        {
+            var player = Headless.Player(1, "Recipient");
+            player.Account.Gold = 0;
+
+            var gift = Item(7);
+            var mail = ParcelInBox(player, 1, gold: 250, item: gift);
+
+            var result = Collect(player, mail.MailID);
+
+            Assert.True(result.Success);
+            Assert.Equal(250u, player.Account.Gold);
+            Assert.Contains(gift, player.Info.Inventory);
+            Assert.Empty(mail.Items);
+            Assert.Equal(0u, mail.Gold);
+            Assert.Equal(1, Assert.Single(player.Packets.OfType<S.ParcelCollected>()).Result);
+        }
+
+        /// <summary>Mail that is still with the post office is not collectable, and says so by chat.</summary>
+        [Fact]
+        public void CollectingMailStillAtThePostOfficeIsRefused()
+        {
+            var player = Headless.Player(1, "Recipient");
+            var mail = ParcelInBox(player, 1, gold: 250);
+            mail.Collected = false;
+
+            var result = Collect(player, mail.MailID);
+
+            Assert.True(result.Silent);
+            Assert.Equal(ItemActionReason.MailNotCollected, result.Reason);
+            Assert.Equal(250u, mail.Gold);
+            Assert.Empty(player.Packets.OfType<S.ParcelCollected>());
+            Assert.Single(player.Chats);
+        }
+
+        [Fact]
+        public void CollectingIntoAFullBagIsRefused()
+        {
+            var player = Headless.Player(1, "Recipient");
+            var mail = ParcelInBox(player, 1, item: Item(7));
+
+            for (int i = 0; i < player.Info.Inventory.Length; i++)
+                player.Info.Inventory[i] = Item((ulong)i + 100);
+
+            var result = Collect(player, mail.MailID);
+
+            Assert.True(result.Silent);
+            Assert.Equal(ItemActionReason.NoBagSpace, result.Reason);
+            Assert.Single(mail.Items);
+            Assert.Empty(player.Packets.OfType<S.ParcelCollected>());
+        }
+
+        [Fact]
+        public void CollectingAMailThatIsNotThereSaysNothing()
+        {
+            var player = Headless.Player(1, "Recipient");
+
+            var result = Collect(player, 99);
+
+            Assert.True(result.Silent);
+            Assert.Equal(ItemActionReason.ItemNotFound, result.Reason);
+            Assert.Empty(player.Packets);
+            Assert.Empty(player.Chats);
         }
     }
 }

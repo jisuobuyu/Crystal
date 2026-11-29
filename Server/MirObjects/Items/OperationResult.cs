@@ -35,6 +35,8 @@ namespace Server.MirObjects.Items
         InvalidParcel,
         NoMailStamp,
         MailRestricted,
+        MailNotCollected,
+        GoldOverflow,
         SealedRestricted,
 
         ItemNotFound,

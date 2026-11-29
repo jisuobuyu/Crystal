@@ -2133,7 +2133,10 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            Player.CollectMail(p.MailID);
+            var result = Player.CollectMail(p.MailID);
+
+            if (!result.Silent)
+                Player.Enqueue(new S.ParcelCollected { Result = (sbyte)(result.Success ? 1 : -1) });
         }
 
         public void DeleteMail(C.DeleteMail p)
