@@ -1110,181 +1110,61 @@ namespace Server.MirObjects
                 return false;
             }
 
-            switch (item.Info.Type)
+            var reason = ItemUseRules.CheckUse(item.Info, BuildUseContext(item));
+
+            if (reason != ItemActionReason.None)
             {
-                case ItemType.Scroll:
-                    switch (item.Info.Shape)
-                    {
-                        case 0:
-                            if (CurrentMap.Info.NoEscape)
-                            {
-                                ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CanNotDungeon), ChatType.System);
-                                return false;
-                            }
-                            break;
-                        case 1:
-                            if (CurrentMap.Info.NoTownTeleport)
-                            {
-                                ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.NoTownTeleport), ChatType.System);
-                                return false;
-                            }
-                            break;
-                        case 2:
-                            if (CurrentMap.Info.NoRandom)
-                            {
-                                ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CanNotRandom), ChatType.System);
-                                return false;
-                            }
-                            break;
-                        case 6:
-                            if (!Dead)
-                            {
-                                ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CannotResurrection), ChatType.Hint);
-                                return false;
-                            }
-                            break;
-                        case 10:
-                            {
-                                int skillId = item.Info.Effect;
-
-                                if (MyGuild == null)
-                                {
-                                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YouMustBeInGuildToUseSkill), ChatType.Hint);
-                                    return false;
-                                }
-                                if (MyGuildRank != MyGuild.Ranks[0])
-                                {
-                                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YouMustBeGuildLeaderToUseSkill), ChatType.Hint);
-                                    return false;
-                                }
-                                GuildBuffInfo buffInfo = Context.FindGuildBuffInfo(skillId);
-
-                                if (buffInfo == null) return false;
-
-                                if (MyGuild.BuffList.Any(e => e.Info.Id == skillId))
-                                {
-                                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YourGuildAlreadyHasSkill), ChatType.Hint);
-                                    return false;
-                                }
-                            }
-                            break;
-                    }
-                    break;
-                case ItemType.Potion:
-                    if (CurrentMap.Info.NoDrug)
-                    {
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YouCannotUsePotionsHere), ChatType.System);
-                        return false;
-                    }
-                    break;
-
-                case ItemType.Book:
-                    if (Info.Magics.Any(t => t.Spell == (Spell)item.Info.Shape))
-                    {
-                        return false;
-                    }
-                    break;
-                case ItemType.Saddle:
-                case ItemType.Ribbon:
-                case ItemType.Bells:
-                case ItemType.Mask:
-                case ItemType.Reins:
-                    if (Info.Equipment[(int)EquipmentSlot.Mount] == null)
-                    {
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CanOnlyUseWithMount), ChatType.System);
-                        return false;
-                    }
-                    break;
-                case ItemType.Hook:
-                case ItemType.Float:
-                case ItemType.Bait:
-                case ItemType.Finder:
-                case ItemType.Reel:
-                    if (Info.Equipment[(int)EquipmentSlot.Weapon] == null || !Info.Equipment[(int)EquipmentSlot.Weapon].Info.IsFishingRod)
-                    {
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CanOnlyUseWithFishingRod), ChatType.System);
-                        return false;
-                    }
-                    break;
-                case ItemType.Socket:
-                    break;
-                case ItemType.Pets:
-                    switch (item.Info.Shape)
-                    {
-                        case 20://mirror rename creature
-                            if (Info.IntelligentCreatures.Count == 0) return false;
-                            break;
-                        case 21://creature stone
-                            break;
-                        case 22://nuts maintain food levels
-                            if (!CreatureSummoned)
-                            {
-                                ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CanUseWithSummonedCreature), ChatType.System);
-                                return false;
-                            }
-                            break;
-                        case 23://basic creature food
-                            if (!CreatureSummoned)
-                            {
-                                ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CanUseWithSummonedCreature), ChatType.System);
-                                return false;
-                            }
-                            else
-                            {
-                                for (int i = 0; i < Pets.Count; i++)
-                                {
-                                    if (Pets[i].Race != ObjectType.Creature) continue;
-
-                                    var pet = (IntelligentCreatureObject)Pets[i];
-                                    if (pet.PetType != SummonedCreatureType) continue;
-                                    if (pet.Fullness > 9900)
-                                    {
-                                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PetIsNotHungry), pet.Name), ChatType.System);
-                                        return false;
-                                    }
-                                    return true;
-                                }
-                                return false;
-                            }
-                        case 24://wonderpill vitalize creature
-                            if (!CreatureSummoned)
-                            {
-                                ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CanUseWithSummonedCreature), ChatType.System);
-                                return false;
-                            }
-                            else
-                            {
-                                for (int i = 0; i < Pets.Count; i++)
-                                {
-                                    if (Pets[i].Race != ObjectType.Creature) continue;
-
-                                    var pet = (IntelligentCreatureObject)Pets[i];
-                                    if (pet.PetType != SummonedCreatureType) continue;
-                                    if (pet.Fullness > 0)
-                                    {
-                                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PetDoesNotNeedVitalize), pet.Name), ChatType.System);
-                                        return false;
-                                    }
-                                    return true;
-                                }
-                                return false;
-                            }
-                        case 25://Strongbox
-                            break;
-                        case 26://Wonderdrugs
-                            break;
-                        case 27://Fortunecookies
-                            break;
-                    }
-                    break;
-            }
-
-            if (RidingMount && item.Info.Type != ItemType.Scroll && item.Info.Type != ItemType.Potion)
-            {
+                ChatUseRefusal(item, reason);
                 return false;
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// Collects what the use rules need: where the player is, what they are doing, what they
+        /// already know, and the summoned creature the item applies to. The lookups stay here because
+        /// they are questions about this player, not rules about items.
+        /// </summary>
+        private ItemUseContext BuildUseContext(UserItem item)
+        {
+            var info = CurrentMap.Info;
+
+            int? summonedFullness = null;
+
+            if (CreatureSummoned)
+            {
+                for (int i = 0; i < Pets.Count; i++)
+                {
+                    if (Pets[i].Race != ObjectType.Creature) continue;
+
+                    var pet = (IntelligentCreatureObject)Pets[i];
+                    if (pet.PetType != SummonedCreatureType) continue;
+
+                    summonedFullness = pet.Fullness;
+                    break;
+                }
+            }
+
+            return new ItemUseContext
+            {
+                MapBlocksEscape = info.NoEscape,
+                MapBlocksTownTeleport = info.NoTownTeleport,
+                MapBlocksRandomTeleport = info.NoRandom,
+                MapBlocksPotions = info.NoDrug,
+                Dead = Dead,
+                RidingMount = RidingMount,
+                HasMount = Info.Equipment[(int)EquipmentSlot.Mount] != null,
+                HasFishingRod = Info.Equipment[(int)EquipmentSlot.Weapon] != null && Info.Equipment[(int)EquipmentSlot.Weapon].Info.IsFishingRod,
+                KnowsSpell = Info.Magics.Any(magic => magic.Spell == (Spell)item.Info.Shape),
+                InGuild = MyGuild != null,
+                IsGuildLeader = MyGuild != null && MyGuildRank == MyGuild.Ranks[0],
+                GuildSpellDefinitionKnown = Context.FindGuildBuffInfo(item.Info.Effect) != null,
+                GuildHasSpell = MyGuild != null && MyGuild.BuffList.Any(buff => buff.Info.Id == item.Info.Effect),
+                IntelligentCreatureCount = Info.IntelligentCreatures.Count,
+                CreatureSummoned = CreatureSummoned,
+                SummonedCreatureFullness = summonedFullness,
+            };
         }
 
         /// <summary>
@@ -1318,7 +1198,62 @@ namespace Server.MirObjects
                 case ItemActionReason.RequirementNotMet:
                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(RequirementText(item.Info.RequiredType)), ChatType.System);
                     break;
+                case ItemActionReason.MapForbidsEscape:
+                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CanNotDungeon), ChatType.System);
+                    break;
+                case ItemActionReason.MapForbidsTownTeleport:
+                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.NoTownTeleport), ChatType.System);
+                    break;
+                case ItemActionReason.MapForbidsRandomTeleport:
+                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CanNotRandom), ChatType.System);
+                    break;
+                case ItemActionReason.MapForbidsPotions:
+                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YouCannotUsePotionsHere), ChatType.System);
+                    break;
+                case ItemActionReason.NotDead:
+                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CannotResurrection), ChatType.Hint);
+                    break;
+                case ItemActionReason.MountRequired:
+                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CanOnlyUseWithMount), ChatType.System);
+                    break;
+                case ItemActionReason.FishingRodRequired:
+                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CanOnlyUseWithFishingRod), ChatType.System);
+                    break;
+                case ItemActionReason.GuildRequired:
+                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YouMustBeInGuildToUseSkill), ChatType.Hint);
+                    break;
+                case ItemActionReason.GuildLeaderRequired:
+                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YouMustBeGuildLeaderToUseSkill), ChatType.Hint);
+                    break;
+                case ItemActionReason.GuildSpellAlreadyKnown:
+                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YourGuildAlreadyHasSkill), ChatType.Hint);
+                    break;
+                case ItemActionReason.CreatureRequired:
+                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CanUseWithSummonedCreature), ChatType.System);
+                    break;
+                case ItemActionReason.CreatureNotHungry:
+                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PetIsNotHungry), PetNameForUseItem()), ChatType.System);
+                    break;
+                case ItemActionReason.CreatureNotEmpty:
+                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PetDoesNotNeedVitalize), PetNameForUseItem()), ChatType.System);
+                    break;
             }
+        }
+
+        /// <summary>The name of the summoned creature the last use check looked at, for the chat.</summary>
+        private string PetNameForUseItem()
+        {
+            for (int i = 0; i < Pets.Count; i++)
+            {
+                if (Pets[i].Race != ObjectType.Creature) continue;
+
+                var pet = (IntelligentCreatureObject)Pets[i];
+                if (pet.PetType != SummonedCreatureType) continue;
+
+                return pet.Name;
+            }
+
+            return string.Empty;
         }
 
         /// <summary>Which stat the item asked for, said the way the player is used to hearing it.</summary>
