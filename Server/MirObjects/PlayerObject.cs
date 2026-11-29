@@ -600,7 +600,7 @@ namespace Server.MirObjects
                     {
                         weapon.AddedStats[Stat.Luck]--;
                         hitter.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.WeaponHasBeenCursed), ChatType.System);
-                        hitter.Enqueue(new S.RefreshItem { Item = weapon });
+                        EmitEffects(ItemEffect.RefreshedTo(hitter, weapon));
                     }
                 }
             }
@@ -12527,7 +12527,7 @@ namespace Server.MirObjects
                 player.GetRelationship(false);
                 player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ForcefullyDivorced), ChatType.System);
                 if (player.Info.Equipment[(int)EquipmentSlot.RingL] != null)
-                    player.Enqueue(new S.RefreshItem { Item = player.Info.Equipment[(int)EquipmentSlot.RingL] });
+                    EmitEffects(ItemEffect.RefreshedTo(player, player.Info.Equipment[(int)EquipmentSlot.RingL]));
             }
         }
 
@@ -12900,7 +12900,7 @@ namespace Server.MirObjects
             if (DivorceProposal.Info.Equipment[(int)EquipmentSlot.RingL] != null)
             {
                 DivorceProposal.Info.Equipment[(int)EquipmentSlot.RingL].WeddingRing = -1;
-                DivorceProposal.Enqueue(new S.RefreshItem { Item = DivorceProposal.Info.Equipment[(int)EquipmentSlot.RingL] });
+                EmitEffects(ItemEffect.RefreshedTo(DivorceProposal, DivorceProposal.Info.Equipment[(int)EquipmentSlot.RingL]));
             }
 
             Info.Married = 0;

@@ -111,6 +111,17 @@ namespace Crystal.Tests
             player.NPCPage = new NPCPage(key);
         }
 
+        /// <summary>
+        /// Puts characters in the world's character list, which is where a lookup by married id
+        /// goes. Dispose to take them out again: that list is process-wide too.
+        /// </summary>
+        public static IDisposable Known(params CharacterInfo[] characters)
+        {
+            foreach (var character in characters) Envir.Main.CharacterList.Add(character);
+
+            return new CharacterRegistration(characters);
+        }
+
         /// <summary>Two adjacent players facing each other, which trades and rentals require.</summary>
         public static void Facing(TestPlayer first, TestPlayer second)
         {
@@ -174,6 +185,22 @@ namespace Crystal.Tests
         public void Dispose()
         {
             foreach (var player in _players) Envir.Main.Players.Remove(player);
+        }
+    }
+
+    /// <summary>Undoes <see cref="Headless.Known"/>.</summary>
+    internal sealed class CharacterRegistration : IDisposable
+    {
+        private readonly CharacterInfo[] _characters;
+
+        public CharacterRegistration(CharacterInfo[] characters)
+        {
+            _characters = characters;
+        }
+
+        public void Dispose()
+        {
+            foreach (var character in _characters) Envir.Main.CharacterList.Remove(character);
         }
     }
 }

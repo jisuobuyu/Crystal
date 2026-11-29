@@ -192,6 +192,13 @@ namespace Server.MirObjects.Items
         public static ItemEffect Refreshed(UserItem item) =>
             new ItemEffect { Kind = ItemEffectKind.Refreshed, Item = item };
 
+        /// <summary>
+        /// The same resend, on the other player's screen: a ring whose binding was just cleared, or a
+        /// weapon that was just cursed. The owner of that screen is the one who has to draw it again.
+        /// </summary>
+        public static ItemEffect RefreshedTo(PlayerObject told, UserItem item) =>
+            new ItemEffect { Kind = ItemEffectKind.Refreshed, Recipient = told, Item = item };
+
         public static ItemEffect Destroyed() =>
             new ItemEffect { Kind = ItemEffectKind.Destroyed };
 
