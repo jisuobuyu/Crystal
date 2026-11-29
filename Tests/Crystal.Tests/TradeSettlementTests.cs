@@ -176,5 +176,35 @@ namespace Crystal.Tests
             Assert.False(Assert.Single(holder.Packets.OfType<S.TradeCancel>()).Unlock);
             Assert.False(Assert.Single(other.Packets.OfType<S.TradeCancel>()).Unlock);
         }
+
+        /// <summary>
+        /// When the bag is full there is nowhere to put the item back, so it is mailed instead and the
+        /// owner is told to take it off the screen. No retrieve echo, because nothing went into the bag.
+        /// </summary>
+        [Fact]
+        public void CancellingIntoAFullBagMailsTheItemInstead()
+        {
+            var (holder, other) = Trading();
+            var item = Item(7);
+            holder.Info.Trade[0] = item;
+
+            for (int i = 0; i < holder.Info.Inventory.Length; i++)
+                holder.Info.Inventory[i] = Item((ulong)i + 100);
+
+            // The mail is addressed by character index, so the character has to exist.
+            using var known = Headless.Known(holder.Info);
+
+            holder.TradeCancel();
+
+            Assert.Null(holder.Info.Trade[0]);
+            Assert.DoesNotContain(item, holder.Info.Inventory);
+
+            Assert.Equal(item.UniqueID, Assert.Single(holder.Packets.OfType<S.DeleteItem>()).UniqueID);
+            Assert.Empty(holder.Packets.OfType<S.RetrieveTradeItem>());
+            Assert.IsType<S.TradeCancel>(holder.Packets.Last());
+
+            var mail = Assert.Single(holder.Info.Mail);
+            Assert.Same(item, Assert.Single(mail.Items));
+        }
     }
 }

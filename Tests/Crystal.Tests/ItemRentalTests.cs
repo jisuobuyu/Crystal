@@ -153,5 +153,33 @@ namespace Crystal.Tests
             Assert.Empty(owner.Chats);
             Assert.Empty(renter.Chats);
         }
+
+        /// <summary>
+        /// Same last resort as a cancelled trade: no room in the bag, so the loan is mailed and taken
+        /// off the screen rather than put back.
+        /// </summary>
+        [Fact]
+        public void CancellingIntoAFullBagMailsTheLoan()
+        {
+            var (owner, renter) = Renting();
+            var item = Item(7);
+
+            owner.ItemRentalDepositedItem = item;
+            Fill(owner);
+
+            // The mail is addressed by character index, so the character has to exist.
+            using var known = Headless.Known(owner.Info);
+
+            owner.CancelItemRental();
+
+            Assert.Null(owner.ItemRentalDepositedItem);
+            Assert.DoesNotContain(item, owner.Info.Inventory);
+
+            Assert.Equal(item.UniqueID, Assert.Single(owner.Packets.OfType<S.DeleteItem>()).UniqueID);
+            Assert.Empty(owner.Packets.OfType<S.RetrieveRentalItem>());
+
+            Assert.Same(item, Assert.Single(Assert.Single(owner.Info.Mail).Items));
+            Assert.Single(renter.Packets.OfType<S.CancelItemRental>());
+        }
     }
 }
