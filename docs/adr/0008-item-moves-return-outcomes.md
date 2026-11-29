@@ -39,6 +39,12 @@ The partner reference is already on the player, so the second packet needed no n
 
 `MoveItem` on the trade grid still calls `TradeItem()` *before* the swap, exactly where the original did. That means the partner is shown the pre-move arrangement and nothing re-sends it — a cosmetic staleness, since a reorder inside the window cannot change which items are in it. Fixing it is a behaviour change with no test to hold it, so it is recorded rather than bundled into this refactor.
 
+`TakeBackHeroItem` and `TransferHeroItem` are the same echo shape across the player/hero bag boundary, and they are symmetric enough to read together: `ItemHeroRules.CheckTakeBack` and `CheckTransfer`. Whether the hero exists and is alive stays on the player, because it needs the player; everything else — slots, `NoHero` binding, any rental binding at all, the hero's weight limit — is arrays and numbers in, one reason out.
+
+Two asymmetries there are deliberate and tested. An item bound `NoHero` cannot be transferred *to* the hero but comes back fine, because it is already the player's. And any rental binding at all blocks the transfer, not just one named flag: a rented item does not leave the player for a hero under any flag.
+
+The hero's weight limit is read from its stats by the caller and passed in, so the rule never needs the hero object.
+
 ## Where the trade cluster stops, and why
 
 Three trade methods still build their own packets, and they are not a mechanical repeat of the four above:
@@ -50,7 +56,7 @@ The dimension that would unlock them is a recipient on the effect — something 
 
 ## Consequences
 
-- `PlayerObject` no longer names `S.DepositTradeItem`, `S.RetrieveTradeItem`, `S.StoreItem`, `S.TakeBackItem`, `S.TradeGold` or `S.MoveItem`: 550 `Enqueue` calls became 491, and 138 distinct packet types became 132. `S.LoseGold` stayed named in `PlayerObject` — the trade offer stopped sending it, but nineteen other places still do, so the type did not leave the file.
+- `PlayerObject` no longer names `S.DepositTradeItem`, `S.RetrieveTradeItem`, `S.StoreItem`, `S.TakeBackItem`, `S.TradeGold`, `S.MoveItem`, `S.TakeBackHeroItem` or `S.TransferHeroItem`: 550 `Enqueue` calls became 456, and 138 distinct packet types became 128. `S.LoseGold` stayed named in `PlayerObject` — the trade offer stopped sending it, but nineteen other places still do, so the type did not leave the file.
 - The failure reasons are server-side. The wire carries the same `Success` flag it always did, so the client cannot tell this changed.
 - `TradeCancel` calls `RetrieveTradeItem` to put an item back and already ignored failure; it now ignores a return value instead of nothing, which is the same behaviour written down.
-- The wider candidate — `PlayerObject` naming 132 packet types and 491 `Enqueue` calls — is untouched. This closes the grid-to-grid moves and the gold offer, not the packet seam.
+- The wider candidate — `PlayerObject` naming 128 packet types and 456 `Enqueue` calls — is untouched. This closes the grid-to-grid moves and the gold offer, not the packet seam.

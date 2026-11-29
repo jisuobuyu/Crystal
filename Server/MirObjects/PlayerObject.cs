@@ -5441,111 +5441,50 @@ namespace Server.MirObjects
 
             return OperationResult.Ok(effects.ToArray());
         }
-        public void TakeBackHeroItem(int from, int to)
+        public OperationResult TakeBackHeroItem(int from, int to)
         {
-            S.TakeBackHeroItem p = new S.TakeBackHeroItem { From = from, To = to, Success = false };
+            if (!HasHero || !HeroSpawned || Hero.Dead) return OperationResult.Fail(ItemActionReason.HeroRequired);
 
-            if (!HasHero || !HeroSpawned || Hero.Dead)
-            {
-                Enqueue(p);
-                return;
-            }
+            var reason = ItemHeroRules.CheckTakeBack(CurrentHero.Inventory, from, Info.Inventory, to);
 
-            if (from < 0 || from >= CurrentHero.Inventory.Length)
-            {
-                Enqueue(p);
-                return;
-            }
-
-            if (to < 0 || to >= Info.Inventory.Length)
-            {
-                Enqueue(p);
-                return;
-            }
+            if (reason != ItemActionReason.None) return OperationResult.Fail(reason);
 
             UserItem temp = CurrentHero.Inventory[from];
 
-            if (temp == null)
-            {
-                Enqueue(p);
-                return;
-            }
+            Info.Inventory[to] = temp;
+            CurrentHero.Inventory[from] = null;
 
-            if (Info.Inventory[to] == null)
-            {
-                Info.Inventory[to] = temp;
-                CurrentHero.Inventory[from] = null;
+            Report.ItemMoved(temp, MirGridType.HeroInventory, MirGridType.Inventory, from, to);
 
-                Report.ItemMoved(temp, MirGridType.HeroInventory, MirGridType.Inventory, from, to);
+            RefreshBagWeight();
+            Hero.RefreshBagWeight();
 
-                p.Success = true;
-                RefreshBagWeight();
-                Hero.RefreshBagWeight();
-                Enqueue(p);
-
-                return;
-            }
-            Enqueue(p);
+            return OperationResult.Ok();
         }
-        public void TransferHeroItem(int from, int to)
+
+        public OperationResult TransferHeroItem(int from, int to)
         {
-            S.TransferHeroItem p = new S.TransferHeroItem { From = from, To = to, Success = false };
+            if (!HasHero || !HeroSpawned || Hero.Dead) return OperationResult.Fail(ItemActionReason.HeroRequired);
 
-            if (!HasHero || !HeroSpawned || Hero.Dead)
-            {
-                Enqueue(p);
-                return;
-            }
+            var reason = ItemHeroRules.CheckTransfer(Info.Inventory, from, CurrentHero.Inventory, to,
+                Hero.CurrentBagWeight, Hero.Stats[Stat.BagWeight]);
 
-            if (from < 0 || from >= Info.Inventory.Length)
-            {
-                Enqueue(p);
-                return;
-            }
+            if (reason == ItemActionReason.TooHeavy)
+                ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.TooHeavyToTransfer), ChatType.System);
 
-            if (to < 0 || to >= CurrentHero.Inventory.Length)
-            {
-                Enqueue(p);
-                return;
-            }
+            if (reason != ItemActionReason.None) return OperationResult.Fail(reason);
 
             UserItem temp = Info.Inventory[from];
 
-            if (temp == null)
-            {
-                Enqueue(p);
-                return;
-            }
+            CurrentHero.Inventory[to] = temp;
+            Info.Inventory[from] = null;
 
-            if (temp.Info.Bind.HasFlag(BindMode.NoHero) ||
-                (temp.RentalInformation != null && temp.RentalInformation.BindingFlags != BindMode.None))
-            {
-                Enqueue(p);
-                return;
-            }
+            Report.ItemMoved(temp, MirGridType.Inventory, MirGridType.HeroInventory, from, to);
 
-            if (temp.Weight + Hero.CurrentBagWeight > Hero.Stats[Stat.BagWeight])
-            {
-                ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.TooHeavyToTransfer), ChatType.System);
-                Enqueue(p);
-                return;
-            }
+            RefreshBagWeight();
+            Hero.RefreshBagWeight();
 
-            if (CurrentHero.Inventory[to] == null)
-            {
-                CurrentHero.Inventory[to] = temp;
-                Info.Inventory[from] = null;
-
-                Report.ItemMoved(temp, MirGridType.Inventory, MirGridType.HeroInventory, from, to);
-
-                p.Success = true;
-                RefreshBagWeight();
-                Hero.RefreshBagWeight();
-                Enqueue(p);
-
-                return;
-            }
-            Enqueue(p);
+            return OperationResult.Ok();
         }
         public override void UseItem(ulong id)
         {

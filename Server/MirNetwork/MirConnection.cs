@@ -1451,14 +1451,22 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            Player.TakeBackHeroItem(p.From, p.To);
+            var result = Player.TakeBackHeroItem(p.From, p.To);
+
+            Player.Enqueue(new S.TakeBackHeroItem { From = p.From, To = p.To, Success = result.Success });
+
+            ApplyItemEffects(result);
         }
 
         private void TransferHeroItem(C.TransferHeroItem p)
         {
             if (Stage != GameStage.Game) return;
 
-            Player.TransferHeroItem(p.From, p.To);
+            var result = Player.TransferHeroItem(p.From, p.To);
+
+            Player.Enqueue(new S.TransferHeroItem { From = p.From, To = p.To, Success = result.Success });
+
+            ApplyItemEffects(result);
         }
         private void DropGold(C.DropGold p)
         {
