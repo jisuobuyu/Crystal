@@ -64,6 +64,9 @@ namespace Server.MirNetwork
                     case ItemEffectKind.TradeUnlocked:
                         told.Enqueue(new S.TradeCancel { Unlock = true });
                         break;
+                    case ItemEffectKind.TradeWindowChanged:
+                        told.Enqueue(new S.TradeItem { TradeItems = effect.Items });
+                        break;
                     case ItemEffectKind.Refreshed:
                         told.Enqueue(new S.RefreshItem { Item = effect.Item });
                         break;

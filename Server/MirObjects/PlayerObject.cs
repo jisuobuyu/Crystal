@@ -5189,6 +5189,7 @@ namespace Server.MirObjects
         public OperationResult MoveItem(MirGridType grid, int from, int to)
         {
             UserItem[] array;
+            ItemEffect[] window = Array.Empty<ItemEffect>();
 
             switch (grid)
             {
@@ -5202,7 +5203,7 @@ namespace Server.MirObjects
                     break;
                 case MirGridType.Trade:
                     array = Info.Trade;
-                    TradeItem();
+                    window = TradeWindowUpdate();
                     break;
                 case MirGridType.Refine:
                     array = Info.Refine;
@@ -5227,7 +5228,7 @@ namespace Server.MirObjects
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemMoveErrorReport), ChatType.System);
             }
 
-            if (reason != ItemActionReason.None) return OperationResult.Fail(reason);
+            if (reason != ItemActionReason.None) return OperationResult.Fail(reason, window);
 
             UserItem i = array[to];
 
@@ -5237,7 +5238,7 @@ namespace Server.MirObjects
             array[from] = i;
             Report.ItemMoved(array[from], grid, grid, to, from);
 
-            return OperationResult.Ok();
+            return OperationResult.Ok(window);
         }
         public OperationResult StoreItem(int from, int to)
         {
@@ -10073,11 +10074,11 @@ namespace Server.MirObjects
             Info.Inventory[from] = null;
 
             RefreshBagWeight();
-            TradeItem();
+            var window = TradeWindowUpdate();
 
             Report.ItemMoved(item, MirGridType.Inventory, MirGridType.Trade, from, to);
 
-            return OperationResult.Ok();
+            return OperationResult.Ok(window);
         }
 
         public OperationResult RetrieveTradeItem(int from, int to)
@@ -10092,11 +10093,11 @@ namespace Server.MirObjects
             Info.Trade[from] = null;
 
             RefreshBagWeight();
-            TradeItem();
+            var window = TradeWindowUpdate();
 
             Report.ItemMoved(item, MirGridType.Trade, MirGridType.Inventory, from, to);
 
-            return OperationResult.Ok();
+            return OperationResult.Ok(window);
         }
 
 
@@ -10243,22 +10244,27 @@ namespace Server.MirObjects
 
             return OperationResult.Ok();
         }
-        public void TradeItem()
+        /// <summary>
+        /// My half of the table changed, so the other side has to be shown the whole grid again.
+        /// Returns what that side must be told, and nothing when there is nobody to tell: this is a
+        /// consequence of an operation that already succeeded, not an outcome that can be refused.
+        /// </summary>
+        private ItemEffect[] TradeWindowUpdate()
         {
             TradeUnlock();
 
-            if (TradePartner == null) return;
+            if (TradePartner == null) return Array.Empty<ItemEffect>();
 
             for (int i = 0; i < Info.Trade.Length; i++)
             {
                 UserItem u = Info.Trade[i];
                 if (u == null) continue;
 
-                //TradePartner.CheckItemInfo(u.Info);
+                //The other client may not know this item type yet
                 TradePartner.CheckItem(u);
             }
 
-            TradePartner.Enqueue(new S.TradeItem { TradeItems = Info.Trade });
+            return new[] { ItemEffect.TradeWindowChanged(TradePartner, Info.Trade) };
         }
 
         public void TradeUnlock()

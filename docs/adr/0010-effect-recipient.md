@@ -88,6 +88,16 @@ Recommended: **1**. It is the only one that keeps both properties the rest of th
 
 One thing the conversion found: cancelling a trade stopped telling the owner where its items went. The echo of a retrieve is built by the adapter from the request, and `TradeCancel` is not a request, so `RetrieveTradeItem` returning an outcome meant the packet was simply never sent — live on master since the trade-window moves landed. `TradeCancel` now sends that one echo itself, because it knows the two slots and there is no request to echo. It is the one exception to "the adapter owns the packet", and it exists because the cancel path has no request.
 
+### The window broadcast, and where the seam stops
+
+`TradeItem` was the next consumer, and the first effect to carry a grid rather than one item: one side changes its half of the table, the other side is shown the whole grid again. It became `ItemEffect.TradeWindowChanged(told, items)`, so `OperationResult` grew a `UserItem[] Items` beside the existing `UserItem Item`.
+
+Six cases pin it, written against the old `void` shape and green before the change: depositing, taking back, rearranging, the refusal path, the unlock both sides get whenever the table changes, and the quiet case where nobody is watching. Removing the presenter arm fails four of them, which is the check that they guard the seam rather than the call site.
+
+The refusal path is worth naming, because the conversion preserved it instead of fixing it: `MoveItem` sends the window *before* it checks the move, so rearranging an empty slot still re-sends the grid with contents that did not change. One of the six asserts that, so the resend is now a decision rather than an accident.
+
+`TradeCancel` did **not** follow, and the reason is structural rather than an oversight. It is reached from `Logout`, `Moved`, `Teleport` and `Turn` — `void` overrides and lifecycle calls inside the object model, none of which has a return path to the connection. Returning an outcome from it would work for the one caller that is a request (`C.TradeCancel`) and leave the other four holding effects nobody applies. Converting it means giving the domain somewhere to park effects until the network layer drains them, which is a decision about the seam, not a continuation of this one. Its packets stay where they are, for now.
+
 ## The prerequisite: a two-player harness exists, and it is broken
 
 ADR-0008 assumed one would have to be written. It existed: `Tests/ItemSecurity`, a tracked console app that built two `PlayerObject`s with `RuntimeHelpers.GetUninitializedObject`, overrode `Enqueue` to capture packets per side, and already asserted two-player outcomes — trade consent locks, rental cancellation escrow, per-side mail. Those twenty cases now live in `Tests/Crystal.Tests/ItemSecurityTests.cs`; the console app is gone, because two test entry points where only one runs is how this rotted in the first place.

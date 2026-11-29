@@ -111,6 +111,7 @@ namespace Server.MirObjects.Items
         TradeAccepted,
         TradeConfirmed,
         TradeUnlocked,
+        TradeWindowChanged,
         Hint
     }
 
@@ -122,6 +123,8 @@ namespace Server.MirObjects.Items
     {
         public ItemEffectKind Kind { get; init; }
         public UserItem Item { get; init; }
+        /// <summary>A whole grid, for the effects that report a window rather than one item.</summary>
+        public UserItem[] Items { get; init; }
         public MirGridType Grid { get; init; }
         public ushort Minutes { get; init; }
         public ServerTextKeys TextKey { get; init; }
@@ -168,7 +171,9 @@ namespace Server.MirObjects.Items
             new ItemEffect { Kind = ItemEffectKind.Hint, TextKey = key, FormatArgs = args };
 
         /// <summary>The same hint, said to someone other than the player who asked.</summary>
-        /// <summary>Starts the trade for both sides, each told the name of the other.</summary>
+        public static ItemEffect HintTo(PlayerObject recipient, ServerTextKeys key, params object[] args) =>
+            new ItemEffect { Kind = ItemEffectKind.Hint, Recipient = recipient, TextKey = key, FormatArgs = args };
+
         /// <summary>The trade went through; both sides get the same confirmation.</summary>
         public static ItemEffect TradeConfirmed(PlayerObject told) =>
             new ItemEffect { Kind = ItemEffectKind.TradeConfirmed, Recipient = told };
@@ -176,10 +181,18 @@ namespace Server.MirObjects.Items
         /// <summary>The trade is off but the window stays open, so both sides are told to unlock.</summary>
         public static ItemEffect TradeUnlocked(PlayerObject told) =>
             new ItemEffect { Kind = ItemEffectKind.TradeUnlocked, Recipient = told };
+
+        /// <summary>Starts the trade for both sides, each told the name of the other.</summary>
         public static ItemEffect TradeAccepted(PlayerObject told, PlayerObject about) =>
             new ItemEffect { Kind = ItemEffectKind.TradeAccepted, Recipient = told, Counterpart = about };
-        public static ItemEffect HintTo(PlayerObject recipient, ServerTextKeys key, params object[] args) =>
-            new ItemEffect { Kind = ItemEffectKind.Hint, Recipient = recipient, TextKey = key, FormatArgs = args };
+
+        /// <summary>
+        /// One side changed its half of the table, so the other side is shown the whole grid again.
+        /// The grid is passed by reference, the way the packet always has: of the five slots only
+        /// the changed ones differ, and a copy per keystroke would cost more than it explains.
+        /// </summary>
+        public static ItemEffect TradeWindowChanged(PlayerObject told, UserItem[] items) =>
+            new ItemEffect { Kind = ItemEffectKind.TradeWindowChanged, Recipient = told, Items = items };
     }
 
     public sealed class OperationResult
