@@ -119,6 +119,9 @@ namespace Server.MirObjects.Items
         TradeUnlocked,
         TradeWindowChanged,
         TradeRequested,
+        TradeCancelled,
+        TradeItemReturned,
+        ItemDeleted,
         Hint
     }
 
@@ -132,6 +135,9 @@ namespace Server.MirObjects.Items
         public UserItem Item { get; init; }
         /// <summary>A whole grid, for the effects that report a window rather than one item.</summary>
         public UserItem[] Items { get; init; }
+        /// <summary>The two slots a move crossed, for the effects that report where something went.</summary>
+        public int From { get; init; }
+        public int To { get; init; }
         public MirGridType Grid { get; init; }
         public ushort Minutes { get; init; }
         public ServerTextKeys TextKey { get; init; }
@@ -204,6 +210,18 @@ namespace Server.MirObjects.Items
         /// </summary>
         public static ItemEffect TradeWindowChanged(PlayerObject told, UserItem[] items) =>
             new ItemEffect { Kind = ItemEffectKind.TradeWindowChanged, Recipient = told, Items = items };
+
+        /// <summary>The trade is over for good — the window closes, unlike <see cref="TradeUnlocked"/>.</summary>
+        public static ItemEffect TradeCancelled(PlayerObject told) =>
+            new ItemEffect { Kind = ItemEffectKind.TradeCancelled, Recipient = told };
+
+        /// <summary>An item went back into the bag, and its owner is told which two slots were crossed.</summary>
+        public static ItemEffect TradeItemReturned(PlayerObject told, int from, int to) =>
+            new ItemEffect { Kind = ItemEffectKind.TradeItemReturned, Recipient = told, From = from, To = to };
+
+        /// <summary>Take this item off the screen: it is no longer in the grid it was drawn in.</summary>
+        public static ItemEffect ItemDeleted(PlayerObject told, UserItem item) =>
+            new ItemEffect { Kind = ItemEffectKind.ItemDeleted, Recipient = told, Item = item };
     }
 
     public sealed class OperationResult

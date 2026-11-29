@@ -10272,6 +10272,19 @@ namespace Server.MirObjects
             return new[] { ItemEffect.TradeWindowChanged(TradePartner, Info.Trade) };
         }
 
+        /// <summary>
+        /// Applies effects that have no caller to return to. The lifecycle paths — logging out,
+        /// moving, teleporting, dying — are handed nothing back by their callers, so they say what
+        /// happened themselves. The presenter is still the only place an outgoing packet is named.
+        /// See docs/adr/0011-effects-without-a-caller.md.
+        /// </summary>
+        protected void EmitEffects(params ItemEffect[] effects)
+        {
+            if (effects == null) return;
+
+            foreach (var effect in effects) ItemEffectPresenter.Apply(effect);
+        }
+
         public void TradeUnlock()
         {
             TradeLocked = false;
@@ -10406,7 +10419,7 @@ namespace Server.MirObjects
                             TradePair[p].GainItemMail(temp, 1);
                             Report.ItemMailed(temp, temp.Count, 1);
 
-                            TradePair[p].Enqueue(new S.DeleteItem { UniqueID = temp.UniqueID, Count = temp.Count });
+                            EmitEffects(ItemEffect.ItemDeleted(TradePair[p], temp));
                             TradePair[p].Info.Trade[t] = null;
                             continue;
                         }
@@ -10420,19 +10433,18 @@ namespace Server.MirObjects
                             {
                                 var returned = TradePair[p].RetrieveTradeItem(t, i);
 
-                                // This is not a client request, so there is no echo for the adapter
-                                // to build: the two slots are known right here. Without it the client
-                                // never learns where the item went, and a cancelled trade shows it
-                                // nowhere. See docs/adr/0008-item-moves-return-outcomes.md.
+                                // Not a client request, so there is no echo for the adapter to build
+                                // from: the two slots are known right here, and without them the owner
+                                // never learns where the item went.
                                 if (returned.Success)
-                                    TradePair[p].Enqueue(new S.RetrieveTradeItem { From = t, To = i, Success = true });
+                                    EmitEffects(ItemEffect.TradeItemReturned(TradePair[p], t, i));
                             }
                             else //Send item to mailbox if it can no longer be stored
                             {
                                 TradePair[p].GainItemMail(temp, 1);
                                 Report.ItemMailed(temp, temp.Count, 1);
 
-                                TradePair[p].Enqueue(new S.DeleteItem { UniqueID = temp.UniqueID, Count = temp.Count });
+                                EmitEffects(ItemEffect.ItemDeleted(TradePair[p], temp));
                             }
 
                             TradePair[p].Info.Trade[t] = null;
@@ -10453,7 +10465,7 @@ namespace Server.MirObjects
                     TradePair[p].TradeLocked = false;
                     TradePair[p].TradePartner = null;
 
-                    TradePair[p].Enqueue(new S.TradeCancel { Unlock = false });
+                    EmitEffects(ItemEffect.TradeCancelled(TradePair[p]));
                 }
             }
         }

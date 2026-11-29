@@ -9,8 +9,8 @@ namespace Server.MirNetwork
     /// The packet seam for item operations: the domain reports what happened and this is the only
     /// place that turns it into packets and hint text. Extracted from <c>MirConnection</c> so a test
     /// can hand it two players and assert who received what — which is the behaviour a two-sided
-    /// flow can get wrong. See docs/adr/0002-item-operations-return-outcomes.md and
-    /// docs/adr/0010-effect-recipient.md.
+    /// flow can get wrong. See docs/adr/0002-item-operations-return-outcomes.md,
+    /// docs/adr/0010-effect-recipient.md and docs/adr/0011-effects-without-a-caller.md.
     /// </summary>
     public static class ItemEffectPresenter
     {
@@ -23,74 +23,96 @@ namespace Server.MirNetwork
             if (actor == null || result == null) return;
 
             foreach (var effect in result.Effects)
+                Deliver(effect.Recipient ?? actor, effect);
+        }
+
+        /// <summary>
+        /// Applies an effect the object model emitted itself, because the operation had no caller to
+        /// return to. There is no actor to fall back on here, so an effect that names nobody is
+        /// nobody's and is dropped. See docs/adr/0011-effects-without-a-caller.md.
+        /// </summary>
+        public static void Apply(ItemEffect effect)
+        {
+            if (effect?.Recipient == null) return;
+
+            Deliver(effect.Recipient, effect);
+        }
+
+        private static void Deliver(PlayerObject told, ItemEffect effect)
+        {
+            switch (effect.Kind)
             {
-                var told = effect.Recipient ?? actor;
+                case ItemEffectKind.Split:
+                    told.Enqueue(new S.SplitItem { Item = effect.Item, Grid = effect.Grid });
+                    break;
+                case ItemEffectKind.Repaired:
+                    told.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemRepaired), ChatType.Hint);
+                    told.Enqueue(new S.ItemRepaired
+                    {
+                        UniqueID = effect.Item.UniqueID,
+                        MaxDura = effect.Item.MaxDura,
+                        CurrentDura = effect.Item.CurrentDura
+                    });
+                    break;
+                case ItemEffectKind.Upgraded:
+                    told.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemUpgraded), ChatType.Hint);
+                    told.Enqueue(new S.ItemUpgraded { Item = effect.Item });
+                    break;
+                case ItemEffectKind.SlotIncreased:
+                    told.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemSocketsIncreased), ChatType.Hint);
+                    told.Enqueue(new S.ItemSlotSizeChanged
+                    {
+                        UniqueID = effect.Item.UniqueID,
+                        SlotSize = effect.Item.Slots.Length
+                    });
+                    break;
+                case ItemEffectKind.TradeAccepted:
+                    // The packet names the other side, which is why the effect carries a counterpart.
+                    if (effect.Counterpart != null)
+                        told.Enqueue(new S.TradeAccept { Name = effect.Counterpart.Info.Name });
 
-                switch (effect.Kind)
-                {
-                    case ItemEffectKind.Split:
-                        told.Enqueue(new S.SplitItem { Item = effect.Item, Grid = effect.Grid });
-                        break;
-                    case ItemEffectKind.Repaired:
-                        told.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemRepaired), ChatType.Hint);
-                        told.Enqueue(new S.ItemRepaired
-                        {
-                            UniqueID = effect.Item.UniqueID,
-                            MaxDura = effect.Item.MaxDura,
-                            CurrentDura = effect.Item.CurrentDura
-                        });
-                        break;
-                    case ItemEffectKind.Upgraded:
-                        told.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemUpgraded), ChatType.Hint);
-                        told.Enqueue(new S.ItemUpgraded { Item = effect.Item });
-                        break;
-                    case ItemEffectKind.SlotIncreased:
-                        told.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemSocketsIncreased), ChatType.Hint);
-                        told.Enqueue(new S.ItemSlotSizeChanged
-                        {
-                            UniqueID = effect.Item.UniqueID,
-                            SlotSize = effect.Item.Slots.Length
-                        });
-                        break;
-                    case ItemEffectKind.TradeAccepted:
-                        // The packet names the other side, which is why the effect carries a counterpart.
-                        if (effect.Counterpart != null)
-                            told.Enqueue(new S.TradeAccept { Name = effect.Counterpart.Info.Name });
+                    break;
+                case ItemEffectKind.TradeConfirmed:
+                    told.Enqueue(new S.TradeConfirm());
+                    break;
+                case ItemEffectKind.TradeUnlocked:
+                    told.Enqueue(new S.TradeCancel { Unlock = true });
+                    break;
+                case ItemEffectKind.TradeCancelled:
+                    told.Enqueue(new S.TradeCancel { Unlock = false });
+                    break;
+                case ItemEffectKind.TradeItemReturned:
+                    told.Enqueue(new S.RetrieveTradeItem { From = effect.From, To = effect.To, Success = true });
+                    break;
+                case ItemEffectKind.TradeWindowChanged:
+                    told.Enqueue(new S.TradeItem { TradeItems = effect.Items });
+                    break;
+                case ItemEffectKind.TradeRequested:
+                    // The player being asked is told the name of the one asking.
+                    if (effect.Counterpart != null)
+                        told.Enqueue(new S.TradeRequest { Name = effect.Counterpart.Info.Name });
 
-                        break;
-                    case ItemEffectKind.TradeConfirmed:
-                        told.Enqueue(new S.TradeConfirm());
-                        break;
-                    case ItemEffectKind.TradeUnlocked:
-                        told.Enqueue(new S.TradeCancel { Unlock = true });
-                        break;
-                    case ItemEffectKind.TradeWindowChanged:
-                        told.Enqueue(new S.TradeItem { TradeItems = effect.Items });
-                        break;
-                    case ItemEffectKind.TradeRequested:
-                        // The player being asked is told the name of the one asking.
-                        if (effect.Counterpart != null)
-                            told.Enqueue(new S.TradeRequest { Name = effect.Counterpart.Info.Name });
-
-                        break;
-                    case ItemEffectKind.Refreshed:
-                        told.Enqueue(new S.RefreshItem { Item = effect.Item });
-                        break;
-                    case ItemEffectKind.Sealed:
-                        told.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemSealedFor, Functions.PrintTimeSpanFromSeconds(effect.Minutes * 60)), ChatType.Hint);
-                        told.Enqueue(new S.ItemSealChanged
-                        {
-                            UniqueID = effect.Item.UniqueID,
-                            ExpiryDate = effect.Item.SealedInfo.ExpiryDate
-                        });
-                        break;
-                    case ItemEffectKind.Destroyed:
-                        told.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemHasBeenDestroyed), ChatType.Hint);
-                        break;
-                    case ItemEffectKind.Hint:
-                        told.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(effect.TextKey, effect.FormatArgs), ChatType.Hint);
-                        break;
-                }
+                    break;
+                case ItemEffectKind.ItemDeleted:
+                    told.Enqueue(new S.DeleteItem { UniqueID = effect.Item.UniqueID, Count = effect.Item.Count });
+                    break;
+                case ItemEffectKind.Refreshed:
+                    told.Enqueue(new S.RefreshItem { Item = effect.Item });
+                    break;
+                case ItemEffectKind.Sealed:
+                    told.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemSealedFor, Functions.PrintTimeSpanFromSeconds(effect.Minutes * 60)), ChatType.Hint);
+                    told.Enqueue(new S.ItemSealChanged
+                    {
+                        UniqueID = effect.Item.UniqueID,
+                        ExpiryDate = effect.Item.SealedInfo.ExpiryDate
+                    });
+                    break;
+                case ItemEffectKind.Destroyed:
+                    told.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemHasBeenDestroyed), ChatType.Hint);
+                    break;
+                case ItemEffectKind.Hint:
+                    told.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(effect.TextKey, effect.FormatArgs), ChatType.Hint);
+                    break;
             }
         }
     }
