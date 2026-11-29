@@ -5013,11 +5013,12 @@ namespace Server.MirObjects
 
             Enqueue(p);
         }
-        public void RemoveItem(MirGridType grid, ulong id, int to)
+        public OperationResult RemoveItem(MirGridType grid, ulong id, int to)
         {
-            S.RemoveItem p = new S.RemoveItem { Grid = grid, UniqueID = id, To = to, Success = false };
-            UserItem[] toArray, fromArray;
+            UserItem[] toArray;
+            UserItem[] fromArray;
             MirGridType fromGrid;
+
             switch (grid)
             {
                 case MirGridType.Inventory:
@@ -5026,57 +5027,24 @@ namespace Server.MirObjects
                     fromGrid = MirGridType.Equipment;
                     break;
                 case MirGridType.Storage:
-                    if (NPCPage == null || !String.Equals(NPCPage.Key, NPCScript.StorageKey, StringComparison.CurrentCultureIgnoreCase))
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-                    NPCObject ob = null;
-                    for (int i = 0; i < CurrentMap.NPCs.Count; i++)
-                    {
-                        if (CurrentMap.NPCs[i].ObjectID != NPCObjectID) continue;
-                        ob = CurrentMap.NPCs[i];
-                        break;
-                    }
+                    var access = ResolveStorageAccess();
+                    if (!access.Success) return access;
 
-                    if (ob == null || !Functions.InRange(ob.CurrentLocation, CurrentLocation, Globals.DataRange))
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-
-                    if (!CanAccessStorage())
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-
-                    if (!Account.IsValidStorageIndex(to))
-                    {
-                        Enqueue(p);
-                        return;
-                    }
+                    if (!Account.IsValidStorageIndex(to)) return OperationResult.Fail(ItemActionReason.InvalidStorageSlot);
 
                     toArray = Account.Storage;
                     fromArray = Info.Equipment;
                     fromGrid = MirGridType.Equipment;
                     break;
                 case MirGridType.HeroInventory:
-                    if (!HasHero || !HeroSpawned)
-                    {
-                        Enqueue(p);
-                        return;
-                    }
+                    if (!HasHero || !HeroSpawned) return OperationResult.Fail(ItemActionReason.HeroRequired);
                     toArray = CurrentHero.Inventory;
                     fromArray = CurrentHero.Equipment;
                     fromGrid = MirGridType.HeroEquipment;
                     break;
                 default:
-                    Enqueue(p);
-                    return;
+                    return OperationResult.Fail(ItemActionReason.InvalidGrid);
             }
-
-            if (to < 0 || to >= toArray.Length) return;
 
             UserItem temp = null;
             int index = -1;
@@ -5089,61 +5057,34 @@ namespace Server.MirObjects
                 break;
             }
 
-            if (temp == null || index == -1)
+            var reason = ItemUnequipRules.CheckRemove(toArray, to, temp, RidingMount, UnlockCurse, grid == MirGridType.Storage, FreeSpace(toArray));
+
+            if (reason != ItemActionReason.None)
             {
-                Enqueue(p);
-                return;
+                return ItemUnequipRules.IsSilentRefusal(reason)
+                    ? OperationResult.SilentFail(reason)
+                    : OperationResult.Fail(reason);
             }
 
-            if (temp.Cursed && !UnlockCurse)
+            if (temp.Cursed) UnlockCurse = false;
+
+            fromArray[index] = null;
+            toArray[to] = temp;
+
+            if (grid == MirGridType.HeroInventory)
             {
-                Enqueue(p);
-                return;
+                Hero.RefreshStats();
+                Hero.Broadcast(GetUpdateInfo());
+            }
+            else
+            {
+                RefreshStats();
+                Broadcast(GetUpdateInfo());
             }
 
-            if (temp.WeddingRing != -1)
-            {
-                Enqueue(p);
-                return;
-            }
+            Report.ItemMoved(temp, fromGrid, grid, index, to);
 
-            if (grid == MirGridType.Storage &&
-                (temp.Info.Bind.HasFlag(BindMode.DontStore) ||
-                 (temp.RentalInformation != null && temp.RentalInformation.BindingFlags.HasFlag(BindMode.DontStore))))
-            {
-                Enqueue(p);
-                return;
-            }
-
-            if (!CanRemoveItem(grid, temp)) return;
-
-            if (temp.Cursed)
-                UnlockCurse = false;
-
-            if (toArray[to] == null)
-            {
-                fromArray[index] = null;
-
-                toArray[to] = temp;
-                p.Success = true;
-                Enqueue(p);
-                if (grid == MirGridType.HeroInventory)
-                {
-                    Hero.RefreshStats();
-                    Hero.Broadcast(GetUpdateInfo());
-                }
-                else
-                {
-                    RefreshStats();
-                    Broadcast(GetUpdateInfo());
-                }
-
-                Report.ItemMoved(temp, fromGrid, grid, index, to);
-
-                return;
-            }
-
-            Enqueue(p);
+            return OperationResult.Ok();
         }
         public void RemoveSlotItem(MirGridType grid, ulong id, int to, MirGridType gridTo, ulong idFrom)
         {

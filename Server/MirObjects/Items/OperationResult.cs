@@ -34,6 +34,7 @@ namespace Server.MirObjects.Items
         HeroRequired,
 
         NoBagSpace,
+        SlotOccupied,
         CannotSplit,
 
         SlotOutOfRange,
@@ -126,6 +127,12 @@ namespace Server.MirObjects.Items
     {
         public bool Success { get; init; }
         public ItemActionReason Reason { get; init; }
+
+        /// <summary>
+        /// Whether the client should be told nothing at all. A few refusals historically returned
+        /// before any packet was built; an echo for them would be new information.
+        /// </summary>
+        public bool Silent { get; init; }
         public IReadOnlyList<ItemEffect> Effects { get; init; } = Array.Empty<ItemEffect>();
 
         public static OperationResult Ok(params ItemEffect[] effects) =>
@@ -133,5 +140,9 @@ namespace Server.MirObjects.Items
 
         public static OperationResult Fail(ItemActionReason reason, params ItemEffect[] effects) =>
             new OperationResult { Success = false, Reason = reason, Effects = effects ?? Array.Empty<ItemEffect>() };
+
+        /// <summary>A refusal the client is not told about, because it never used to be.</summary>
+        public static OperationResult SilentFail(ItemActionReason reason) =>
+            new OperationResult { Success = false, Reason = reason, Silent = true };
     }
 }

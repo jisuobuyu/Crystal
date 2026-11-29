@@ -1340,7 +1340,12 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            Player.RemoveItem(p.Grid, p.UniqueID, p.To);
+            var result = Player.RemoveItem(p.Grid, p.UniqueID, p.To);
+
+            if (!result.Silent)
+                Player.Enqueue(new S.RemoveItem { Grid = p.Grid, UniqueID = p.UniqueID, To = p.To, Success = result.Success });
+
+            ApplyItemEffects(result);
         }
         private void RemoveSlotItem(C.RemoveSlotItem p)
         {
