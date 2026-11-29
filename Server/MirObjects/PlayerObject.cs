@@ -11985,16 +11985,11 @@ namespace Server.MirObjects
 
         #region Refining
 
-        public void DepositRefineItem(int from, int to)
+        public OperationResult DepositRefineItem(int from, int to)
         {
-
-            S.DepositRefineItem p = new S.DepositRefineItem { From = from, To = to, Success = false };
-
             if (NPCPage == null || !String.Equals(NPCPage.Key, NPCScript.RefineKey, StringComparison.CurrentCultureIgnoreCase))
-            {
-                Enqueue(p);
-                return;
-            }
+                return OperationResult.Fail(ItemActionReason.RefinerRequired);
+
             NPCObject ob = null;
             for (int i = 0; i < CurrentMap.NPCs.Count; i++)
             {
@@ -12004,85 +11999,53 @@ namespace Server.MirObjects
             }
 
             if (ob == null || !Functions.InRange(ob.CurrentLocation, CurrentLocation, Globals.DataRange))
-            {
-                Enqueue(p);
-                return;
-            }
-
+                return OperationResult.Fail(ItemActionReason.RefinerRequired);
 
             if (from < 0 || from >= Info.Inventory.Length)
-            {
-                Enqueue(p);
-                return;
-            }
+                return OperationResult.Fail(ItemActionReason.InvalidInventorySlot);
 
             if (to < 0 || to >= Info.Refine.Length)
-            {
-                Enqueue(p);
-                return;
-            }
+                return OperationResult.Fail(ItemActionReason.InvalidRefineSlot);
 
             UserItem temp = Info.Inventory[from];
 
-            if (temp == null || (temp.RentalInformation != null && temp.RentalInformation.BindingFlags != BindMode.None))
-            {
-                Enqueue(p);
-                return;
-            }
+            if (temp == null) return OperationResult.Fail(ItemActionReason.ItemNotFound);
 
-            if (Info.Refine[to] == null)
-            {
-                Info.Refine[to] = temp;
-                Info.Inventory[from] = null;
-                RefreshBagWeight();
+            if (temp.RentalInformation != null && temp.RentalInformation.BindingFlags != BindMode.None)
+                return OperationResult.Fail(ItemActionReason.RentalRestricted);
 
-                Report.ItemMoved(temp, MirGridType.Inventory, MirGridType.Refine, from, to);
+            if (Info.Refine[to] != null) return OperationResult.Fail(ItemActionReason.SlotOccupied);
 
-                p.Success = true;
-                Enqueue(p);
-                return;
-            }
-            Enqueue(p);
+            Info.Refine[to] = temp;
+            Info.Inventory[from] = null;
+            RefreshBagWeight();
 
+            Report.ItemMoved(temp, MirGridType.Inventory, MirGridType.Refine, from, to);
+
+            return OperationResult.Ok();
         }
-        public void RetrieveRefineItem(int from, int to)
+        public OperationResult RetrieveRefineItem(int from, int to)
         {
-            S.RetrieveRefineItem p = new S.RetrieveRefineItem { From = from, To = to, Success = false };
-
             if (from < 0 || from >= Info.Refine.Length)
-            {
-                Enqueue(p);
-                return;
-            }
+                return OperationResult.Fail(ItemActionReason.InvalidRefineSlot);
 
             if (to < 0 || to >= Info.Inventory.Length)
-            {
-                Enqueue(p);
-                return;
-            }
+                return OperationResult.Fail(ItemActionReason.InvalidInventorySlot);
 
             UserItem temp = Info.Refine[from];
 
-            if (temp == null)
-            {
-                Enqueue(p);
-                return;
-            }
+            if (temp == null) return OperationResult.Fail(ItemActionReason.ItemNotFound);
 
-            if (Info.Inventory[to] == null)
-            {
-                Info.Inventory[to] = temp;
-                Info.Refine[from] = null;
+            if (Info.Inventory[to] != null) return OperationResult.Fail(ItemActionReason.SlotOccupied);
 
-                Report.ItemMoved(temp, MirGridType.Refine, MirGridType.Inventory, from, to);
+            Info.Inventory[to] = temp;
+            Info.Refine[from] = null;
 
-                p.Success = true;
-                RefreshBagWeight();
-                Enqueue(p);
+            Report.ItemMoved(temp, MirGridType.Refine, MirGridType.Inventory, from, to);
 
-                return;
-            }
-            Enqueue(p);
+            RefreshBagWeight();
+
+            return OperationResult.Ok();
         }
         public void RefineCancel()
         {

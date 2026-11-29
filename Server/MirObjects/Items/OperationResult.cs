@@ -57,6 +57,8 @@ namespace Server.MirObjects.Items
         AwakeningNoMaterials,
         AwakeningNotAtNpc,
         AwakeningInvalidType,
+        RefinerRequired,
+        InvalidRefineSlot,
         SealedRestricted,
 
         ItemNotFound,

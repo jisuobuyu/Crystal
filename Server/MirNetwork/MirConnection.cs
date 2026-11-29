@@ -1240,14 +1240,22 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            Player.DepositRefineItem(p.From, p.To);
+            var result = Player.DepositRefineItem(p.From, p.To);
+
+            Player.Enqueue(new S.DepositRefineItem { From = p.From, To = p.To, Success = result.Success });
+
+            ApplyItemEffects(result);
         }
 
         private void RetrieveRefineItem(C.RetrieveRefineItem p)
         {
             if (Stage != GameStage.Game) return;
 
-            Player.RetrieveRefineItem(p.From, p.To);
+            var result = Player.RetrieveRefineItem(p.From, p.To);
+
+            Player.Enqueue(new S.RetrieveRefineItem { From = p.From, To = p.To, Success = result.Success });
+
+            ApplyItemEffects(result);
         }
 
         private void RefineCancel(C.RefineCancel p)
