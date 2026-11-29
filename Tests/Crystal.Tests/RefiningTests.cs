@@ -144,5 +144,28 @@ namespace Crystal.Tests
             Assert.False(result.Success);
             Assert.Equal(ItemActionReason.ItemNotFound, result.Reason);
         }
+
+        /// <summary>
+        /// Cancelling puts everything on the table back in the bag. There is no request to echo, so
+        /// the owner has to be told where each item landed or it vanishes from their screen.
+        /// </summary>
+        [Fact]
+        public void CancellingReturnsTheItemAndSaysWhichSlotItWentTo()
+        {
+            var player = AtRefiner(out var ore);
+            player.Info.Inventory[0] = null;
+            player.Info.Refine[0] = ore;
+
+            player.RefineCancel();
+
+            Assert.Same(ore, player.Info.Inventory[0]);
+            Assert.Null(player.Info.Refine[0]);
+
+            var returned = Assert.Single(player.Packets.OfType<S.RetrieveRefineItem>());
+
+            Assert.Equal(0, returned.From);
+            Assert.Equal(0, returned.To);
+            Assert.True(returned.Success);
+        }
     }
 }

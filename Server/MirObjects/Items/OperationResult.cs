@@ -173,6 +173,7 @@ namespace Server.MirObjects.Items
         RentalItemLocked,
         RentalReadyToConfirm,
         RentalItemReturned,
+        RefineItemReturned,
         GoldSpent,
         MarketMessage,
         AwakeningBroke,
@@ -346,6 +347,10 @@ namespace Server.MirObjects.Items
         /// <summary>An item came back out of the rental slot, and its owner is told which two slots.</summary>
         public static ItemEffect RentalItemReturned(PlayerObject told, int from, int to) =>
             new ItemEffect { Kind = ItemEffectKind.RentalItemReturned, Recipient = told, From = from, To = to };
+
+        /// <summary>An item came off the refining table into the bag, and its owner is told where.</summary>
+        public static ItemEffect RefineItemReturned(PlayerObject told, int from, int to) =>
+            new ItemEffect { Kind = ItemEffectKind.RefineItemReturned, Recipient = told, From = from, To = to };
 
         /// <summary>
         /// Gold left the purse for a fee the request does not carry — a market listing, for instance.

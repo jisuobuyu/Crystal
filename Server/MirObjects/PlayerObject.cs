@@ -12062,11 +12062,16 @@ namespace Server.MirObjects
                     //Put item back in inventory
                     if (CanGainItem(temp))
                     {
-                        RetrieveRefineItem(t, i);
+                        var returned = RetrieveRefineItem(t, i);
+
+                        // Not a client request, so the adapter has no echo to build from: the two slots
+                        // are known right here, and without them the owner never learns where it went.
+                        if (returned.Success)
+                            EmitEffects(ItemEffect.RefineItemReturned(this, t, i));
                     }
                     else //Send item via mail if it can no longer be stored
                     {
-                        Enqueue(new S.DeleteItem { UniqueID = temp.UniqueID, Count = temp.Count });
+                        EmitEffects(ItemEffect.ItemDeleted(this, temp));
 
                         MailInfo mail = new MailInfo(Info.Index)
                         {

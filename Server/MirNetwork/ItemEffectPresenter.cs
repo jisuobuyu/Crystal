@@ -179,6 +179,9 @@ namespace Server.MirNetwork
                 case ItemEffectKind.RentalItemReturned:
                     told.Enqueue(new S.RetrieveRentalItem { From = effect.From, To = effect.To, Success = true });
                     break;
+                case ItemEffectKind.RefineItemReturned:
+                    told.Enqueue(new S.RetrieveRefineItem { From = effect.From, To = effect.To, Success = true });
+                    break;
                 case ItemEffectKind.GoldSpent:
                     told.Enqueue(new S.LoseGold { Gold = effect.Amount });
                     break;
