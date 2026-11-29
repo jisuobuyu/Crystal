@@ -7007,20 +7007,15 @@ namespace Server.MirObjects
         }
 
         //Gems granting multiple stat types are not compatible with this method.        
-        public void DropItem(ulong id, ushort count, bool isHeroItem)
+        public OperationResult DropItem(ulong id, ushort count, bool isHeroItem)
         {
-            S.DropItem p = new S.DropItem { UniqueID = id, Count = count, HeroItem = isHeroItem, Success = false };
-            if (Dead)
-            {
-                Enqueue(p);
-                return;
-            }
+            if (Dead) return OperationResult.Fail(ItemActionReason.PlayerDead);
 
             if (CurrentMap.Info.NoThrowItem)
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CanNotDrop), ChatType.System);
-                Enqueue(p);
-                return;
+
+                return OperationResult.Fail(ItemActionReason.DroppingNotAllowedOnMap);
             }
 
             UserItem temp = null;
@@ -7041,78 +7036,42 @@ namespace Server.MirObjects
             {
                 currentHero = Context.FindHero(Info.CurrentHeroIndex);
 
-                if (currentHero != null)
+                if (currentHero == null) return OperationResult.Fail(ItemActionReason.HeroRequired);
+
+                for (int i = 0; i < currentHero.Info.Inventory.Length; i++)
                 {
-                    for (int i = 0; i < currentHero.Info.Inventory.Length; i++)
-                    {
-                        temp = currentHero.Info.Inventory[i];
-                        if (temp == null || temp.UniqueID != id) continue;
-                        index = i;
-                        break;
-                    }
-                }
-                else
-                {
-                    Enqueue(p);
-                    return;
+                    temp = currentHero.Info.Inventory[i];
+                    if (temp == null || temp.UniqueID != id) continue;
+                    index = i;
+                    break;
                 }
             }
 
-            if (temp == null || index == -1 || count > temp.Count || count < 1 ||
-                (count < temp.Count && temp.Slots.Any(slot => slot != null)))
-            {
-                Enqueue(p);
-                return;
-            }
+            var reason = ItemDropRules.CheckDrop(temp, count);
 
-            if (temp.Info.Bind.HasFlag(BindMode.DontDrop))
-            {
-                Enqueue(p);
-                return;
-            }
-
-            if (temp.RentalInformation != null && temp.RentalInformation.BindingFlags.HasFlag(BindMode.DontDrop))
-            {
-                Enqueue(p);
-                return;
-            }
+            if (reason != ItemActionReason.None) return OperationResult.Fail(reason);
 
             if (temp.Count == count)
             {
-                if (!temp.Info.Bind.HasFlag(BindMode.DestroyOnDrop))
-                    if (!DropItem(temp))
-                    {
-                        Enqueue(p);
-                        return;
-                    }
+                if (!temp.Info.Bind.HasFlag(BindMode.DestroyOnDrop) && !DropItem(temp))
+                    return OperationResult.Fail(ItemActionReason.NoSpaceToDrop);
 
-                if (p.HeroItem)
-                {
-                    currentHero.Info.Inventory[index] = null;
-                }
-                else
-                {
-                    Info.Inventory[index] = null;
-                }
-
+                if (isHeroItem) currentHero.Info.Inventory[index] = null;
+                else Info.Inventory[index] = null;
             }
             else
             {
                 UserItem temp2 = temp.Clone();
                 temp2.UniqueID = Context.CreateFreshItem(temp.Info).UniqueID;
                 temp2.Count = count;
-                if (!temp.Info.Bind.HasFlag(BindMode.DestroyOnDrop))
-                    if (!DropItem(temp2))
-                    {
-                        Enqueue(p);
-                        return;
-                    }
+
+                if (!temp.Info.Bind.HasFlag(BindMode.DestroyOnDrop) && !DropItem(temp2))
+                    return OperationResult.Fail(ItemActionReason.NoSpaceToDrop);
+
                 temp.Count -= count;
             }
-            p.Success = true;
-            Enqueue(p);
 
-            if (p.HeroItem)
+            if (isHeroItem)
             {
                 currentHero.RefreshBagWeight();
                 currentHero.Report.ItemChangedHero(temp, count, 1);
@@ -7122,6 +7081,8 @@ namespace Server.MirObjects
                 RefreshBagWeight();
                 Report.ItemChanged(temp, count, 1);
             }
+
+            return OperationResult.Ok();
         }
         public void DropGold(uint gold)
         {

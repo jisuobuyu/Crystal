@@ -35,6 +35,8 @@ namespace Server.MirObjects.Items
 
         NoBagSpace,
         SlotOccupied,
+        DroppingNotAllowedOnMap,
+        NoSpaceToDrop,
         CannotSplit,
 
         SlotOutOfRange,

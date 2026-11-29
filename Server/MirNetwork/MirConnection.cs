@@ -1440,7 +1440,11 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            Player.DropItem(p.UniqueID, p.Count, p.HeroInventory);
+            var result = Player.DropItem(p.UniqueID, p.Count, p.HeroInventory);
+
+            Player.Enqueue(new S.DropItem { UniqueID = p.UniqueID, Count = p.Count, HeroItem = p.HeroInventory, Success = result.Success });
+
+            ApplyItemEffects(result);
         }
 
         private void TakeBackHeroItem(C.TakeBackHeroItem p)
