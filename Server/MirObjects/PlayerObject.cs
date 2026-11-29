@@ -8052,62 +8052,48 @@ namespace Server.MirObjects
             return OperationResult.Fail(ItemActionReason.MarketOutOfRange);
         }
 
-        public void MarketSellNow(ulong auctionID)
+        public OperationResult MarketSellNow(ulong auctionID)
         {
-            if (Dead)
-            {
-                Enqueue(new S.MarketFail { Reason = 0 });
-                return;
-            }
+            if (Dead) return OperationResult.Fail(ItemActionReason.MarketDead);
 
             if (NPCPage == null || !String.Equals(NPCPage.Key, NPCScript.MarketKey, StringComparison.CurrentCultureIgnoreCase))
-            {
-                Enqueue(new S.MarketFail { Reason = 1 });
-                return;
-            }
+                return OperationResult.Fail(ItemActionReason.MarketNotAtMerchant);
 
             for (int n = 0; n < CurrentMap.NPCs.Count; n++)
             {
                 NPCObject ob = CurrentMap.NPCs[n];
                 if (ob.ObjectID != NPCObjectID) continue;
-                if (!Functions.InRange(ob.CurrentLocation, CurrentLocation, Globals.DataRange)) return;
+
+                //The page said this player was at the merchant; if it moved, say nothing, as before
+                if (!Functions.InRange(ob.CurrentLocation, CurrentLocation, Globals.DataRange))
+                    return OperationResult.SilentFail(ItemActionReason.MarketOutOfRange);
 
                 foreach (AuctionInfo auction in Account.Auctions)
                 {
                     if (auction.AuctionID != auctionID) continue;
 
+                    //Only an auction can be ended early; a consignment says nothing, as before
                     if (auction.ItemType != MarketItemType.Auction)
-                    {
-                        return;
-                    }
+                        return OperationResult.SilentFail(ItemActionReason.MarketNothingToTake);
 
                     if (auction.CurrentBid <= auction.Price || auction.CurrentBuyerInfo == null)
-                    {
-                        Enqueue(new S.MarketFail { Reason = 9 });
-                        return;
-                    }
+                        return OperationResult.Fail(ItemActionReason.MarketBidTooLow);
 
                     if (auction.Sold && auction.Expired)
                     {
                         MessageQueue.Enqueue(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.AuctionSoldAndExpired), Account.AccountID));
-                        return;
+                        return OperationResult.SilentFail(ItemActionReason.MarketNothingToTake);
                     }
 
                     if (auction.Expired || auction.Sold || Context.Now >= auction.ConsignmentDate.AddDays(Globals.ConsignmentLength))
-                    {
-                        Enqueue(new S.MarketFail { Reason = 10 });
-                        return;
-                    }
+                        return OperationResult.Fail(ItemActionReason.MarketAuctionEnded);
 
                     uint cost = auction.CurrentBid;
 
                     uint gold = (uint)Math.Max(0, cost - cost * Globals.Commission);
 
                     if (!CanGainGold(auction.CurrentBid))
-                    {
-                        Enqueue(new S.MarketFail { Reason = 8 });
-                        return;
-                    }
+                        return OperationResult.Fail(ItemActionReason.MarketGoldOverflow);
 
                     auction.Sold = true;
 
@@ -8119,114 +8105,113 @@ namespace Server.MirObjects
                     Account.Auctions.Remove(auction);
                     Context.RemoveAuction(auction);
                     GainGold(gold);
-                    Enqueue(new S.MarketSuccess { Message = GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.YouSoldItemGoldEarningsCommission), auction.Item.FriendlyName, cost, gold, cost - gold) });
-                    MarketSearch(MatchName, MatchType);
-                    return;
-                }
 
+                    MarketSearch(MatchName, MatchType);
+
+                    return OperationResult.Ok(ItemEffect.MarketMessage(this, ServerTextKeys.YouSoldItemGoldEarningsCommission, auction.Item.FriendlyName, cost, gold, cost - gold));
+                }
             }
 
-            Enqueue(new S.MarketFail { Reason = 7 });
+            return OperationResult.Fail(ItemActionReason.MarketOutOfRange);
         }
 
-        public void MarketGetBack(MarketCollectionMode mode, ulong auctionID)
+        /// <summary>
+        /// One listing of a collection request. <see cref="OperationResult.Success"/> means it was
+        /// taken; a silent failure means the listing did not apply to this mode and the caller should
+        /// look at the next one; any other failure is the reason to report.
+        /// </summary>
+        private OperationResult TakeAuction(MarketCollectionMode mode, AuctionInfo auction)
         {
-            AuctionInfo GetAuction(ulong auctionID)
+            if (auction.Sold && auction.Expired)
             {
-                foreach (var auction in Account.Auctions)
-                {
-                    if (auction.AuctionID == auctionID)
-                        return auction;
-                }
-                return null;
+                MessageQueue.Enqueue(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.AuctionSoldExpired), Account.AccountID));
+                return OperationResult.SilentFail(ItemActionReason.MarketNothingToTake);
             }
 
-            bool TakeAuction(AuctionInfo auction)
+            if (mode == MarketCollectionMode.Any || (mode == MarketCollectionMode.Expired && auction.Expired))
             {
-                if (auction.Sold && auction.Expired)
+                if (!auction.Sold || auction.Expired)
                 {
-                    MessageQueue.Enqueue(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.AuctionSoldExpired), Account.AccountID));
-                    return false;
-                }
+                    if (!CanGainItem(auction.Item))
+                        return OperationResult.Fail(ItemActionReason.MarketNoRoom);
 
-                if (mode == MarketCollectionMode.Any || (mode == MarketCollectionMode.Expired && auction.Expired))
-                {
-                    if (!auction.Sold || auction.Expired)
+                    if (auction.CurrentBuyerInfo != null)
                     {
-                        if (!CanGainItem(auction.Item))
-                        {
-                            Enqueue(new S.MarketFail { Reason = 5 });
-                            return false;
-                        }
+                        string message = GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.AuctionOutbidRefund), auction.Item.FriendlyName, auction.CurrentBid);
 
-                        if (auction.CurrentBuyerInfo != null)
-                        {
-                            string message = GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.AuctionOutbidRefund), auction.Item.FriendlyName, auction.CurrentBid);
-
-                            Context.MailCharacter(auction.CurrentBuyerInfo, gold: auction.CurrentBid, customMessage: message);
-                        }
-
-                        GainItem(auction.Item);
-                        return true;
-                    }
-                }
-
-                if (mode == MarketCollectionMode.Any || (mode == MarketCollectionMode.Sold && auction.Sold))
-                {
-                    uint cost = auction.ItemType == MarketItemType.Consign ? auction.Price : auction.CurrentBid;
-
-                    if (!CanGainGold(cost))
-                    {
-                        Enqueue(new S.MarketFail { Reason = 8 });
-                        return false;
+                        Context.MailCharacter(auction.CurrentBuyerInfo, gold: auction.CurrentBid, customMessage: message);
                     }
 
-                    uint gold = (uint)Math.Max(0, cost - cost * Globals.Commission);
+                    GainItem(auction.Item);
 
-                    GainGold(gold);
-                    Enqueue(new S.MarketSuccess { Message = GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.SoldItemEarningsCommission), auction.Item.FriendlyName, cost, gold, cost - gold) });
-                    return true;
+                    return OperationResult.Ok();
                 }
-
-                return false;
             }
 
-
-            if (Dead)
+            if (mode == MarketCollectionMode.Any || (mode == MarketCollectionMode.Sold && auction.Sold))
             {
-                Enqueue(new S.MarketFail { Reason = 0 });
-                return;
+                uint cost = auction.ItemType == MarketItemType.Consign ? auction.Price : auction.CurrentBid;
+
+                if (!CanGainGold(cost))
+                    return OperationResult.Fail(ItemActionReason.MarketGoldOverflow);
+
+                uint gold = (uint)Math.Max(0, cost - cost * Globals.Commission);
+
+                GainGold(gold);
+
+                return OperationResult.Ok(ItemEffect.MarketMessage(this, ServerTextKeys.SoldItemEarningsCommission, auction.Item.FriendlyName, cost, gold, cost - gold));
             }
+
+            return OperationResult.SilentFail(ItemActionReason.MarketNothingToTake);
+        }
+
+        public OperationResult MarketGetBack(MarketCollectionMode mode, ulong auctionID)
+        {
+            if (Dead) return OperationResult.Fail(ItemActionReason.MarketDead);
 
             if (NPCPage == null || !String.Equals(NPCPage.Key, NPCScript.MarketKey, StringComparison.CurrentCultureIgnoreCase))
-            {
-                Enqueue(new S.MarketFail { Reason = 1 });
-                return;
-            }
+                return OperationResult.Fail(ItemActionReason.MarketNotAtMerchant);
 
             for (int n = 0; n < CurrentMap.NPCs.Count; n++)
             {
                 NPCObject ob = CurrentMap.NPCs[n];
                 if (ob.ObjectID != NPCObjectID) continue;
-                if (!Functions.InRange(ob.CurrentLocation, CurrentLocation, Globals.DataRange)) return;
 
-                if (mode == 0)
+                //The page said this player was at the merchant; if it moved, say nothing, as before
+                if (!Functions.InRange(ob.CurrentLocation, CurrentLocation, Globals.DataRange))
+                    return OperationResult.SilentFail(ItemActionReason.MarketOutOfRange);
+
+                if (mode == MarketCollectionMode.Any)
                 {
-                    var auction = GetAuction(auctionID);
-                    if (auction != null)
+                    AuctionInfo single = null;
+
+                    foreach (var listing in Account.Auctions)
                     {
-                        if (TakeAuction(auction))
-                        {
-                            Account.Auctions.Remove(auction);
-                            Context.RemoveAuction(auction);
-                            MarketSearch(MatchName, MatchType);
-                            return;
-                        }
+                        if (listing.AuctionID != auctionID) continue;
+
+                        single = listing;
+                        break;
+                    }
+
+                    if (single != null)
+                    {
+                        var taken = TakeAuction(mode, single);
+
+                        if (!taken.Success) return taken;
+
+                        Account.Auctions.Remove(single);
+                        Context.RemoveAuction(single);
+                        MarketSearch(MatchName, MatchType);
+
+                        return taken;
                     }
                 }
                 else
                 {
+                    var effects = new List<ItemEffect>();
+                    ItemActionReason refusal = ItemActionReason.None;
                     int count = 0;
+
                     var node = Account.Auctions.First;
                     while (node != null)
                     {
@@ -8235,25 +8220,40 @@ namespace Server.MirObjects
                         var auction = node.Value;
                         if (auction != null)
                         {
-                            if (TakeAuction(auction))
+                            var taken = TakeAuction(mode, auction);
+
+                            if (taken.Success)
                             {
+                                effects.AddRange(taken.Effects);
+
                                 Account.Auctions.Remove(node);
                                 Context.RemoveAuction(auction);
                                 count++;
                             }
+                            else if (!taken.Silent && refusal == ItemActionReason.None)
+                            {
+                                //Only the first refusal is reported: one answer per request
+                                refusal = taken.Reason;
+                            }
                         }
+
                         node = next;
                     }
 
                     if (count > 0)
                     {
                         MarketSearch(MatchName, MatchType);
-                        return;
+
+                        return OperationResult.Ok(effects.ToArray());
                     }
+
+                    if (refusal != ItemActionReason.None) return OperationResult.Fail(refusal);
                 }
+
+                return OperationResult.Fail(ItemActionReason.MarketOutOfRange);
             }
 
-            Enqueue(new S.MarketFail { Reason = 7 });
+            return OperationResult.Fail(ItemActionReason.MarketOutOfRange);
         }
 
         public void RequestUserName(uint id)

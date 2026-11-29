@@ -1788,8 +1788,32 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            var result = Player.MarketBuy(p.AuctionID, p.BidPrice);
+            ApplyMarketResult(Player.MarketBuy(p.AuctionID, p.BidPrice));
+        }
+        private void MarketSellNow(C.MarketSellNow p)
+        {
+            if (Stage != GameStage.Game) return;
 
+            var result = Player.MarketSellNow(p.AuctionID);
+
+            ApplyMarketResult(result);
+        }
+
+        private void MarketGetBack(C.MarketGetBack p)
+        {
+            if (Stage != GameStage.Game) return;
+
+            var result = Player.MarketGetBack(p.Mode, p.AuctionID);
+
+            ApplyMarketResult(result);
+        }
+
+        /// <summary>
+        /// A trust merchant operation answers with a failure code or with what the effects say. The
+        /// numbers are the client's contract; see docs/adr/0012-market-reasons.md.
+        /// </summary>
+        private void ApplyMarketResult(OperationResult result)
+        {
             if (result.Silent) return;
 
             if (!result.Success)
@@ -1800,19 +1824,6 @@ namespace Server.MirNetwork
             }
 
             ApplyItemEffects(result);
-        }
-        private void MarketSellNow(C.MarketSellNow p)
-        {
-            if (Stage != GameStage.Game) return;
-
-            Player.MarketSellNow(p.AuctionID);
-        }
-
-        private void MarketGetBack(C.MarketGetBack p)
-        {
-            if (Stage != GameStage.Game) return;
-
-            Player.MarketGetBack(p.Mode, p.AuctionID);
         }
         private void RequestUserName(C.RequestUserName p)
         {

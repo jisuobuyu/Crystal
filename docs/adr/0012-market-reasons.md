@@ -50,3 +50,8 @@ The success messages become effects, the way hints already are: `ItemEffect.Mark
 - The wire is unchanged: the same thirteen numbers reach the client for the same situations. What changes is that a test can now assert `MarketBidTooLow` instead of reading a 9.
 - Silent refusals stay silent (`SilentFail`), including the not-an-auction path in `MarketSellNow`.
 - `MarketSearch` and `MarketPage` are untouched: they fill and page a list, which is a query, not an operation.
+## What implementing it found: one request, several answers
+
+`MarketGetBack` could answer the same request more than once. In single mode it emitted the specific code — 5 for no room, 8 for a gold overflow — and then fell out of the loop into a generic 7, so the client showed two message boxes for one click. In "all" mode every failing listing emitted its own code, so collecting ten listings into a full bag showed the same box ten times.
+
+An outcome answers once, so the conversion reports the first refusal and drops the rest. That is the one behaviour change in this cut: fewer identical message boxes for one request, and the same state changes as before. The collection tests pin a single reply.
