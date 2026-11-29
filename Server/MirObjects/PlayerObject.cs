@@ -10526,24 +10526,18 @@ namespace Server.MirObjects
             Enqueue(new S.TradeAccept { Name = TradePartner.Info.Name });
             TradePartner.Enqueue(new S.TradeAccept { Name = Info.Name });
         }
-        public void TradeGold(uint amount)
+        public OperationResult TradeGold(uint amount)
         {
             TradeUnlock();
 
-            if (TradePartner == null) return;
+            var reason = ItemTradeRules.CheckGoldDeposit(amount, TradeGoldAmount, Account?.Gold ?? 0, TradePartner != null);
 
-            if (amount < 1 || Account.Gold < amount)
-            {
-                return;
-            }
-
-            if ((ulong)TradeGoldAmount + amount > uint.MaxValue) return;
+            if (reason != ItemActionReason.None) return OperationResult.Fail(reason);
 
             TradeGoldAmount += amount;
             Account.Gold -= amount;
 
-            Enqueue(new S.LoseGold { Gold = amount });
-            TradePartner.Enqueue(new S.TradeGold { Amount = TradeGoldAmount });
+            return OperationResult.Ok();
         }
         public void TradeItem()
         {

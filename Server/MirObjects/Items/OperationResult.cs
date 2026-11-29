@@ -41,6 +41,10 @@ namespace Server.MirObjects.Items
         TradeSlotOccupied,
         StorageSlotOccupied,
 
+        NoTradePartner,
+        NotEnoughGold,
+        TradeGoldOverflow,
+
         NotAGem,
         TargetNotUpgradable,
         CannotRepair,

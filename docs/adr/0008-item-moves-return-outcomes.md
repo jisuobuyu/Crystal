@@ -16,17 +16,37 @@ That is why this change adds no `ItemEffectKind`. Inventing a "moved" effect wou
 
 The storage pair also had a duplication worth naming. `ResolveStorageAccess()` already answers "is the stash window open, is the player standing at the right merchant, is the password satisfied" and its comment claimed it was "used by every item operation" — but `StoreItem` and `TakeBackItem` still repeated those three checks inline. They now call it, so the comment is true.
 
+`TradeGold` followed, and it is the last member of the cluster that fits this shape. It offers gold to the other player and had three silent refusals — no partner, an amount below one or above the player's balance, and a running total that would overflow a `uint`. It now returns `OperationResult`, its rule is `ItemTradeRules.CheckGoldDeposit`, and the adapter sends the two packets:
+
+```csharp
+if (!result.Success) return;
+Player.Enqueue(new S.LoseGold { Gold = p.Amount });
+Player.TradePartner?.Enqueue(new S.TradeGold { Amount = Player.TradeGoldAmount });
+```
+
+The partner reference is already on the player, so the second packet needed no new machinery. The silent refusal is preserved: a rejected offer still sends nothing, because changing that would tell the client something it was never told.
+
 ## Constraints that shaped the rules
 
 - The check order inside each module is the order the original code used, so a request that breaks two rules is still refused for the same one as before.
 - Two asymmetries are deliberate and tested: a `DontTrade` item cannot be deposited but can be retrieved, and a `DontStore` item cannot be stored but can be taken back. The binding blocks the movement *out of the player's hands*, not the return.
 - The stash array is longer than the part a player has unlocked, so the storage rules take the account's own "is this slot usable" check rather than testing the array length. Testing the length would have made the upper grid slots silently usable.
-- Four reasons are new: `InvalidInventorySlot`, `InvalidTradeSlot`, `TradeSlotOccupied` and `StorageSlotOccupied`. `InvalidGrid` was not reused for a bad slot index because it means "that grid type does not exist"; conflating the two would make a test unable to say which rule refused. `InvalidStorageSlot` already existed and already had producers, so the storage module reuses it rather than adding a synonym.
+- The gold rules take plain numbers, not the player: `amount`, `alreadyOffered`, `owned`, `hasPartner`. The overflow check sums in `ulong` before assigning to `uint`, which is what the original did so the total could not wrap to a small number.
+- `owned < amount` is the check, not `owned <= amount`: offering one's entire balance is allowed, and a test pins it.
+- Four reasons are new for the moves — `InvalidInventorySlot`, `InvalidTradeSlot`, `TradeSlotOccupied`, `StorageSlotOccupied` — and three for gold: `NoTradePartner`, `NotEnoughGold`, `TradeGoldOverflow`. `InvalidGrid` was not reused for a bad slot index because it means "that grid type does not exist"; conflating the two would make a test unable to say which rule refused. `InvalidStorageSlot` already existed and already had producers, so the storage module reuses it rather than adding a synonym.
+
+## Where the trade cluster stops, and why
+
+Three trade methods still build their own packets, and they are not a mechanical repeat of the four above:
+
+- `TradeItem()` broadcasts the trade window to the partner — `S.TradeItem` carrying the live `Info.Trade` array, plus `CheckItem` calls that send `S.NewItemInfo`. It is a state broadcast, not the outcome of an operation, and its payload is an array the adapter would only read back off the same object.
+- `TradeReply` and `TradeConfirm` are **two-sided**. `TradeReply` sends the same `S.TradeAccept` to each player with the *other's* name; `TradeConfirm` runs the settlement, and on failure sends symmetric chat and `S.TradeCancel { Unlock = true }` to both. One `OperationResult` cannot say "this packet goes to the other player, with my name in it".
+
+The dimension that would unlock them is a recipient on the effect — something like `ItemEffect.Recipient`, set to the partner for the other side, with `ApplyItemEffects` enqueuing to `effect.Recipient ?? Player`. That is a design change with its own questions (does the recipient carry a live `PlayerObject`? who computes the counterpart's name?), and `TradeConfirm` additionally moves items and gold between two players, which needs a two-player harness before anything around it is worth restructuring. Both are a separate decision rather than a continuation of this one.
 
 ## Consequences
 
-- `PlayerObject` no longer names `S.DepositTradeItem`, `S.RetrieveTradeItem`, `S.StoreItem` or `S.TakeBackItem`: 550 `Enqueue` calls became 519, and 138 distinct packet types became 134.
+- `PlayerObject` no longer names `S.DepositTradeItem`, `S.RetrieveTradeItem`, `S.StoreItem`, `S.TakeBackItem` or `S.TradeGold`: 550 `Enqueue` calls became 517, and 138 distinct packet types became 133. `S.LoseGold` stayed named in `PlayerObject` — the trade offer stopped sending it, but nineteen other places still do, so the type did not leave the file.
 - The failure reasons are server-side. The wire carries the same `Success` flag it always did, so the client cannot tell this changed.
 - `TradeCancel` calls `RetrieveTradeItem` to put an item back and already ignored failure; it now ignores a return value instead of nothing, which is the same behaviour written down.
-- What is left of the trade cluster is `TradeGold`, `TradeItem` and `TradeConfirm`. They need a dimension this change does not have: their packets go to the *partner*, so an outcome would have to say who it is for. `S.LoseGold` to the actor plus `S.TradeGold` to the other player is not one effect on one object.
-- The wider candidate — `PlayerObject` naming 134 packet types and 519 `Enqueue` calls — is untouched. This closes the grid-to-grid moves, not the packet seam.
+- The wider candidate — `PlayerObject` naming 133 packet types and 517 `Enqueue` calls — is untouched. This closes the grid-to-grid moves and the gold offer, not the packet seam.

@@ -1956,7 +1956,12 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            Player.TradeGold(p.Amount);
+            var result = Player.TradeGold(p.Amount);
+
+            if (!result.Success) return;
+
+            Player.Enqueue(new S.LoseGold { Gold = p.Amount });
+            Player.TradePartner?.Enqueue(new S.TradeGold { Amount = Player.TradeGoldAmount });
         }
         private void TradeReply(C.TradeReply p)
         {

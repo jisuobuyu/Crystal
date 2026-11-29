@@ -29,6 +29,20 @@ namespace Server.MirObjects.Items
         }
 
         /// <summary>
+        /// Can this much gold be added to what the player has already offered? The sum is checked in
+        /// <c>ulong</c> before it is added to a <c>uint</c>, which is what the original code did so
+        /// the addition could not wrap around to a small number.
+        /// </summary>
+        public static ItemActionReason CheckGoldDeposit(uint amount, uint alreadyOffered, uint owned, bool hasPartner)
+        {
+            if (!hasPartner) return ItemActionReason.NoTradePartner;
+            if (amount < 1) return ItemActionReason.InvalidCount;
+            if (owned < amount) return ItemActionReason.NotEnoughGold;
+            if ((ulong)alreadyOffered + amount > uint.MaxValue) return ItemActionReason.TradeGoldOverflow;
+
+            return ItemActionReason.None;
+        }
+        /// <summary>
         /// Can the item at <paramref name="trade"/>[<paramref name="from"/>] come back out? The
         /// binding flags that blocked the deposit do not block the return — it is the same player's
         /// item, going back where it came from.

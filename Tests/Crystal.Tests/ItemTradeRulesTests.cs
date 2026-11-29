@@ -125,6 +125,52 @@ namespace Crystal.Tests
         }
 
         [Fact]
+        public void Gold_WithNoPartner_IsNoTradePartner()
+        {
+            Assert.Equal(ItemActionReason.NoTradePartner,
+                ItemTradeRules.CheckGoldDeposit(amount: 100, alreadyOffered: 0, owned: 500, hasPartner: false));
+        }
+
+        [Fact]
+        public void Gold_ZeroAmount_IsInvalidCount()
+        {
+            Assert.Equal(ItemActionReason.InvalidCount,
+                ItemTradeRules.CheckGoldDeposit(amount: 0, alreadyOffered: 0, owned: 500, hasPartner: true));
+        }
+
+        [Fact]
+        public void Gold_MoreThanThePlayerOwns_IsNotEnoughGold()
+        {
+            Assert.Equal(ItemActionReason.NotEnoughGold,
+                ItemTradeRules.CheckGoldDeposit(amount: 600, alreadyOffered: 0, owned: 500, hasPartner: true));
+        }
+
+        /// <summary>
+        /// The offered total is a uint, and the original code checked the sum in ulong before adding
+        /// so the addition could not wrap.
+        /// </summary>
+        [Fact]
+        public void Gold_TwoOffersThatWouldWrapTheTotal_IsTradeGoldOverflow()
+        {
+            Assert.Equal(ItemActionReason.TradeGoldOverflow,
+                ItemTradeRules.CheckGoldDeposit(amount: 2, alreadyOffered: uint.MaxValue - 1, owned: uint.MaxValue, hasPartner: true));
+        }
+
+        [Fact]
+        public void Gold_AffordableOffer_HasNoReason()
+        {
+            Assert.Equal(ItemActionReason.None,
+                ItemTradeRules.CheckGoldDeposit(amount: 500, alreadyOffered: 0, owned: 500, hasPartner: true));
+        }
+
+        /// <summary>Offering every coin you have is allowed; the check is <c>owned &lt; amount</c>, not <c>&lt;=</c>.</summary>
+        [Fact]
+        public void Gold_ExactlyThePlayersBalance_HasNoReason()
+        {
+            Assert.Equal(ItemActionReason.None,
+                ItemTradeRules.CheckGoldDeposit(amount: uint.MaxValue, alreadyOffered: 0, owned: uint.MaxValue, hasPartner: true));
+        }
+        [Fact]
         public void Retrieve_TargetSlotAlreadyHeld_IsTradeSlotOccupied()
         {
             var trade = Bag(Item());
