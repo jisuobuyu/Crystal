@@ -53,6 +53,15 @@ namespace Server.MirObjects.Items
         InvalidGemForItem,
         AlreadySealed,
         ResealTooSoon,
+        SlotMismatch,
+        GenderRestricted,
+        ClassRestricted,
+        LevelTooLow,
+        LevelTooHigh,
+        RequirementNotMet,
+        TooHeavy,
+        RidingMountRestricted,
+
         MaxAddedStats
     }
 
