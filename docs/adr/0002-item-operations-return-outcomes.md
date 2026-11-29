@@ -23,3 +23,15 @@ Two shapes were rejected. Returning a payload of affected `Item` references seem
 - One behaviour there is preserved rather than tidied: the two creature bowls answered `true` from *inside* the switch, so they never reached the trailing mount check. A mounted player can still feed a pet, and a test says so. Flattening that would have been a silent change to what a player can do from a horse.
 - Four reasons are deliberately chat-less, because the original said nothing: `SpellAlreadyKnown`, `GuildSpellUnknown`, `MatchingCreatureRequired` and `NothingToRename`. `ChatUseRefusal` simply has no case for them. The pet ones that do talk need the creature name, which is why `PetNameForUseItem` looks it up rather than the reason carrying a string.
 - This is where the item work stops being mechanical. What is left of the `Enqueue` calls in `PlayerObject` is two-object flows — trade settlement, auctions, mail, the game shop, guilds — and every one of them needs the recipient dimension that ADR-0008 describes and defers.
+
+## The rental echoes, and a payload that was not needed
+
+The rental half of the item domain held five echoes the object model was still building itself: `S.DepositRentalItem`, `S.RetrieveRentalItem`, `S.LoseGold` and the two `S.ItemRentalLock` replies. They are now returned as outcomes and built in `MirConnection` like every other echo above.
+
+The two lock replies were expected to need something new, because `S.ItemRentalLock` carries two flags — which side was locked — and the flags look like state that only the mutator knows. They are not. Each lock method locks exactly one side, and it reports `Success` exactly when it locked it, so the adapter writes `GoldLocked = result.Success` (fee) or `ItemLocked = result.Success` (item). The echo says what *this call* locked, not what the player's flags are: `ItemRentalLockFee` used to send `ItemLocked = false` even when the item was already locked by the partner, and it still does. No result field was added, and no exception to the echo rule was needed.
+
+Two refusals in this set are silent and stay silent: both lock methods return before any packet when there is no partner, so they answer `SilentFail` and the adapter sends nothing. Every other refusal in the set did echo a failure before and still does.
+
+One internal caller needed the treatment ADR-0011 describes: `CancelItemRental` calls `RetrieveRentalItem` to put the loan back, so there is no request for the adapter to echo. It emits `ItemEffect.RentalItemReturned(told, from, to)` with the two slots, exactly as `TradeCancel` does for its own retrieve.
+
+With that, the rental region of `PlayerObject` names no packet type at all. The echo lines in the five `MirConnection` handlers are not covered by a test, which is the same position as the echoes ADR-0002 moved earlier — what is tested is the outcome they are built from, and the one-liners are read against it.

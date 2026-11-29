@@ -130,6 +130,9 @@ namespace Server.MirNetwork
                 case ItemEffectKind.RentalReadyToConfirm:
                     told.Enqueue(new S.CanConfirmItemRental());
                     break;
+                case ItemEffectKind.RentalItemReturned:
+                    told.Enqueue(new S.RetrieveRentalItem { From = effect.From, To = effect.To, Success = true });
+                    break;
                 case ItemEffectKind.Refreshed:
                     told.Enqueue(new S.RefreshItem { Item = effect.Item });
                     break;

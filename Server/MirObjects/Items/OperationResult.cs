@@ -18,6 +18,13 @@ namespace Server.MirObjects.Items
         StorageNoAccess,
         InvalidStorageSlot,
         RentalRestricted,
+        RentalLocked,
+        RentalStillActive,
+        RentalSlotOccupied,
+        InvalidRentalSlot,
+        NoRentalPartner,
+        RentalGoldOverflow,
+        NothingToLock,
         SealedRestricted,
 
         ItemNotFound,
@@ -131,6 +138,7 @@ namespace Server.MirObjects.Items
         RentalFeeLocked,
         RentalItemLocked,
         RentalReadyToConfirm,
+        RentalItemReturned,
         ItemDeleted,
         Hint
     }
@@ -284,6 +292,10 @@ namespace Server.MirObjects.Items
         /// <summary>Both locks are in place, so this side may confirm.</summary>
         public static ItemEffect RentalReadyToConfirm(PlayerObject told) =>
             new ItemEffect { Kind = ItemEffectKind.RentalReadyToConfirm, Recipient = told };
+
+        /// <summary>An item came back out of the rental slot, and its owner is told which two slots.</summary>
+        public static ItemEffect RentalItemReturned(PlayerObject told, int from, int to) =>
+            new ItemEffect { Kind = ItemEffectKind.RentalItemReturned, Recipient = told, From = from, To = to };
     }
 
     public sealed class OperationResult

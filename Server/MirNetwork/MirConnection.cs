@@ -2309,7 +2309,12 @@ namespace Server.MirNetwork
             if (Stage != GameStage.Game)
                 return;
 
-            Player.SetItemRentalFee(p.Amount);
+            var result = Player.SetItemRentalFee(p.Amount);
+
+            if (!result.Silent && result.Success)
+                Player.Enqueue(new S.LoseGold { Gold = p.Amount });
+
+            ApplyItemEffects(result);
         }
 
         private void ItemRentalPeriod(C.ItemRentalPeriod p)
@@ -2325,7 +2330,11 @@ namespace Server.MirNetwork
             if (Stage != GameStage.Game)
                 return;
 
-            Player.DepositRentalItem(p.From, p.To);
+            var result = Player.DepositRentalItem(p.From, p.To);
+
+            Player.Enqueue(new S.DepositRentalItem { From = p.From, To = p.To, Success = result.Success });
+
+            ApplyItemEffects(result);
         }
 
         private void RetrieveRentalItem(C.RetrieveRentalItem p)
@@ -2333,7 +2342,11 @@ namespace Server.MirNetwork
             if (Stage != GameStage.Game)
                 return;
 
-            Player.RetrieveRentalItem(p.From, p.To);
+            var result = Player.RetrieveRentalItem(p.From, p.To);
+
+            Player.Enqueue(new S.RetrieveRentalItem { From = p.From, To = p.To, Success = result.Success });
+
+            ApplyItemEffects(result);
         }
 
         private void CancelItemRental()
@@ -2349,7 +2362,13 @@ namespace Server.MirNetwork
             if (Stage != GameStage.Game)
                 return;
 
-            Player.ItemRentalLockFee();
+            var result = Player.ItemRentalLockFee();
+
+            // Success means this call locked the gold side, which is exactly what the echo reports.
+            if (!result.Silent)
+                Player.Enqueue(new S.ItemRentalLock { Success = result.Success, GoldLocked = result.Success });
+
+            ApplyItemEffects(result);
         }
 
         private void ItemRentalLockItem()
@@ -2357,7 +2376,12 @@ namespace Server.MirNetwork
             if (Stage != GameStage.Game)
                 return;
 
-            Player.ItemRentalLockItem();
+            var result = Player.ItemRentalLockItem();
+
+            if (!result.Silent)
+                Player.Enqueue(new S.ItemRentalLock { Success = result.Success, ItemLocked = result.Success });
+
+            ApplyItemEffects(result);
         }
 
         private void ConfirmItemRental()

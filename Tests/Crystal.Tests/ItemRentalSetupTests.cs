@@ -1,6 +1,7 @@
 using Server.MirDatabase;
 using Server.MirNetwork;
 using Server.MirObjects;
+using Server.MirObjects.Items;
 using Xunit;
 using S = ServerPackets;
 
@@ -60,13 +61,30 @@ namespace Crystal.Tests
             var (owner, renter) = Renting();
             renter.Account.Gold = 1000;
 
-            renter.SetItemRentalFee(200);
+            var result = renter.SetItemRentalFee(200);
 
+            Assert.True(result.Success);
             Assert.Equal(200u, renter.ItemRentalFeeAmount);
             Assert.Equal(800u, renter.Account.Gold);
 
             Assert.Equal(200u, Assert.Single(owner.Packets.OfType<S.ItemRentalFee>()).Amount);
-            Assert.Equal(200u, Assert.Single(renter.Packets.OfType<S.LoseGold>()).Gold);
+
+            // The gold echo is the adapter's to build from the request; the object model no longer sends it.
+            Assert.Empty(renter.Packets.OfType<S.LoseGold>());
+        }
+
+        [Fact]
+        public void AskingForAFeeWithoutGoldIsRefused()
+        {
+            var (owner, renter) = Renting();
+            renter.Account.Gold = 10;
+
+            var result = renter.SetItemRentalFee(200);
+
+            Assert.False(result.Success);
+            Assert.Equal(ItemActionReason.NotEnoughGold, result.Reason);
+            Assert.Equal(0u, renter.ItemRentalFeeAmount);
+            Assert.Empty(owner.Packets);
         }
 
         [Fact]
@@ -87,10 +105,43 @@ namespace Crystal.Tests
             var item = Item(7);
             owner.Info.Inventory[0] = item;
 
-            owner.DepositRentalItem(0, 0);
+            var result = owner.DepositRentalItem(0, 0);
 
+            Assert.True(result.Success);
             Assert.Same(item, Assert.Single(renter.Packets.OfType<S.UpdateRentalItem>()).LoanItem);
-            Assert.True(Assert.Single(owner.Packets.OfType<S.DepositRentalItem>()).Success);
+            Assert.Empty(owner.Packets.OfType<S.DepositRentalItem>());
+        }
+
+        [Fact]
+        public void DepositingSomethingThatCannotBeRentedIsRefusedAndSaysWhy()
+        {
+            var (owner, renter) = Renting();
+            var item = Item(7);
+            item.Info.Bind = BindMode.UnableToRent;
+            owner.Info.Inventory[0] = item;
+
+            var result = owner.DepositRentalItem(0, 0);
+
+            Assert.False(result.Success);
+            Assert.Equal(ItemActionReason.BindRestricted, result.Reason);
+            Assert.Same(item, owner.Info.Inventory[0]);
+            Assert.Null(owner.ItemRentalDepositedItem);
+            Assert.Single(owner.Chats);
+            Assert.Empty(renter.Packets);
+        }
+
+        [Fact]
+        public void TakingTheLoanBackIntoAnOccupiedSlotIsRefused()
+        {
+            var (owner, renter) = Renting();
+            owner.ItemRentalDepositedItem = Item(7);
+            owner.Info.Inventory[0] = Item(8);
+
+            var result = owner.RetrieveRentalItem(0, 0);
+
+            Assert.False(result.Success);
+            Assert.Equal(ItemActionReason.SlotOccupied, result.Reason);
+            Assert.NotNull(owner.ItemRentalDepositedItem);
         }
 
         /// <summary>
@@ -104,15 +155,13 @@ namespace Crystal.Tests
             renter.ItemRentalFeeAmount = 200;
             owner.ItemRentalItemLocked = true;
 
-            renter.ItemRentalLockFee();
+            var result = renter.ItemRentalLockFee();
+
+            Assert.True(result.Success);
 
             Assert.True(Assert.Single(owner.Packets.OfType<S.ItemRentalPartnerLock>()).GoldLocked);
             Assert.Single(owner.Packets.OfType<S.CanConfirmItemRental>());
-
-            var mine = Assert.Single(renter.Packets.OfType<S.ItemRentalLock>());
-            Assert.True(mine.Success);
-            Assert.True(mine.GoldLocked);
-            Assert.False(mine.ItemLocked);
+            Assert.Empty(renter.Packets.OfType<S.ItemRentalLock>());
         }
 
         /// <summary>The mirror of the fee lock, except that the confirmer is told on his own screen.</summary>
@@ -123,15 +172,14 @@ namespace Crystal.Tests
             owner.ItemRentalDepositedItem = Item(7);
             renter.ItemRentalFeeLocked = true;
 
-            owner.ItemRentalLockItem();
+            var result = owner.ItemRentalLockItem();
+
+            Assert.True(result.Success);
 
             Assert.True(Assert.Single(renter.Packets.OfType<S.ItemRentalPartnerLock>()).ItemLocked);
             Assert.Single(owner.Packets.OfType<S.CanConfirmItemRental>());
             Assert.Empty(renter.Packets.OfType<S.CanConfirmItemRental>());
-
-            var mine = Assert.Single(owner.Packets.OfType<S.ItemRentalLock>());
-            Assert.True(mine.Success);
-            Assert.True(mine.ItemLocked);
+            Assert.Empty(owner.Packets.OfType<S.ItemRentalLock>());
         }
 
         /// <summary>Nothing on the table means nothing to lock, and the other side is not told.</summary>
@@ -140,10 +188,26 @@ namespace Crystal.Tests
         {
             var (owner, renter) = Renting();
 
-            owner.ItemRentalLockItem();
+            var result = owner.ItemRentalLockItem();
 
-            Assert.False(Assert.Single(owner.Packets.OfType<S.ItemRentalLock>()).Success);
+            Assert.False(result.Success);
+            Assert.Equal(ItemActionReason.NothingToLock, result.Reason);
             Assert.Empty(renter.Packets);
+        }
+
+        /// <summary>Without a partner there is not even a failure to echo, which is what Silent keeps.</summary>
+        [Fact]
+        public void LockingWithNobodyThereSaysNothingAtAll()
+        {
+            var owner = Headless.Player(1, "Owner");
+            owner.ItemRentalDepositedItem = Item(7);
+
+            var result = owner.ItemRentalLockItem();
+
+            Assert.False(result.Success);
+            Assert.True(result.Silent);
+            Assert.Equal(ItemActionReason.NoRentalPartner, result.Reason);
+            Assert.Empty(owner.Packets);
         }
     }
 }

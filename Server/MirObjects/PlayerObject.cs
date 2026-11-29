@@ -13594,25 +13594,19 @@ namespace Server.MirObjects
                 ItemEffect.RentalRequested(targetPlayer, this));
         }
 
-        public void SetItemRentalFee(uint amount)
+        public OperationResult SetItemRentalFee(uint amount)
         {
-            if (ItemRentalFeeLocked)
-                return;
-
-            if ((ulong)amount + ItemRentalFeeAmount >= uint.MaxValue)
-                return;
-
-            if (Account.Gold < amount)
-                return;
-
-            if (ItemRentalPartner == null)
-                return;
+            if (ItemRentalFeeLocked) return OperationResult.Fail(ItemActionReason.RentalLocked);
+            if ((ulong)amount + ItemRentalFeeAmount >= uint.MaxValue) return OperationResult.Fail(ItemActionReason.RentalGoldOverflow);
+            if (Account.Gold < amount) return OperationResult.Fail(ItemActionReason.NotEnoughGold);
+            if (ItemRentalPartner == null) return OperationResult.Fail(ItemActionReason.NoRentalPartner);
 
             ItemRentalFeeAmount += amount;
             Account.Gold -= amount;
 
-            Enqueue(new S.LoseGold { Gold = amount });
             EmitEffects(ItemEffect.RentalFeeOffered(ItemRentalPartner, amount));
+
+            return OperationResult.Ok();
         }
 
         public void SetItemRentalPeriodLength(uint days)
@@ -13630,115 +13624,78 @@ namespace Server.MirObjects
             EmitEffects(ItemEffect.RentalPeriodOffered(ItemRentalPartner, days));
         }
 
-        public void DepositRentalItem(int from, int to)
+        public OperationResult DepositRentalItem(int from, int to)
         {
-            var packet = new S.DepositRentalItem { From = from, To = to, Success = false };
+            if (ItemRentalPartner == null || ItemRentalPartner.ItemRentalPartner != this)
+                return OperationResult.Fail(ItemActionReason.NoRentalPartner);
 
-            if (ItemRentalItemLocked || ItemRentalPartner == null || ItemRentalPartner.ItemRentalPartner != this)
-            {
-                Enqueue(packet);
-                return;
-            }
+            if (ItemRentalItemLocked) return OperationResult.Fail(ItemActionReason.RentalLocked);
 
             if (from < 0 || from >= Info.Inventory.Length)
-            {
-                Enqueue(packet);
-                return;
-            }
+                return OperationResult.Fail(ItemActionReason.InvalidInventorySlot);
 
             // TODO: Change this check.
-            if (to < 0 || to >= 1)
-            {
-                Enqueue(packet);
-                return;
-            }
+            if (to < 0 || to >= 1) return OperationResult.Fail(ItemActionReason.InvalidRentalSlot);
 
             var item = Info.Inventory[from];
 
-            if (item == null)
-            {
-                Enqueue(packet);
-                return;
-            }
+            if (item == null) return OperationResult.Fail(ItemActionReason.ItemNotFound);
 
             if (item.RentalInformation?.RentalLocked == true)
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.UnableToRentUntil), item.FriendlyName, item.RentalInformation.ExpiryDate), ChatType.System);
-                Enqueue(packet);
-                return;
+                return OperationResult.Fail(ItemActionReason.RentalStillActive);
             }
 
             if (item.Info.Bind.HasFlag(BindMode.UnableToRent))
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.UnableToRent), item.FriendlyName), ChatType.System);
-                Enqueue(packet);
-                return;
+                return OperationResult.Fail(ItemActionReason.BindRestricted);
             }
 
             if (item.RentalInformation != null && item.RentalInformation.BindingFlags.HasFlag(BindMode.UnableToRent))
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.UnableToRentBelongsTo), item.FriendlyName, item.RentalInformation.OwnerName), ChatType.System);
-                Enqueue(packet);
-                return;
+                return OperationResult.Fail(ItemActionReason.RentalRestricted);
             }
 
-            if (ItemRentalDepositedItem == null)
-            {
-                ItemRentalDepositedItem = item;
-                Info.Inventory[from] = null;
+            //Only one item at a time, and the slot is already taken
+            if (ItemRentalDepositedItem != null) return OperationResult.Fail(ItemActionReason.RentalSlotOccupied);
 
-                packet.Success = true;
-                RefreshBagWeight();
-                UpdateRentalItem();
-                Report.ItemMoved(item, MirGridType.Inventory, MirGridType.Renting, from, to);
-            }
+            ItemRentalDepositedItem = item;
+            Info.Inventory[from] = null;
 
-            Enqueue(packet);
+            RefreshBagWeight();
+            UpdateRentalItem();
+            Report.ItemMoved(item, MirGridType.Inventory, MirGridType.Renting, from, to);
+
+            return OperationResult.Ok();
         }
 
-        public void RetrieveRentalItem(int from, int to)
+        public OperationResult RetrieveRentalItem(int from, int to)
         {
-            var packet = new S.RetrieveRentalItem { From = from, To = to, Success = false };
-
-            if (ItemRentalItemLocked)
-            {
-                Enqueue(packet);
-                return;
-            }
+            if (ItemRentalItemLocked) return OperationResult.Fail(ItemActionReason.RentalLocked);
 
             // TODO: Change this check.
-            if (from < 0 || from >= 1)
-            {
-                Enqueue(packet);
-                return;
-            }
+            if (from < 0 || from >= 1) return OperationResult.Fail(ItemActionReason.InvalidRentalSlot);
 
             if (to < 0 || to >= Info.Inventory.Length)
-            {
-                Enqueue(packet);
-                return;
-            }
+                return OperationResult.Fail(ItemActionReason.InvalidInventorySlot);
 
             var item = ItemRentalDepositedItem;
 
-            if (item == null)
-            {
-                Enqueue(packet);
-                return;
-            }
+            if (item == null) return OperationResult.Fail(ItemActionReason.ItemNotFound);
 
-            if (Info.Inventory[to] == null)
-            {
-                Info.Inventory[to] = item;
-                ItemRentalDepositedItem = null;
+            if (Info.Inventory[to] != null) return OperationResult.Fail(ItemActionReason.SlotOccupied);
 
-                packet.Success = true;
-                RefreshBagWeight();
-                UpdateRentalItem();
-                Report.ItemMoved(item, MirGridType.Renting, MirGridType.Inventory, from, to);
-            }
+            Info.Inventory[to] = item;
+            ItemRentalDepositedItem = null;
 
-            Enqueue(packet);
+            RefreshBagWeight();
+            UpdateRentalItem();
+            Report.ItemMoved(item, MirGridType.Renting, MirGridType.Inventory, from, to);
+
+            return OperationResult.Ok();
         }
 
         private void UpdateRentalItem()
@@ -13788,7 +13745,15 @@ namespace Server.MirObjects
                             continue;
 
                         if (rentalPair[i].CanGainItem(item))
-                            rentalPair[i].RetrieveRentalItem(0, j);
+                        {
+                            var returned = rentalPair[i].RetrieveRentalItem(0, j);
+
+                            // Not a client request, so the adapter has no echo to build from: the two
+                            // slots are known right here, and without them the owner never learns
+                            // where the item went back to.
+                            if (returned.Success)
+                                EmitEffects(ItemEffect.RentalItemReturned(rentalPair[i], 0, j));
+                        }
                         else
                         {
                             rentalPair[i].GainItemMail(item, 1);
@@ -13816,17 +13781,17 @@ namespace Server.MirObjects
             }
         }
 
-        public void ItemRentalLockFee()
+        public OperationResult ItemRentalLockFee()
         {
-            if (ItemRentalPartner == null || ItemRentalPartner.ItemRentalPartner != this) return;
+            if (ItemRentalPartner == null || ItemRentalPartner.ItemRentalPartner != this)
+                return OperationResult.SilentFail(ItemActionReason.NoRentalPartner);
 
-            S.ItemRentalLock p = new S.ItemRentalLock { Success = false, GoldLocked = false, ItemLocked = false };
+            bool locked = false;
 
             if (ItemRentalFeeAmount > 0)
             {
                 ItemRentalFeeLocked = true;
-                p.GoldLocked = true;
-                p.Success = true;
+                locked = true;
 
                 EmitEffects(ItemEffect.RentalFeeLocked(ItemRentalPartner));
             }
@@ -13836,20 +13801,20 @@ namespace Server.MirObjects
             else if (ItemRentalFeeLocked && !ItemRentalPartner.ItemRentalItemLocked)
                 ItemRentalPartner.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerLockedRentalFee), Name), ChatType.System);
 
-            Enqueue(p);
+            return locked ? OperationResult.Ok() : OperationResult.Fail(ItemActionReason.NothingToLock);
         }
 
-        public void ItemRentalLockItem()
+        public OperationResult ItemRentalLockItem()
         {
-            if (ItemRentalPartner == null || ItemRentalPartner.ItemRentalPartner != this) return;
+            if (ItemRentalPartner == null || ItemRentalPartner.ItemRentalPartner != this)
+                return OperationResult.SilentFail(ItemActionReason.NoRentalPartner);
 
-            S.ItemRentalLock p = new S.ItemRentalLock { Success = false, GoldLocked = false, ItemLocked = false };
+            bool locked = false;
 
             if (ItemRentalDepositedItem != null)
             {
                 ItemRentalItemLocked = true;
-                p.ItemLocked = true;
-                p.Success = true;
+                locked = true;
 
                 EmitEffects(ItemEffect.RentalItemLocked(ItemRentalPartner));
             }
@@ -13859,8 +13824,7 @@ namespace Server.MirObjects
             else if (ItemRentalItemLocked && !ItemRentalPartner.ItemRentalFeeLocked)
                 ItemRentalPartner.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerLockedRentalItem), Name), ChatType.System);
 
-
-            Enqueue(p);
+            return locked ? OperationResult.Ok() : OperationResult.Fail(ItemActionReason.NothingToLock);
         }
 
         private void ItemRentalRemoveLocks()
