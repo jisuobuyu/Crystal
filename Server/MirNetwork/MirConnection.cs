@@ -1740,7 +1740,12 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            Player.ConsignItem(p.UniqueID, p.Price, p.Type);
+            var result = Player.ConsignItem(p.UniqueID, p.Price, p.Type);
+
+            if (!result.Silent)
+                Player.Enqueue(new S.ConsignItem { UniqueID = p.UniqueID, Success = result.Success });
+
+            ApplyItemEffects(result);
         }
         private void GuildTerritoryPage(C.GuildTerritoryPage p)
         {

@@ -7736,58 +7736,47 @@ namespace Server.MirObjects
         #endregion
 
         #region Consignment
-        public void ConsignItem(ulong uniqueID, uint price, MarketPanelType panelType)
+        public OperationResult ConsignItem(ulong uniqueID, uint price, MarketPanelType panelType)
         {
-            S.ConsignItem p = new S.ConsignItem { UniqueID = uniqueID };
+            if (!IsAtNPC(NPCScript.MarketKey)) return OperationResult.Fail(ItemActionReason.NotAtMarketNpc);
 
-            if (!IsAtNPC(NPCScript.MarketKey))
-            {
-                Enqueue(p);
-                return;
-            }
+            uint cost;
+            MarketItemType type;
 
             switch (panelType)
             {
                 case MarketPanelType.Consign:
-                    {
-                        if (price < Globals.MinConsignment || price > Globals.MaxConsignment)
-                        {
-                            Enqueue(p);
-                            return;
-                        }
+                    if (price < Globals.MinConsignment || price > Globals.MaxConsignment)
+                        return OperationResult.Fail(ItemActionReason.PriceOutOfRange);
 
-                        if (Account.Gold < Globals.ConsignmentCost)
-                        {
-                            Enqueue(p);
-                            return;
-                        }
-                    }
+                    if (Account.Gold < Globals.ConsignmentCost)
+                        return OperationResult.Fail(ItemActionReason.NotEnoughGold);
+
+                    cost = Globals.ConsignmentCost;
+                    type = MarketItemType.Consign;
                     break;
                 case MarketPanelType.Auction:
-                    {
-                        if (price < Globals.MinStartingBid || price > Globals.MaxStartingBid)
-                        {
-                            Enqueue(p);
-                            return;
-                        }
+                    if (price < Globals.MinStartingBid || price > Globals.MaxStartingBid)
+                        return OperationResult.Fail(ItemActionReason.PriceOutOfRange);
 
-                        if (Account.Gold < Globals.AuctionCost)
-                        {
-                            Enqueue(p);
-                            return;
-                        }
-                    }
+                    if (Account.Gold < Globals.AuctionCost)
+                        return OperationResult.Fail(ItemActionReason.NotEnoughGold);
+
+                    cost = Globals.AuctionCost;
+                    type = MarketItemType.Auction;
                     break;
                 default:
-                    Enqueue(p);
-                    return;
+                    return OperationResult.Fail(ItemActionReason.InvalidMarketPanel);
             }
 
             for (int n = 0; n < CurrentMap.NPCs.Count; n++)
             {
                 NPCObject ob = CurrentMap.NPCs[n];
                 if (ob.ObjectID != NPCObjectID) continue;
-                if (!Functions.InRange(ob.CurrentLocation, CurrentLocation, Globals.DataRange)) return;
+
+                //The market page said this player was at the NPC; if it moved, say nothing, as before
+                if (!Functions.InRange(ob.CurrentLocation, CurrentLocation, Globals.DataRange))
+                    return OperationResult.SilentFail(ItemActionReason.NotAtMarketNpc);
 
                 UserItem temp = null;
                 int index = -1;
@@ -7800,23 +7789,13 @@ namespace Server.MirObjects
                     break;
                 }
 
-                if (temp == null || index == -1)
-                {
-                    Enqueue(p);
-                    return;
-                }
+                if (temp == null || index == -1) return OperationResult.Fail(ItemActionReason.ItemNotFound);
 
                 if (temp.Info.Bind.HasFlag(BindMode.DontSell) || temp.Info.Bind.HasFlag(BindMode.DontTrade) ||
                     (temp.RentalInformation != null &&
                      (temp.RentalInformation.BindingFlags.HasFlag(BindMode.DontSell) ||
                       temp.RentalInformation.BindingFlags.HasFlag(BindMode.DontTrade))))
-                {
-                    Enqueue(p);
-                    return;
-                }
-
-                MarketItemType type = panelType == MarketPanelType.Consign ? MarketItemType.Consign : MarketItemType.Auction;
-                uint cost = panelType == MarketPanelType.Consign ? Globals.ConsignmentCost : Globals.AuctionCost;
+                    return OperationResult.Fail(ItemActionReason.BindRestricted);
 
                 //TODO Check Max Consignment.
 
@@ -7825,18 +7804,17 @@ namespace Server.MirObjects
                 Account.Auctions.AddLast(auction);
                 Context.AddAuction(auction);
 
-                p.Success = true;
-                Enqueue(p);
-
                 Info.Inventory[index] = null;
 
                 Account.Gold -= cost;
 
-                Enqueue(new S.LoseGold { Gold = cost });
                 RefreshBagWeight();
+
+                return OperationResult.Ok(ItemEffect.GoldSpent(this, cost));
             }
 
-            Enqueue(p);
+            //No market NPC on this map
+            return OperationResult.Fail(ItemActionReason.NotAtMarketNpc);
         }
 
         private bool Match(AuctionInfo info)

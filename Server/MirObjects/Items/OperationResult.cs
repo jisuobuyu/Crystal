@@ -25,6 +25,9 @@ namespace Server.MirObjects.Items
         NoRentalPartner,
         RentalGoldOverflow,
         NothingToLock,
+        NotAtMarketNpc,
+        InvalidMarketPanel,
+        PriceOutOfRange,
         SealedRestricted,
 
         ItemNotFound,
@@ -139,6 +142,7 @@ namespace Server.MirObjects.Items
         RentalItemLocked,
         RentalReadyToConfirm,
         RentalItemReturned,
+        GoldSpent,
         ItemDeleted,
         Hint
     }
@@ -296,6 +300,13 @@ namespace Server.MirObjects.Items
         /// <summary>An item came back out of the rental slot, and its owner is told which two slots.</summary>
         public static ItemEffect RentalItemReturned(PlayerObject told, int from, int to) =>
             new ItemEffect { Kind = ItemEffectKind.RentalItemReturned, Recipient = told, From = from, To = to };
+
+        /// <summary>
+        /// Gold left the purse for a fee the request does not carry — a market listing, for instance.
+        /// An echo built from the request could not know the amount, so the operation reports it.
+        /// </summary>
+        public static ItemEffect GoldSpent(PlayerObject told, uint amount) =>
+            new ItemEffect { Kind = ItemEffectKind.GoldSpent, Recipient = told, Amount = amount };
     }
 
     public sealed class OperationResult
