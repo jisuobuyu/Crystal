@@ -15,12 +15,23 @@ directory of the executables, see `Server/Settings.cs` and
 ## Build
 
 ```powershell
+./build.ps1
+```
+
+That builds `Legend of Mir.sln` and runs the test project, and exits non-zero if either fails.
+Add `-SkipTests` while iterating, or `-Configuration Debug`.
+
+Building just the two runtime targets is still fine when you only need those:
+
+```powershell
 dotnet build Server.MirForms/Server.csproj -c Release
 dotnet build Client/Client.csproj -c Release
 ```
 
-Do not build `Legend of Mir.sln` with the CLI: it contains a legacy Website
-project (`PatcherWebSite`) that the CLI cannot build.
+`Legend of Mir.sln` used to hold a legacy ASP.NET "Web Site" project (`PatcherWebSite`, the
+launcher's landing page). That project type cannot be built by the CLI's MSBuild, so one entry
+made the whole solution unbuildable with `dotnet build`. It has been removed from the solution; the
+folder is still in the repository because the page is deployed from it by hand.
 
 ## Server database
 

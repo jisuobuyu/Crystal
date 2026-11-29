@@ -35,6 +35,7 @@ Crystal has become the foundation for most private Legend of Mir 2 servers world
 ### LOMCN Community
 
 - 🛠️ [Build Guide](https://www.lomcn.net/wiki/index.php/Getting_Started)
+- ⚙️ Build locally: `./build.ps1` (needs the .NET 8 SDK; builds the solution and runs the tests)
 - 💬 [Wiki](https://www.lomcn.net/wiki/index.php/Crystal)
 - 🐞 [Help](https://www.lomcn.net/forum/forums/crystalm2-help.663/)
 - 📚 [Tutorials](https://www.lomcn.net/forum/forums/crystalm2-tutorials.634/)
