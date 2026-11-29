@@ -71,6 +71,12 @@ namespace Server.MirObjects.Items
         WaitingForPartner,
         PartnerCannotAcceptItems,
         PartnerCannotAcceptGold,
+        TradeCooldown,
+        TradeTargetNotFound,
+        NotFacingTradeTarget,
+        CannotTradeWithSelf,
+        TargetHasTradeInvitation,
+        TradeNotAllowed,
         FishingBusy,
         InvalidEquipmentSlot,
         TargetCursed,
@@ -112,6 +118,7 @@ namespace Server.MirObjects.Items
         TradeConfirmed,
         TradeUnlocked,
         TradeWindowChanged,
+        TradeRequested,
         Hint
     }
 
@@ -185,6 +192,10 @@ namespace Server.MirObjects.Items
         /// <summary>Starts the trade for both sides, each told the name of the other.</summary>
         public static ItemEffect TradeAccepted(PlayerObject told, PlayerObject about) =>
             new ItemEffect { Kind = ItemEffectKind.TradeAccepted, Recipient = told, Counterpart = about };
+
+        /// <summary>One player asks another to trade, and the one asked is told who is asking.</summary>
+        public static ItemEffect TradeRequested(PlayerObject told, PlayerObject about) =>
+            new ItemEffect { Kind = ItemEffectKind.TradeRequested, Recipient = told, Counterpart = about };
 
         /// <summary>
         /// One side changed its half of the table, so the other side is shown the whole grid again.

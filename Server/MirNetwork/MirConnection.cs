@@ -1939,7 +1939,7 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            Player.TradeRequest();
+            ApplyItemEffects(Player.TradeRequest());
         }
         private void TradeGold(C.TradeGold p)
         {

@@ -126,5 +126,54 @@ namespace Crystal.Tests
             first.Info.Direction = MirDirection.Down;
             second.Info.Direction = MirDirection.Up;
         }
+
+        /// <summary>
+        /// The same two players, but now on a map with cells under their feet and registered with the
+        /// world, so a flow that looks its target up by name — asking somebody to trade does — can
+        /// find one. Dispose to unregister: the player list is process-wide and these cases share it.
+        /// </summary>
+        public static IDisposable Arena(params TestPlayer[] players)
+        {
+            if (players.Length > 1) Facing(players[0], players[1]);
+
+            var map = (Map)RuntimeHelpers.GetUninitializedObject(typeof(Map));
+
+            map.Info = new MapInfo();
+            map.Width = 8;
+            map.Height = 8;
+            map.Cells = new Cell[8, 8];
+
+            for (int x = 0; x < map.Width; x++)
+                for (int y = 0; y < map.Height; y++)
+                    map.Cells[x, y] = new Cell { Attribute = CellAttribute.Walk };
+
+            foreach (var player in players)
+            {
+                var at = player.Info.CurrentLocation;
+
+                player.CurrentMap = map;
+
+                map.Cells[at.X, at.Y].Objects.Add(player);
+                Envir.Main.Players.Add(player);
+            }
+
+            return new WorldRegistration(players);
+        }
+    }
+
+    /// <summary>Undoes <see cref="Headless.Arena"/>: the players leave the world again.</summary>
+    internal sealed class WorldRegistration : IDisposable
+    {
+        private readonly PlayerObject[] _players;
+
+        public WorldRegistration(PlayerObject[] players)
+        {
+            _players = players;
+        }
+
+        public void Dispose()
+        {
+            foreach (var player in _players) Envir.Main.Players.Remove(player);
+        }
     }
 }

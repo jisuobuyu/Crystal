@@ -67,6 +67,12 @@ namespace Server.MirNetwork
                     case ItemEffectKind.TradeWindowChanged:
                         told.Enqueue(new S.TradeItem { TradeItems = effect.Items });
                         break;
+                    case ItemEffectKind.TradeRequested:
+                        // The player being asked is told the name of the one asking.
+                        if (effect.Counterpart != null)
+                            told.Enqueue(new S.TradeRequest { Name = effect.Counterpart.Info.Name });
+
+                        break;
                     case ItemEffectKind.Refreshed:
                         told.Enqueue(new S.RefreshItem { Item = effect.Item });
                         break;

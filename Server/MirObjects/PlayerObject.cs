@@ -10102,28 +10102,29 @@ namespace Server.MirObjects
 
 
 
-        public void TradeRequest()
+        public OperationResult TradeRequest()
         {
-            if (Context.Time < NextTradeTime) return;
+            if (Context.Time < NextTradeTime) return OperationResult.SilentFail(ItemActionReason.TradeCooldown);
+
             NextTradeTime = Context.Time + Settings.TradeDelay;
 
             if (TradePartner != null)
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.AlreadyTrading), ChatType.System);
-                return;
+
+                return OperationResult.Fail(ItemActionReason.AlreadyTrading);
             }
 
             Point target = Functions.PointMove(CurrentLocation, Direction, 1);
 
-            if (!CurrentMap.ValidPoint(target)) return;
-            Cell cell = CurrentMap.GetCell(target);
-            PlayerObject player = null;
+            //Off the map, or onto a wall: the original said nothing at all here
+            if (!CurrentMap.ValidPoint(target)) return OperationResult.SilentFail(ItemActionReason.TradeTargetNotFound);
 
-            if (cell.Objects == null || cell.Objects.Count == 0)
-            {
-                ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.FaceToTrade), ChatType.System);
-                return;
-            }
+            Cell cell = CurrentMap.GetCell(target);
+
+            if (cell.Objects == null || cell.Objects.Count == 0) return NotFacingTradeTarget();
+
+            PlayerObject player = null;
 
             for (int i = 0; i < cell.Objects.Count; i++)
             {
@@ -10133,59 +10134,63 @@ namespace Server.MirObjects
                 player = Context.GetPlayer(ob.Name);
             }
 
-            if (player == null)
+            if (player == null) return NotFacingTradeTarget();
+
+            if (!Functions.FacingEachOther(Direction, CurrentLocation, player.Direction, player.CurrentLocation)) return NotFacingTradeTarget();
+
+            if (player == this)
             {
-                ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.FaceToTrade), ChatType.System);
-                return;
+                ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CannotTradeWithSelf), ChatType.System);
+
+                return OperationResult.Fail(ItemActionReason.CannotTradeWithSelf);
             }
 
-            if (player != null)
+            if (player.Dead || Dead)
             {
-                if (!Functions.FacingEachOther(Direction, CurrentLocation, player.Direction, player.CurrentLocation))
-                {
-                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.FaceToTrade), ChatType.System);
-                    return;
-                }
+                ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CannotTradeWhenDead), ChatType.System);
 
-                if (player == this)
-                {
-                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CannotTradeWithSelf), ChatType.System);
-                    return;
-                }
-
-                if (player.Dead || Dead)
-                {
-                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CannotTradeWhenDead), ChatType.System);
-                    return;
-                }
-
-                if (player.TradeInvitation != null)
-                {
-                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerAlreadyHasTradeInvitation), player.Info.Name), ChatType.System);
-                    return;
-                }
-
-                if (!player.AllowTrade)
-                {
-                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerNotAllowingTrade), player.Info.Name), ChatType.System);
-                    return;
-                }
-
-                if (!Functions.InRange(player.CurrentLocation, CurrentLocation, Globals.DataRange) || player.CurrentMap != CurrentMap)
-                {
-                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerNotInTradeRange), player.Info.Name), ChatType.System);
-                    return;
-                }
-
-                if (player.TradePartner != null)
-                {
-                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerAlreadyTrading), player.Info.Name), ChatType.System);
-                    return;
-                }
-
-                player.TradeInvitation = this;
-                player.Enqueue(new S.TradeRequest { Name = Info.Name });
+                return OperationResult.Fail(ItemActionReason.PlayerDead);
             }
+
+            if (player.TradeInvitation != null)
+            {
+                ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerAlreadyHasTradeInvitation), player.Info.Name), ChatType.System);
+
+                return OperationResult.Fail(ItemActionReason.TargetHasTradeInvitation);
+            }
+
+            if (!player.AllowTrade)
+            {
+                ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerNotAllowingTrade), player.Info.Name), ChatType.System);
+
+                return OperationResult.Fail(ItemActionReason.TradeNotAllowed);
+            }
+
+            if (!Functions.InRange(player.CurrentLocation, CurrentLocation, Globals.DataRange) || player.CurrentMap != CurrentMap)
+            {
+                ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerNotInTradeRange), player.Info.Name), ChatType.System);
+
+                return OperationResult.Fail(ItemActionReason.TradeNotInReach);
+            }
+
+            if (player.TradePartner != null)
+            {
+                ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerAlreadyTrading), player.Info.Name), ChatType.System);
+
+                return OperationResult.Fail(ItemActionReason.PartnerAlreadyTrading);
+            }
+
+            player.TradeInvitation = this;
+
+            return OperationResult.Ok(ItemEffect.TradeRequested(player, this));
+        }
+
+        /// <summary>Four different reasons to look somewhere else, one message for all of them.</summary>
+        private OperationResult NotFacingTradeTarget()
+        {
+            ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.FaceToTrade), ChatType.System);
+
+            return OperationResult.Fail(ItemActionReason.NotFacingTradeTarget);
         }
         public OperationResult TradeReply(bool accept)
         {
