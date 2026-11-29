@@ -11216,12 +11216,12 @@ namespace Server.MirObjects
             mail.Send();
         }
 
-        public void SendMail(string name, string message, uint gold, ulong[] items, bool stamped)
+        public OperationResult SendMail(string name, string message, uint gold, ulong[] items, bool stamped)
         {
             if (Context.Time < NextMailTime)
             {
                 //not even an error: users shouldnt be sending mails so fast only bots do.
-                return;
+                return OperationResult.SilentFail(ItemActionReason.MailCooldown);
             }
 
             NextMailTime = Context.Time + 10000;
@@ -11229,7 +11229,7 @@ namespace Server.MirObjects
             if (message.Length > 500)
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.TextExceedsMailSizeLimit), ChatType.System);
-                return;
+                return OperationResult.SilentFail(ItemActionReason.MailTooLong);
             }
 
             CharacterInfo player = Context.GetCharacterInfo(name);
@@ -11237,19 +11237,18 @@ namespace Server.MirObjects
             if (player == null)
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.CouldNotFindPlayer), name), ChatType.System);
-                return;
+                return OperationResult.SilentFail(ItemActionReason.NoSuchRecipient);
             }
 
             if (player.Mail.Count > 50)
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.RecipientsMailboxFull), ChatType.System);
-                return;
+                return OperationResult.SilentFail(ItemActionReason.MailboxFull);
             }
 
             if (items == null || items.Length != 5)
             {
-                Enqueue(new S.MailSent { Result = -1 });
-                return;
+                return OperationResult.Fail(ItemActionReason.InvalidParcel);
             }
 
             int stampIndex = -1;
@@ -11260,8 +11259,7 @@ namespace Server.MirObjects
                     !items.Contains(item.UniqueID));
                 if (stampIndex < 0)
                 {
-                    Enqueue(new S.MailSent { Result = -1 });
-                    return;
+                    return OperationResult.Fail(ItemActionReason.NoMailStamp);
                 }
             }
 
@@ -11273,15 +11271,13 @@ namespace Server.MirObjects
                 if (items[j] == 0) continue;
                 if ((!stamped && j > 0) || giftItems.Any(item => item.UniqueID == items[j]))
                 {
-                    Enqueue(new S.MailSent { Result = -1 });
-                    return;
+                    return OperationResult.Fail(ItemActionReason.InvalidParcel);
                 }
 
                 int slot = Array.FindIndex(Info.Inventory, item => item != null && item.UniqueID == items[j]);
                 if (slot < 0)
                 {
-                    Enqueue(new S.MailSent { Result = -1 });
-                    return;
+                    return OperationResult.Fail(ItemActionReason.ItemNotFound);
                 }
                 UserItem item = Info.Inventory[slot];
                 if (item.Info.Bind.HasFlag(BindMode.DontTrade) || item.Info.Bind.HasFlag(BindMode.NoMail) ||
@@ -11290,8 +11286,7 @@ namespace Server.MirObjects
                       item.RentalInformation.BindingFlags.HasFlag(BindMode.NoMail))))
                 {
                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.CannotBeMailed), item.FriendlyName), ChatType.System);
-                    Enqueue(new S.MailSent { Result = -1 });
-                    return;
+                    return OperationResult.Fail(ItemActionReason.MailRestricted);
                 }
                 giftItems.Add(item);
                 giftSlots.Add(slot);
@@ -11300,29 +11295,30 @@ namespace Server.MirObjects
             ulong requiredGold = (ulong)gold + GetMailCost(items, gold, stamped);
             if (requiredGold > Account.Gold)
             {
-                Enqueue(new S.MailSent { Result = -1 });
-                return;
+                return OperationResult.Fail(ItemActionReason.NotEnoughGold);
             }
             uint totalGold = (uint)requiredGold;
+
+            var effects = new List<ItemEffect>();
 
             if (stampIndex >= 0)
             {
                 UserItem stamp = Info.Inventory[stampIndex];
                 if (stamp.Count > 1) stamp.Count--;
                 else Info.Inventory[stampIndex] = null;
-                Enqueue(new S.DeleteItem { UniqueID = stamp.UniqueID, Count = 1 });
+                effects.Add(ItemEffect.ItemDeleted(this, stamp, 1));
             }
             foreach (int slot in giftSlots)
             {
                 UserItem item = Info.Inventory[slot];
                 Info.Inventory[slot] = null;
-                Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                effects.Add(ItemEffect.ItemDeleted(this, item, item.Count));
             }
 
             if (totalGold > 0)
             {
                 Account.Gold -= totalGold;
-                Enqueue(new S.LoseGold { Gold = totalGold });
+                effects.Add(ItemEffect.GoldSpent(this, totalGold));
             }
 
             //Create parcel
@@ -11338,7 +11334,8 @@ namespace Server.MirObjects
             mail.Send();
 
             RefreshBagWeight();
-            Enqueue(new S.MailSent { Result = 1 });
+
+            return OperationResult.Ok(effects.ToArray());
         }
 
         public void ReadMail(ulong mailID)

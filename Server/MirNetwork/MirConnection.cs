@@ -2108,7 +2108,13 @@ namespace Server.MirNetwork
 
             if (p.Gold > 0 || p.ItemsIdx.Length > 0)
             {
-                Player.SendMail(p.Name, p.Message, p.Gold, p.ItemsIdx, p.Stamped);
+                var result = Player.SendMail(p.Name, p.Message, p.Gold, p.ItemsIdx, p.Stamped);
+
+                ApplyItemEffects(result);
+
+                // The reply comes after the items and the gold leave the screen, as it always has.
+                if (!result.Silent)
+                    Player.Enqueue(new S.MailSent { Result = (sbyte)(result.Success ? 1 : -1) });
             }
             else
             {

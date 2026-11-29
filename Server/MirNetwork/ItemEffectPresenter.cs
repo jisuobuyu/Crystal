@@ -94,7 +94,7 @@ namespace Server.MirNetwork
 
                     break;
                 case ItemEffectKind.ItemDeleted:
-                    told.Enqueue(new S.DeleteItem { UniqueID = effect.Item.UniqueID, Count = effect.Item.Count });
+                    told.Enqueue(new S.DeleteItem { UniqueID = effect.Item.UniqueID, Count = (ushort)effect.Amount });
                     break;
                 case ItemEffectKind.RentalCancelled:
                     told.Enqueue(new S.CancelItemRental());

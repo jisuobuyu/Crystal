@@ -28,6 +28,13 @@ namespace Server.MirObjects.Items
         NotAtMarketNpc,
         InvalidMarketPanel,
         PriceOutOfRange,
+        MailCooldown,
+        MailTooLong,
+        NoSuchRecipient,
+        MailboxFull,
+        InvalidParcel,
+        NoMailStamp,
+        MailRestricted,
         SealedRestricted,
 
         ItemNotFound,
@@ -255,7 +262,11 @@ namespace Server.MirObjects.Items
 
         /// <summary>Take this item off the screen: it is no longer in the grid it was drawn in.</summary>
         public static ItemEffect ItemDeleted(PlayerObject told, UserItem item) =>
-            new ItemEffect { Kind = ItemEffectKind.ItemDeleted, Recipient = told, Item = item };
+            ItemDeleted(told, item, item.Count);
+
+        /// <summary>The same, with an explicit count — a stamp loses one from a stack, not the whole stack.</summary>
+        public static ItemEffect ItemDeleted(PlayerObject told, UserItem item, ushort count) =>
+            new ItemEffect { Kind = ItemEffectKind.ItemDeleted, Recipient = told, Item = item, Amount = count };
 
         /// <summary>The rental is off; both sides close the window.</summary>
         public static ItemEffect RentalCancelled(PlayerObject told) =>
