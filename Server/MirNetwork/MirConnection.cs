@@ -2116,21 +2116,21 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            Player.DisassembleItem(p.UniqueID);
+            ApplyItemEffects(Player.DisassembleItem(p.UniqueID));
         }
 
         private void DowngradeAwakening(C.DowngradeAwakening p)
         {
             if (Stage != GameStage.Game) return;
 
-            Player.DowngradeAwakening(p.UniqueID);
+            ApplyItemEffects(Player.DowngradeAwakening(p.UniqueID));
         }
 
         private void ResetAddedItem(C.ResetAddedItem p)
         {
             if (Stage != GameStage.Game) return;
 
-            Player.ResetAddedItem(p.UniqueID);
+            ApplyItemEffects(Player.ResetAddedItem(p.UniqueID));
         }
 
         public void SendMail(C.SendMail p)

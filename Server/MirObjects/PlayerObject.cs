@@ -20,6 +20,12 @@ namespace Server.MirObjects
         /// <summary>GM panel movement bonus level (0 = original, 1..10 shortens the walk delay).</summary>
         public int GM_MoveSpeedLevel = 0;
 
+        /// <summary>Stored overrides are looked up once per login.</summary>
+        public bool GM_OverridesApplied;
+
+        /// <summary>Next time the GM attack-speed override is re-pushed to the client.</summary>
+        public long GM_NextAttackPush;
+
         public string GMPassword = Settings.GMPassword;
         public bool GMLogin, EnableGroupRecall, EnableGuildInvite, AllowMarriage, AllowLoverRecall, AllowMentor, HasMapShout, HasServerShout; //TODO - Remove        
 
@@ -8341,58 +8347,62 @@ namespace Server.MirObjects
             return OperationResult.SilentFail(ItemActionReason.ItemNotFound);
         }
 
-        public void DowngradeAwakening(ulong UniqueID)
+        public OperationResult DowngradeAwakening(ulong UniqueID)
         {
             if (!IsAtNPC(NPCScript.DowngradeKey))
-                return;
+                return OperationResult.SilentFail(ItemActionReason.AwakeningNotAtNpc);
 
             for (int i = 0; i < Info.Inventory.Length; i++)
             {
                 UserItem item = Info.Inventory[i];
-                if (item != null)
+                if (item == null || item.UniqueID != UniqueID) continue;
+
+                if (item.RentalInformation != null)
                 {
-                    if (item.UniqueID == UniqueID)
-                    {
-                        if (item.RentalInformation != null)
-                        {
-                            ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.UnableToDowngradeBelongsTo), item.FriendlyName, item.RentalInformation.OwnerName), ChatType.System);
-                            return;
-                        }
-
-                        if (Info.AccountInfo.Gold >= item.DowngradePrice())
-                        {
-                            Info.AccountInfo.Gold -= item.DowngradePrice();
-                            Enqueue(new S.LoseGold { Gold = item.DowngradePrice() });
-
-                            Awake awake = item.Awake;
-                            int result = awake.RemoveAwake();
-                            switch (result)
-                            {
-                                case 0:
-                                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.RemoveFailedLevel0), item.FriendlyName), ChatType.System);
-                                    break;
-                                case 1:
-                                    ushort maxDura = (Context.Random.Next(20) == 0) ? (ushort)Math.Max(1000, item.MaxDura - 1000) : item.MaxDura;
-                                    if (maxDura < 1000) maxDura = 1000;
-
-                                    Info.Inventory[i].CurrentDura = (Info.Inventory[i].CurrentDura >= maxDura) ? maxDura : Info.Inventory[i].CurrentDura;
-                                    Info.Inventory[i].MaxDura = maxDura;
-                                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.RemoveSuccessLevel), item.FriendlyName, item.Awake.GetAwakeLevel()), ChatType.System);
-                                    Enqueue(new S.RefreshItem { Item = item });
-                                    break;
-                                default:
-                                    break;
-                            }
-                        }
-                    }
+                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.UnableToDowngradeBelongsTo), item.FriendlyName, item.RentalInformation.OwnerName), ChatType.System);
+                    return OperationResult.SilentFail(ItemActionReason.RentalRestricted);
                 }
+
+                if (Info.AccountInfo.Gold < item.DowngradePrice())
+                    return OperationResult.SilentFail(ItemActionReason.NotEnoughGold);
+
+                uint price = item.DowngradePrice();
+
+                Info.AccountInfo.Gold -= price;
+
+                var effects = new List<ItemEffect> { ItemEffect.GoldSpent(this, price) };
+
+                Awake awake = item.Awake;
+
+                switch (awake.RemoveAwake())
+                {
+                    case 0:
+                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.RemoveFailedLevel0), item.FriendlyName), ChatType.System);
+                        break;
+                    case 1:
+                        ushort maxDura = (Context.Random.Next(20) == 0) ? (ushort)Math.Max(1000, item.MaxDura - 1000) : item.MaxDura;
+                        if (maxDura < 1000) maxDura = 1000;
+
+                        Info.Inventory[i].CurrentDura = (Info.Inventory[i].CurrentDura >= maxDura) ? maxDura : Info.Inventory[i].CurrentDura;
+                        Info.Inventory[i].MaxDura = maxDura;
+                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.RemoveSuccessLevel), item.FriendlyName, item.Awake.GetAwakeLevel()), ChatType.System);
+
+                        effects.Add(ItemEffect.Refreshed(item));
+                        break;
+                    default:
+                        break;
+                }
+
+                return OperationResult.Ok(effects.ToArray());
             }
+
+            return OperationResult.SilentFail(ItemActionReason.ItemNotFound);
         }
 
-        public void DisassembleItem(ulong UniqueID)
+        public OperationResult DisassembleItem(ulong UniqueID)
         {
             if (!IsAtNPC(NPCScript.DisassembleKey))
-                return;
+                return OperationResult.SilentFail(ItemActionReason.AwakeningNotAtNpc);
 
             for (int i = 0; i < Info.Inventory.Length; i++)
             {
@@ -8404,103 +8414,114 @@ namespace Server.MirObjects
                 if (item.Info.Bind.HasFlag(BindMode.UnableToDisassemble))
                 {
                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.UnableToDisassemble), item.FriendlyName), ChatType.System);
-                    return;
+                    return OperationResult.SilentFail(ItemActionReason.BindRestricted);
                 }
 
                 if (item.RentalInformation != null && item.RentalInformation.BindingFlags.HasFlag(BindMode.UnableToDisassemble))
                 {
                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.UnableToDisassembleBelongsTo), item.FriendlyName, item.RentalInformation.OwnerName), ChatType.System);
-                    return;
+                    return OperationResult.SilentFail(ItemActionReason.RentalRestricted);
                 }
 
-                if (Info.AccountInfo.Gold >= item.DisassemblePrice())
-                {
-                    List<ItemInfo> dropList = new List<ItemInfo>();
-                    foreach (DropInfo drop in Context.AwakeningDrops)
-                    {
-                        if (drop.Item.Grade == item.Info.Grade - 1 ||
-                            drop.Item.Grade == item.Info.Grade + 1)
-                        {
-                            if (Context.Random.Next((drop.Chance <= 0) ? 1 : drop.Chance) == 0)
-                            {
-                                dropList.Add(drop.Item);
-                            }
-                        }
+                if (Info.AccountInfo.Gold < item.DisassemblePrice())
+                    return OperationResult.SilentFail(ItemActionReason.NotEnoughGold);
 
-                        if (drop.Item.Grade == item.Info.Grade)
+                List<ItemInfo> dropList = new List<ItemInfo>();
+                foreach (DropInfo drop in Context.AwakeningDrops)
+                {
+                    if (drop.Item.Grade == item.Info.Grade - 1 ||
+                        drop.Item.Grade == item.Info.Grade + 1)
+                    {
+                        if (Context.Random.Next((drop.Chance <= 0) ? 1 : drop.Chance) == 0)
                         {
                             dropList.Add(drop.Item);
                         }
                     }
 
-                    if (dropList.Count == 0) continue;
-
-                    UserItem gainItem = Context.CreateDropItem(dropList[Context.Random.Next(dropList.Count)]);
-                    if (gainItem == null) continue;
-                    gainItem.Count = (ushort)Context.Random.Next(Math.Min(ushort.MaxValue, (int)((((byte)item.Info.Grade * item.Info.RequiredAmount) / 10) + item.Quality())));
-                    if (gainItem.Count < 1) gainItem.Count = 1;
-
-                    if (!CanGainItem(gainItem)) return;
-
-                    Enqueue(new S.LoseGold { Gold = item.DisassemblePrice() });
-                    Info.AccountInfo.Gold -= item.DisassemblePrice();
-
-                    Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
-                    Info.Inventory[i] = null;
-                    GainItem(gainItem);
+                    if (drop.Item.Grade == item.Info.Grade)
+                    {
+                        dropList.Add(drop.Item);
+                    }
                 }
+
+                if (dropList.Count == 0) continue;
+
+                UserItem gainItem = Context.CreateDropItem(dropList[Context.Random.Next(dropList.Count)]);
+                if (gainItem == null) continue;
+                gainItem.Count = (ushort)Context.Random.Next(Math.Min(ushort.MaxValue, (int)((((byte)item.Info.Grade * item.Info.RequiredAmount) / 10) + item.Quality())));
+                if (gainItem.Count < 1) gainItem.Count = 1;
+
+                if (!CanGainItem(gainItem)) return OperationResult.SilentFail(ItemActionReason.NoBagSpace);
+
+                uint price = item.DisassemblePrice();
+
+                Info.AccountInfo.Gold -= price;
+
+                var effects = new List<ItemEffect>
+                {
+                    ItemEffect.GoldSpent(this, price),
+                    ItemEffect.ItemDeleted(this, item)
+                };
+
+                Info.Inventory[i] = null;
+                GainItem(gainItem);
+
+                return OperationResult.Ok(effects.ToArray());
             }
+
+            return OperationResult.SilentFail(ItemActionReason.ItemNotFound);
         }
 
-        public void ResetAddedItem(ulong UniqueID)
+        public OperationResult ResetAddedItem(ulong UniqueID)
         {
             if (!IsAtNPC(NPCScript.ResetKey))
-                return;
+                return OperationResult.SilentFail(ItemActionReason.AwakeningNotAtNpc);
 
             for (int i = 0; i < Info.Inventory.Length; i++)
             {
                 UserItem item = Info.Inventory[i];
-                if (item != null)
+                if (item == null || item.UniqueID != UniqueID) continue;
+
+                if (item.RentalInformation != null)
                 {
-                    if (item.UniqueID == UniqueID)
-                    {
-                        if (item.RentalInformation != null)
-                        {
-                            ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.UnableToResetBelongsTo), item.FriendlyName, item.RentalInformation.OwnerName), ChatType.System);
-                            return;
-                        }
-
-                        if (Info.AccountInfo.Gold >= item.ResetPrice())
-                        {
-                            Info.AccountInfo.Gold -= item.ResetPrice();
-                            Enqueue(new S.LoseGold { Gold = item.ResetPrice() });
-
-                            UserItem newItem = new UserItem(item.Info);
-
-                            ushort maxDura = (Context.Random.Next(20) == 0) ? (ushort)Math.Max(1000, item.MaxDura - 1000) : item.MaxDura;
-                            if (maxDura < 1000) maxDura = 1000;
-
-                            newItem.UniqueID = item.UniqueID;
-                            newItem.ItemIndex = item.ItemIndex;
-                            newItem.CurrentDura = (item.CurrentDura >= maxDura) ? maxDura : item.CurrentDura;
-                            newItem.MaxDura = maxDura;
-                            newItem.Count = item.Count;
-                            newItem.Slots = item.Slots;
-                            newItem.Awake = item.Awake;
-                            newItem.ExpireInfo = item.ExpireInfo;
-                            newItem.SealedInfo = item.SealedInfo;
-                            newItem.SoulBoundId = item.SoulBoundId;
-                            newItem.WeddingRing = item.WeddingRing;
-                            newItem.Identified = item.Identified;
-                            newItem.Cursed = item.Cursed;
-
-                            Info.Inventory[i] = newItem;
-
-                            Enqueue(new S.RefreshItem { Item = Info.Inventory[i] });
-                        }
-                    }
+                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.UnableToResetBelongsTo), item.FriendlyName, item.RentalInformation.OwnerName), ChatType.System);
+                    return OperationResult.SilentFail(ItemActionReason.RentalRestricted);
                 }
+
+                if (Info.AccountInfo.Gold < item.ResetPrice())
+                    return OperationResult.SilentFail(ItemActionReason.NotEnoughGold);
+
+                uint price = item.ResetPrice();
+
+                Info.AccountInfo.Gold -= price;
+
+                UserItem newItem = new UserItem(item.Info);
+
+                ushort maxDura = (Context.Random.Next(20) == 0) ? (ushort)Math.Max(1000, item.MaxDura - 1000) : item.MaxDura;
+                if (maxDura < 1000) maxDura = 1000;
+
+                newItem.UniqueID = item.UniqueID;
+                newItem.ItemIndex = item.ItemIndex;
+                newItem.CurrentDura = (item.CurrentDura >= maxDura) ? maxDura : item.CurrentDura;
+                newItem.MaxDura = maxDura;
+                newItem.Count = item.Count;
+                newItem.Slots = item.Slots;
+                newItem.Awake = item.Awake;
+                newItem.ExpireInfo = item.ExpireInfo;
+                newItem.SealedInfo = item.SealedInfo;
+                newItem.SoulBoundId = item.SoulBoundId;
+                newItem.WeddingRing = item.WeddingRing;
+                newItem.Identified = item.Identified;
+                newItem.Cursed = item.Cursed;
+
+                Info.Inventory[i] = newItem;
+
+                return OperationResult.Ok(
+                    ItemEffect.GoldSpent(this, price),
+                    ItemEffect.Refreshed(newItem));
             }
+
+            return OperationResult.SilentFail(ItemActionReason.ItemNotFound);
         }
 
         public void AwakeningNeedMaterials(ulong UniqueID, AwakeType type)
