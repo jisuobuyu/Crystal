@@ -37,6 +37,20 @@ namespace Server.MirObjects.Items
         MailRestricted,
         MailNotCollected,
         GoldOverflow,
+        MarketDead,
+        MarketNotAtMerchant,
+        MarketItemSold,
+        MarketItemExpired,
+        MarketItemGone,
+        MarketNotEnoughGold,
+        MarketNotEnoughCredit,
+        MarketNoRoom,
+        MarketOwnListing,
+        MarketOutOfRange,
+        MarketGoldOverflow,
+        MarketBidTooLow,
+        MarketNothingToTake,
+        MarketAuctionEnded,
         SealedRestricted,
 
         ItemNotFound,
@@ -152,6 +166,7 @@ namespace Server.MirObjects.Items
         RentalReadyToConfirm,
         RentalItemReturned,
         GoldSpent,
+        MarketMessage,
         ItemDeleted,
         Hint
     }
@@ -320,6 +335,13 @@ namespace Server.MirObjects.Items
         /// </summary>
         public static ItemEffect GoldSpent(PlayerObject told, uint amount) =>
             new ItemEffect { Kind = ItemEffectKind.GoldSpent, Recipient = told, Amount = amount };
+
+        /// <summary>
+        /// A trust merchant told this player something worth a message box, not a chat line. The text
+        /// is a key and its numbers; the presenter is the one that knows how to say it.
+        /// </summary>
+        public static ItemEffect MarketMessage(PlayerObject told, ServerTextKeys key, params object[] args) =>
+            new ItemEffect { Kind = ItemEffectKind.MarketMessage, Recipient = told, TextKey = key, FormatArgs = args };
     }
 
     public sealed class OperationResult

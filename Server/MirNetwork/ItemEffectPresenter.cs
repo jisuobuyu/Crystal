@@ -38,6 +38,36 @@ namespace Server.MirNetwork
             Deliver(effect.Recipient, effect);
         }
 
+        /// <summary>
+        /// The trust merchant's failure code for a reason. The numbers are a wire contract whose other
+        /// half is the client's own switch, so they live here and not in the object model. Several
+        /// reasons can share a code: the domain distinguishes rules the client has one sentence for.
+        /// See docs/adr/0012-market-reasons.md.
+        /// </summary>
+        public static byte MarketCode(ItemActionReason reason)
+        {
+            switch (reason)
+            {
+                case ItemActionReason.MarketDead: return 0;
+                case ItemActionReason.MarketNotAtMerchant: return 1;
+                case ItemActionReason.MarketItemSold: return 2;
+                case ItemActionReason.MarketItemExpired: return 3;
+                case ItemActionReason.MarketItemGone: return 3;
+                case ItemActionReason.MarketNotEnoughGold: return 4;
+                case ItemActionReason.MarketNotEnoughCredit: return 4;
+                case ItemActionReason.MarketNoRoom: return 5;
+                case ItemActionReason.MarketOwnListing: return 6;
+                case ItemActionReason.MarketOutOfRange: return 7;
+                case ItemActionReason.MarketGoldOverflow: return 8;
+                case ItemActionReason.MarketBidTooLow: return 9;
+                case ItemActionReason.MarketNothingToTake: return 9;
+                case ItemActionReason.MarketAuctionEnded: return 10;
+                // The client's catch-all: "too far from the trust merchant", which is what the old
+                // object model sent whenever it fell off the end of the search loop.
+                default: return 7;
+            }
+        }
+
         private static void Deliver(PlayerObject told, ItemEffect effect)
         {
             switch (effect.Kind)
@@ -135,6 +165,9 @@ namespace Server.MirNetwork
                     break;
                 case ItemEffectKind.GoldSpent:
                     told.Enqueue(new S.LoseGold { Gold = effect.Amount });
+                    break;
+                case ItemEffectKind.MarketMessage:
+                    told.Enqueue(new S.MarketSuccess { Message = GameLanguage.ServerTextMap.GetLocalization(effect.TextKey, effect.FormatArgs) });
                     break;
                 case ItemEffectKind.Refreshed:
                     told.Enqueue(new S.RefreshItem { Item = effect.Item });

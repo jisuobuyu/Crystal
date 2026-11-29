@@ -1788,7 +1788,18 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            Player.MarketBuy(p.AuctionID, p.BidPrice);
+            var result = Player.MarketBuy(p.AuctionID, p.BidPrice);
+
+            if (result.Silent) return;
+
+            if (!result.Success)
+            {
+                Player.Enqueue(new S.MarketFail { Reason = ItemEffectPresenter.MarketCode(result.Reason) });
+
+                return;
+            }
+
+            ApplyItemEffects(result);
         }
         private void MarketSellNow(C.MarketSellNow p)
         {

@@ -7951,13 +7951,9 @@ namespace Server.MirObjects
             }
         }
 
-        public void MarketBuy(ulong auctionID, uint bidPrice = 0)
+        public OperationResult MarketBuy(ulong auctionID, uint bidPrice = 0)
         {
-            if (Dead)
-            {
-                Enqueue(new S.MarketFail { Reason = 0 });
-                return;
-            }
+            if (Dead) return OperationResult.Fail(ItemActionReason.MarketDead);
 
             if (MarketPanelType == MarketPanelType.GameShop)
             {
@@ -7966,83 +7962,46 @@ namespace Server.MirObjects
                     if (auction.AuctionID != auctionID) continue;
                     if (auction.ItemType != MarketItemType.GameShop) continue;
 
-                    if (auction.Price > Account.Credit)
-                    {
-                        Enqueue(new S.MarketFail { Reason = 4 });
-                        return;
-                    }
-
-                    if (!CanGainItem(auction.Item))
-                    {
-                        Enqueue(new S.MarketFail { Reason = 5 });
-                        return;
-                    }
+                    if (auction.Price > Account.Credit) return OperationResult.Fail(ItemActionReason.MarketNotEnoughCredit);
+                    if (!CanGainItem(auction.Item)) return OperationResult.Fail(ItemActionReason.MarketNoRoom);
 
                     UserItem item = Context.CreateFreshItem(auction.Item.Info);
 
                     Account.Credit -= auction.Price;
                     GainItem(item);
-                    Enqueue(new S.MarketSuccess { Message = GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.BoughtItemForCredit), auction.Item.FriendlyName, auction.Price) });
+
                     MarketSearch(MatchName, MatchType);
 
-                    return;
+                    return OperationResult.Ok(ItemEffect.MarketMessage(this, ServerTextKeys.BoughtItemForCredit, auction.Item.FriendlyName, auction.Price));
                 }
             }
             else
             {
                 if (NPCPage == null || !String.Equals(NPCPage.Key, NPCScript.MarketKey, StringComparison.CurrentCultureIgnoreCase))
-                {
-                    Enqueue(new S.MarketFail { Reason = 1 });
-                    return;
-                }
+                    return OperationResult.Fail(ItemActionReason.MarketNotAtMerchant);
 
                 for (int n = 0; n < CurrentMap.NPCs.Count; n++)
                 {
                     NPCObject ob = CurrentMap.NPCs[n];
                     if (ob.ObjectID != NPCObjectID) continue;
 
-                    if (!Functions.InRange(ob.CurrentLocation, CurrentLocation, Globals.DataRange)) return;
+                    //The page said this player was at the merchant; if it moved, say nothing, as before
+                    if (!Functions.InRange(ob.CurrentLocation, CurrentLocation, Globals.DataRange))
+                        return OperationResult.SilentFail(ItemActionReason.MarketOutOfRange);
 
                     foreach (AuctionInfo auction in Search)
                     {
                         if (auction.AuctionID != auctionID) continue;
                         if (auction.ItemType != MarketItemType.Consign && auction.ItemType != MarketItemType.Auction) continue;
 
-                        if (auction.Sold)
-                        {
-                            Enqueue(new S.MarketFail { Reason = 2 });
-                            return;
-                        }
-
-                        if (auction.Expired)
-                        {
-                            Enqueue(new S.MarketFail { Reason = 3 });
-                            return;
-                        }
-
-                        if (!Context.HasAuction(auction))
-                        {
-                            Enqueue(new S.MarketFail { Reason = 3 });
-                            return;
-                        }
-
-                        if (!CanGainItem(auction.Item))
-                        {
-                            Enqueue(new S.MarketFail { Reason = 5 });
-                            return;
-                        }
-
-                        if (Account.Auctions.Contains(auction))
-                        {
-                            Enqueue(new S.MarketFail { Reason = 6 });
-                            return;
-                        }
+                        if (auction.Sold) return OperationResult.Fail(ItemActionReason.MarketItemSold);
+                        if (auction.Expired) return OperationResult.Fail(ItemActionReason.MarketItemExpired);
+                        if (!Context.HasAuction(auction)) return OperationResult.Fail(ItemActionReason.MarketItemGone);
+                        if (!CanGainItem(auction.Item)) return OperationResult.Fail(ItemActionReason.MarketNoRoom);
+                        if (Account.Auctions.Contains(auction)) return OperationResult.Fail(ItemActionReason.MarketOwnListing);
 
                         if (auction.Price > Account.Gold || bidPrice > Account.Gold)
-                        {
-                            Enqueue(new S.MarketFail { Reason = 4 });
-                            return;
-                        }
+                            return OperationResult.Fail(ItemActionReason.MarketNotEnoughGold);
 
                         if (auction.ItemType == MarketItemType.Consign)
                         {
@@ -8050,20 +8009,20 @@ namespace Server.MirObjects
 
                             Account.Gold -= auction.Price;
 
-                            Enqueue(new S.LoseGold { Gold = auction.Price });
                             GainItem(auction.Item);
 
                             Context.MessageAccount(auction.SellerInfo.AccountInfo, GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.SoldItemForGold), auction.Item.FriendlyName, auction.Price), ChatType.Hint);
-                            Enqueue(new S.MarketSuccess { Message = GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.BoughtItemForGold), auction.Item.FriendlyName, auction.Price) });
+
                             MarketSearch(MatchName, MatchType);
+
+                            return OperationResult.Ok(
+                                ItemEffect.GoldSpent(this, auction.Price),
+                                ItemEffect.MarketMessage(this, ServerTextKeys.BoughtItemForGold, auction.Item.FriendlyName, auction.Price));
                         }
                         else
                         {
                             if (bidPrice < auction.Price || bidPrice <= auction.CurrentBid)
-                            {
-                                Enqueue(new S.MarketFail { Reason = 9 });
-                                return;
-                            }
+                                return OperationResult.Fail(ItemActionReason.MarketBidTooLow);
 
                             if (auction.CurrentBuyerInfo != null)
                             {
@@ -8077,19 +8036,20 @@ namespace Server.MirObjects
                             auction.CurrentBuyerInfo = Info;
 
                             Account.Gold -= bidPrice;
-                            Enqueue(new S.LoseGold { Gold = bidPrice });
 
                             Context.MessageAccount(auction.SellerInfo.AccountInfo, GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.SomeoneBidGoldForItem), auction.Item.FriendlyName, auction.CurrentBid), ChatType.Hint);
-                            Enqueue(new S.MarketSuccess { Message = GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.YouBidGoldForItem), auction.Item.FriendlyName, auction.CurrentBid) });
-                            MarketSearch(MatchName, MatchType);
-                        }
 
-                        return;
+                            MarketSearch(MatchName, MatchType);
+
+                            return OperationResult.Ok(
+                                ItemEffect.GoldSpent(this, bidPrice),
+                                ItemEffect.MarketMessage(this, ServerTextKeys.YouBidGoldForItem, auction.Item.FriendlyName, auction.CurrentBid));
+                        }
                     }
                 }
             }
 
-            Enqueue(new S.MarketFail { Reason = 7 });
+            return OperationResult.Fail(ItemActionReason.MarketOutOfRange);
         }
 
         public void MarketSellNow(ulong auctionID)

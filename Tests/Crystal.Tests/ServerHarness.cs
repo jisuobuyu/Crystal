@@ -69,6 +69,9 @@ namespace Crystal.Tests
             player.Stats = new Stats { [Stat.BagWeight] = int.MaxValue };
             player.Report = new Reporting(player);
 
+            // The trust merchant keeps its current page here; the skipped constructor would have made it.
+            player.Search = new();
+
             ContextField.SetValue(player, Envir.Main);
 
             // A freshly created id must not collide with an id already sitting in a test grid, or the
