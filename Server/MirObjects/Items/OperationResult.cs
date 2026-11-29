@@ -62,6 +62,10 @@ namespace Server.MirObjects.Items
         StorageSlotOccupied,
 
         NoTradePartner,
+        NoTradeInvitation,
+        TradeDeclined,
+        AlreadyTrading,
+        PartnerAlreadyTrading,
         FishingBusy,
         InvalidEquipmentSlot,
         TargetCursed,
@@ -99,6 +103,7 @@ namespace Server.MirObjects.Items
         Sealed,
         Destroyed,
         Refreshed,
+        TradeAccepted,
         Hint
     }
 
@@ -122,6 +127,13 @@ namespace Server.MirObjects.Items
         /// docs/adr/0010-effect-recipient.md.
         /// </summary>
         public PlayerObject Recipient { get; init; }
+        /// <summary>
+        /// The other player in a two-sided flow, when a packet has to name somebody. The actor cannot
+        /// always supply that name: a trade acceptance tells each side the name of the other one, and
+        /// resolving it later from the fields of the actor reads state the mutator has already torn down.
+        /// See the correction in docs/adr/0010-effect-recipient.md.
+        /// </summary>
+        public PlayerObject Counterpart { get; init; }
 
         public static ItemEffect Split(UserItem item, MirGridType grid) =>
             new ItemEffect { Kind = ItemEffectKind.Split, Item = item, Grid = grid };
@@ -149,6 +161,9 @@ namespace Server.MirObjects.Items
             new ItemEffect { Kind = ItemEffectKind.Hint, TextKey = key, FormatArgs = args };
 
         /// <summary>The same hint, said to someone other than the player who asked.</summary>
+        /// <summary>Starts the trade for both sides, each told the name of the other.</summary>
+        public static ItemEffect TradeAccepted(PlayerObject told, PlayerObject about) =>
+            new ItemEffect { Kind = ItemEffectKind.TradeAccepted, Recipient = told, Counterpart = about };
         public static ItemEffect HintTo(PlayerObject recipient, ServerTextKeys key, params object[] args) =>
             new ItemEffect { Kind = ItemEffectKind.Hint, Recipient = recipient, TextKey = key, FormatArgs = args };
     }

@@ -52,6 +52,12 @@ namespace Server.MirNetwork
                             SlotSize = effect.Item.Slots.Length
                         });
                         break;
+                    case ItemEffectKind.TradeAccepted:
+                        // The packet names the other side, which is why the effect carries a counterpart.
+                        if (effect.Counterpart != null)
+                            told.Enqueue(new S.TradeAccept { Name = effect.Counterpart.Info.Name });
+
+                        break;
                     case ItemEffectKind.Refreshed:
                         told.Enqueue(new S.RefreshItem { Item = effect.Item });
                         break;

@@ -1956,7 +1956,9 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            Player.TradeReply(p.AcceptInvite);
+            var result = Player.TradeReply(p.AcceptInvite);
+
+            ApplyItemEffects(result);
         }
         private void TradeConfirm(C.TradeConfirm p)
         {

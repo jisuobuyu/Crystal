@@ -10186,41 +10186,49 @@ namespace Server.MirObjects
                 player.Enqueue(new S.TradeRequest { Name = Info.Name });
             }
         }
-        public void TradeReply(bool accept)
+        public OperationResult TradeReply(bool accept)
         {
             if (TradeInvitation == null || TradeInvitation.Info == null)
             {
                 TradeInvitation = null;
-                return;
+
+                return OperationResult.Fail(ItemActionReason.NoTradeInvitation);
             }
+
+            var invited = TradeInvitation;
 
             if (!accept)
             {
-                TradeInvitation.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerRefusedTrade), Info.Name), ChatType.System);
+                invited.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerRefusedTrade), Info.Name), ChatType.System);
                 TradeInvitation = null;
-                return;
+
+                return OperationResult.Fail(ItemActionReason.TradeDeclined);
             }
 
             if (TradePartner != null)
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.AlreadyTrading), ChatType.System);
                 TradeInvitation = null;
-                return;
+
+                return OperationResult.Fail(ItemActionReason.AlreadyTrading);
             }
 
-            if (TradeInvitation.TradePartner != null)
+            if (invited.TradePartner != null)
             {
-                ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerAlreadyTrading), TradeInvitation.Info.Name), ChatType.System);
+                ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerAlreadyTrading), invited.Info.Name), ChatType.System);
                 TradeInvitation = null;
-                return;
+
+                return OperationResult.Fail(ItemActionReason.PartnerAlreadyTrading);
             }
 
-            TradePartner = TradeInvitation;
-            TradeInvitation.TradePartner = this;
+            TradePartner = invited;
+            invited.TradePartner = this;
             TradeInvitation = null;
 
-            Enqueue(new S.TradeAccept { Name = TradePartner.Info.Name });
-            TradePartner.Enqueue(new S.TradeAccept { Name = Info.Name });
+            // Both sides are told, each with the name of the other.
+            return OperationResult.Ok(
+                ItemEffect.TradeAccepted(this, invited),
+                ItemEffect.TradeAccepted(invited, this));
         }
         public OperationResult TradeGold(uint amount)
         {

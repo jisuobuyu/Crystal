@@ -82,6 +82,8 @@ That leaves one open question rather than a settled answer: how does the effect 
 
 Recommended: **1**. It is the only one that keeps both properties the rest of this ADR argues for: no strings, and nothing resolved after the mutation.
 
+**Adopted: 1.** `ItemEffect.Counterpart` exists, `ItemEffect.TradeAccepted(told, about)` fills both references, and the presenter writes `Counterpart.Info.Name`. `TradeReply` was the first consumer and its tests assert both directions: the actor is told the name of the invited player and the invited player is told the name of the actor.
+
 ## The prerequisite: a two-player harness exists, and it is broken
 
 ADR-0008 assumed one would have to be written. It existed: `Tests/ItemSecurity`, a tracked console app that built two `PlayerObject`s with `RuntimeHelpers.GetUninitializedObject`, overrode `Enqueue` to capture packets per side, and already asserted two-player outcomes — trade consent locks, rental cancellation escrow, per-side mail. Those twenty cases now live in `Tests/Crystal.Tests/ItemSecurityTests.cs`; the console app is gone, because two test entry points where only one runs is how this rotted in the first place.
