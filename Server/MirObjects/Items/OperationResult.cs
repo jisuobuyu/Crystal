@@ -39,6 +39,7 @@ namespace Server.MirObjects.Items
         InvalidInventorySlot,
         InvalidTradeSlot,
         TradeSlotOccupied,
+        StorageSlotOccupied,
 
         NotAGem,
         TargetNotUpgradable,

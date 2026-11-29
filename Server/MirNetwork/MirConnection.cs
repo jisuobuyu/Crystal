@@ -1225,7 +1225,11 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            Player.StoreItem(p.From, p.To);
+            var result = Player.StoreItem(p.From, p.To);
+
+            Player.Enqueue(new S.StoreItem { From = p.From, To = p.To, Success = result.Success });
+
+            ApplyItemEffects(result);
         }
 
         private void DepositRefineItem(C.DepositRefineItem p)
@@ -1295,7 +1299,11 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            Player.TakeBackItem(p.From, p.To);
+            var result = Player.TakeBackItem(p.From, p.To);
+
+            Player.Enqueue(new S.TakeBackItem { From = p.From, To = p.To, Success = result.Success });
+
+            ApplyItemEffects(result);
         }
         private void MergeItem(C.MergeItem p)
         {

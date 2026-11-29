@@ -5385,156 +5385,46 @@ namespace Server.MirObjects
 
             Enqueue(p);
         }
-        public void StoreItem(int from, int to)
+        public OperationResult StoreItem(int from, int to)
         {
-            S.StoreItem p = new S.StoreItem { From = from, To = to, Success = false };
+            var access = ResolveStorageAccess();
 
-            if (NPCPage == null || !String.Equals(NPCPage.Key, NPCScript.StorageKey, StringComparison.CurrentCultureIgnoreCase))
-            {
-                Enqueue(p);
-                return;
-            }
-            NPCObject ob = null;
-            for (int i = 0; i < CurrentMap.NPCs.Count; i++)
-            {
-                if (CurrentMap.NPCs[i].ObjectID != NPCObjectID) continue;
-                ob = CurrentMap.NPCs[i];
-                break;
-            }
+            if (!access.Success) return access;
 
-            if (ob == null || !Functions.InRange(ob.CurrentLocation, CurrentLocation, Globals.DataRange))
-            {
-                Enqueue(p);
-                return;
-            }
+            var reason = ItemStorageRules.CheckStore(Info.Inventory, from, Account.Storage, to, Account.IsValidStorageIndex);
 
-            if (!CanAccessStorage())
-            {
-                Enqueue(p);
-                return;
-            }
+            if (reason != ItemActionReason.None) return OperationResult.Fail(reason);
 
-            if (from < 0 || from >= Info.Inventory.Length)
-            {
-                Enqueue(p);
-                return;
-            }
+            UserItem item = Info.Inventory[from];
 
-            if (to < 0 || to >= Account.Storage.Length)
-            {
-                Enqueue(p);
-                return;
-            }
+            Account.Storage[to] = item;
+            Info.Inventory[from] = null;
+            RefreshBagWeight();
 
-            if (!Account.IsValidStorageIndex(to))
-            {
-                Enqueue(p);
-                return;
-            }
+            Report.ItemMoved(item, MirGridType.Inventory, MirGridType.Storage, from, to);
 
-            UserItem temp = Info.Inventory[from];
-
-            if (temp == null)
-            {
-                Enqueue(p);
-                return;
-            }
-
-            if (temp.Info.Bind.HasFlag(BindMode.DontStore))
-            {
-                Enqueue(p);
-                return;
-            }
-
-            if (temp.RentalInformation != null && temp.RentalInformation.BindingFlags.HasFlag(BindMode.DontStore))
-            {
-                Enqueue(p);
-                return;
-            }
-
-            if (Account.Storage[to] == null)
-            {
-                Account.Storage[to] = temp;
-                Info.Inventory[from] = null;
-                RefreshBagWeight();
-
-                Report.ItemMoved(temp, MirGridType.Inventory, MirGridType.Storage, from, to);
-
-                p.Success = true;
-                Enqueue(p);
-                return;
-            }
-            Enqueue(p);
+            return OperationResult.Ok();
         }
-        public void TakeBackItem(int from, int to)
+
+        public OperationResult TakeBackItem(int from, int to)
         {
-            S.TakeBackItem p = new S.TakeBackItem { From = from, To = to, Success = false };
+            var access = ResolveStorageAccess();
 
-            if (NPCPage == null || !String.Equals(NPCPage.Key, NPCScript.StorageKey, StringComparison.CurrentCultureIgnoreCase))
-            {
-                Enqueue(p);
-                return;
-            }
-            NPCObject ob = null;
-            for (int i = 0; i < CurrentMap.NPCs.Count; i++)
-            {
-                if (CurrentMap.NPCs[i].ObjectID != NPCObjectID) continue;
-                ob = CurrentMap.NPCs[i];
-                break;
-            }
+            if (!access.Success) return access;
 
-            if (ob == null || !Functions.InRange(ob.CurrentLocation, CurrentLocation, Globals.DataRange))
-            {
-                Enqueue(p);
-                return;
-            }
+            var reason = ItemStorageRules.CheckTakeBack(Account.Storage, from, Info.Inventory, to, Account.IsValidStorageIndex);
 
-            if (!CanAccessStorage())
-            {
-                Enqueue(p);
-                return;
-            }
+            if (reason != ItemActionReason.None) return OperationResult.Fail(reason);
 
-            if (from < 0 || from >= Account.Storage.Length)
-            {
-                Enqueue(p);
-                return;
-            }
+            UserItem item = Account.Storage[from];
 
-            if (!Account.IsValidStorageIndex(from))
-            {
-                Enqueue(p);
-                return;
-            }
+            Info.Inventory[to] = item;
+            Account.Storage[from] = null;
 
-            if (to < 0 || to >= Info.Inventory.Length)
-            {
-                Enqueue(p);
-                return;
-            }
+            Report.ItemMoved(item, MirGridType.Storage, MirGridType.Inventory, from, to);
+            RefreshBagWeight();
 
-            UserItem temp = Account.Storage[from];
-
-            if (temp == null)
-            {
-                Enqueue(p);
-                return;
-            }
-
-            if (Info.Inventory[to] == null)
-            {
-                Info.Inventory[to] = temp;
-                Account.Storage[from] = null;
-
-                Report.ItemMoved(temp, MirGridType.Storage, MirGridType.Inventory, from, to);
-
-                p.Success = true;
-                RefreshBagWeight();
-                Enqueue(p);
-
-                return;
-            }
-            Enqueue(p);
+            return OperationResult.Ok();
         }
         public void EquipItem(MirGridType grid, ulong id, int to)
         {
