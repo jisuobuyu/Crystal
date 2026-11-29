@@ -24,46 +24,13 @@ namespace Crystal.Tests
     [Collection("Envir")]
     public class ItemSecurityTests
     {
-        /// <summary>
-        /// <c>MapObject.Context</c> is assigned by the constructor, and <c>GetUninitializedObject</c>
-        /// skips constructors. Without it every flow that needs the world throws. The running server is
-        /// the context, which is what these cases want: they drive the real handlers.
-        /// </summary>
-        private static readonly System.Reflection.FieldInfo ContextField =
-            typeof(MapObject).GetField("Context", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        private static TestPlayer Player() => Headless.Player();
 
-        /// <summary>An NPC script with its injected context, which its constructor would have set.</summary>
-        private static NPCScript Script()
-        {
-            var script = (NPCScript)RuntimeHelpers.GetUninitializedObject(typeof(NPCScript));
-            typeof(NPCScript).GetField("_context", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
-                .SetValue(script, Envir.Main);
+        private static NPCScript Script() => Headless.Script();
 
-            return script;
-        }
+        private static void AtNPC(TestPlayer p, string key) => Headless.AtNPC(p, key);
 
-        /// <summary>
-        /// The old harness set this once at startup. Without it a freshly created id can collide with
-        /// an id already in a test grid, and the result depends on which test ran first.
-        /// </summary>
-        public ItemSecurityTests()
-        {
-            Envir.Main.NextUserItemID = 10_000;
-        }
-
-        private static SecurityPlayer Player()
-        {
-            var p = (SecurityPlayer)RuntimeHelpers.GetUninitializedObject(typeof(SecurityPlayer));
-            p.Packets = new();
-            p.Info = new CharacterInfo { Index = 1, Name = "SecurityTest", Level = 50 };
-            p.Account = new AccountInfo { Gold = 1000 };
-            p.Info.AccountInfo = p.Account;
-            p.Info.Mount = new MountInfo(p);
-            p.Stats = new Stats { [Stat.BagWeight] = int.MaxValue };
-            p.Report = new Reporting(p);
-            ContextField.SetValue(p, Envir.Main);
-            return p;
-        }
+        private static void AtMap(TestPlayer first, TestPlayer second) => Headless.Facing(first, second);
 
         private static UserItem Item(ulong id, ushort count = 60, ItemInfo info = null)
         {
@@ -71,34 +38,6 @@ namespace Crystal.Tests
             { UniqueID = id, Count = count };
         }
 
-        private static void AtNPC(SecurityPlayer p, string key)
-        {
-            var npc = (NPCObject)RuntimeHelpers.GetUninitializedObject(typeof(NPCObject));
-            npc.Info = new NPCInfo();
-
-            var map = (Map)RuntimeHelpers.GetUninitializedObject(typeof(Map));
-            map.Info = new MapInfo();
-            map.NPCs = new List<NPCObject> { npc };
-
-            p.CurrentMap = map;
-            p.NPCObjectID = npc.ObjectID;
-            p.NPCPage = new NPCPage(key);
-        }
-
-        private static void AtMap(SecurityPlayer first, SecurityPlayer second)
-        {
-            var map = (Map)RuntimeHelpers.GetUninitializedObject(typeof(Map));
-            map.Info = new MapInfo();
-
-            first.CurrentMap = map;
-            second.CurrentMap = map;
-
-            first.Info.CurrentLocation = new(0, 0);
-            second.Info.CurrentLocation = new(0, 1);
-
-            first.Info.Direction = MirDirection.Down;
-            second.Info.Direction = MirDirection.Up;
-        }
 
         /// <summary>Every grid pair, every stack size, merging an item with itself.</summary>
         [Fact]
@@ -703,31 +642,5 @@ namespace Crystal.Tests
             }
         }
 
-        internal sealed class SecurityPlayer : PlayerObject
-        {
-            public List<Packet> Packets;
-
-            public override void Enqueue(Packet packet) => Packets.Add(packet);
-
-            public override void ReceiveChat(string text, ChatType type) { }
-
-            /// <summary>
-            /// Skipped: the real one walks equipment, item sets, skills and class base stats, none of
-            /// which an uninitialised object has. The rules under test never read the totals.
-            /// </summary>
-            public override void RefreshStats() { }
-
-            public void AddForTest(UserItem item) => AddItem(item);
-        }
-    }
-
-
-    /// <summary>
-    /// These cases drive the process-wide <c>Envir.Main</c> (item ids, the shop list, the character list)
-    /// and one of them flips <c>Packet.IsServer</c>, so they must not run beside anything else.
-    /// </summary>
-    [CollectionDefinition("Envir", DisableParallelization = true)]
-    public class EnvirCollection
-    {
     }
 }

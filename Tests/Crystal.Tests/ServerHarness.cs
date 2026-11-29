@@ -1,0 +1,130 @@
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using Server.MirDatabase;
+using Server.MirEnvir;
+using Server.MirObjects;
+using Xunit;
+using S = ServerPackets;
+
+namespace Crystal.Tests
+{
+    /// <summary>
+    /// These tests drive the process-wide <c>Envir.Main</c> (item ids, the shop list, the character
+    /// list) and one of them flips <c>Packet.IsServer</c>, so they must not run beside anything else.
+    /// </summary>
+    [CollectionDefinition("Envir", DisableParallelization = true)]
+    public class EnvirCollection
+    {
+    }
+
+    /// <summary>
+    /// A <see cref="PlayerObject"/> with no constructor run, so a flow can be driven without a
+    /// database, a map or a socket. <c>Enqueue</c> and <c>ReceiveChat</c> record instead of sending,
+    /// which is how a two-sided flow's routing is asserted.
+    /// </summary>
+    internal sealed class TestPlayer : PlayerObject
+    {
+        public List<Packet> Packets;
+        public List<string> Chats;
+
+        public override void Enqueue(Packet packet) => Packets.Add(packet);
+
+        public override void ReceiveChat(string text, ChatType type) => Chats.Add(text);
+
+        /// <summary>
+        /// Skipped: the real one walks equipment, item sets, skills and class base stats, none of
+        /// which an uninitialised object has. The rules under test never read the totals.
+        /// </summary>
+        public override void RefreshStats() { }
+
+        public void AddForTest(UserItem item) => AddItem(item);
+    }
+
+    /// <summary>
+    /// Builds the objects the headless flows need. Everything here exists because
+    /// <c>GetUninitializedObject</c> skips the constructors that would have set these fields.
+    /// </summary>
+    internal static class Headless
+    {
+        private static readonly FieldInfo ContextField =
+            typeof(MapObject).GetField("Context", BindingFlags.Instance | BindingFlags.NonPublic);
+
+        private static readonly FieldInfo ScriptContextField =
+            typeof(NPCScript).GetField("_context", BindingFlags.Instance | BindingFlags.NonPublic);
+
+        /// <summary>
+        /// A player wired to the running server as its world context — which is what these cases
+        /// want, since they drive the production handlers.
+        /// </summary>
+        public static TestPlayer Player()
+        {
+            var player = (TestPlayer)RuntimeHelpers.GetUninitializedObject(typeof(TestPlayer));
+
+            player.Packets = new();
+            player.Chats = new();
+            player.Info = new CharacterInfo { Index = 1, Name = "Headless", Level = 50 };
+            player.Account = new AccountInfo { Gold = 1000 };
+            player.Info.AccountInfo = player.Account;
+            player.Info.Mount = new MountInfo(player);
+            player.Stats = new Stats { [Stat.BagWeight] = int.MaxValue };
+            player.Report = new Reporting(player);
+
+            ContextField.SetValue(player, Envir.Main);
+
+            // A freshly created id must not collide with an id already sitting in a test grid, or the
+            // result depends on which test ran first.
+            Envir.Main.NextUserItemID = 10_000;
+
+            return player;
+        }
+
+        /// <summary>A second player, distinct by index and name.</summary>
+        public static TestPlayer Player(int index, string name)
+        {
+            var player = Player();
+            player.Info.Index = index;
+            player.Info.Name = name;
+
+            return player;
+        }
+
+        /// <summary>An NPC script with its injected context, which its constructor would have set.</summary>
+        public static NPCScript Script()
+        {
+            var script = (NPCScript)RuntimeHelpers.GetUninitializedObject(typeof(NPCScript));
+            ScriptContextField.SetValue(script, Envir.Main);
+
+            return script;
+        }
+
+        public static void AtNPC(TestPlayer player, string key)
+        {
+            var npc = (NPCObject)RuntimeHelpers.GetUninitializedObject(typeof(NPCObject));
+            npc.Info = new NPCInfo();
+
+            var map = (Map)RuntimeHelpers.GetUninitializedObject(typeof(Map));
+            map.Info = new MapInfo();
+            map.NPCs = new List<NPCObject> { npc };
+
+            player.CurrentMap = map;
+            player.NPCObjectID = npc.ObjectID;
+            player.NPCPage = new NPCPage(key);
+        }
+
+        /// <summary>Two adjacent players facing each other, which trades and rentals require.</summary>
+        public static void Facing(TestPlayer first, TestPlayer second)
+        {
+            var map = (Map)RuntimeHelpers.GetUninitializedObject(typeof(Map));
+            map.Info = new MapInfo();
+
+            first.CurrentMap = map;
+            second.CurrentMap = map;
+
+            first.Info.CurrentLocation = new(0, 0);
+            second.Info.CurrentLocation = new(0, 1);
+
+            first.Info.Direction = MirDirection.Down;
+            second.Info.Direction = MirDirection.Up;
+        }
+    }
+}

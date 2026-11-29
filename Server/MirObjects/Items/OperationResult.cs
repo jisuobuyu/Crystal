@@ -115,6 +115,14 @@ namespace Server.MirObjects.Items
         public ServerTextKeys TextKey { get; init; }
         public object[] FormatArgs { get; init; } = Array.Empty<object>();
 
+        /// <summary>
+        /// Who this effect is for. Null means the player who asked for the operation; a two-sided flow
+        /// names the other player, because a trade or a rental tells both sides something. Captured by
+        /// the domain before it mutates, so a torn-down session cannot misroute the packet. See
+        /// docs/adr/0010-effect-recipient.md.
+        /// </summary>
+        public PlayerObject Recipient { get; init; }
+
         public static ItemEffect Split(UserItem item, MirGridType grid) =>
             new ItemEffect { Kind = ItemEffectKind.Split, Item = item, Grid = grid };
 
@@ -139,6 +147,10 @@ namespace Server.MirObjects.Items
 
         public static ItemEffect Hint(ServerTextKeys key, params object[] args) =>
             new ItemEffect { Kind = ItemEffectKind.Hint, TextKey = key, FormatArgs = args };
+
+        /// <summary>The same hint, said to someone other than the player who asked.</summary>
+        public static ItemEffect HintTo(PlayerObject recipient, ServerTextKeys key, params object[] args) =>
+            new ItemEffect { Kind = ItemEffectKind.Hint, Recipient = recipient, TextKey = key, FormatArgs = args };
     }
 
     public sealed class OperationResult

@@ -1377,57 +1377,11 @@ namespace Server.MirNetwork
             ApplyItemEffects(result);
         }
 
-        // The packet seam for item operations: domain methods report what happened, and this is
-        // the only place that turns it into packets and hint text.
+        // The packet seam for item operations lives in ItemEffectPresenter, so it can be tested
+        // with two players and no socket.
         private void ApplyItemEffects(OperationResult result)
         {
-            foreach (var effect in result.Effects)
-            {
-                switch (effect.Kind)
-                {
-                    case ItemEffectKind.Split:
-                        Player.Enqueue(new S.SplitItem { Item = effect.Item, Grid = effect.Grid });
-                        break;
-                    case ItemEffectKind.Repaired:
-                        Player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemRepaired), ChatType.Hint);
-                        Player.Enqueue(new S.ItemRepaired
-                        {
-                            UniqueID = effect.Item.UniqueID,
-                            MaxDura = effect.Item.MaxDura,
-                            CurrentDura = effect.Item.CurrentDura
-                        });
-                        break;
-                    case ItemEffectKind.Upgraded:
-                        Player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemUpgraded), ChatType.Hint);
-                        Player.Enqueue(new S.ItemUpgraded { Item = effect.Item });
-                        break;
-                    case ItemEffectKind.SlotIncreased:
-                        Player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemSocketsIncreased), ChatType.Hint);
-                        Player.Enqueue(new S.ItemSlotSizeChanged
-                        {
-                            UniqueID = effect.Item.UniqueID,
-                            SlotSize = effect.Item.Slots.Length
-                        });
-                        break;
-                    case ItemEffectKind.Refreshed:
-                        Player.Enqueue(new S.RefreshItem { Item = effect.Item });
-                        break;
-                    case ItemEffectKind.Sealed:
-                        Player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemSealedFor, Functions.PrintTimeSpanFromSeconds(effect.Minutes * 60)), ChatType.Hint);
-                        Player.Enqueue(new S.ItemSealChanged
-                        {
-                            UniqueID = effect.Item.UniqueID,
-                            ExpiryDate = effect.Item.SealedInfo.ExpiryDate
-                        });
-                        break;
-                    case ItemEffectKind.Destroyed:
-                        Player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemHasBeenDestroyed), ChatType.Hint);
-                        break;
-                    case ItemEffectKind.Hint:
-                        Player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(effect.TextKey, effect.FormatArgs), ChatType.Hint);
-                        break;
-                }
-            }
+            ItemEffectPresenter.Apply(Player, result);
         }
         private void UseItem(C.UseItem p)
         {

@@ -70,6 +70,17 @@ Every cross-player packet that carries a name carries the **actor's** identity, 
 `ApplyItemEffects` is an instance method on `MirConnection`, and the player whose operation it is is `Player`. So "my name" is always `Player.Info.Name` (or `Player.MyGuild.Name`) inside the adapter.
 
 **Recommendation: the adapter computes it; no effect carries a string.** That keeps the effect vocabulary from growing a `string Name` that would only ever be filled from the actor anyway — the same argument ADR-0002 used to keep an item payload out of the merge result.
+### Correction, found while implementing: one packet carries the other player's name
+
+`S.TradeAccept` is sent twice, and the two payloads differ. The partner is told `Name = Info.Name` — mine, as the table above says. The **actor** is told `Name = TradePartner.Info.Name` — the partner's name, which the actor's own fields cannot supply once `TradeInvitation` has been cleared. So the answer above is right for every other name-carrying packet and wrong for this one.
+
+That leaves one open question rather than a settled answer: how does the effect say **whose name** the packet should carry? The candidates, in the same order of preference as above:
+
+1. **`ItemEffect.Counterpart`** — the other player in the flow, as a `PlayerObject`, alongside `Recipient`. The presenter writes `effect.Counterpart.Info.Name` where a name is needed. Still no strings, still captured before the mutation, one more reference on the effect.
+2. **Read it off the actor** — `actor.TradePartner.Info.Name` for the actor-side packet. No new field, but it reads state *after* the mutator ran, which is precisely what sub-question 1 rejects a lookup table for.
+3. **Put the string on the effect** — smallest diff, contradicts the answer above, and every other kind would then be one change away from carrying strings too.
+
+Recommended: **1**. It is the only one that keeps both properties the rest of this ADR argues for: no strings, and nothing resolved after the mutation.
 
 ## The prerequisite: a two-player harness exists, and it is broken
 
@@ -86,7 +97,7 @@ The prerequisite was therefore not "write a harness" but "**fix it and wire it**
 
 1. `ItemEffect` gains `PlayerObject Recipient { get; init; }`, default null meaning the actor.
 2. `ApplyItemEffects` sends to `effect.Recipient ?? Player`. No other adapter change; no per-kind mapping table.
-3. **No strings on effects.** Counterpart-facing names are the actor's own, composed in the adapter.
+3. **No strings on effects.** Counterpart-facing names are composed in the adapter from a player reference — the actor's own for every packet but one; see the correction below.
 4. **Sequencing:** the 365 self-sends are unblocked today and proceed independently. The ~25 two-sided sites land only after the migrated security cases are green under `./build.ps1` — which they are, at 276 passing.
 5. Scope: **item-shaped flows only** — rental, trade settlement, ring/durability refresh. Group, guild, marriage, mentor and chat-item plumbing stay as they are; they are not item operations, and pulling them in would be the same over-reach ADR-0005 rejected for `IWorldContext`.
 
