@@ -7730,7 +7730,16 @@ namespace Server.MirObjects
         /// </summary>
         public bool CanEquipItem(UserItem item, int slot)
         {
-            if (item == null) return false;
+            return EquipRefusal(item, slot) == ItemActionReason.None;
+        }
+
+        /// <summary>
+        /// Why this actor may not wear the item in that slot, or <see cref="ItemActionReason.None"/>. The
+        /// rules are in <see cref="ItemEquipRules"/>; this collects the snapshot they need.
+        /// </summary>
+        public ItemActionReason EquipRefusal(UserItem item, int slot)
+        {
+            if (item == null) return ItemActionReason.ItemNotFound;
 
             var wearer = new ItemWearer
             {
@@ -7746,7 +7755,7 @@ namespace Server.MirObjects
                 RidingMount = RidingMount,
             };
 
-            return ItemEquipRules.CheckWear(item.Info, item.Weight, (EquipmentSlot)slot, wearer) == ItemActionReason.None;
+            return ItemEquipRules.CheckWear(item.Info, item.Weight, (EquipmentSlot)slot, wearer);
         }
         public void GainItem(UserItem item)
         {

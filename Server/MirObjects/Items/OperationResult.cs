@@ -42,6 +42,11 @@ namespace Server.MirObjects.Items
         StorageSlotOccupied,
 
         NoTradePartner,
+        FishingBusy,
+        InvalidEquipmentSlot,
+        TargetCursed,
+        SoulBoundElsewhere,
+        WeddingRingBound,
         NotEnoughGold,
         TradeGoldOverflow,
 
@@ -73,6 +78,7 @@ namespace Server.MirObjects.Items
         SlotIncreased,
         Sealed,
         Destroyed,
+        Refreshed,
         Hint
     }
 
@@ -103,6 +109,10 @@ namespace Server.MirObjects.Items
 
         public static ItemEffect Sealed(UserItem item, ushort minutes) =>
             new ItemEffect { Kind = ItemEffectKind.Sealed, Item = item, Minutes = minutes };
+
+        /// <summary>Re-sends the item as it now is — identified, or bound by being worn.</summary>
+        public static ItemEffect Refreshed(UserItem item) =>
+            new ItemEffect { Kind = ItemEffectKind.Refreshed, Item = item };
 
         public static ItemEffect Destroyed() =>
             new ItemEffect { Kind = ItemEffectKind.Destroyed };

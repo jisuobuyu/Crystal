@@ -5426,19 +5426,15 @@ namespace Server.MirObjects
 
             return OperationResult.Ok();
         }
-        public void EquipItem(MirGridType grid, ulong id, int to)
+        public OperationResult EquipItem(MirGridType grid, ulong id, int to)
         {
-            S.EquipItem p = new S.EquipItem { Grid = grid, UniqueID = id, To = to, Success = false };
-
             if ((grid == MirGridType.Inventory || grid == MirGridType.Storage) && Fishing)
-            {
-                Enqueue(p);
-                return;
-            }
+                return OperationResult.Fail(ItemActionReason.FishingBusy);
 
             UserItem[] toArray = null;
             MirGridType toGrid = MirGridType.Equipment;
             HumanObject actor = this;
+
             switch (grid)
             {
                 case MirGridType.Inventory:
@@ -5446,64 +5442,35 @@ namespace Server.MirObjects
                     toArray = Info.Equipment;
                     break;
                 case MirGridType.HeroInventory:
-                    if (HasHero && HeroSpawned && !Hero.Dead)
-                    {
-                        toArray = CurrentHero.Equipment;
-                        toGrid = MirGridType.HeroEquipment;
-                        actor = Hero;
-                    }
+                    if (!HasHero || !HeroSpawned || Hero.Dead) return OperationResult.Fail(ItemActionReason.HeroRequired);
+                    toArray = CurrentHero.Equipment;
+                    toGrid = MirGridType.HeroEquipment;
+                    actor = Hero;
                     break;
+                default:
+                    return OperationResult.Fail(ItemActionReason.InvalidGrid);
             }
 
-            if (toArray == null || to < 0 || to >= toArray.Length)
-            {
-                Enqueue(p);
-                return;
-            }
+            if (to < 0 || to >= toArray.Length) return OperationResult.Fail(ItemActionReason.InvalidEquipmentSlot);
 
             UserItem[] array;
+
             switch (grid)
             {
                 case MirGridType.Inventory:
                     array = Info.Inventory;
                     break;
                 case MirGridType.Storage:
-                    if (NPCPage == null || !String.Equals(NPCPage.Key, NPCScript.StorageKey, StringComparison.CurrentCultureIgnoreCase))
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-                    NPCObject ob = null;
-                    for (int i = 0; i < CurrentMap.NPCs.Count; i++)
-                    {
-                        if (CurrentMap.NPCs[i].ObjectID != NPCObjectID) continue;
-                        ob = CurrentMap.NPCs[i];
-                        break;
-                    }
-
-                    if (ob == null || !Functions.InRange(ob.CurrentLocation, CurrentLocation, Globals.DataRange))
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-                    if (!CanAccessStorage())
-                    {
-                        Enqueue(p);
-                        return;
-                    }
+                    var access = ResolveStorageAccess();
+                    if (!access.Success) return access;
                     array = Account.Storage;
                     break;
                 case MirGridType.HeroInventory:
-                    if (!HasHero || !HeroSpawned)
-                    {
-                        Enqueue(p);
-                        return;
-                    }
+                    if (!HasHero || !HeroSpawned) return OperationResult.Fail(ItemActionReason.HeroRequired);
                     array = CurrentHero.Inventory;
                     break;
                 default:
-                    Enqueue(p);
-                    return;
+                    return OperationResult.Fail(ItemActionReason.InvalidGrid);
             }
 
             int index = -1;
@@ -5517,82 +5484,57 @@ namespace Server.MirObjects
                 break;
             }
 
-            if (temp == null || index == -1)
-            {
-                Enqueue(p);
-                return;
-            }
+            if (temp == null || index == -1) return OperationResult.Fail(ItemActionReason.ItemNotFound);
 
-            if ((toArray[to] != null) && (toArray[to].Cursed) && (!UnlockCurse))
-            {
-                Enqueue(p);
-                return;
-            }
+            if (toArray[to] != null && toArray[to].Cursed && !UnlockCurse)
+                return OperationResult.Fail(ItemActionReason.TargetCursed);
 
-            if (grid == MirGridType.Storage)
-            {
-                if (!Account.IsValidStorageIndex(index))
-                {
-                    Enqueue(p);
-                    return;
-                }
-            }
+            if (grid == MirGridType.Storage && !Account.IsValidStorageIndex(index))
+                return OperationResult.Fail(ItemActionReason.InvalidStorageSlot);
 
-            if ((temp.SoulBoundId != -1) && (temp.SoulBoundId != Info.Index))
-            {
-                Enqueue(p);
-                return;
-            }
+            if (temp.SoulBoundId != -1 && temp.SoulBoundId != Info.Index)
+                return OperationResult.Fail(ItemActionReason.SoulBoundElsewhere);
 
-            if (toArray[to] != null)
-                if (toArray[to].WeddingRing != -1)
-                {
-                    Enqueue(p);
-                    return;
-                }
+            if (toArray[to] != null && toArray[to].WeddingRing != -1)
+                return OperationResult.Fail(ItemActionReason.WeddingRingBound);
+
             if (grid == MirGridType.Storage && toArray[to] != null &&
                 (toArray[to].Info.Bind.HasFlag(BindMode.DontStore) ||
                  (toArray[to].RentalInformation != null && toArray[to].RentalInformation.BindingFlags.HasFlag(BindMode.DontStore))))
+                return OperationResult.Fail(ItemActionReason.BindRestricted);
+
+            var refusal = actor.EquipRefusal(temp, to);
+
+            if (refusal != ItemActionReason.None) return OperationResult.Fail(refusal);
+
+            var effects = new List<ItemEffect>();
+
+            if (temp.Info.NeedIdentify && !temp.Identified)
             {
-                Enqueue(p);
-                return;
+                temp.Identified = true;
+                effects.Add(ItemEffect.Refreshed(temp));
             }
 
-            if (actor.CanEquipItem(temp, to))
+            if (temp.Info.Bind.HasFlag(BindMode.BindOnEquip) && temp.SoulBoundId == -1)
             {
-                if (temp.Info.NeedIdentify && !temp.Identified)
-                {
-                    temp.Identified = true;
-                    Enqueue(new S.RefreshItem { Item = temp });
-                }
-                if ((temp.Info.Bind.HasFlag(BindMode.BindOnEquip)) && (temp.SoulBoundId == -1))
-                {
-                    temp.SoulBoundId = Info.Index;
-                    Enqueue(new S.RefreshItem { Item = temp });
-                }
-
-                if ((toArray[to] != null) && (toArray[to].Cursed) && (UnlockCurse))
-                    UnlockCurse = false;
-
-                array[index] = toArray[to];
-
-                Report.ItemMoved(temp, toGrid, grid, to, index, "RemoveItem");
-
-                toArray[to] = temp;
-
-                Report.ItemMoved(temp, grid, toGrid, index, to);
-
-                p.Success = true;
-                Enqueue(p);
-                if (toGrid == MirGridType.HeroEquipment)
-                    Hero.RefreshStats();
-                else
-                    RefreshStats();
-
-                //Broadcast(GetUpdateInfo());
-                return;
+                temp.SoulBoundId = Info.Index;
+                effects.Add(ItemEffect.Refreshed(temp));
             }
-            Enqueue(p);
+
+            if (toArray[to] != null && toArray[to].Cursed && UnlockCurse) UnlockCurse = false;
+
+            array[index] = toArray[to];
+
+            Report.ItemMoved(temp, toGrid, grid, to, index, "RemoveItem");
+
+            toArray[to] = temp;
+
+            Report.ItemMoved(temp, grid, toGrid, index, to);
+
+            if (toGrid == MirGridType.HeroEquipment) Hero.RefreshStats();
+            else RefreshStats();
+
+            return OperationResult.Ok(effects.ToArray());
         }
         public void TakeBackHeroItem(int from, int to)
         {

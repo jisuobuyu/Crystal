@@ -1326,7 +1326,11 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            Player.EquipItem(p.Grid, p.UniqueID, p.To);
+            var result = Player.EquipItem(p.Grid, p.UniqueID, p.To);
+
+            Player.Enqueue(new S.EquipItem { Grid = p.Grid, UniqueID = p.UniqueID, To = p.To, Success = result.Success });
+
+            ApplyItemEffects(result);
         }
         private void RemoveItem(C.RemoveItem p)
         {
@@ -1388,6 +1392,9 @@ namespace Server.MirNetwork
                             UniqueID = effect.Item.UniqueID,
                             SlotSize = effect.Item.Slots.Length
                         });
+                        break;
+                    case ItemEffectKind.Refreshed:
+                        Player.Enqueue(new S.RefreshItem { Item = effect.Item });
                         break;
                     case ItemEffectKind.Sealed:
                         Player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemSealedFor, Functions.PrintTimeSpanFromSeconds(effect.Minutes * 60)), ChatType.Hint);
