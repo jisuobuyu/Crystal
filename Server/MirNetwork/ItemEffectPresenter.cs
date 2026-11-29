@@ -96,6 +96,12 @@ namespace Server.MirNetwork
                 case ItemEffectKind.ItemDeleted:
                     told.Enqueue(new S.DeleteItem { UniqueID = effect.Item.UniqueID, Count = effect.Item.Count });
                     break;
+                case ItemEffectKind.RentalCancelled:
+                    told.Enqueue(new S.CancelItemRental());
+                    break;
+                case ItemEffectKind.RentalConfirmed:
+                    told.Enqueue(new S.ConfirmItemRental());
+                    break;
                 case ItemEffectKind.Refreshed:
                     told.Enqueue(new S.RefreshItem { Item = effect.Item });
                     break;

@@ -121,6 +121,8 @@ namespace Server.MirObjects.Items
         TradeRequested,
         TradeCancelled,
         TradeItemReturned,
+        RentalCancelled,
+        RentalConfirmed,
         ItemDeleted,
         Hint
     }
@@ -222,6 +224,14 @@ namespace Server.MirObjects.Items
         /// <summary>Take this item off the screen: it is no longer in the grid it was drawn in.</summary>
         public static ItemEffect ItemDeleted(PlayerObject told, UserItem item) =>
             new ItemEffect { Kind = ItemEffectKind.ItemDeleted, Recipient = told, Item = item };
+
+        /// <summary>The rental is off; both sides close the window.</summary>
+        public static ItemEffect RentalCancelled(PlayerObject told) =>
+            new ItemEffect { Kind = ItemEffectKind.RentalCancelled, Recipient = told };
+
+        /// <summary>The rental went through; both sides are told to close the window.</summary>
+        public static ItemEffect RentalConfirmed(PlayerObject told) =>
+            new ItemEffect { Kind = ItemEffectKind.RentalConfirmed, Recipient = told };
     }
 
     public sealed class OperationResult

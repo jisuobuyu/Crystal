@@ -13775,7 +13775,7 @@ namespace Server.MirObjects
                     if (FreeSpace(rentalPair[i].Info.Inventory) < 1)
                     {
                         rentalPair[i].GainItemMail(item, 1);
-                        rentalPair[i].Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                        EmitEffects(ItemEffect.ItemDeleted(rentalPair[i], item));
                         rentalPair[i].ItemRentalDepositedItem = null;
 
                         Report.ItemMailed(item, item.Count, 1);
@@ -13791,7 +13791,7 @@ namespace Server.MirObjects
                         else
                         {
                             rentalPair[i].GainItemMail(item, 1);
-                            rentalPair[i].Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                            EmitEffects(ItemEffect.ItemDeleted(rentalPair[i], item));
 
                             Report.ItemMailed(item, item.Count, 1);
                         }
@@ -13811,7 +13811,7 @@ namespace Server.MirObjects
                 }
 
                 rentalPair[i].ItemRentalPartner = null;
-                rentalPair[i].Enqueue(new S.CancelItemRental());
+                EmitEffects(ItemEffect.RentalCancelled(rentalPair[i]));
             }
         }
 
@@ -13923,10 +13923,10 @@ namespace Server.MirObjects
             if (!ItemRentalPartner.CanGainItem(ItemRentalDepositedItem))
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerUnableReceiveItem), ItemRentalPartner.Name), ChatType.System);
-                Enqueue(new S.CancelItemRental());
+                EmitEffects(ItemEffect.RentalCancelled(this));
 
                 ItemRentalPartner.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.UnableToAcceptRentalItem), ChatType.System);
-                ItemRentalPartner.Enqueue(new S.CancelItemRental());
+                EmitEffects(ItemEffect.RentalCancelled(ItemRentalPartner));
 
                 ItemRentalRemoveLocks();
                 return;
@@ -13935,10 +13935,10 @@ namespace Server.MirObjects
             if (!CanGainGold(ItemRentalPartner.ItemRentalFeeAmount))
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YouCannotReceiveMoreGold), ChatType.System);
-                Enqueue(new S.CancelItemRental());
+                EmitEffects(ItemEffect.RentalCancelled(this));
 
                 ItemRentalPartner.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerUnableReceiveGold), Name), ChatType.System);
-                ItemRentalPartner.Enqueue(new S.CancelItemRental());
+                EmitEffects(ItemEffect.RentalCancelled(ItemRentalPartner));
 
                 ItemRentalRemoveLocks();
                 return;
@@ -13972,8 +13972,8 @@ namespace Server.MirObjects
             ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.ReceivedGoldForItemRental), ItemRentalPartner.ItemRentalFeeAmount), ChatType.System);
             ItemRentalPartner.ItemRentalFeeAmount = 0;
 
-            Enqueue(new S.ConfirmItemRental());
-            ItemRentalPartner.Enqueue(new S.ConfirmItemRental());
+            EmitEffects(ItemEffect.RentalConfirmed(this));
+            EmitEffects(ItemEffect.RentalConfirmed(ItemRentalPartner));
 
             ItemRentalRemoveLocks();
 
