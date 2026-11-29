@@ -10475,95 +10475,42 @@ namespace Server.MirObjects
 
         #region Trading
 
-        public void DepositTradeItem(int from, int to)
+        public OperationResult DepositTradeItem(int from, int to)
         {
-            S.DepositTradeItem p = new S.DepositTradeItem { From = from, To = to, Success = false };
+            var reason = ItemTradeRules.CheckDeposit(Info.Inventory, from, Info.Trade, to);
 
-            if (from < 0 || from >= Info.Inventory.Length)
-            {
-                Enqueue(p);
-                return;
-            }
+            if (reason != ItemActionReason.None) return OperationResult.Fail(reason);
 
-            if (to < 0 || to >= Info.Trade.Length)
-            {
-                Enqueue(p);
-                return;
-            }
+            UserItem item = Info.Inventory[from];
 
-            UserItem temp = Info.Inventory[from];
+            Info.Trade[to] = item;
+            Info.Inventory[from] = null;
 
-            if (temp == null)
-            {
-                Enqueue(p);
-                return;
-            }
+            RefreshBagWeight();
+            TradeItem();
 
-            if (temp.Info.Bind.HasFlag(BindMode.DontTrade))
-            {
-                Enqueue(p);
-                return;
-            }
+            Report.ItemMoved(item, MirGridType.Inventory, MirGridType.Trade, from, to);
 
-            if (temp.RentalInformation != null && temp.RentalInformation.BindingFlags.HasFlag(BindMode.DontTrade))
-            {
-                Enqueue(p);
-                return;
-            }
-
-            if (Info.Trade[to] == null)
-            {
-                Info.Trade[to] = temp;
-                Info.Inventory[from] = null;
-                RefreshBagWeight();
-                TradeItem();
-
-                Report.ItemMoved(temp, MirGridType.Inventory, MirGridType.Trade, from, to);
-
-                p.Success = true;
-                Enqueue(p);
-                return;
-            }
-            Enqueue(p);
-
+            return OperationResult.Ok();
         }
-        public void RetrieveTradeItem(int from, int to)
+
+        public OperationResult RetrieveTradeItem(int from, int to)
         {
-            S.RetrieveTradeItem p = new S.RetrieveTradeItem { From = from, To = to, Success = false };
+            var reason = ItemTradeRules.CheckRetrieve(Info.Trade, from, Info.Inventory, to);
 
-            if (from < 0 || from >= Info.Trade.Length)
-            {
-                Enqueue(p);
-                return;
-            }
+            if (reason != ItemActionReason.None) return OperationResult.Fail(reason);
 
-            if (to < 0 || to >= Info.Inventory.Length)
-            {
-                Enqueue(p);
-                return;
-            }
+            UserItem item = Info.Trade[from];
 
-            UserItem temp = Info.Trade[from];
+            Info.Inventory[to] = item;
+            Info.Trade[from] = null;
 
-            if (temp == null)
-            {
-                Enqueue(p);
-                return;
-            }
+            RefreshBagWeight();
+            TradeItem();
 
-            if (Info.Inventory[to] == null)
-            {
-                Info.Inventory[to] = temp;
-                Info.Trade[from] = null;
+            Report.ItemMoved(item, MirGridType.Trade, MirGridType.Inventory, from, to);
 
-                p.Success = true;
-                RefreshBagWeight();
-                TradeItem();
-
-                Report.ItemMoved(temp, MirGridType.Trade, MirGridType.Inventory, from, to);
-            }
-
-            Enqueue(p);
+            return OperationResult.Ok();
         }
 
 

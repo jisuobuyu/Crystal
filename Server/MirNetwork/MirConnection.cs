@@ -1274,14 +1274,22 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            Player.DepositTradeItem(p.From, p.To);
+            var result = Player.DepositTradeItem(p.From, p.To);
+
+            Player.Enqueue(new S.DepositTradeItem { From = p.From, To = p.To, Success = result.Success });
+
+            ApplyItemEffects(result);
         }
         
         private void RetrieveTradeItem(C.RetrieveTradeItem p)
         {
             if (Stage != GameStage.Game) return;
 
-            Player.RetrieveTradeItem(p.From, p.To);
+            var result = Player.RetrieveTradeItem(p.From, p.To);
+
+            Player.Enqueue(new S.RetrieveTradeItem { From = p.From, To = p.To, Success = result.Success });
+
+            ApplyItemEffects(result);
         }
         private void TakeBackItem(C.TakeBackItem p)
         {

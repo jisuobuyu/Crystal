@@ -36,6 +36,10 @@ namespace Server.MirObjects.Items
         NoBagSpace,
         CannotSplit,
 
+        InvalidInventorySlot,
+        InvalidTradeSlot,
+        TradeSlotOccupied,
+
         NotAGem,
         TargetNotUpgradable,
         CannotRepair,
