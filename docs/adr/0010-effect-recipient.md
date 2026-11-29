@@ -73,21 +73,21 @@ Every cross-player packet that carries a name carries the **actor's** identity, 
 
 ## The prerequisite: a two-player harness exists, and it is broken
 
-ADR-0008 assumed one would have to be written. It exists: `Tests/ItemSecurity/Program.cs`, a tracked console app that builds two `PlayerObject`s with `RuntimeHelpers.GetUninitializedObject`, overrides `Enqueue` to capture packets per side, and already asserts two-player outcomes — trade consent locks, rental cancellation escrow, per-side mail. It is exactly the harness the decision needs.
+ADR-0008 assumed one would have to be written. It existed: `Tests/ItemSecurity`, a tracked console app that built two `PlayerObject`s with `RuntimeHelpers.GetUninitializedObject`, overrode `Enqueue` to capture packets per side, and already asserted two-player outcomes — trade consent locks, rental cancellation escrow, per-side mail. Those twenty cases now live in `Tests/Crystal.Tests/ItemSecurityTests.cs`; the console app is gone, because two test entry points where only one runs is how this rotted in the first place.
 
 Two problems, both found while checking the premise:
 
-1. **It is red.** `dotnet run --project Tests/ItemSecurity` throws at `Program.cs:54`: `Sequence contains no elements`. The check expects `PlayerObject.MergeItem` to emit `S.MergeItem { Success: false }`, which was true *before* ADR-0002 — that ADR moved the echo into `MirConnection`. The harness still encodes the old contract.
+1. **It was red.** `dotnet run --project Tests/ItemSecurity` threw at `Program.cs:54`: `Sequence contains no elements`. The check expected `PlayerObject.MergeItem` to emit `S.MergeItem { Success: false }`, which was true *before* ADR-0002 — that ADR moved the echo into `MirConnection`. The harness still encoded the old contract. It had also been dead since ADR-0005: `GetUninitializedObject` skips the constructor that assigns `MapObject.Context`, so every flow that needed the world threw. The migration supplies the context by reflection and reads the returned `OperationResult` instead of the packet.
 2. **Nothing runs it.** It is in no solution, and `./build.ps1` does not touch it, so it rots silently. The 256 tests in `Crystal.Tests` never see it.
 
-The prerequisite is therefore not "write a harness" but "**fix it and wire it**": update it to the adapter contract, and make `./build.ps1` fail when it fails. Until that is done, the recipient dimension has nowhere to be pinned — and "who received the packet" is precisely the behaviour this decision changes.
+The prerequisite was therefore not "write a harness" but "**fix it and wire it**" — done: the cases moved into `Crystal.Tests`, so `./build.ps1` now fails when they fail. Two facts had to be supplied to make them run headlessly: `MapObject.Context`, which the skipped constructor would have set, and `RefreshStats`, which is now virtual because it walks equipment, item sets, skills and class base stats that an uninitialised object does not have.
 
 ## The decision
 
 1. `ItemEffect` gains `PlayerObject Recipient { get; init; }`, default null meaning the actor.
 2. `ApplyItemEffects` sends to `effect.Recipient ?? Player`. No other adapter change; no per-kind mapping table.
 3. **No strings on effects.** Counterpart-facing names are the actor's own, composed in the adapter.
-4. **Sequencing:** the 365 self-sends are unblocked today and proceed independently. The ~25 two-sided sites land only after `Tests/ItemSecurity` is green and wired into `./build.ps1`.
+4. **Sequencing:** the 365 self-sends are unblocked today and proceed independently. The ~25 two-sided sites land only after the migrated security cases are green under `./build.ps1` — which they are, at 276 passing.
 5. Scope: **item-shaped flows only** — rental, trade settlement, ring/durability refresh. Group, guild, marriage, mentor and chat-item plumbing stay as they are; they are not item operations, and pulling them in would be the same over-reach ADR-0005 rejected for `IWorldContext`.
 
 ## Consequences

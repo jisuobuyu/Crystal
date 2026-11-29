@@ -1659,7 +1659,12 @@ namespace Server.MirObjects
         }
 
         #region Refresh Stats
-        public void RefreshStats()
+        /// <summary>
+        /// Virtual so a headless test double can skip it: it walks the equipment, the item sets, the
+        /// skills and the class base stats, none of which an object built with
+        /// <c>GetUninitializedObject</c> has. The rules under test do not need the totals.
+        /// </summary>
+        public virtual void RefreshStats()
         {
             if (HasUpdatedBaseStats == false)
             {

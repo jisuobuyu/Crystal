@@ -54,7 +54,7 @@ Three trade methods still build their own packets, and they are not a mechanical
 
 The dimension that would unlock them is a recipient on the effect — something like `ItemEffect.Recipient`, set to the partner for the other side, with `ApplyItemEffects` enqueuing to `effect.Recipient ?? Player`. That is a design change with its own questions (does the recipient carry a live `PlayerObject`? who computes the counterpart's name?), and `TradeConfirm` additionally moves items and gold between two players, which needs a two-player harness before anything around it is worth restructuring. Both are a separate decision rather than a continuation of this one.
 
-That decision is written up in [ADR-0010](0010-effect-recipient.md). It answers the three questions above and measures what is actually left: 365 of the remaining `Enqueue` calls send to the actor and need nothing new, so the recipient only unlocks about 25 item-shaped sites — and the two-player harness it asks for already exists as `Tests/ItemSecurity`, red and unwired.
+That decision is written up in [ADR-0010](0010-effect-recipient.md). It answers the three questions above and measures what is actually left: 365 of the remaining `Enqueue` calls send to the actor and need nothing new, so the recipient only unlocks about 25 item-shaped sites — and the two-player harness it asks for already existed as `Tests/ItemSecurity` — red, unwired, and since migrated into `Crystal.Tests`.
 
 ## Consequences
 
