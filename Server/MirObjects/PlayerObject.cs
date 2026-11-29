@@ -5296,47 +5296,18 @@ namespace Server.MirObjects
 
             Enqueue(p);
         }
-        public void MoveItem(MirGridType grid, int from, int to)
+        public OperationResult MoveItem(MirGridType grid, int from, int to)
         {
-            S.MoveItem p = new S.MoveItem { Grid = grid, From = from, To = to, Success = false };
             UserItem[] array;
+
             switch (grid)
             {
                 case MirGridType.Inventory:
                     array = Info.Inventory;
                     break;
                 case MirGridType.Storage:
-                    if (NPCPage == null || !String.Equals(NPCPage.Key, NPCScript.StorageKey, StringComparison.CurrentCultureIgnoreCase))
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-                    NPCObject ob = null;
-                    for (int i = 0; i < CurrentMap.NPCs.Count; i++)
-                    {
-                        if (CurrentMap.NPCs[i].ObjectID != NPCObjectID) continue;
-                        ob = CurrentMap.NPCs[i];
-                        break;
-                    }
-
-                    if (ob == null || !Functions.InRange(ob.CurrentLocation, CurrentLocation, Globals.DataRange))
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-
-                    if (!CanAccessStorage())
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-
-                    if (!Account.IsValidStorageIndex(to) || !Account.IsValidStorageIndex(from))
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-
+                    var access = ResolveStorageAccess();
+                    if (!access.Success) return access;
                     array = Account.Storage;
                     break;
                 case MirGridType.Trade:
@@ -5347,43 +5318,36 @@ namespace Server.MirObjects
                     array = Info.Refine;
                     break;
                 case MirGridType.HeroInventory:
-                    if (!HasHero || !HeroSpawned)
-                    {
-                        Enqueue(p);
-                        return;
-                    }
+                    if (!HasHero || !HeroSpawned) return OperationResult.Fail(ItemActionReason.HeroRequired);
                     array = CurrentHero.Inventory;
                     break;
                 default:
-                    Enqueue(p);
-                    return;
+                    return OperationResult.Fail(ItemActionReason.InvalidGrid);
             }
 
-            if (from >= 0 && to >= 0 && from < array.Length && to < array.Length)
+            var reason = grid == MirGridType.Storage
+                ? ItemMoveRules.CheckStorageMove(array, from, to, Account.IsValidStorageIndex)
+                : ItemMoveRules.CheckMove(array, from, to);
+
+            if (reason == ItemActionReason.ItemNotFound)
             {
-                if (array[from] == null)
-                {
-                    Report.ItemError(grid, grid, from, to);
-                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemMoveErrorReport), ChatType.System);
-                    Enqueue(p);
-                    return;
-                }
+                // The one refusal the player is told about. Every other one fails silently, as before.
+                Report.ItemError(grid, grid, from, to);
 
-                UserItem i = array[to];
-                array[to] = array[from];
-
-                Report.ItemMoved(array[to], grid, grid, from, to);
-
-                array[from] = i;
-
-                Report.ItemMoved(array[from], grid, grid, to, from);
-
-                p.Success = true;
-                Enqueue(p);
-                return;
+                ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemMoveErrorReport), ChatType.System);
             }
 
-            Enqueue(p);
+            if (reason != ItemActionReason.None) return OperationResult.Fail(reason);
+
+            UserItem i = array[to];
+
+            array[to] = array[from];
+            Report.ItemMoved(array[to], grid, grid, from, to);
+
+            array[from] = i;
+            Report.ItemMoved(array[from], grid, grid, to, from);
+
+            return OperationResult.Ok();
         }
         public OperationResult StoreItem(int from, int to)
         {

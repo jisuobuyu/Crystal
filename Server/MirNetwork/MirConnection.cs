@@ -1219,7 +1219,11 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            Player.MoveItem(p.Grid, p.From, p.To);
+            var result = Player.MoveItem(p.Grid, p.From, p.To);
+
+            Player.Enqueue(new S.MoveItem { Grid = p.Grid, From = p.From, To = p.To, Success = result.Success });
+
+            ApplyItemEffects(result);
         }
         private void StoreItem(C.StoreItem p)
         {

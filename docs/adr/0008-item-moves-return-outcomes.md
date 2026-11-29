@@ -35,6 +35,10 @@ The partner reference is already on the player, so the second packet needed no n
 - `owned < amount` is the check, not `owned <= amount`: offering one's entire balance is allowed, and a test pins it.
 - Four reasons are new for the moves — `InvalidInventorySlot`, `InvalidTradeSlot`, `TradeSlotOccupied`, `StorageSlotOccupied` — and three for gold: `NoTradePartner`, `NotEnoughGold`, `TradeGoldOverflow`. `InvalidGrid` was not reused for a bad slot index because it means "that grid type does not exist"; conflating the two would make a test unable to say which rule refused. `InvalidStorageSlot` already existed and already had producers, so the storage module reuses it rather than adding a synonym.
 
+`MoveItem` is the same echo shape one level down: it swaps two slots inside a single grid and its packet is `S.MoveItem { Grid, From, To, Success }`, nothing the caller did not send. It had the fourth copy of the storage-access trio, which `ResolveStorageAccess()` now answers, and its slot rules are `ItemMoveRules`. Two things there are worth naming: a slot past the purchased grid is not a slot even though it is inside the array, so the storage variant takes the account's own "is this usable" check; and moving a slot onto itself is a legal no-op rather than a refusal, because the swap is the operation.
+
+`MoveItem` on the trade grid still calls `TradeItem()` *before* the swap, exactly where the original did. That means the partner is shown the pre-move arrangement and nothing re-sends it — a cosmetic staleness, since a reorder inside the window cannot change which items are in it. Fixing it is a behaviour change with no test to hold it, so it is recorded rather than bundled into this refactor.
+
 ## Where the trade cluster stops, and why
 
 Three trade methods still build their own packets, and they are not a mechanical repeat of the four above:
@@ -46,7 +50,7 @@ The dimension that would unlock them is a recipient on the effect — something 
 
 ## Consequences
 
-- `PlayerObject` no longer names `S.DepositTradeItem`, `S.RetrieveTradeItem`, `S.StoreItem`, `S.TakeBackItem` or `S.TradeGold`: 550 `Enqueue` calls became 517, and 138 distinct packet types became 133. `S.LoseGold` stayed named in `PlayerObject` — the trade offer stopped sending it, but nineteen other places still do, so the type did not leave the file.
+- `PlayerObject` no longer names `S.DepositTradeItem`, `S.RetrieveTradeItem`, `S.StoreItem`, `S.TakeBackItem`, `S.TradeGold` or `S.MoveItem`: 550 `Enqueue` calls became 491, and 138 distinct packet types became 132. `S.LoseGold` stayed named in `PlayerObject` — the trade offer stopped sending it, but nineteen other places still do, so the type did not leave the file.
 - The failure reasons are server-side. The wire carries the same `Success` flag it always did, so the client cannot tell this changed.
 - `TradeCancel` calls `RetrieveTradeItem` to put an item back and already ignored failure; it now ignores a return value instead of nothing, which is the same behaviour written down.
-- The wider candidate — `PlayerObject` naming 133 packet types and 517 `Enqueue` calls — is untouched. This closes the grid-to-grid moves and the gold offer, not the packet seam.
+- The wider candidate — `PlayerObject` naming 132 packet types and 491 `Enqueue` calls — is untouched. This closes the grid-to-grid moves and the gold offer, not the packet seam.
