@@ -123,6 +123,14 @@ namespace Server.MirObjects.Items
         TradeItemReturned,
         RentalCancelled,
         RentalConfirmed,
+        RentalRequested,
+        RentalRequestSent,
+        RentalFeeOffered,
+        RentalPeriodOffered,
+        RentalItemShown,
+        RentalFeeLocked,
+        RentalItemLocked,
+        RentalReadyToConfirm,
         ItemDeleted,
         Hint
     }
@@ -140,6 +148,11 @@ namespace Server.MirObjects.Items
         /// <summary>The two slots a move crossed, for the effects that report where something went.</summary>
         public int From { get; init; }
         public int To { get; init; }
+        /// <summary>
+        /// The number an effect carries, when what changed is a single figure: gold offered for a
+        /// rental, or the days it is offered for. The kind says which.
+        /// </summary>
+        public uint Amount { get; init; }
         public MirGridType Grid { get; init; }
         public ushort Minutes { get; init; }
         public ServerTextKeys TextKey { get; init; }
@@ -232,6 +245,38 @@ namespace Server.MirObjects.Items
         /// <summary>The rental went through; both sides are told to close the window.</summary>
         public static ItemEffect RentalConfirmed(PlayerObject told) =>
             new ItemEffect { Kind = ItemEffectKind.RentalConfirmed, Recipient = told };
+
+        /// <summary>Somebody wants to rent from this player, who is told the name of the one asking.</summary>
+        public static ItemEffect RentalRequested(PlayerObject told, PlayerObject about) =>
+            new ItemEffect { Kind = ItemEffectKind.RentalRequested, Recipient = told, Counterpart = about };
+
+        /// <summary>The request went out; this side is told which player it went to.</summary>
+        public static ItemEffect RentalRequestSent(PlayerObject told, PlayerObject about) =>
+            new ItemEffect { Kind = ItemEffectKind.RentalRequestSent, Recipient = told, Counterpart = about };
+
+        /// <summary>One side named the gold it will pay, or ask for; the other side is shown it.</summary>
+        public static ItemEffect RentalFeeOffered(PlayerObject told, uint amount) =>
+            new ItemEffect { Kind = ItemEffectKind.RentalFeeOffered, Recipient = told, Amount = amount };
+
+        /// <summary>One side named how long the rental runs for; the other side is shown it.</summary>
+        public static ItemEffect RentalPeriodOffered(PlayerObject told, uint days) =>
+            new ItemEffect { Kind = ItemEffectKind.RentalPeriodOffered, Recipient = told, Amount = days };
+
+        /// <summary>One side put an item up for rent, or took it back; the other side is shown the slot.</summary>
+        public static ItemEffect RentalItemShown(PlayerObject told, UserItem item) =>
+            new ItemEffect { Kind = ItemEffectKind.RentalItemShown, Recipient = told, Item = item };
+
+        /// <summary>The gold side of the deal is locked, which the other side is told.</summary>
+        public static ItemEffect RentalFeeLocked(PlayerObject told) =>
+            new ItemEffect { Kind = ItemEffectKind.RentalFeeLocked, Recipient = told };
+
+        /// <summary>The item side of the deal is locked, which the other side is told.</summary>
+        public static ItemEffect RentalItemLocked(PlayerObject told) =>
+            new ItemEffect { Kind = ItemEffectKind.RentalItemLocked, Recipient = told };
+
+        /// <summary>Both locks are in place, so this side may confirm.</summary>
+        public static ItemEffect RentalReadyToConfirm(PlayerObject told) =>
+            new ItemEffect { Kind = ItemEffectKind.RentalReadyToConfirm, Recipient = told };
     }
 
     public sealed class OperationResult

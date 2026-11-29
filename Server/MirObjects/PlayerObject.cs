@@ -13589,8 +13589,9 @@ namespace Server.MirObjects
             ItemRentalPartner = targetPlayer;
             targetPlayer.ItemRentalPartner = this;
 
-            Enqueue(new S.ItemRentalRequest { Name = targetPlayer.Name, Renting = false });
-            ItemRentalPartner.Enqueue(new S.ItemRentalRequest { Name = Name, Renting = true });
+            EmitEffects(
+                ItemEffect.RentalRequestSent(this, targetPlayer),
+                ItemEffect.RentalRequested(targetPlayer, this));
         }
 
         public void SetItemRentalFee(uint amount)
@@ -13611,7 +13612,7 @@ namespace Server.MirObjects
             Account.Gold -= amount;
 
             Enqueue(new S.LoseGold { Gold = amount });
-            ItemRentalPartner.Enqueue(new S.ItemRentalFee { Amount = amount });
+            EmitEffects(ItemEffect.RentalFeeOffered(ItemRentalPartner, amount));
         }
 
         public void SetItemRentalPeriodLength(uint days)
@@ -13626,7 +13627,7 @@ namespace Server.MirObjects
                 return;
 
             ItemRentalPeriodLength = days;
-            ItemRentalPartner.Enqueue(new S.ItemRentalPeriod { Days = days });
+            EmitEffects(ItemEffect.RentalPeriodOffered(ItemRentalPartner, days));
         }
 
         public void DepositRentalItem(int from, int to)
@@ -13748,7 +13749,7 @@ namespace Server.MirObjects
             if (ItemRentalDepositedItem != null)
                 ItemRentalPartner.CheckItem(ItemRentalDepositedItem);
 
-            ItemRentalPartner.Enqueue(new S.UpdateRentalItem { LoanItem = ItemRentalDepositedItem });
+            EmitEffects(ItemEffect.RentalItemShown(ItemRentalPartner, ItemRentalDepositedItem));
         }
 
         public void CancelItemRental()
@@ -13827,11 +13828,11 @@ namespace Server.MirObjects
                 p.GoldLocked = true;
                 p.Success = true;
 
-                ItemRentalPartner.Enqueue(new S.ItemRentalPartnerLock { GoldLocked = ItemRentalFeeLocked });
+                EmitEffects(ItemEffect.RentalFeeLocked(ItemRentalPartner));
             }
 
             if (ItemRentalFeeLocked && ItemRentalPartner.ItemRentalItemLocked)
-                ItemRentalPartner.Enqueue(new S.CanConfirmItemRental());
+                EmitEffects(ItemEffect.RentalReadyToConfirm(ItemRentalPartner));
             else if (ItemRentalFeeLocked && !ItemRentalPartner.ItemRentalItemLocked)
                 ItemRentalPartner.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerLockedRentalFee), Name), ChatType.System);
 
@@ -13850,11 +13851,11 @@ namespace Server.MirObjects
                 p.ItemLocked = true;
                 p.Success = true;
 
-                ItemRentalPartner.Enqueue(new S.ItemRentalPartnerLock { ItemLocked = ItemRentalItemLocked });
+                EmitEffects(ItemEffect.RentalItemLocked(ItemRentalPartner));
             }
 
             if (ItemRentalItemLocked && ItemRentalPartner.ItemRentalFeeLocked)
-                Enqueue(new S.CanConfirmItemRental());
+                EmitEffects(ItemEffect.RentalReadyToConfirm(this));
             else if (ItemRentalItemLocked && !ItemRentalPartner.ItemRentalFeeLocked)
                 ItemRentalPartner.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerLockedRentalItem), Name), ChatType.System);
 

@@ -102,6 +102,34 @@ namespace Server.MirNetwork
                 case ItemEffectKind.RentalConfirmed:
                     told.Enqueue(new S.ConfirmItemRental());
                     break;
+                case ItemEffectKind.RentalRequested:
+                    if (effect.Counterpart != null)
+                        told.Enqueue(new S.ItemRentalRequest { Name = effect.Counterpart.Info.Name, Renting = true });
+
+                    break;
+                case ItemEffectKind.RentalRequestSent:
+                    if (effect.Counterpart != null)
+                        told.Enqueue(new S.ItemRentalRequest { Name = effect.Counterpart.Info.Name, Renting = false });
+
+                    break;
+                case ItemEffectKind.RentalFeeOffered:
+                    told.Enqueue(new S.ItemRentalFee { Amount = effect.Amount });
+                    break;
+                case ItemEffectKind.RentalPeriodOffered:
+                    told.Enqueue(new S.ItemRentalPeriod { Days = effect.Amount });
+                    break;
+                case ItemEffectKind.RentalItemShown:
+                    told.Enqueue(new S.UpdateRentalItem { LoanItem = effect.Item });
+                    break;
+                case ItemEffectKind.RentalFeeLocked:
+                    told.Enqueue(new S.ItemRentalPartnerLock { GoldLocked = true });
+                    break;
+                case ItemEffectKind.RentalItemLocked:
+                    told.Enqueue(new S.ItemRentalPartnerLock { ItemLocked = true });
+                    break;
+                case ItemEffectKind.RentalReadyToConfirm:
+                    told.Enqueue(new S.CanConfirmItemRental());
+                    break;
                 case ItemEffectKind.Refreshed:
                     told.Enqueue(new S.RefreshItem { Item = effect.Item });
                     break;
