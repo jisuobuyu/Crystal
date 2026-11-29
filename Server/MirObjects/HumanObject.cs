@@ -1100,149 +1100,14 @@ namespace Server.MirObjects
             if (item == null || item.Count < 1 ||
                 (item.RentalInformation != null && item.RentalInformation.BindingFlags != BindMode.None)) return false;
 
-            switch (Gender)
-            {
-                case MirGender.Male:
-                    if (!item.Info.RequiredGender.HasFlag(RequiredGender.Male))
-                    {
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.NotFemale), ChatType.System);
-                        return false;
-                    }
-                    break;
-                case MirGender.Female:
-                    if (!item.Info.RequiredGender.HasFlag(RequiredGender.Female))
-                    {
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.NotMale), ChatType.System);
-                        return false;
-                    }
-                    break;
-            }
+            // Gender, class and the level/stat requirement are shared with wearing; see
+            // ItemRequirementRules for why they are not written out here any more.
+            var requirements = ItemRequirementRules.CheckRequirements(item.Info, Gender, Class, Level, Stats);
 
-            switch (Class)
+            if (requirements != ItemActionReason.None)
             {
-                case MirClass.Warrior:
-                    if (!item.Info.RequiredClass.HasFlag(RequiredClass.Warrior))
-                    {
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.WarriorsCannotUseItem), ChatType.System);
-                        return false;
-                    }
-                    break;
-                case MirClass.Wizard:
-                    if (!item.Info.RequiredClass.HasFlag(RequiredClass.Wizard))
-                    {
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.WizardsCannotUseItem), ChatType.System);
-                        return false;
-                    }
-                    break;
-                case MirClass.Taoist:
-                    if (!item.Info.RequiredClass.HasFlag(RequiredClass.Taoist))
-                    {
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.TaoistsCannotUseItem), ChatType.System);
-                        return false;
-                    }
-                    break;
-                case MirClass.Assassin:
-                    if (!item.Info.RequiredClass.HasFlag(RequiredClass.Assassin))
-                    {
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.AssassinsCannotUseItem), ChatType.System);
-                        return false;
-                    }
-                    break;
-                case MirClass.Archer:
-                    if (!item.Info.RequiredClass.HasFlag(RequiredClass.Archer))
-                    {
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ArchersCannotUseItem), ChatType.System);
-                        return false;
-                    } 
-                    break;
-            }
-
-            switch (item.Info.RequiredType)
-            {
-                case RequiredType.Level:
-                    if (Level < item.Info.RequiredAmount)
-                    {
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.LowLevel), ChatType.System);
-                        return false;
-                    }
-                    break;
-                case RequiredType.MaxAC:
-                    if (Stats[Stat.MaxAC] < item.Info.RequiredAmount)
-                    {
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YouNotEnoughAC), ChatType.System);
-                        return false;
-                    }
-                    break;
-                case RequiredType.MaxMAC:
-                    if (Stats[Stat.MaxMAC] < item.Info.RequiredAmount)
-                    {
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YouNotEnoughMAC), ChatType.System);
-                        return false;
-                    }
-                    break;
-                case RequiredType.MaxDC:
-                    if (Stats[Stat.MaxDC] < item.Info.RequiredAmount)
-                    {
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.LowDC), ChatType.System);
-                        return false;
-                    }
-                    break;
-                case RequiredType.MaxMC:
-                    if (Stats[Stat.MaxMC] < item.Info.RequiredAmount)
-                    {
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.LowMC), ChatType.System);
-                        return false;
-                    }
-                    break;
-                case RequiredType.MaxSC:
-                    if (Stats[Stat.MaxSC] < item.Info.RequiredAmount)
-                    {
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.LowSC), ChatType.System);
-                        return false;
-                    }
-                    break;
-                case RequiredType.MaxLevel:
-                    if (Level > item.Info.RequiredAmount)
-                    {
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YouExceededMaxLevel), ChatType.System);
-                        return false;
-                    }
-                    break;
-                case RequiredType.MinAC:
-                    if (Stats[Stat.MinAC] < item.Info.RequiredAmount)
-                    {
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YouNoBaseAC), ChatType.System);
-                        return false;
-                    }
-                    break;
-                case RequiredType.MinMAC:
-                    if (Stats[Stat.MinMAC] < item.Info.RequiredAmount)
-                    {
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YouNoBaseMAC), ChatType.System);
-                        return false;
-                    }
-                    break;
-                case RequiredType.MinDC:
-                    if (Stats[Stat.MinDC] < item.Info.RequiredAmount)
-                    {
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YouNoBaseDC), ChatType.System);
-                        return false;
-                    }
-                    break;
-                case RequiredType.MinMC:
-                    if (Stats[Stat.MinMC] < item.Info.RequiredAmount)
-                    {
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YouNoBaseMC), ChatType.System);
-                        return false;
-                    }
-                    break;
-                case RequiredType.MinSC:
-                    if (Stats[Stat.MinSC] < item.Info.RequiredAmount)
-                    {
-                        ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YouNoBaseSC), ChatType.System);
-                        return false;
-                    }
-                    break;
+                ChatUseRefusal(item, requirements);
+                return false;
             }
 
             switch (item.Info.Type)
@@ -1420,6 +1285,59 @@ namespace Server.MirObjects
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// The chat a refusal earns. The text depends on which rule refused and, for the class and
+        /// stat rules, on who is asking and what the item asked for — which is why the reason alone
+        /// is not enough to pick it.
+        /// </summary>
+        private void ChatUseRefusal(UserItem item, ItemActionReason reason)
+        {
+            switch (reason)
+            {
+                case ItemActionReason.GenderRestricted:
+                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(Gender == MirGender.Male ? ServerTextKeys.NotFemale : ServerTextKeys.NotMale), ChatType.System);
+                    break;
+                case ItemActionReason.ClassRestricted:
+                    switch (Class)
+                    {
+                        case MirClass.Warrior: ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.WarriorsCannotUseItem), ChatType.System); break;
+                        case MirClass.Wizard: ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.WizardsCannotUseItem), ChatType.System); break;
+                        case MirClass.Taoist: ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.TaoistsCannotUseItem), ChatType.System); break;
+                        case MirClass.Assassin: ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.AssassinsCannotUseItem), ChatType.System); break;
+                        case MirClass.Archer: ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ArchersCannotUseItem), ChatType.System); break;
+                    }
+                    break;
+                case ItemActionReason.LevelTooLow:
+                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.LowLevel), ChatType.System);
+                    break;
+                case ItemActionReason.LevelTooHigh:
+                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YouExceededMaxLevel), ChatType.System);
+                    break;
+                case ItemActionReason.RequirementNotMet:
+                    ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(RequirementText(item.Info.RequiredType)), ChatType.System);
+                    break;
+            }
+        }
+
+        /// <summary>Which stat the item asked for, said the way the player is used to hearing it.</summary>
+        private static ServerTextKeys RequirementText(RequiredType requiredType)
+        {
+            switch (requiredType)
+            {
+                case RequiredType.MaxAC: return ServerTextKeys.YouNotEnoughAC;
+                case RequiredType.MaxMAC: return ServerTextKeys.YouNotEnoughMAC;
+                case RequiredType.MaxDC: return ServerTextKeys.LowDC;
+                case RequiredType.MaxMC: return ServerTextKeys.LowMC;
+                case RequiredType.MaxSC: return ServerTextKeys.LowSC;
+                case RequiredType.MinAC: return ServerTextKeys.YouNoBaseAC;
+                case RequiredType.MinMAC: return ServerTextKeys.YouNoBaseMAC;
+                case RequiredType.MinDC: return ServerTextKeys.YouNoBaseDC;
+                case RequiredType.MinMC: return ServerTextKeys.YouNoBaseMC;
+                case RequiredType.MinSC: return ServerTextKeys.YouNoBaseSC;
+                default: return ServerTextKeys.LowLevel;
+            }
         }
         public virtual void UseItem(ulong id) { }
         protected void ConsumeItem(UserItem item, byte cost)

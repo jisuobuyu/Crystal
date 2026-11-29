@@ -47,26 +47,9 @@ namespace Server.MirObjects.Items
                 return ItemActionReason.SlotMismatch;
             }
 
-            if (wearer.Gender == MirGender.Male && !info.RequiredGender.HasFlag(RequiredGender.Male)) return ItemActionReason.GenderRestricted;
-            if (wearer.Gender == MirGender.Female && !info.RequiredGender.HasFlag(RequiredGender.Female)) return ItemActionReason.GenderRestricted;
+            var requirements = ItemRequirementRules.CheckRequirements(info, wearer.Gender, wearer.Class, wearer.Level, wearer.Stats);
 
-            if (!MeetsClass(info.RequiredClass, wearer.Class)) return ItemActionReason.ClassRestricted;
-
-            switch (info.RequiredType)
-            {
-                case RequiredType.Level:
-                    if (wearer.Level < info.RequiredAmount) return ItemActionReason.LevelTooLow;
-                    break;
-                case RequiredType.MaxLevel:
-                    if (wearer.Level > info.RequiredAmount) return ItemActionReason.LevelTooHigh;
-                    break;
-                default:
-                    if (RequiredStat(info.RequiredType) is Stat stat && wearer.Stats[stat] < info.RequiredAmount)
-                    {
-                        return ItemActionReason.RequirementNotMet;
-                    }
-                    break;
-            }
+            if (requirements != ItemActionReason.None) return requirements;
 
             var limit = info.Type == ItemType.Weapon || info.Type == ItemType.Torch ? Stat.HandWeight : Stat.WearWeight;
             var carried = info.Type == ItemType.Weapon || info.Type == ItemType.Torch ? wearer.CurrentHandWeight : wearer.CurrentWearWeight;
@@ -97,42 +80,6 @@ namespace Server.MirObjects.Items
                 case EquipmentSlot.Belt: return ItemType.Belt;
                 case EquipmentSlot.Stone: return ItemType.Stone;
                 case EquipmentSlot.Mount: return ItemType.Mount;
-                default: return null;
-            }
-        }
-
-        /// <summary>
-        /// Whether the item's class flag includes this class. The original switch had no archer case,
-        /// so an archer passed every class restriction; the flag exists and is honoured here.
-        /// </summary>
-        private static bool MeetsClass(RequiredClass required, MirClass mirClass)
-        {
-            switch (mirClass)
-            {
-                case MirClass.Warrior: return required.HasFlag(RequiredClass.Warrior);
-                case MirClass.Wizard: return required.HasFlag(RequiredClass.Wizard);
-                case MirClass.Taoist: return required.HasFlag(RequiredClass.Taoist);
-                case MirClass.Assassin: return required.HasFlag(RequiredClass.Assassin);
-                case MirClass.Archer: return required.HasFlag(RequiredClass.Archer);
-                default: return true;
-            }
-        }
-
-        /// <summary>The stat a non-level requirement reads, or <c>null</c> for the level pair.</summary>
-        private static Stat? RequiredStat(RequiredType requiredType)
-        {
-            switch (requiredType)
-            {
-                case RequiredType.MaxAC: return Stat.MaxAC;
-                case RequiredType.MaxMAC: return Stat.MaxMAC;
-                case RequiredType.MaxDC: return Stat.MaxDC;
-                case RequiredType.MaxMC: return Stat.MaxMC;
-                case RequiredType.MaxSC: return Stat.MaxSC;
-                case RequiredType.MinAC: return Stat.MinAC;
-                case RequiredType.MinMAC: return Stat.MinMAC;
-                case RequiredType.MinDC: return Stat.MinDC;
-                case RequiredType.MinMC: return Stat.MinMC;
-                case RequiredType.MinSC: return Stat.MinSC;
                 default: return null;
             }
         }
