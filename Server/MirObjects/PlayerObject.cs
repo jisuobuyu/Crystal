@@ -15,6 +15,11 @@ namespace Server.MirObjects
         private long NextTradeTime;
         private long NextGroupInviteTime;
 
+        public int GM_AttackSpeedSynced = -1;
+
+        /// <summary>GM panel movement bonus level (0 = original, 1..10 shortens the walk delay).</summary>
+        public int GM_MoveSpeedLevel = 0;
+
         public string GMPassword = Settings.GMPassword;
         public bool GMLogin, EnableGroupRecall, EnableGuildInvite, AllowMarriage, AllowLoverRecall, AllowMentor, HasMapShout, HasServerShout; //TODO - Remove        
 
@@ -8267,12 +8272,13 @@ namespace Server.MirObjects
 
         #region Awakening
 
-        public void Awakening(ulong UniqueID, AwakeType type)
+        public OperationResult Awakening(ulong UniqueID, AwakeType type)
         {
             if (!IsAtNPC(NPCScript.AwakeningKey))
-                return;
+                return OperationResult.SilentFail(ItemActionReason.AwakeningNotAtNpc);
 
-            if (type <= AwakeType.None || type > AwakeType.HPMP || (int)type > Awake.AwakeMaterials.Count) return;
+            if (type <= AwakeType.None || type > AwakeType.HPMP || (int)type > Awake.AwakeMaterials.Count)
+                return OperationResult.SilentFail(ItemActionReason.AwakeningInvalidType);
 
             for (int i = 0; i < Info.Inventory.Length; i++)
             {
@@ -8282,62 +8288,57 @@ namespace Server.MirObjects
                 Awake awake = item.Awake;
 
                 if (item.Info.Bind.HasFlag(BindMode.DontUpgrade))
-                {
-                    Enqueue(new S.Awakening { result = -1, removeID = -1 });
-                    return;
-                }
+                    return OperationResult.Fail(ItemActionReason.AwakeningCannotAwaken);
 
                 if (item.RentalInformation != null && item.RentalInformation.BindingFlags.HasFlag(BindMode.DontUpgrade))
-                {
-                    Enqueue(new S.Awakening { result = -1, removeID = -1 });
-                    return;
-                }
+                    return OperationResult.Fail(ItemActionReason.AwakeningCannotAwaken);
 
                 if (!item.Info.CanAwakening)
-                {
-                    Enqueue(new S.Awakening { result = -1, removeID = -1 });
-                    return;
-                }
+                    return OperationResult.Fail(ItemActionReason.AwakeningCannotAwaken);
 
                 if (awake.IsMaxLevel())
-                {
-                    Enqueue(new S.Awakening { result = -2, removeID = -1 });
-                    return;
-                }
+                    return OperationResult.Fail(ItemActionReason.AwakeningMaxLevel);
 
                 if (Info.AccountInfo.Gold < item.AwakeningPrice())
+                    return OperationResult.Fail(ItemActionReason.AwakeningLowGold);
+
+                var materials = TakeAwakeningMaterials(item, type);
+
+                if (!materials.Success) return materials;
+
+                uint price = item.AwakeningPrice();
+
+                Info.AccountInfo.Gold -= price;
+
+                var effects = new List<ItemEffect>(materials.Effects) { ItemEffect.GoldSpent(this, price) };
+
+                bool[] isHit;
+
+                switch (awake.UpgradeAwake(item, type, out isHit))
                 {
-                    Enqueue(new S.Awakening { result = -3, removeID = -1 });
-                    return;
-                }
+                    case -1:
+                        //The check inside the upgrade disagreed with the one above; it still charged.
+                        return OperationResult.Fail(ItemActionReason.AwakeningCannotAwaken, effects.ToArray());
+                    case 0:
+                        AwakeningEffect(false, isHit);
+                        Info.Inventory[i] = null;
 
-                if (HasAwakeningNeedMaterials(item, type))
-                {
-                    Info.AccountInfo.Gold -= item.AwakeningPrice();
-                    Enqueue(new S.LoseGold { Gold = item.AwakeningPrice() });
+                        effects.Add(ItemEffect.AwakeningBroke(item));
 
-                    bool[] isHit;
+                        return OperationResult.Ok(effects.ToArray());
+                    case 1:
+                        AwakeningEffect(true, isHit);
 
-                    switch (awake.UpgradeAwake(item, type, out isHit))
-                    {
-                        case -1:
-                            Enqueue(new S.Awakening { result = -1, removeID = -1 });
-                            break;
-                        case 0:
-                            AwakeningEffect(false, isHit);
-                            Info.Inventory[i] = null;
-                            Enqueue(new S.Awakening { result = 0, removeID = (long)item.UniqueID });
-                            break;
-                        case 1:
-                            Enqueue(new S.RefreshItem { Item = item });
-                            AwakeningEffect(true, isHit);
-                            Enqueue(new S.Awakening { result = 1, removeID = -1 });
-                            break;
-                        default:
-                            break;
-                    }
+                        effects.Add(ItemEffect.Refreshed(item));
+                        effects.Add(ItemEffect.Awakened(this));
+
+                        return OperationResult.Ok(effects.ToArray());
+                    default:
+                        return OperationResult.Ok(effects.ToArray());
                 }
             }
+
+            return OperationResult.SilentFail(ItemActionReason.ItemNotFound);
         }
 
         public void DowngradeAwakening(ulong UniqueID)
@@ -8572,11 +8573,15 @@ namespace Server.MirObjects
             Broadcast(ObjectEffectPacket(isSuccess ? SpellEffect.AwakeningSuccess : SpellEffect.AwakeningFail, 0, 0, 2500));
         }
 
-        public bool HasAwakeningNeedMaterials(UserItem item, AwakeType type)
+        /// <summary>
+        /// Takes the materials an awakening needs out of the bag. Returns what left the screen, or a
+        /// refusal naming the shortfall — nothing is taken in that case.
+        /// </summary>
+        private OperationResult TakeAwakeningMaterials(UserItem item, AwakeType type)
         {
             if (type <= AwakeType.None || type > AwakeType.HPMP || (int)type > Awake.AwakeMaterials.Count ||
                 (int)item.Info.Grade < 1 || (int)item.Info.Grade > Awake.AwakeMaterialRate.Length)
-                return false;
+                return OperationResult.Fail(ItemActionReason.AwakeningNoMaterials);
 
             Awake awake = item.Awake;
 
@@ -8632,11 +8637,10 @@ namespace Server.MirObjects
             for (int i = 0; i < materialCount.Length; i++)
             {
                 if (materialCount[i] != currentCount[i])
-                {
-                    Enqueue(new S.Awakening { result = -4, removeID = -1 });
-                    return false;
-                }
+                    return OperationResult.Fail(ItemActionReason.AwakeningNoMaterials);
             }
+
+            var effects = new List<ItemEffect>();
 
             for (int i = 0; i < Info.Inventory.Length; i++)
             {
@@ -8650,13 +8654,15 @@ namespace Server.MirObjects
                         {
                             if (Info.Inventory[i].Count <= currentCount[0])
                             {
-                                Enqueue(new S.DeleteItem { UniqueID = Info.Inventory[i].UniqueID, Count = Info.Inventory[i].Count });
+                                effects.Add(ItemEffect.ItemDeleted(this, Info.Inventory[i], Info.Inventory[i].Count));
+
                                 currentCount[0] -= (byte)Info.Inventory[i].Count;
                                 Info.Inventory[i] = null;
                             }
                             else if (Info.Inventory[i].Count > currentCount[0])
                             {
-                                Enqueue(new S.DeleteItem { UniqueID = Info.Inventory[i].UniqueID, Count = currentCount[0] });
+                                effects.Add(ItemEffect.ItemDeleted(this, Info.Inventory[i], currentCount[0]));
+
                                 Info.Inventory[i].Count -= currentCount[0];
                                 currentCount[0] = 0;
                             }
@@ -8666,13 +8672,15 @@ namespace Server.MirObjects
                         {
                             if (Info.Inventory[i].Count <= currentCount[1])
                             {
-                                Enqueue(new S.DeleteItem { UniqueID = Info.Inventory[i].UniqueID, Count = Info.Inventory[i].Count });
+                                effects.Add(ItemEffect.ItemDeleted(this, Info.Inventory[i], Info.Inventory[i].Count));
+
                                 currentCount[1] -= (byte)Info.Inventory[i].Count;
                                 Info.Inventory[i] = null;
                             }
                             else if (Info.Inventory[i].Count > currentCount[1])
                             {
-                                Enqueue(new S.DeleteItem { UniqueID = Info.Inventory[i].UniqueID, Count = currentCount[1] });
+                                effects.Add(ItemEffect.ItemDeleted(this, Info.Inventory[i], currentCount[1]));
+
                                 Info.Inventory[i].Count -= currentCount[1];
                                 currentCount[1] = 0;
                             }
@@ -8680,7 +8688,8 @@ namespace Server.MirObjects
                     }
                 }
             }
-            return true;
+
+            return OperationResult.Ok(effects.ToArray());
         }
 
         #endregion

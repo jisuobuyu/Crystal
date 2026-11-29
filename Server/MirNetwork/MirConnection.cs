@@ -2093,7 +2093,16 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            Player.Awakening(p.UniqueID, p.Type);
+            var result = Player.Awakening(p.UniqueID, p.Type);
+
+            if (result.Silent) return;
+
+            // The gold and the materials may have been taken even when the answer is a refusal,
+            // so the effects always go out, and the code follows them.
+            ApplyItemEffects(result);
+
+            if (!result.Success)
+                Player.Enqueue(new S.Awakening { result = ItemEffectPresenter.AwakeningCode(result.Reason) });
         }
 
         private void AwakeningNeedMaterials(C.AwakeningNeedMaterials p)

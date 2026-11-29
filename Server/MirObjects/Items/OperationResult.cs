@@ -51,6 +51,12 @@ namespace Server.MirObjects.Items
         MarketBidTooLow,
         MarketNothingToTake,
         MarketAuctionEnded,
+        AwakeningCannotAwaken,
+        AwakeningMaxLevel,
+        AwakeningLowGold,
+        AwakeningNoMaterials,
+        AwakeningNotAtNpc,
+        AwakeningInvalidType,
         SealedRestricted,
 
         ItemNotFound,
@@ -167,6 +173,8 @@ namespace Server.MirObjects.Items
         RentalItemReturned,
         GoldSpent,
         MarketMessage,
+        AwakeningBroke,
+        Awakened,
         ItemDeleted,
         Hint
     }
@@ -324,6 +332,14 @@ namespace Server.MirObjects.Items
         /// <summary>Both locks are in place, so this side may confirm.</summary>
         public static ItemEffect RentalReadyToConfirm(PlayerObject told) =>
             new ItemEffect { Kind = ItemEffectKind.RentalReadyToConfirm, Recipient = told };
+
+        /// <summary>The attempt broke the item: it is gone, and the screen is told to drop that cell.</summary>
+        public static ItemEffect AwakeningBroke(UserItem item) =>
+            new ItemEffect { Kind = ItemEffectKind.AwakeningBroke, Item = item };
+
+        /// <summary>The attempt improved the item; the answer is the same for every successful roll.</summary>
+        public static ItemEffect Awakened(PlayerObject told) =>
+            new ItemEffect { Kind = ItemEffectKind.Awakened, Recipient = told };
 
         /// <summary>An item came back out of the rental slot, and its owner is told which two slots.</summary>
         public static ItemEffect RentalItemReturned(PlayerObject told, int from, int to) =>

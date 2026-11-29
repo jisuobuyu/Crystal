@@ -68,6 +68,22 @@ namespace Server.MirNetwork
             }
         }
 
+        /// <summary>
+        /// The awakening NPC's failure code for a reason. Same contract as the market: the numbers are
+        /// the client's, and they live here.
+        /// </summary>
+        public static int AwakeningCode(ItemActionReason reason)
+        {
+            switch (reason)
+            {
+                case ItemActionReason.AwakeningCannotAwaken: return -1;
+                case ItemActionReason.AwakeningMaxLevel: return -2;
+                case ItemActionReason.AwakeningLowGold: return -3;
+                case ItemActionReason.AwakeningNoMaterials: return -4;
+                default: return -1;
+            }
+        }
+
         private static void Deliver(PlayerObject told, ItemEffect effect)
         {
             switch (effect.Kind)
@@ -168,6 +184,12 @@ namespace Server.MirNetwork
                     break;
                 case ItemEffectKind.MarketMessage:
                     told.Enqueue(new S.MarketSuccess { Message = GameLanguage.ServerTextMap.GetLocalization(effect.TextKey, effect.FormatArgs) });
+                    break;
+                case ItemEffectKind.AwakeningBroke:
+                    told.Enqueue(new S.Awakening { result = 0, removeID = (long)effect.Item.UniqueID });
+                    break;
+                case ItemEffectKind.Awakened:
+                    told.Enqueue(new S.Awakening { result = 1, removeID = -1 });
                     break;
                 case ItemEffectKind.Refreshed:
                     told.Enqueue(new S.RefreshItem { Item = effect.Item });

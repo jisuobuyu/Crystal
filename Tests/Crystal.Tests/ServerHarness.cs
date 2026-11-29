@@ -109,6 +109,9 @@ namespace Crystal.Tests
             map.Info = new MapInfo();
             map.NPCs = new List<NPCObject> { npc };
 
+            // The skipped constructor would have made these; broadcasting walks the player list.
+            map.Players = new List<PlayerObject>();
+
             player.CurrentMap = map;
             player.NPCObjectID = npc.ObjectID;
             player.NPCPage = new NPCPage(key);
