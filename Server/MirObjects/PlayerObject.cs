@@ -5086,59 +5086,31 @@ namespace Server.MirObjects
 
             return OperationResult.Ok();
         }
-        public void RemoveSlotItem(MirGridType grid, ulong id, int to, MirGridType gridTo, ulong idFrom)
+        public OperationResult RemoveSlotItem(MirGridType grid, ulong id, int to, MirGridType gridTo, ulong idFrom)
         {
-            S.RemoveSlotItem p = new S.RemoveSlotItem { Grid = grid, UniqueID = id, To = to, GridTo = gridTo, Success = false };
             UserItem[] array;
+
             switch (gridTo)
             {
                 case MirGridType.Inventory:
                     array = Info.Inventory;
                     break;
                 case MirGridType.Storage:
-                    if (NPCPage == null || !String.Equals(NPCPage.Key, NPCScript.StorageKey, StringComparison.CurrentCultureIgnoreCase))
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-                    NPCObject ob = null;
-                    for (int i = 0; i < CurrentMap.NPCs.Count; i++)
-                    {
-                        if (CurrentMap.NPCs[i].ObjectID != NPCObjectID) continue;
-                        ob = CurrentMap.NPCs[i];
-                        break;
-                    }
+                    var access = ResolveStorageAccess();
+                    if (!access.Success) return access;
 
-                    if (ob == null || !Functions.InRange(ob.CurrentLocation, CurrentLocation, Globals.DataRange))
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-
-                    if (!CanAccessStorage())
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-
-                    if (!Account.IsValidStorageIndex(to))
-                    {
-                        Enqueue(p);
-                        return;
-                    }
+                    if (!Account.IsValidStorageIndex(to)) return OperationResult.Fail(ItemActionReason.InvalidStorageSlot);
 
                     array = Account.Storage;
                     break;
                 default:
-                    Enqueue(p);
-                    return;
+                    return OperationResult.Fail(ItemActionReason.InvalidGrid);
             }
 
-            if (to < 0 || to >= array.Length) return;
+            // This one used to return before building a packet at all.
+            if (to < 0 || to >= array.Length) return OperationResult.SilentFail(ItemActionReason.SlotOutOfRange);
 
-            UserItem temp = null;
-            UserItem slotTemp = null;
-            int index = -1;
+            UserItem temp;
 
             switch (grid)
             {
@@ -5149,38 +5121,32 @@ namespace Server.MirObjects
                     temp = Info.Equipment[(int)EquipmentSlot.Weapon];
                     break;
                 case MirGridType.Socket:
-                    UserItem temp2;
+                    temp = null;
+
                     for (int i = 0; i < Info.Equipment.Length; i++)
                     {
-                        temp2 = Info.Equipment[i];
-                        if (temp2 == null || temp2.UniqueID != idFrom) continue;
-                        temp = temp2;
+                        if (Info.Equipment[i] == null || Info.Equipment[i].UniqueID != idFrom) continue;
+                        temp = Info.Equipment[i];
                         break;
                     }
+
                     for (int i = 0; i < Info.Inventory.Length; i++)
                     {
-                        temp2 = Info.Inventory[i];
-                        if (temp2 == null || temp2.UniqueID != idFrom) continue;
-                        temp = temp2;
+                        if (Info.Inventory[i] == null || Info.Inventory[i].UniqueID != idFrom) continue;
+                        temp = Info.Inventory[i];
                         break;
                     }
                     break;
                 default:
-                    Enqueue(p);
-                    return;
+                    return OperationResult.Fail(ItemActionReason.InvalidGrid);
             }
 
-            if (temp == null || temp.Slots == null)
-            {
-                Enqueue(p);
-                return;
-            }
+            if (temp == null || temp.Slots == null) return OperationResult.Fail(ItemActionReason.ItemNotFound);
 
-            if (grid == MirGridType.Fishing && !temp.Info.IsFishingRod)
-            {
-                Enqueue(p);
-                return;
-            }
+            if (grid == MirGridType.Fishing && !temp.Info.IsFishingRod) return OperationResult.Fail(ItemActionReason.FishingRodRequired);
+
+            UserItem slotTemp = null;
+            int index = -1;
 
             for (int i = 0; i < temp.Slots.Length; i++)
             {
@@ -5190,52 +5156,35 @@ namespace Server.MirObjects
                 break;
             }
 
-            if (slotTemp == null || index == -1)
+            if (slotTemp == null || index == -1) return OperationResult.Fail(ItemActionReason.ItemNotFound);
+
+            // Same rules as taking equipment off, in the order this path checked them: a gem is
+            // refused for being cursed or ring-bound, then for the mount or a full bag, then for the
+            // stash binding, then for the slot. The equipment path puts the stash binding earlier.
+            var reason = ItemUnequipRules.CheckItemState(slotTemp, UnlockCurse);
+
+            if (reason == ItemActionReason.None) reason = ItemUnequipRules.CheckCanCarry(slotTemp, RidingMount, FreeSpace(array));
+            if (reason == ItemActionReason.None) reason = ItemUnequipRules.CheckStashing(slotTemp, gridTo == MirGridType.Storage);
+            if (reason == ItemActionReason.None) reason = ItemUnequipRules.CheckSlotFree(array, to);
+
+            if (reason != ItemActionReason.None)
             {
-                Enqueue(p);
-                return;
+                return ItemUnequipRules.IsSilentRefusal(reason)
+                    ? OperationResult.SilentFail(reason)
+                    : OperationResult.Fail(reason);
             }
 
-            if (slotTemp.Cursed && !UnlockCurse)
-            {
-                Enqueue(p);
-                return;
-            }
+            temp.Slots[index] = null;
+            if (slotTemp.Cursed) UnlockCurse = false;
 
-            if (slotTemp.WeddingRing != -1)
-            {
-                Enqueue(p);
-                return;
-            }
+            array[to] = slotTemp;
 
-            if (!CanRemoveItem(gridTo, slotTemp)) return;
+            RefreshStats();
+            Broadcast(GetUpdateInfo());
 
-            if (gridTo == MirGridType.Storage &&
-                (slotTemp.Info.Bind.HasFlag(BindMode.DontStore) ||
-                 (slotTemp.RentalInformation != null && slotTemp.RentalInformation.BindingFlags.HasFlag(BindMode.DontStore))))
-            {
-                Enqueue(p);
-                return;
-            }
+            Report.ItemMoved(temp, grid, gridTo, index, to);
 
-            if (array[to] == null)
-            {
-                temp.Slots[index] = null;
-                if (slotTemp.Cursed)
-                    UnlockCurse = false;
-
-                array[to] = slotTemp;
-                p.Success = true;
-                Enqueue(p);
-                RefreshStats();
-                Broadcast(GetUpdateInfo());
-
-                Report.ItemMoved(temp, grid, gridTo, index, to);
-
-                return;
-            }
-
-            Enqueue(p);
+            return OperationResult.Ok();
         }
         public OperationResult MoveItem(MirGridType grid, int from, int to)
         {

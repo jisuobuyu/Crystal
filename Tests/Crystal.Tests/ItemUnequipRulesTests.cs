@@ -142,6 +142,27 @@ namespace Crystal.Tests
         }
 
         /// <summary>
+        /// The pieces are exposed because the socket path checks them in a different order. Taking a
+        /// gem out refuses a mounted player before it refuses a bound item; taking equipment off does
+        /// the opposite. When both are true the first one wins, and the two paths used to disagree.
+        /// </summary>
+        [Fact]
+        public void TheSocketOrderPutsTheMountBeforeTheStashBinding()
+        {
+            var bound = Item(bind: BindMode.DontStore);
+
+            // Equipment order: the binding is checked first and echoes.
+            Assert.Equal(ItemActionReason.BindRestricted,
+                ItemUnequipRules.CheckRemove(Bag(), 0, bound, ridingMount: true, unlockCurse: false, stashing: true, freeSpace: 1));
+
+            // Socket order: the mount is checked first, and that one was silent.
+            var socketOrder = ItemUnequipRules.CheckItemState(bound, unlockCurse: false);
+            if (socketOrder == ItemActionReason.None) socketOrder = ItemUnequipRules.CheckCanCarry(bound, ridingMount: true, freeSpace: 1);
+
+            Assert.Equal(ItemActionReason.RidingMountRestricted, socketOrder);
+            Assert.True(ItemUnequipRules.IsSilentRefusal(socketOrder));
+        }
+        /// <summary>
         /// Three refusals used to send the client nothing: the slot was out of range, the player was
         /// mounted, or the bag had no room. Sending an echo for them would tell the client
         /// something it was never told, so the distinction is kept.
