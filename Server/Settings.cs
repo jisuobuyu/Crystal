@@ -88,7 +88,10 @@ namespace Server
                            AllowCreateArcher = true,
                            RequireStoragePassword = true;
 
-        public static int AllowedResolution = 1024;
+        // The client clamps its own resolution down to whatever the server allows, so this cap must
+        // not be lower than the largest resolution the client offers — otherwise every player is
+        // silently forced back to 1024x768 on a fresh install. A test pins the two together.
+        public static int AllowedResolution = 2560;
 
         //Optional
         public static bool SafeZoneBorder = false,
