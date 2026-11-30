@@ -58,7 +58,7 @@ namespace Server.MirObjects.Monsters
                     [Stat.MinAC] = 500
                 };
 
-                BroadcastAttack(2);
+                BroadcastAttack(AttackAnimation.Attack3);
 
                 AddBuff(BuffType.HornedWarriorShield, this, Settings.Second * 10, stats);
 
@@ -70,14 +70,14 @@ namespace Server.MirObjects.Monsters
 
             if (!ranged && Context.Random.Next(3) > 0)
             {
-                BroadcastAttack(0);
+                BroadcastAttack();
 
                 DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 300, Target, damage, DefenceType.ACAgility);
                 ActionList.Add(action);
             }
             else
             {
-                BroadcastAttack(1);
+                BroadcastAttack(AttackAnimation.Attack2);
 
                 WideLineAttack(damage, 4, 500, DefenceType.ACAgility, false, 3);
             }

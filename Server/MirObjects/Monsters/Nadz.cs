@@ -42,14 +42,14 @@ namespace Server.MirObjects.Monsters
 
             if (Context.Random.Next(3) > 0)
             {
-                BroadcastAttack(0);
+                BroadcastAttack();
 
                 DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 300, Target, 0, DefenceType.AC, true);
                 ActionList.Add(action);
             }
             else
             {
-                BroadcastAttack(1);
+                BroadcastAttack(AttackAnimation.Attack2);
 
                 int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
 

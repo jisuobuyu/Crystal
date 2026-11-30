@@ -23,7 +23,7 @@ namespace Server.MirObjects.Monsters
 
             Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
 
-            BroadcastRangeAttack(Target.ObjectID, 0);
+            BroadcastRangeAttack(Target.ObjectID);
 
             ActionTime = Context.Time + 300;
             AttackTime = Context.Time + AttackSpeed;

@@ -95,7 +95,7 @@ namespace Server.MirObjects.Monsters
             else
             {
                 Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
-                BroadcastAttack(1);
+                BroadcastAttack(AttackAnimation.Attack2);
 
                 MirDirection dir = Functions.PreviousDir(Direction);
 

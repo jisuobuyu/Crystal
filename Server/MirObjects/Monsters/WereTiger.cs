@@ -39,7 +39,7 @@ namespace Server.MirObjects.Monsters
             }
             else
             {
-                BroadcastAttack(1);
+                BroadcastAttack(AttackAnimation.Attack2);
 
                 SinglePushAttack(damage, DefenceType.AC);
             }

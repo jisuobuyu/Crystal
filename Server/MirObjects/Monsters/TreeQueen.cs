@@ -73,7 +73,7 @@ namespace Server.MirObjects.Monsters
                 if (Context.Random.Next(2) > 0)
                 {
                     // Fire Bombardment Spell
-                    BroadcastAttack(0);
+                    BroadcastAttack();
 
                     int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                     if (damage == 0) return;
@@ -84,7 +84,7 @@ namespace Server.MirObjects.Monsters
                 else
                 {
                     // Push Attack
-                    BroadcastAttack(1);
+                    BroadcastAttack(AttackAnimation.Attack2);
 
                     int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                     if (damage == 0) return;
@@ -195,7 +195,7 @@ namespace Server.MirObjects.Monsters
 
             var location = target.CurrentLocation;
 
-            BroadcastRangeAttack(target.ObjectID, 1);
+            BroadcastRangeAttack(target.ObjectID, RangeAttackAnimation.AttackRange2);
 
             for (int y = location.Y - 3; y <= location.Y + 3; y++)
             {

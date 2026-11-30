@@ -48,13 +48,13 @@ namespace Server.MirObjects.Monsters
                     ActionTime = Context.Time + 500;
                     AttackTime = Context.Time + AttackSpeed;
 
-                    BroadcastRangeAttack(Target.ObjectID, 0);
+                    BroadcastRangeAttack(Target.ObjectID);
                     DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Context.Time + 800, Target, damage, DefenceType.AC);
                     ActionList.Add(action);
                 }
                 else
                 {
-                    BroadcastRangeAttack(Target.ObjectID, 1);
+                    BroadcastRangeAttack(Target.ObjectID, RangeAttackAnimation.AttackRange2);
 
                     TeleportTarget(4, 4);
 

@@ -46,13 +46,13 @@ namespace Server.MirObjects.Monsters
                 }
                 else
                 {
-                    BroadcastAttack(1);
+                    BroadcastAttack(AttackAnimation.Attack2);
                     HalfmoonAttack(500);
                 }
             }
             else
             {
-                BroadcastRangeAttack(Target.ObjectID, 0);
+                BroadcastRangeAttack(Target.ObjectID);
 
                 int damage = GetAttackPower(Stats[Stat.MinMC], Stats[Stat.MaxMC]);
                 if (damage == 0) return;

@@ -97,7 +97,7 @@ namespace Server.MirObjects.Monsters
 
             if (Context.Random.Next(3) > 0)
             {
-                BroadcastAttack(0);
+                BroadcastAttack();
                 int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                 if (damage == 0) return;
 
@@ -108,7 +108,7 @@ namespace Server.MirObjects.Monsters
             {
                 if (HealthPercent >= 60)
                 {
-                    BroadcastAttack(1);
+                    BroadcastAttack(AttackAnimation.Attack2);
                     int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                     if (damage == 0) return;
 
@@ -117,7 +117,7 @@ namespace Server.MirObjects.Monsters
                 }
                 else if (HealthPercent >= 30)
                 {
-                    BroadcastAttack(2);
+                    BroadcastAttack(AttackAnimation.Attack3);
                     int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                     if (damage == 0) return;
 
@@ -126,7 +126,7 @@ namespace Server.MirObjects.Monsters
                 }
                 else
                 {
-                    BroadcastAttack(3);
+                    BroadcastAttack(AttackAnimation.Attack4);
                     int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                     if (damage == 0) return;
 

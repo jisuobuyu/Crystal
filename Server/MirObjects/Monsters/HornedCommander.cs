@@ -81,7 +81,7 @@ namespace Server.MirObjects.Monsters
                 _CalledShield = true;
                 _Immune = true;
 
-                Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = 4, Level = _ShieldSeconds });
+                Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Animation = AttackAnimation.Attack5, Level = _ShieldSeconds });
 
                 AddBuff(BuffType.HornedCommanderShield, this, Settings.Second * _ShieldSeconds, new Stats());
 
@@ -96,7 +96,7 @@ namespace Server.MirObjects.Monsters
                     SetupRockSpike();
 
                     _CalledRockSpikes = true;
-                    BroadcastRangeAttack(0, 2);
+                    BroadcastRangeAttack(0, RangeAttackAnimation.AttackRange3);
                 }
             }
 
@@ -194,7 +194,7 @@ namespace Server.MirObjects.Monsters
                 ActionTime = Context.Time + (rockFallDuration) + 500;
                 AttackTime = Context.Time + (rockFallDuration) + 500 + AttackSpeed;
 
-                Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = 3, Level = rockFallLoops });
+                Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Animation = AttackAnimation.Attack4, Level = rockFallLoops });
 
                 var front = Functions.PointMove(CurrentLocation, Direction, 2);
 
@@ -218,7 +218,7 @@ namespace Server.MirObjects.Monsters
                 ActionTime = Context.Time + spinDuration + 1500;
                 AttackTime = Context.Time + spinDuration + 1500 + AttackSpeed;
 
-                Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = 2, Level = spinLoops });
+                Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Animation = AttackAnimation.Attack3, Level = spinLoops });
 
                 int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]) * spinLoops;
 
@@ -234,7 +234,7 @@ namespace Server.MirObjects.Monsters
             //Hammer Smash
             if (_StartAdvanced && Context.Random.Next(10) == 0)
             {
-                BroadcastRangeAttack(0, 1);
+                BroadcastRangeAttack(0, RangeAttackAnimation.AttackRange2);
 
                 int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                 if (damage == 0) return;
@@ -247,7 +247,7 @@ namespace Server.MirObjects.Monsters
             //Teleport
             if (_StartAdvanced && Context.Random.Next(10) == 0)
             {
-                BroadcastRangeAttack(0, 0);
+                BroadcastRangeAttack(0);
 
                 DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Context.Time + 300);
                 ActionList.Add(action);
@@ -258,7 +258,7 @@ namespace Server.MirObjects.Monsters
             //Normal Attacks
             if (Context.Random.Next(2) == 0)
             {
-                BroadcastAttack(0);
+                BroadcastAttack();
 
                 int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                 if (damage == 0) return;
@@ -268,7 +268,7 @@ namespace Server.MirObjects.Monsters
             }
             else
             {
-                BroadcastAttack(1);
+                BroadcastAttack(AttackAnimation.Attack2);
 
                 int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                 if (damage == 0) return;

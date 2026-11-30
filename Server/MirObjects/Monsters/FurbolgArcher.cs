@@ -60,7 +60,7 @@ namespace Server.MirObjects.Monsters
             else
             {
                 Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
-                BroadcastRangeAttack(Target.ObjectID, 1);
+                BroadcastRangeAttack(Target.ObjectID, RangeAttackAnimation.AttackRange2);
                 ProjectileAttack(damage + (damage / 2));
             }
         }

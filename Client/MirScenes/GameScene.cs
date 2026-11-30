@@ -3656,34 +3656,16 @@ namespace Client.MirScenes
                 }
                 else
                 {
-                    switch (p.Type)
+                    MirAction melee = p.Animation switch
                     {
-                        default:
-                            {
-                                action = new QueuedAction { Action = MirAction.Attack1, Direction = p.Direction, Location = p.Location, Params = new List<object>() };
-                                break;
-                            }
-                        case 1:
-                            {
-                                action = new QueuedAction { Action = MirAction.Attack2, Direction = p.Direction, Location = p.Location, Params = new List<object>() };
-                                break;
-                            }
-                        case 2:
-                            {
-                                action = new QueuedAction { Action = MirAction.Attack3, Direction = p.Direction, Location = p.Location, Params = new List<object>() };
-                                break;
-                            }
-                        case 3:
-                            {
-                                action = new QueuedAction { Action = MirAction.Attack4, Direction = p.Direction, Location = p.Location, Params = new List<object>() };
-                                break;
-                            }
-                        case 4:
-                            {
-                                action = new QueuedAction { Action = MirAction.Attack5, Direction = p.Direction, Location = p.Location, Params = new List<object>() };
-                                break;
-                            }
-                    }
+                        AttackAnimation.Attack2 => MirAction.Attack2,
+                        AttackAnimation.Attack3 => MirAction.Attack3,
+                        AttackAnimation.Attack4 => MirAction.Attack4,
+                        AttackAnimation.Attack5 => MirAction.Attack5,
+                        _ => MirAction.Attack1,
+                    };
+
+                    action = new QueuedAction { Action = melee, Direction = p.Direction, Location = p.Location, Params = new List<object>() };
                 }
                 action.Params.Add(p.Spell);
                 action.Params.Add(p.Level);
@@ -5459,19 +5441,20 @@ namespace Client.MirScenes
                 QueuedAction action = null;
                 if (ob.Race == ObjectType.Player)
                 {
-                    action = p.Type switch
-                    {
-                        _ => new QueuedAction { Action = MirAction.AttackRange1, Direction = p.Direction, Location = p.Location, Params = new List<object>() }
-                    };
+                    // A player's ranged animation is always the first one; which animation to play is
+                    // a monster's choice, so the packet's selection is ignored here.
+                    action = new QueuedAction { Action = MirAction.AttackRange1, Direction = p.Direction, Location = p.Location, Params = new List<object>() };
                 }
                 else
                 {
-                    action = p.Type switch
+                    MirAction ranged = p.Animation switch
                     {
-                        1 => new QueuedAction { Action = MirAction.AttackRange2, Direction = p.Direction, Location = p.Location, Params = new List<object>() },
-                        2 => new QueuedAction { Action = MirAction.AttackRange3, Direction = p.Direction, Location = p.Location, Params = new List<object>() },
-                        _ => new QueuedAction { Action = MirAction.AttackRange1, Direction = p.Direction, Location = p.Location, Params = new List<object>() }
+                        RangeAttackAnimation.AttackRange2 => MirAction.AttackRange2,
+                        RangeAttackAnimation.AttackRange3 => MirAction.AttackRange3,
+                        _ => MirAction.AttackRange1,
                     };
+
+                    action = new QueuedAction { Action = ranged, Direction = p.Direction, Location = p.Location, Params = new List<object>() };
                 }
 
                 action.Params.Add(p.TargetID);

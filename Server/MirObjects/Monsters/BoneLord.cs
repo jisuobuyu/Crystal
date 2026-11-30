@@ -36,7 +36,7 @@ namespace Server.MirObjects.Monsters
 
             if (range)
             {
-                BroadcastRangeAttack(Target.ObjectID, 0);
+                BroadcastRangeAttack(Target.ObjectID);
 
                 int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                 if (damage == 0) return;
@@ -86,7 +86,7 @@ namespace Server.MirObjects.Monsters
         {
             int count = Math.Min(8, 40 - SlaveList.Count);
 
-            BroadcastAttack(1);
+            BroadcastAttack(AttackAnimation.Attack2);
             ActionTime = Context.Time + 300;
             AttackTime = Context.Time + AttackSpeed;
 

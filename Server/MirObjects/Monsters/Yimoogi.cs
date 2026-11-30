@@ -96,7 +96,7 @@ namespace Server.MirObjects.Monsters
 
                 if (InRangedAttackRange(PoisonAttackRange) && Context.Random.Next(6) == 0)
                 {
-                    BroadcastAttack(1);
+                    BroadcastAttack(AttackAnimation.Attack2);
 
                     //TODO - Delay this
                     PoisonTarget(Target, 1, 6, PoisonType.Red, 2000);           
@@ -140,7 +140,7 @@ namespace Server.MirObjects.Monsters
 
             if (!IsChild && !ChildSpawned && Context.Time > SpawnTime)
             {
-                BroadcastAttack(2);
+                BroadcastAttack(AttackAnimation.Attack3);
                 SpawnSlave();
                 return;
             }

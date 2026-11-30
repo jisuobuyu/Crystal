@@ -29,7 +29,7 @@ namespace Server.MirObjects.Monsters
 
             if ((targets.Count > 1 && Context.Random.Next(2) == 0) || Context.Random.Next(8) == 0)
             {
-                BroadcastAttack(1);
+                BroadcastAttack(AttackAnimation.Attack2);
 
                 for (int i = 0; i < targets.Count; i++)
                 {
@@ -39,7 +39,7 @@ namespace Server.MirObjects.Monsters
             }
             else
             {
-                BroadcastAttack(0);
+                BroadcastAttack();
                 DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Context.Time + 600, Target, damage, DefenceType.ACAgility);
                 ActionList.Add(action);
             }

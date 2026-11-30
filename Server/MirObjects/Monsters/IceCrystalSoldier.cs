@@ -29,7 +29,7 @@ namespace Server.MirObjects.Monsters
             {
                 if (Context.Random.Next(4) == 0)
                 {
-                    BroadcastAttack(1);
+                    BroadcastAttack(AttackAnimation.Attack2);
                     DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 500, Target, damage * 3 / 2, DefenceType.ACAgility);
                     ActionList.Add(action);
                 }

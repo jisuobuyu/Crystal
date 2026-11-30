@@ -26,7 +26,7 @@ namespace Server.MirObjects.Monsters
 
             if(_attackCount >= 5)
             {
-                BroadcastAttack(2);
+                BroadcastAttack(AttackAnimation.Attack3);
 
                 int damage = GetAttackPower(Stats[Stat.MinMC], Stats[Stat.MaxMC]);
 
@@ -62,7 +62,7 @@ namespace Server.MirObjects.Monsters
                     {
                         int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
 
-                        BroadcastAttack(1);
+                        BroadcastAttack(AttackAnimation.Attack2);
 
                         MirDirection dir = Functions.PreviousDir(Direction);
                         Point tar;

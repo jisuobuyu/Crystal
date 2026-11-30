@@ -32,8 +32,8 @@ namespace Server.MirObjects.Monsters
 
             Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
 
-            byte spelltype = Context.Random.Next(2) == 0 ? (byte)0 : (byte)1;
-            BroadcastRangeAttack(Target.ObjectID, spelltype);
+            RangeAttackAnimation animation = Context.Random.Next(2) == 0 ? RangeAttackAnimation.AttackRange1 : RangeAttackAnimation.AttackRange2;
+            BroadcastRangeAttack(Target.ObjectID, animation);
 
             ActionTime = Context.Time + 300;
             AttackTime = Context.Time + AttackSpeed;

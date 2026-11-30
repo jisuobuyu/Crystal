@@ -34,7 +34,7 @@ namespace Server.MirObjects.Monsters
             {
                 if (Context.Random.Next(2) == 0 || !Functions.InRange(CurrentLocation, Target.CurrentLocation, 2))
                 {
-                    BroadcastAttack(0);
+                    BroadcastAttack();
 
                     int damage = GetAttackPower(Stats[Stat.MinMC], Stats[Stat.MaxMC]);
                     if (damage == 0) return;
@@ -56,7 +56,7 @@ namespace Server.MirObjects.Monsters
             }
             else
             {
-                BroadcastRangeAttack(Target.ObjectID, 1);
+                BroadcastRangeAttack(Target.ObjectID, RangeAttackAnimation.AttackRange2);
 
                 List<MapObject> targets = FindAllTargets(3, Target.CurrentLocation, false);
 

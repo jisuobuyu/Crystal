@@ -83,7 +83,7 @@ namespace Server.MirObjects.Monsters
             DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 500, Target, damage, DefenceType.ACAgility);
             ActionList.Add(action);
 
-            BroadcastAttack(1);
+            BroadcastAttack(AttackAnimation.Attack2);
             action = new DelayedAction(DelayedType.Damage, Context.Time + 1500, Target, damage, DefenceType.ACAgility);
             ActionList.Add(action);
 

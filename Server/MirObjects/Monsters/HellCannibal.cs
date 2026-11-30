@@ -27,7 +27,7 @@ namespace Server.MirObjects.Monsters
 
             if (Context.Random.Next(4) > 0)
             {
-                BroadcastAttack(0);
+                BroadcastAttack();
 
                 int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                 if (damage == 0) return;
@@ -37,7 +37,7 @@ namespace Server.MirObjects.Monsters
             }
             else
             {
-                BroadcastAttack(1);
+                BroadcastAttack(AttackAnimation.Attack2);
 
                 DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 300, Target, 0, DefenceType.ACAgility, true);
                 ActionList.Add(action);

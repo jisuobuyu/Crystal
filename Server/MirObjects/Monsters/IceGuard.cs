@@ -64,7 +64,7 @@ namespace Server.MirObjects.Monsters
                 else
                 {
                     //Fire Attack
-                    BroadcastRangeAttack(Target.ObjectID, 1);
+                    BroadcastRangeAttack(Target.ObjectID, RangeAttackAnimation.AttackRange2);
                     AttackTime = Context.Time + AttackSpeed + 500;
                     int damage = GetAttackPower(Stats[Stat.MinMC], Stats[Stat.MaxMC]);
                     if (damage == 0) return;

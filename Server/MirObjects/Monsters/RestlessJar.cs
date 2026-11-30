@@ -52,7 +52,7 @@ namespace Server.MirObjects.Monsters
                     case 0: //Spin
                     case 1:
                         {
-                            BroadcastAttack(0);
+                            BroadcastAttack();
 
                             int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                             if (damage == 0) return;
@@ -65,7 +65,7 @@ namespace Server.MirObjects.Monsters
                         {
                             if (hpPercent >= 50) //Tornado
                             {
-                                BroadcastRangeAttack(Target.ObjectID, 1);
+                                BroadcastRangeAttack(Target.ObjectID, RangeAttackAnimation.AttackRange2);
 
                                 int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                                 if (damage == 0) return;
@@ -75,7 +75,7 @@ namespace Server.MirObjects.Monsters
                             }
                             else //Stomp
                             {
-                                BroadcastAttack(2);
+                                BroadcastAttack(AttackAnimation.Attack3);
 
                                 int damage = Stats[Stat.MaxDC];
                                 if (damage == 0) return;
@@ -92,7 +92,7 @@ namespace Server.MirObjects.Monsters
                 ActionTime = Context.Time + 300;
                 AttackTime = Context.Time + (AttackSpeed * 2);
 
-                BroadcastRangeAttack(Target.ObjectID, 0);
+                BroadcastRangeAttack(Target.ObjectID);
 
                 int damage = GetAttackPower(Stats[Stat.MinMC], Stats[Stat.MaxMC]);
                 if (damage == 0) return;

@@ -36,7 +36,7 @@ namespace Server.MirObjects.Monsters
             else
             {
                 Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
-                BroadcastAttack(1);
+                BroadcastAttack(AttackAnimation.Attack2);
                 DelayedAction action1 = new DelayedAction(DelayedType.Damage, Context.Time + 350, Target, damage, DefenceType.ACAgility);
                 ActionList.Add(action1);
                 DelayedAction action2 = new DelayedAction(DelayedType.Damage, Context.Time + 550, Target, damage, DefenceType.ACAgility);

@@ -41,7 +41,7 @@ namespace Server.MirObjects.Monsters
             byte level = (byte)Context.Random.Next(0, 3);
 
             Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
-            Broadcast(new S.ObjectRangeAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, TargetID = Target.ObjectID, Type = 0, Level = level });
+            Broadcast(new S.ObjectRangeAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, TargetID = Target.ObjectID, Level = level });
 
             ActionTime = Context.Time + 300;
             AttackTime = Context.Time + AttackSpeed;

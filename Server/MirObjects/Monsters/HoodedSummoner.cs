@@ -49,7 +49,7 @@ namespace Server.MirObjects.Monsters
                     {
                         if (Context.Time > SlaveSpawnTime)
                         {
-                            BroadcastAttack(0);
+                            BroadcastAttack();
                             slaves1 = true;
                             SpawnSlaves();
 
@@ -66,7 +66,7 @@ namespace Server.MirObjects.Monsters
                     {
                         if (Context.Time > SlaveSpawnTime)
                         {
-                            BroadcastAttack(1);
+                            BroadcastAttack(AttackAnimation.Attack2);
                             slaves2 = true;
                             SpawnSlaves();
 
@@ -92,7 +92,7 @@ namespace Server.MirObjects.Monsters
 
         private void RangedAttack()
         {
-            BroadcastRangeAttack(Target.ObjectID, 0);
+            BroadcastRangeAttack(Target.ObjectID);
 
             int damage = GetAttackPower(Stats[Stat.MinMC], Stats[Stat.MaxMC]);
             if (damage == 0) return;

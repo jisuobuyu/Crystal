@@ -61,7 +61,7 @@ namespace Server.MirObjects.Monsters
                     case 0:
                     case 1:
                         {
-                            BroadcastAttack(0);
+                            BroadcastAttack();
 
                             int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                             if (damage == 0) return;
@@ -72,7 +72,7 @@ namespace Server.MirObjects.Monsters
                     case 2:
                     case 3:
                         {
-                            BroadcastAttack(1);
+                            BroadcastAttack(AttackAnimation.Attack2);
 
                             int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                             if (damage == 0) return;
@@ -82,7 +82,7 @@ namespace Server.MirObjects.Monsters
                         break;
                     case 4:
                         {
-                            BroadcastRangeAttack(0, 1);
+                            BroadcastRangeAttack(0, RangeAttackAnimation.AttackRange2);
 
                             int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                             if (damage == 0) return;
@@ -97,21 +97,21 @@ namespace Server.MirObjects.Monsters
             {
                 if (!Functions.InRange(CurrentLocation, Target.CurrentLocation, CloseRange) && Context.Random.Next(4) == 0)
                 {
-                    BroadcastRangeAttack(0, 0);
+                    BroadcastRangeAttack(0);
 
                     Point target = Functions.PointMove(CurrentLocation, Direction, 1);
                     Target.Teleport(CurrentMap, target, true, 6);
                 }
                 else if (!Functions.InRange(CurrentLocation, Target.CurrentLocation, CloseRange) && Context.Random.Next(4) == 0)
                 {
-                    BroadcastRangeAttack(0, 2);
+                    BroadcastRangeAttack(0, RangeAttackAnimation.AttackRange3);
 
                     Point target = Functions.PointMove(Target.CurrentLocation, Target.Direction, 1);
                     Teleport(CurrentMap, target, true, 6);
                 }
                 else
                 {
-                    BroadcastRangeAttack(0, 1);
+                    BroadcastRangeAttack(0, RangeAttackAnimation.AttackRange2);
 
                     int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                     if (damage == 0) return;

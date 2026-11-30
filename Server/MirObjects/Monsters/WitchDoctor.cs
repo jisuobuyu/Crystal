@@ -40,7 +40,7 @@ namespace Server.MirObjects.Monsters
 
                 if (Context.Random.Next(3) == 0 && hpPercent < 50)
                 {
-                    BroadcastAttack(0);
+                    BroadcastAttack();
 
                     ActionTime = Context.Time + 300;
                     AttackTime = Context.Time + AttackSpeed;

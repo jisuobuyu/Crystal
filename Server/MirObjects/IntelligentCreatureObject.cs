@@ -199,12 +199,12 @@ namespace Server.MirObjects
                     case IntelligentCreatureType.BabyDragon:
                     case IntelligentCreatureType.OlympicFlame:
                         if (Context.Random.Next(10) > 5)
-                            BroadcastAttack(1);
+                            BroadcastAttack(AttackAnimation.Attack2);
                         else
-                            BroadcastAttack(2);
+                            BroadcastAttack(AttackAnimation.Attack3);
                         break;
                     case IntelligentCreatureType.BabySnowMan:
-                        BroadcastAttack(1);
+                        BroadcastAttack(AttackAnimation.Attack2);
                         break;
                     default:
                         switch(Context.Random.Next(10))
@@ -215,17 +215,17 @@ namespace Server.MirObjects
                             case 1:
                             case 2:
                             case 3:
-                                BroadcastAttack(1);
+                                BroadcastAttack(AttackAnimation.Attack2);
                                 break;
                             case 4:
                             case 5:
                             case 6:
-                                BroadcastAttack(2);
+                                BroadcastAttack(AttackAnimation.Attack3);
                                 break;
                             case 7:
                             case 8:
                             case 9:
-                                BroadcastAttack(3);
+                                BroadcastAttack(AttackAnimation.Attack4);
                                 break;
                         }
                         break;

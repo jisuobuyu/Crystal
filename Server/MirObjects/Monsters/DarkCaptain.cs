@@ -36,7 +36,7 @@ namespace Server.MirObjects.Monsters
 
                 _ThunderTime = Context.Time + 10000 + Context.Random.Next(0, 10000);
 
-                BroadcastRangeAttack(0, 0);
+                BroadcastRangeAttack(0);
 
                 int damage = GetAttackPower(Stats[Stat.MinMC], Stats[Stat.MaxMC]);
                 if (damage == 0) return;
@@ -52,7 +52,7 @@ namespace Server.MirObjects.Monsters
 
                 _MassThunderTime = Context.Time + 20000 + Context.Random.Next(0, 30000);
 
-                BroadcastRangeAttack(0, 1);
+                BroadcastRangeAttack(0, RangeAttackAnimation.AttackRange2);
 
                 int damage = GetAttackPower(Stats[Stat.MinMC], Stats[Stat.MaxMC]);
                 if (damage == 0) return;
@@ -68,7 +68,7 @@ namespace Server.MirObjects.Monsters
 
                 _OrbTime = Context.Time + 30000 + Context.Random.Next(0, 10000);
 
-                BroadcastRangeAttack(0, 2);
+                BroadcastRangeAttack(0, RangeAttackAnimation.AttackRange3);
 
                 var attempts = 4;
                 var distance = 4;
@@ -86,7 +86,7 @@ namespace Server.MirObjects.Monsters
 
             if (Context.Random.Next(5) == 0)
             {
-                BroadcastAttack(2);
+                BroadcastAttack(AttackAnimation.Attack3);
 
                 TeleportBehindWeakerTarget();
                 return;
@@ -97,7 +97,7 @@ namespace Server.MirObjects.Monsters
                 AttackTime = Context.Time + AttackSpeed;
 
                 //Sword Attack
-                BroadcastAttack(0);
+                BroadcastAttack();
 
                 int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                 if (damage == 0) return;
@@ -108,7 +108,7 @@ namespace Server.MirObjects.Monsters
             {
                 AttackTime = Context.Time + AttackSpeed;
 
-                BroadcastAttack(1);
+                BroadcastAttack(AttackAnimation.Attack2);
 
                 //PushAttack
                 int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);

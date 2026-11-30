@@ -28,7 +28,7 @@ namespace Server.MirObjects.Monsters
             }
             else
             {
-                BroadcastAttack(1);
+                BroadcastAttack(AttackAnimation.Attack2);
 
                 ActionTime = Context.Time + 300;
                 AttackTime = Context.Time + AttackSpeed;

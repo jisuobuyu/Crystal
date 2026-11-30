@@ -67,7 +67,7 @@ namespace Server.MirObjects.Monsters
 
                 _Immune = true;
 
-                Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = 2, Level = stompLoops });
+                Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Animation = AttackAnimation.Attack3, Level = stompLoops });
 
                 int damage = GetAttackPower(Stats[Stat.MinSC], Stats[Stat.MaxSC]) * stompLoops;
                 if (damage == 0) return;
@@ -92,7 +92,7 @@ namespace Server.MirObjects.Monsters
                 {
                     ActionTime = Context.Time + 300;
 
-                    BroadcastAttack(0);
+                    BroadcastAttack();
 
                     int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                     if (damage == 0) return;
@@ -103,7 +103,7 @@ namespace Server.MirObjects.Monsters
                 {
                     ActionTime = Context.Time + 300;
 
-                    BroadcastAttack(1);
+                    BroadcastAttack(AttackAnimation.Attack2);
 
                     int damage = GetAttackPower(Stats[Stat.MinMC], Stats[Stat.MaxMC]);
                     if (damage == 0) return;
@@ -153,7 +153,7 @@ namespace Server.MirObjects.Monsters
 
         private void Tornado()
         {
-            BroadcastAttack(3);
+            BroadcastAttack(AttackAnimation.Attack4);
 
             var location = CurrentLocation;
 

@@ -799,6 +799,32 @@ public enum MirAction : byte
     FishingReel
 }
 
+/// <summary>
+/// Which melee attack animation <c>S.ObjectAttack</c> asks the client to draw. The wire carries the
+/// index; this names it so a call site says what it wants instead of writing a number. The values
+/// are offsets from the client's first attack action, and the orders must stay aligned
+/// (docs/adr/0007-attack-packet-shape.md).
+/// </summary>
+public enum AttackAnimation : byte
+{
+    Attack1 = 0,
+    Attack2 = 1,
+    Attack3 = 2,
+    Attack4 = 3,
+    Attack5 = 4,
+}
+
+/// <summary>
+/// Which ranged attack animation <c>S.ObjectRangeAttack</c> asks the client to draw. Same contract
+/// as <see cref="AttackAnimation"/>, for the client's AttackRange actions.
+/// </summary>
+public enum RangeAttackAnimation : byte
+{
+    AttackRange1 = 0,
+    AttackRange2 = 1,
+    AttackRange3 = 2,
+}
+
 public enum CellAttribute : byte
 {
     Walk = 0,

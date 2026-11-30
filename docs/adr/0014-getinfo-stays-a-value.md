@@ -88,5 +88,5 @@ NPC, item, spell and scenery had no subclass mutation and no shared helper to fi
 
 `PacketConstructionTests` gained the matching check: nothing under `Server/MirObjects` may build `S.ObjectNPC`, `S.ObjectItem`, `S.ObjectGold`, `S.ObjectSpell` or `S.ObjectDeco`.
 
-That closes the `GetInfo()` half of the migration. Every object that describes itself publishes a record, and `ObjectInfoPackets` is the only place those description packets are written. What remains outside this ADR is the older line it keeps crossing: the hostile/self packets (`S.ObjectAttack`, `S.ObjectWalk`) are still chosen inside the object model, and ADR-0007's animation indices are still bare numbers.
+That closes the `GetInfo()` half of the migration. Every object that describes itself publishes a record, and `ObjectInfoPackets` is the only place those description packets are written. What remains outside this ADR is the older line it keeps crossing: the hostile/self packets (`S.ObjectAttack`, `S.ObjectWalk`) are still chosen inside the object model. ADR-0007's animation indices, the other half of that sentence, are named now — `AttackAnimation` and `RangeAttackAnimation`, with the packets carrying the enum instead of a byte.
 

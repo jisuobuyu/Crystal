@@ -55,7 +55,7 @@ namespace Server.MirObjects.Monsters
                 }
                 else
                 {
-                    BroadcastAttack(1);
+                    BroadcastAttack(AttackAnimation.Attack2);
 
                     //Green Splash Attack
                     int damage = GetAttackPower(Stats[Stat.MinMC], Stats[Stat.MaxMC]);
@@ -74,7 +74,7 @@ namespace Server.MirObjects.Monsters
                 
                 if (Context.Random.Next(5) > 0)
                 {
-                    BroadcastRangeAttack(Target.ObjectID, 0);
+                    BroadcastRangeAttack(Target.ObjectID);
                     if (damage == 0) return;
 
                     //Echo Shout
@@ -83,7 +83,7 @@ namespace Server.MirObjects.Monsters
                 }
                 else
                 {
-                    BroadcastRangeAttack(Target.ObjectID, 1);
+                    BroadcastRangeAttack(Target.ObjectID, RangeAttackAnimation.AttackRange2);
                     if (damage == 0) return;
 
                     //Stomp

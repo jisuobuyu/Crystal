@@ -41,7 +41,7 @@ namespace Server.MirObjects.Monsters
                         break;
                     case 3:
                         {
-                            BroadcastAttack(1);
+                            BroadcastAttack(AttackAnimation.Attack2);
 
                             int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                             if (damage == 0) return;
@@ -52,7 +52,7 @@ namespace Server.MirObjects.Monsters
                         break;
                     case 4:
                         {
-                            BroadcastAttack(2);
+                            BroadcastAttack(AttackAnimation.Attack3);
 
                             DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 300, Target, 0, DefenceType.ACAgility, false);
                             ActionList.Add(action);
@@ -73,13 +73,13 @@ namespace Server.MirObjects.Monsters
                     switch (Context.Random.Next(2))
                     {
                         case 0:
-                            BroadcastRangeAttack(0, 0);
+                            BroadcastRangeAttack(0);
 
                             SpawnSlaves(); //spawn huggers
                             break;
                         case 1:
                             {
-                                BroadcastRangeAttack(0, 1);
+                                BroadcastRangeAttack(0, RangeAttackAnimation.AttackRange2);
 
                                 int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]) * 3;
                                 if (damage == 0) return;

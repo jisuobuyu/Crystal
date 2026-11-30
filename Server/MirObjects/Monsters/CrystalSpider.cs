@@ -43,7 +43,7 @@ namespace Server.MirObjects.Monsters
                 AttackTime = Context.Time + AttackSpeed;
                 ShockTime = 0;
 
-                BroadcastAttack(1);
+                BroadcastAttack(AttackAnimation.Attack2);
 
                 int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                 if (damage == 0) return;

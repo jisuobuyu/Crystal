@@ -29,7 +29,7 @@ namespace Server.MirObjects.Monsters
 
             if (!range)
             {
-                BroadcastAttack(0);
+                BroadcastAttack();
                 int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                 if (damage == 0) return;
 
@@ -46,7 +46,7 @@ namespace Server.MirObjects.Monsters
                 if (Context.Random.Next(3) > 0)
                 {
                     //Rhino Ranged Attack
-                    BroadcastRangeAttack(Target.ObjectID, 0);
+                    BroadcastRangeAttack(Target.ObjectID);
 
                     DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Context.Time + 600, Target, damage, DefenceType.MACAgility, false);
                     ActionList.Add(action);
@@ -54,7 +54,7 @@ namespace Server.MirObjects.Monsters
                 else
                 {
                     //Blue Circle Attack
-                    BroadcastRangeAttack(Target.ObjectID, 1);
+                    BroadcastRangeAttack(Target.ObjectID, RangeAttackAnimation.AttackRange2);
 
                     DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Context.Time + 500, Target, damage, DefenceType.MAC, true);
                     ActionList.Add(action);

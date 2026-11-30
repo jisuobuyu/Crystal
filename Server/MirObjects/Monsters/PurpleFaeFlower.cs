@@ -45,7 +45,7 @@ namespace Server.MirObjects.Monsters
             }
             else
             {
-                BroadcastRangeAttack(Target.ObjectID, 0);
+                BroadcastRangeAttack(Target.ObjectID);
                 AttackTime = Context.Time + AttackSpeed + 500;
                 if (damage == 0) return;
 

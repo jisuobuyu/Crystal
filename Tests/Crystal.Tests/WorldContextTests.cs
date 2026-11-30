@@ -326,9 +326,9 @@ namespace Crystal.Tests
             PacketCount++;
         }
 
-        public void Attack(byte type = 0) => BroadcastAttack(type);
+        public void Attack(AttackAnimation animation = AttackAnimation.Attack1) => BroadcastAttack(animation);
 
-        public void RangeAttack(uint targetId = 0, byte type = 0) => BroadcastRangeAttack(targetId, type);
+        public void RangeAttack(uint targetId = 0, RangeAttackAnimation animation = RangeAttackAnimation.AttackRange1) => BroadcastRangeAttack(targetId, animation);
 
         public void Remove() => BroadcastRemove();
 
@@ -345,7 +345,7 @@ namespace Crystal.Tests
     public class AttackPacketShapeTests
     {
         [Fact]
-        public void BroadcastAttack_SendsOnePacketCarryingTheObjectAndAnimationIndex()
+        public void BroadcastAttack_SendsOnePacketCarryingTheObjectAndAnimation()
         {
             var mapObject = new TestMapObject(new FakeWorldContext())
             {
@@ -353,7 +353,7 @@ namespace Crystal.Tests
                 CurrentLocation = new Point(11, 22),
             };
 
-            mapObject.Attack(type: 3);
+            mapObject.Attack(AttackAnimation.Attack4);
 
             var packet = Assert.IsType<ServerPackets.ObjectAttack>(mapObject.LastPacket);
 
@@ -361,11 +361,11 @@ namespace Crystal.Tests
             Assert.Equal(mapObject.ObjectID, packet.ObjectID);
             Assert.Equal(MirDirection.Up, packet.Direction);
             Assert.Equal(new Point(11, 22), packet.Location);
-            Assert.Equal(3, packet.Type);
+            Assert.Equal(AttackAnimation.Attack4, packet.Animation);
         }
 
         [Fact]
-        public void BroadcastRangeAttack_SendsOnePacketCarryingTheTargetAndAnimationIndex()
+        public void BroadcastRangeAttack_SendsOnePacketCarryingTheTargetAndAnimation()
         {
             var mapObject = new TestMapObject(new FakeWorldContext())
             {
@@ -373,7 +373,7 @@ namespace Crystal.Tests
                 CurrentLocation = new Point(3, 4),
             };
 
-            mapObject.RangeAttack(targetId: 77, type: 2);
+            mapObject.RangeAttack(targetId: 77, animation: RangeAttackAnimation.AttackRange3);
 
             var packet = Assert.IsType<ServerPackets.ObjectRangeAttack>(mapObject.LastPacket);
 
@@ -382,7 +382,24 @@ namespace Crystal.Tests
             Assert.Equal(MirDirection.Down, packet.Direction);
             Assert.Equal(new Point(3, 4), packet.Location);
             Assert.Equal(77u, packet.TargetID);
-            Assert.Equal(2, packet.Type);
+            Assert.Equal(RangeAttackAnimation.AttackRange3, packet.Animation);
+        }
+
+        /// <summary>
+        /// The names are only true if they name the actions the client plays: value N is the client's
+        /// (N+1)th melee or ranged attack animation. Reordering either list would leave the names
+        /// pointing at the wrong drawing, so the offsets are pinned here.
+        /// </summary>
+        [Fact]
+        public void TheAnimationNamesFollowTheClientsAttackActionOrder()
+        {
+            Assert.Equal((int)((byte)MirAction.Attack2 - (byte)MirAction.Attack1), (int)AttackAnimation.Attack2);
+            Assert.Equal((int)((byte)MirAction.Attack3 - (byte)MirAction.Attack1), (int)AttackAnimation.Attack3);
+            Assert.Equal((int)((byte)MirAction.Attack4 - (byte)MirAction.Attack1), (int)AttackAnimation.Attack4);
+            Assert.Equal((int)((byte)MirAction.Attack5 - (byte)MirAction.Attack1), (int)AttackAnimation.Attack5);
+
+            Assert.Equal((int)((byte)MirAction.AttackRange2 - (byte)MirAction.AttackRange1), (int)RangeAttackAnimation.AttackRange2);
+            Assert.Equal((int)((byte)MirAction.AttackRange3 - (byte)MirAction.AttackRange1), (int)RangeAttackAnimation.AttackRange3);
         }
 
         [Fact]

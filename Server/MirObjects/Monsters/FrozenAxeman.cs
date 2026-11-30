@@ -46,7 +46,7 @@ namespace Server.MirObjects.Monsters
             {
                 if (Context.Time >= PullTime)
                 {
-                    BroadcastAttack(2);
+                    BroadcastAttack(AttackAnimation.Attack3);
                     PullTime = Context.Time + 10000;
                     AttackTime = Context.Time + AttackSpeed;
                     ActionTime = Context.Time + 300;
@@ -64,7 +64,7 @@ namespace Server.MirObjects.Monsters
             else
             {
 
-                BroadcastAttack(1);
+                BroadcastAttack(AttackAnimation.Attack2);
                 DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 500, Target, damage * 2, DefenceType.AC);
                 ActionList.Add(action);
 

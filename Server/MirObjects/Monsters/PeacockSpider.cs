@@ -38,7 +38,7 @@ namespace Server.MirObjects.Monsters
             {
                 //TODO - Animation broken as too large
 
-                //BroadcastRangeAttack(Target.ObjectID, 1);
+                //BroadcastRangeAttack(Target.ObjectID, RangeAttackAnimation.AttackRange2);
                 //int damage = GetAttackPower(Stats[Stat.MinSC], Stats[Stat.MaxSC] * 2);
                 //if (damage == 0) return;
 
@@ -53,7 +53,7 @@ namespace Server.MirObjects.Monsters
             {
                 if (Context.Time > _PoisonTime) //Poison
                 {
-                    BroadcastAttack(2);
+                    BroadcastAttack(AttackAnimation.Attack3);
                     int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                     if (damage == 0) return;
 
@@ -67,7 +67,7 @@ namespace Server.MirObjects.Monsters
 
                 if (Context.Random.Next(3) > 0) //Normal
                 {
-                    BroadcastAttack(0);
+                    BroadcastAttack();
 
                     int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                     if (damage == 0) return;
@@ -77,7 +77,7 @@ namespace Server.MirObjects.Monsters
                 }
                 else //Front Stomp
                 {
-                    BroadcastAttack(1);
+                    BroadcastAttack(AttackAnimation.Attack2);
 
                     var damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                     if (damage == 0) return;
@@ -89,7 +89,7 @@ namespace Server.MirObjects.Monsters
             {
                 if (Context.Random.Next(5) == 0)
                 {
-                    BroadcastRangeAttack(Target.ObjectID, 0);
+                    BroadcastRangeAttack(Target.ObjectID);
 
                     int damage = GetAttackPower(Stats[Stat.MinMC], Stats[Stat.MaxMC]);
                     if (damage == 0) return;

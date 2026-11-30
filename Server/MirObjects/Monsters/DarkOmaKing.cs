@@ -45,7 +45,7 @@ namespace Server.MirObjects.Monsters
             {
                 _OrbTime = Context.Time + 20000;
 
-                BroadcastAttack(2);
+                BroadcastAttack(AttackAnimation.Attack3);
 
                 ActionTime = Context.Time + AttackSpeed + 300;
 
@@ -71,7 +71,7 @@ namespace Server.MirObjects.Monsters
             {
                 _MassThunderTime = Context.Time + 10000 + Context.Random.Next(0, 5000);
 
-                BroadcastAttack(3);
+                BroadcastAttack(AttackAnimation.Attack4);
 
                 ActionTime = Context.Time + AttackSpeed + 300;
 
@@ -88,7 +88,7 @@ namespace Server.MirObjects.Monsters
             {
                 if (Context.Random.Next(4) > 0)
                 {
-                    BroadcastAttack(0);
+                    BroadcastAttack();
 
                     ActionTime = Context.Time + AttackSpeed + 300;
 
@@ -100,7 +100,7 @@ namespace Server.MirObjects.Monsters
                 }
                 else
                 {
-                    BroadcastAttack(1);
+                    BroadcastAttack(AttackAnimation.Attack2);
 
                     ActionTime = Context.Time + AttackSpeed + 3400;
 
@@ -135,7 +135,7 @@ namespace Server.MirObjects.Monsters
             {
                 if (Context.Random.Next(3) == 0)
                 {
-                    BroadcastRangeAttack(Target.ObjectID, 0);
+                    BroadcastRangeAttack(Target.ObjectID);
 
                     ActionTime = Context.Time + AttackSpeed + 300;
 

@@ -99,7 +99,7 @@ namespace Server.MirObjects.Monsters
             Direction = (MirDirection)6;
             Closed = false;
 
-            BroadcastAttack(0);
+            BroadcastAttack();
 
             ActiveDoorWall(false);
         }
@@ -123,7 +123,7 @@ namespace Server.MirObjects.Monsters
 
             Closed = true;
 
-            BroadcastAttack(1);
+            BroadcastAttack(AttackAnimation.Attack2);
 
             ActiveDoorWall(true);
         }

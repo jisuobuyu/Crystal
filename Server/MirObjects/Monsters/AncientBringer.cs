@@ -52,7 +52,7 @@ namespace Server.MirObjects.Monsters
                 }
                 else
                 {
-                    BroadcastAttack(1);
+                    BroadcastAttack(AttackAnimation.Attack2);
 
                     int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC] * 2);
 
@@ -74,7 +74,7 @@ namespace Server.MirObjects.Monsters
                 }
                 else
                 {
-                    BroadcastRangeAttack(Target.ObjectID, 1);
+                    BroadcastRangeAttack(Target.ObjectID, RangeAttackAnimation.AttackRange2);
 
                     int damage = GetAttackPower(Stats[Stat.MinMC], Stats[Stat.MaxMC] * 2);
 

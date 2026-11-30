@@ -121,7 +121,7 @@ namespace Server.MirObjects.Monsters
             else
             {
 
-                BroadcastRangeAttack(Target.ObjectID, 1);
+                BroadcastRangeAttack(Target.ObjectID, RangeAttackAnimation.AttackRange2);
                 if (damage == 0) return;
                 DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Context.Time + 250 + delay, Target, damage * 3 / 2, DefenceType.MACAgility);
                 ActionList.Add(action);

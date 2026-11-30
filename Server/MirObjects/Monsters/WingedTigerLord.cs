@@ -77,7 +77,7 @@ namespace Server.MirObjects.Monsters
                 if (stomp)
                 {
                     //Foot stomp
-                    BroadcastAttack(2);
+                    BroadcastAttack(AttackAnimation.Attack3);
 
                     MirDirection dir = Functions.PreviousDir(Direction);
    
@@ -117,7 +117,7 @@ namespace Server.MirObjects.Monsters
                 {
                     case 0:
                         //Slash
-                        BroadcastAttack(0);
+                        BroadcastAttack();
 
                         damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                         action = new DelayedAction(DelayedType.Damage, Context.Time + 300, Target, damage, DefenceType.ACAgility, AttackType.SingleSlash);
@@ -129,7 +129,7 @@ namespace Server.MirObjects.Monsters
                         break;
                     case 1:
                         //Two hand slash
-                        BroadcastAttack(1);
+                        BroadcastAttack(AttackAnimation.Attack2);
 
                         damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                         action = new DelayedAction(DelayedType.Damage, Context.Time + 300, Target, damage, DefenceType.ACAgility, AttackType.SingleSlash);

@@ -97,7 +97,7 @@ namespace Server.MirObjects.Monsters
 
             if (Context.Random.Next(5) == 0)
             {
-                BroadcastAttack(1);
+                BroadcastAttack(AttackAnimation.Attack2);
                 DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 500, Target, damage, DefenceType.AC);
                 ActionList.Add(action);
             }
@@ -121,7 +121,7 @@ namespace Server.MirObjects.Monsters
             int damage = GetAttackPower(Stats[Stat.MinMC], Stats[Stat.MaxMC]);
             if (damage == 0) return;
 
-            BroadcastAttack(2);
+            BroadcastAttack(AttackAnimation.Attack3);
 
             IceThrust();
         }

@@ -36,7 +36,7 @@ namespace Server.MirObjects.Monsters
                 ActionTime = Context.Time + 500;
                 AttackTime = Context.Time + (AttackSpeed);
 
-                BroadcastRangeAttack(0, 0);
+                BroadcastRangeAttack(0);
 
                 List<MapObject> targets = FindAllTargets(7, CurrentLocation, false);
 
@@ -60,7 +60,7 @@ namespace Server.MirObjects.Monsters
 
             if (!Functions.InRange(CurrentLocation, Target.CurrentLocation, 1) || Context.Random.Next(3) == 0)
             {
-                BroadcastAttack(1);
+                BroadcastAttack(AttackAnimation.Attack2);
 
                 int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
 
@@ -69,7 +69,7 @@ namespace Server.MirObjects.Monsters
             }
             else
             {
-                BroadcastAttack(0);
+                BroadcastAttack();
 
                 int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
 

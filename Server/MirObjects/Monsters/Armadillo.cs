@@ -79,7 +79,7 @@ namespace Server.MirObjects.Monsters
                     break;
                 case 1:
                     {
-                        BroadcastAttack(1);
+                        BroadcastAttack(AttackAnimation.Attack2);
                         int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                         if (damage == 0) return;
 

@@ -39,7 +39,7 @@ namespace Server.MirObjects.Monsters
 
             if (Context.Time > _RageTime)
             {
-                BroadcastRangeAttack(0, 0);
+                BroadcastRangeAttack(0);
 
                 _RageTime = Context.Time + 20000;
 
@@ -86,7 +86,7 @@ namespace Server.MirObjects.Monsters
             {
                 if (Context.Random.Next(3) > 0)
                 {
-                    BroadcastAttack(0);
+                    BroadcastAttack();
                     int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                     if (damage == 0) return;
 
@@ -95,7 +95,7 @@ namespace Server.MirObjects.Monsters
                 }
                 else
                 {
-                    BroadcastAttack(1);
+                    BroadcastAttack(AttackAnimation.Attack2);
                     int damage = GetAttackPower(Stats[Stat.MinMC], Stats[Stat.MaxMC]);
                     if (damage == 0) return;
 
@@ -107,7 +107,7 @@ namespace Server.MirObjects.Monsters
             {
                 if (Context.Random.Next(4) > 0)
                 {
-                    BroadcastRangeAttack(Target.ObjectID, 1);
+                    BroadcastRangeAttack(Target.ObjectID, RangeAttackAnimation.AttackRange2);
                     int damage = GetAttackPower(Stats[Stat.MinSC], Stats[Stat.MaxSC]);
                     if (damage == 0) return;
 
@@ -115,7 +115,7 @@ namespace Server.MirObjects.Monsters
                 }
                 else
                 {
-                    BroadcastRangeAttack(Target.ObjectID, 2);
+                    BroadcastRangeAttack(Target.ObjectID, RangeAttackAnimation.AttackRange3);
                     int damage = GetAttackPower(Stats[Stat.MinSC], Stats[Stat.MaxSC] * 2);
                     if (damage == 0) return;
 

@@ -162,17 +162,17 @@ namespace Server.MirObjects.Monsters
 
         protected override void Attack()
         {
-            byte attacktype1 = (byte)(Context.Random.Next(3) > 0 ? 0 : 1);
+            AttackAnimation animation = Context.Random.Next(3) > 0 ? AttackAnimation.Attack1 : AttackAnimation.Attack2;
 
-            BroadcastAttack(attacktype1);
+            BroadcastAttack(animation);
 
-            DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 300, attacktype1);
+            DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 300, animation);
             ActionList.Add(action);
         }
 
         protected override void CompleteAttack(IList<object> data)
         {
-            byte attackType = (byte)data[0];
+            AttackAnimation animation = (AttackAnimation)data[0];
 
             List<MapObject> targets = FindAllTargets(Info.ViewRange, CurrentLocation);
             if (targets.Count == 0) return;
@@ -181,7 +181,7 @@ namespace Server.MirObjects.Monsters
             {
                 Target = targets[i];
 
-                if (attackType == 0)
+                if (animation == AttackAnimation.Attack1)
                 {
                     int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                     if (damage == 0) continue;

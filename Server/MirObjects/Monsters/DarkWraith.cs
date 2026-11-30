@@ -86,7 +86,7 @@ namespace Server.MirObjects.Monsters
 
             if (targets.Count > 1 && Context.Random.Next(2) > 0)
             {
-                BroadcastAttack(1);
+                BroadcastAttack(AttackAnimation.Attack2);
                 for (int i = 0; i < targets.Count; i++)
                 {
                     DelayedAction action = new DelayedAction(DelayedType.Damage, Context.Time + 600, targets[i], damage, DefenceType.AC);
@@ -123,7 +123,7 @@ namespace Server.MirObjects.Monsters
 
             LineAttackTime = Context.Time + 3000 + Context.Random.Next(5) * 1000;
             Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
-            BroadcastAttack(2);
+            BroadcastAttack(AttackAnimation.Attack3);
 
             for (int i = 1; i <= distance; i++)
             {

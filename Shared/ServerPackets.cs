@@ -2381,7 +2381,7 @@ namespace ServerPackets
         public MirDirection Direction;
         public Spell Spell;
         public byte Level;
-        public byte Type;
+        public AttackAnimation Animation;
 
         protected override void ReadPacket(BinaryReader reader)
         {
@@ -2390,7 +2390,7 @@ namespace ServerPackets
             Direction = (MirDirection)reader.ReadByte();
             Spell = (Spell)reader.ReadByte();
             Level = reader.ReadByte();
-            Type = reader.ReadByte();
+            Animation = (AttackAnimation)reader.ReadByte();
         }
 
         protected override void WritePacket(BinaryWriter writer)
@@ -2401,7 +2401,7 @@ namespace ServerPackets
             writer.Write((byte)Direction);
             writer.Write((byte)Spell);
             writer.Write(Level);
-            writer.Write(Type);
+            writer.Write((byte)Animation);
         }
     }
     public sealed class Struck : Packet
@@ -3944,7 +3944,7 @@ namespace ServerPackets
         public MirDirection Direction;
         public uint TargetID;
         public Point Target;
-        public byte Type;
+        public RangeAttackAnimation Animation;
         public Spell Spell;
         public byte Level;
 
@@ -3955,7 +3955,7 @@ namespace ServerPackets
             Direction = (MirDirection)reader.ReadByte();
             TargetID = reader.ReadUInt32();
             Target = new Point(reader.ReadInt32(), reader.ReadInt32());
-            Type = reader.ReadByte();
+            Animation = (RangeAttackAnimation)reader.ReadByte();
             Spell = (Spell)reader.ReadByte();
             Level = reader.ReadByte();
         }
@@ -3969,7 +3969,7 @@ namespace ServerPackets
             writer.Write(TargetID);
             writer.Write(Target.X);
             writer.Write(Target.Y);
-            writer.Write(Type);
+            writer.Write((byte)Animation);
             writer.Write((byte)Spell);
             writer.Write(Level);
         }
