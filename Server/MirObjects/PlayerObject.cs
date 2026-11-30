@@ -9139,42 +9139,51 @@ namespace Server.MirObjects
             return null;
         }
 
-        public void SetAutoPotValue(Stat stat, uint value)
+        public OperationResult SetAutoPotValue(Stat stat, uint value)
         {
-            if (!HeroSpawned || !Hero.AutoPot) return;
+            if (!HeroSpawned) return OperationResult.SilentFail(ItemActionReason.NoHeroSpawned);
+
+            if (!Hero.AutoPot) return OperationResult.SilentFail(ItemActionReason.AutoPotDisabled);
 
             if (stat == Stat.HP)
                 Hero.AutoHPPercent = (byte)Math.Min(99, value);
             else
                 Hero.AutoMPPercent = (byte)Math.Min(99, value);
 
-            Enqueue(new S.SetAutoPotValue() { Stat = stat, Value = value });
+            // The echo carries the figure that was asked for, not the clamped one, so the adapter can
+            // build it from the request. See docs/adr/0002-item-operations-return-outcomes.md.
+            return OperationResult.Ok();
         }
 
-        public void SetAutoPotItem(MirGridType Grid, int ItemIndex)
+        public OperationResult SetAutoPotItem(MirGridType grid, int itemIndex)
         {
-            if (!HeroSpawned || !Hero.AutoPot) return;
+            if (!HeroSpawned) return OperationResult.SilentFail(ItemActionReason.NoHeroSpawned);
 
-            if (Context.GetItemInfo(ItemIndex) == null)
-                ItemIndex = 0;
+            if (!Hero.AutoPot) return OperationResult.SilentFail(ItemActionReason.AutoPotDisabled);
 
-            if (Grid == MirGridType.HeroHPItem)
-                Hero.HPItemIndex = ItemIndex;
+            if (Context.GetItemInfo(itemIndex) == null)
+                itemIndex = 0;
+
+            if (grid == MirGridType.HeroHPItem)
+                Hero.HPItemIndex = itemIndex;
             else
-                Hero.MPItemIndex = ItemIndex;
-            Enqueue(new S.SetAutoPotItem() { Grid = Grid, ItemIndex = ItemIndex });
+                Hero.MPItemIndex = itemIndex;
+
+            return OperationResult.Ok(ItemEffect.AutoPotItemSet(this, grid, itemIndex));
         }
 
-        public void SetHeroBehaviour(HeroBehaviour behaviour)
+        public OperationResult SetHeroBehaviour(HeroBehaviour behaviour)
         {
-            if (!HeroSpawned) return;
-            if (Info.HeroBehaviour == behaviour) return;
+            if (!HeroSpawned) return OperationResult.SilentFail(ItemActionReason.NoHeroSpawned);
+
+            if (Info.HeroBehaviour == behaviour) return OperationResult.SilentFail(ItemActionReason.BehaviourUnchanged);
 
             Info.HeroBehaviour = behaviour;
-            Enqueue(new S.SetHeroBehaviour() { Behaviour = behaviour });
 
             Hero.Target = null;
             Hero.SearchTime = 0;
+
+            return OperationResult.Ok();
         }
 
         public void ChangeHero(int index)

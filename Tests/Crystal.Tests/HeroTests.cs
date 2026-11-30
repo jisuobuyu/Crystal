@@ -1,0 +1,236 @@
+using System.Runtime.CompilerServices;
+using Server.MirDatabase;
+using Server.MirEnvir;
+using Server.MirNetwork;
+using Server.MirObjects;
+using Server.MirObjects.Items;
+using Xunit;
+using S = ServerPackets;
+
+namespace Crystal.Tests
+{
+    /// <summary>
+    /// The hero panel's three settings. The auto-potion figure and the behaviour are echoed straight
+    /// off the request; the auto-potion item is not, because an item that no longer exists is
+    /// replaced by zero on the way in.
+    /// </summary>
+    [Collection("Envir")]
+    public class HeroTests
+    {
+        /// <summary>
+        /// A player with a hero, built without the constructor that would build a whole character.
+        /// Only the parts these three settings read are needed: the hero's info and the owner.
+        /// </summary>
+        private static TestPlayer WithHero(out HeroInfo heroInfo)
+        {
+            var player = Headless.Player(1, "Summoner");
+
+            heroInfo = (HeroInfo)RuntimeHelpers.GetUninitializedObject(typeof(HeroInfo));
+            heroInfo.AutoPot = true;
+
+            player.Hero = (HeroObject)RuntimeHelpers.GetUninitializedObject(typeof(HeroObject));
+            player.Hero.HInfo = heroInfo;
+            player.Hero.Owner = player;
+
+            return player;
+        }
+
+        /// <summary>A potion the client can name, so that naming it is not silently turned into zero.</summary>
+        private static IDisposable Potion(out int index)
+        {
+            var info = new ItemInfo { Index = 7001, Name = "HeroPotion", Type = ItemType.Potion, Weight = 1 };
+            Envir.Main.ItemInfoList.Add(info);
+            index = info.Index;
+
+            return new Registration(() => Envir.Main.ItemInfoList.Remove(info));
+        }
+
+        private sealed class Registration : IDisposable
+        {
+            private readonly Action _undo;
+
+            public Registration(Action undo)
+            {
+                _undo = undo;
+            }
+
+            public void Dispose()
+            {
+                _undo();
+            }
+        }
+
+        /// <summary>The connection's handler, minus the socket.</summary>
+        private static OperationResult SetAutoPotValue(TestPlayer player, Stat stat, uint value)
+        {
+            var result = player.SetAutoPotValue(stat, value);
+
+            if (!result.Silent)
+                player.Enqueue(new S.SetAutoPotValue { Stat = stat, Value = value });
+
+            return result;
+        }
+
+        /// <summary>The connection's handler, minus the socket.</summary>
+        private static OperationResult SetAutoPotItem(TestPlayer player, MirGridType grid, int itemIndex)
+        {
+            var result = player.SetAutoPotItem(grid, itemIndex);
+            ItemEffectPresenter.Apply(player, result);
+
+            return result;
+        }
+
+        /// <summary>The connection's handler, minus the socket.</summary>
+        private static OperationResult SetHeroBehaviour(TestPlayer player, HeroBehaviour behaviour)
+        {
+            var result = player.SetHeroBehaviour(behaviour);
+
+            if (!result.Silent)
+                player.Enqueue(new S.SetHeroBehaviour { Behaviour = behaviour });
+
+            return result;
+        }
+
+        [Fact]
+        public void SettingTheAutoPotionFigureStoresItAndEchoesTheRequest()
+        {
+            var player = WithHero(out var heroInfo);
+
+            var result = SetAutoPotValue(player, Stat.HP, 50);
+
+            Assert.True(result.Success);
+            Assert.Equal(50, heroInfo.AutoHPPercent);
+
+            var echo = Assert.Single(player.Packets.OfType<S.SetAutoPotValue>());
+
+            Assert.Equal(Stat.HP, echo.Stat);
+            Assert.Equal(50u, echo.Value);
+        }
+
+        [Fact]
+        public void TheAutoPotionFigureIsClampedButTheEchoIsNot()
+        {
+            var player = WithHero(out var heroInfo);
+
+            SetAutoPotValue(player, Stat.MP, 200);
+
+            Assert.Equal(99, heroInfo.AutoMPPercent);
+
+            // The client shows the figure it asked for; the server is the one that caps it.
+            Assert.Equal(200u, Assert.Single(player.Packets.OfType<S.SetAutoPotValue>()).Value);
+        }
+
+        [Fact]
+        public void SettingTheAutoPotionFigureWithoutAHeroIsNotAnswered()
+        {
+            var player = Headless.Player(1, "Summoner");
+
+            var result = SetAutoPotValue(player, Stat.HP, 50);
+
+            Assert.False(result.Success);
+            Assert.True(result.Silent);
+            Assert.Equal(ItemActionReason.NoHeroSpawned, result.Reason);
+            Assert.Empty(player.Packets.OfType<S.SetAutoPotValue>());
+        }
+
+        [Fact]
+        public void SettingTheAutoPotionFigureWithAutoPotionOffIsNotAnswered()
+        {
+            var player = WithHero(out var heroInfo);
+            heroInfo.AutoPot = false;
+
+            var result = SetAutoPotValue(player, Stat.HP, 50);
+
+            Assert.False(result.Success);
+            Assert.True(result.Silent);
+            Assert.Equal(ItemActionReason.AutoPotDisabled, result.Reason);
+        }
+
+        [Fact]
+        public void SettingTheAutoPotionItemStoresItAndEchoesIt()
+        {
+            var player = WithHero(out var heroInfo);
+
+            using (Potion(out var index))
+            {
+                var result = SetAutoPotItem(player, MirGridType.HeroHPItem, index);
+
+                Assert.True(result.Success);
+                Assert.Equal(index, heroInfo.HPItemIndex);
+
+                var echo = Assert.Single(player.Packets.OfType<S.SetAutoPotItem>());
+
+                Assert.Equal(MirGridType.HeroHPItem, echo.Grid);
+                Assert.Equal(index, echo.ItemIndex);
+            }
+        }
+
+        /// <summary>
+        /// An item the server does not know is dropped rather than stored, so the echo has to say
+        /// zero — the request said otherwise.
+        /// </summary>
+        [Fact]
+        public void NamingAnItemThatDoesNotExistClearsTheChoice()
+        {
+            var player = WithHero(out var heroInfo);
+
+            var result = SetAutoPotItem(player, MirGridType.HeroMPItem, 424242);
+
+            Assert.True(result.Success);
+            Assert.Equal(0, heroInfo.MPItemIndex);
+            Assert.Equal(0, Assert.Single(player.Packets.OfType<S.SetAutoPotItem>()).ItemIndex);
+        }
+
+        [Fact]
+        public void SettingTheAutoPotionItemWithoutAHeroIsNotAnswered()
+        {
+            var player = Headless.Player(1, "Summoner");
+
+            var result = SetAutoPotItem(player, MirGridType.HeroHPItem, 7001);
+
+            Assert.False(result.Success);
+            Assert.True(result.Silent);
+            Assert.Equal(ItemActionReason.NoHeroSpawned, result.Reason);
+            Assert.Empty(player.Packets.OfType<S.SetAutoPotItem>());
+        }
+
+        [Fact]
+        public void ChangingTheBehaviourStoresItAndTellsTheClient()
+        {
+            var player = WithHero(out _);
+
+            var result = SetHeroBehaviour(player, HeroBehaviour.Follow);
+
+            Assert.True(result.Success);
+            Assert.Equal(HeroBehaviour.Follow, player.Info.HeroBehaviour);
+            Assert.Equal(HeroBehaviour.Follow, Assert.Single(player.Packets.OfType<S.SetHeroBehaviour>()).Behaviour);
+        }
+
+        [Fact]
+        public void ChangingTheBehaviourToTheSameOneIsNotAnswered()
+        {
+            var player = WithHero(out _);
+            player.Info.HeroBehaviour = HeroBehaviour.Attack;
+
+            var result = SetHeroBehaviour(player, HeroBehaviour.Attack);
+
+            Assert.False(result.Success);
+            Assert.True(result.Silent);
+            Assert.Equal(ItemActionReason.BehaviourUnchanged, result.Reason);
+            Assert.Empty(player.Packets.OfType<S.SetHeroBehaviour>());
+        }
+
+        [Fact]
+        public void ChangingTheBehaviourWithoutAHeroIsNotAnswered()
+        {
+            var player = Headless.Player(1, "Summoner");
+
+            var result = SetHeroBehaviour(player, HeroBehaviour.Follow);
+
+            Assert.False(result.Success);
+            Assert.True(result.Silent);
+            Assert.Equal(ItemActionReason.NoHeroSpawned, result.Reason);
+            Assert.Equal(HeroBehaviour.Attack, player.Info.HeroBehaviour);
+        }
+    }
+}

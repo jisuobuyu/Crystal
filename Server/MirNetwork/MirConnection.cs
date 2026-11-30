@@ -1706,21 +1706,27 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            Player.SetAutoPotValue(p.Stat, p.Value);
+            var result = Player.SetAutoPotValue(p.Stat, p.Value);
+
+            if (!result.Silent)
+                Player.Enqueue(new S.SetAutoPotValue { Stat = p.Stat, Value = p.Value });
         }
 
         private void SetAutoPotItem(C.SetAutoPotItem p)
         {
             if (Stage != GameStage.Game) return;
 
-            Player.SetAutoPotItem(p.Grid, p.ItemIndex);
+            ApplyItemEffects(Player.SetAutoPotItem(p.Grid, p.ItemIndex));
         }
 
         private void SetHeroBehaviour(C.SetHeroBehaviour p)
         {
             if (Stage != GameStage.Game) return;
 
-            Player.SetHeroBehaviour(p.Behaviour);
+            var result = Player.SetHeroBehaviour(p.Behaviour);
+
+            if (!result.Silent)
+                Player.Enqueue(new S.SetHeroBehaviour { Behaviour = p.Behaviour });
         }
 
         private void ChangeHero(C.ChangeHero p)

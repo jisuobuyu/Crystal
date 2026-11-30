@@ -67,6 +67,10 @@ namespace Server.MirObjects.Items
         RefineNotReady,
         RefineCheckNotAtNpc,
         NothingToCheck,
+
+        NoHeroSpawned,
+        AutoPotDisabled,
+        BehaviourUnchanged,
         SealedRestricted,
 
         ItemNotFound,
@@ -187,6 +191,7 @@ namespace Server.MirObjects.Items
         RefineCollectRefused,
         RefineChecked,
         RefineSmashed,
+        AutoPotItemSet,
         GoldSpent,
         MarketMessage,
         AwakeningBroke,
@@ -396,6 +401,14 @@ namespace Server.MirObjects.Items
         /// <summary>The verdict was nothing: the item is gone, so the client takes it out of the bag.</summary>
         public static ItemEffect RefineSmashed(PlayerObject told, UserItem item) =>
             new ItemEffect { Kind = ItemEffectKind.RefineSmashed, Recipient = told, Item = item };
+
+        /// <summary>
+        /// Which item the hero's auto-potion drinks from. The stored index is not always the one the
+        /// client asked for — an item that no longer exists is replaced by zero — so the operation
+        /// reports what it stored instead of letting the request be echoed.
+        /// </summary>
+        public static ItemEffect AutoPotItemSet(PlayerObject told, MirGridType grid, int index) =>
+            new ItemEffect { Kind = ItemEffectKind.AutoPotItemSet, Recipient = told, Grid = grid, Amount = (uint)index };
 
         /// <summary>
         /// Gold left the purse for a fee the request does not carry — a market listing, for instance.

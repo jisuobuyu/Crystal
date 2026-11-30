@@ -199,6 +199,9 @@ namespace Server.MirNetwork
                 case ItemEffectKind.RefineSmashed:
                     told.Enqueue(new S.RefineItem { UniqueID = effect.Item.UniqueID });
                     break;
+                case ItemEffectKind.AutoPotItemSet:
+                    told.Enqueue(new S.SetAutoPotItem { Grid = effect.Grid, ItemIndex = (int)effect.Amount });
+                    break;
                 case ItemEffectKind.GoldSpent:
                     told.Enqueue(new S.LoseGold { Gold = effect.Amount });
                     break;
