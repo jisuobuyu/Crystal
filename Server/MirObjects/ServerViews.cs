@@ -213,4 +213,15 @@ namespace Server.MirObjects
         public List<ClientGTMap> Listings { get; init; }
         public int Length { get; init; }
     }
+
+    /// <summary>Somebody is asking this player to marry them, or to end it.</summary>
+    public sealed class MarriageRequestView
+    {
+        public string Name { get; init; }
+    }
+
+    public sealed class DivorceRequestView
+    {
+        public string Name { get; init; }
+    }
 }

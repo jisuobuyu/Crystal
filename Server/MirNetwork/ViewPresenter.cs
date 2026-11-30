@@ -249,5 +249,19 @@ namespace Server.MirNetwork
 
             told.Enqueue(new S.GuildTerritoryPage { Listings = view.Listings, length = view.Length });
         }
+
+        public static void MarriageRequest(PlayerObject told, MarriageRequestView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.MarriageRequest { Name = view.Name });
+        }
+
+        public static void DivorceRequest(PlayerObject told, DivorceRequestView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.DivorceRequest { Name = view.Name });
+        }
     }
 }

@@ -10345,6 +10345,16 @@ namespace Server.MirObjects
             ViewPresenter.GuildTerritoryPage(this, view);
         }
 
+        protected void EmitView(MarriageRequestView view)
+        {
+            ViewPresenter.MarriageRequest(this, view);
+        }
+
+        protected void EmitView(DivorceRequestView view)
+        {
+            ViewPresenter.DivorceRequest(this, view);
+        }
+
         public void TradeUnlock()
         {
             TradeLocked = false;
@@ -12534,7 +12544,7 @@ namespace Server.MirObjects
             if (Info.Equipment[(int)EquipmentSlot.RingL] != null)
             {
                 Info.Equipment[(int)EquipmentSlot.RingL].WeddingRing = -1;
-                Enqueue(new S.RefreshItem { Item = Info.Equipment[(int)EquipmentSlot.RingL] });
+                EmitEffects(ItemEffect.RefreshedTo(this, Info.Equipment[(int)EquipmentSlot.RingL]));
             }
 
             GetRelationship(false);
@@ -12587,7 +12597,7 @@ namespace Server.MirObjects
             if (CheckMakeWeddingRing())
             {
                 Info.Equipment[(int)EquipmentSlot.RingL].WeddingRing = Info.Married;
-                Enqueue(new S.RefreshItem { Item = Info.Equipment[(int)EquipmentSlot.RingL] });
+                EmitEffects(ItemEffect.RefreshedTo(this, Info.Equipment[(int)EquipmentSlot.RingL]));
             }
         }
 
@@ -12768,7 +12778,7 @@ namespace Server.MirObjects
                 }
 
                 player.MarriageProposal = this;
-                player.Enqueue(new S.MarriageRequest { Name = Info.Name });
+                player.EmitView(new MarriageRequestView { Name = Info.Name });
             }
             else
             {
@@ -12886,7 +12896,7 @@ namespace Server.MirObjects
                 }
 
                 player.DivorceProposal = this;
-                player.Enqueue(new S.DivorceRequest { Name = Info.Name });
+                player.EmitView(new DivorceRequestView { Name = Info.Name });
             }
             else
             {
@@ -12930,7 +12940,7 @@ namespace Server.MirObjects
             if (Info.Equipment[(int)EquipmentSlot.RingL] != null)
             {
                 Info.Equipment[(int)EquipmentSlot.RingL].WeddingRing = -1;
-                Enqueue(new S.RefreshItem { Item = Info.Equipment[(int)EquipmentSlot.RingL] });
+                EmitEffects(ItemEffect.RefreshedTo(this, Info.Equipment[(int)EquipmentSlot.RingL]));
             }
 
             DivorceProposal.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.YouAreDivorced), Info.Name), ChatType.System);
