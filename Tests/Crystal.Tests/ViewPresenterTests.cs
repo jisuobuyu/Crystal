@@ -237,5 +237,28 @@ namespace Crystal.Tests
             Assert.Equal("Scout", location.MemberName);
             Assert.Equal(new Point(5, 6), location.MemberLocation);
         }
+
+        /// <summary>
+        /// Guild gold is a guild-wide drawing: the guild walks its own ranks, so the presenter is
+        /// called once per member and never decides who hears it.
+        /// </summary>
+        [Fact]
+        public void GuildGoldNamesWhoMovedItAndHowMuch()
+        {
+            var player = Headless.Player(1, "Guildmate");
+
+            ViewPresenter.GuildStorageGold(player, new GuildStorageGoldView
+            {
+                Type = 1,
+                Name = "Treasurer",
+                Amount = 5000
+            });
+
+            var packet = Assert.Single(player.Packets.OfType<S.GuildStorageGoldChange>());
+
+            Assert.Equal(1, packet.Type);
+            Assert.Equal("Treasurer", packet.Name);
+            Assert.Equal(5000u, packet.Amount);
+        }
     }
 }

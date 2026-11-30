@@ -9605,7 +9605,7 @@ namespace Server.MirObjects
                 Account.Gold -= amount;
                 MyGuild.Gold += amount;
                 Enqueue(new S.LoseGold { Gold = amount });
-                MyGuild.SendServerPacket(new S.GuildStorageGoldChange() { Type = 0, Name = Info.Name, Amount = amount });
+                MyGuild.SendView(new GuildStorageGoldView { Type = 0, Name = Info.Name, Amount = amount });
                 MyGuild.NeedSave = true;
             }
             else
@@ -9630,7 +9630,7 @@ namespace Server.MirObjects
 
                 MyGuild.Gold -= amount;
                 GainGold(amount);
-                MyGuild.SendServerPacket(new S.GuildStorageGoldChange() { Type = 1, Name = Info.Name, Amount = amount });
+                MyGuild.SendView(new GuildStorageGoldView { Type = 1, Name = Info.Name, Amount = amount });
                 MyGuild.NeedSave = true;
             }
         }
@@ -9838,7 +9838,7 @@ namespace Server.MirObjects
                 enemyGuild.SendMessage(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.HasStartedWar), MyGuild.Name), ChatType.System);
 
                 MyGuild.Gold -= Settings.Guild_WarCost;
-                MyGuild.SendServerPacket(new S.GuildStorageGoldChange() { Type = 2, Name = Info.Name, Amount = Settings.Guild_WarCost });
+                MyGuild.SendView(new GuildStorageGoldView { Type = 2, Name = Info.Name, Amount = Settings.Guild_WarCost });
             }
         }
 
@@ -10009,14 +10009,14 @@ namespace Server.MirObjects
             }
 
             MyGuild.Gold -= (uint)gt.Price;
-            MyGuild.SendServerPacket(new S.GuildStorageGoldChange { Type = 2, Amount = (uint)gt.Price });
+            MyGuild.SendView(new GuildStorageGoldView { Type = 2, Amount = (uint)gt.Price });
             ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.GuildTerritoryPurchaseProcess24Hrs), ChatType.System);
 
             GuildObject guild = Context.GetGuild(gt.Owner);
             if (guild != null)
             {
                 guild.Gold += (uint)gt.Price;
-                guild.SendServerPacket(new S.GuildStorageGoldChange { Type = 3, Amount = (uint)gt.Price });
+                guild.SendView(new GuildStorageGoldView { Type = 3, Amount = (uint)gt.Price });
                 guild.EndGT();
                 guild.SendServerPacket(new S.Chat
                 {

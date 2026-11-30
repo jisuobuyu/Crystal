@@ -139,4 +139,19 @@ namespace Server.MirObjects
         public string MemberName { get; init; }
         public System.Drawing.Point MemberLocation { get; init; }
     }
+
+    /// <summary>
+    /// Gold moving in or out of the guild's storage, or being taken by the guild rather than a member.
+    /// The type is the client's own number for which of those happened, and there are four of them,
+    /// so it travels as a number rather than as four view types.
+    /// </summary>
+    public sealed class GuildStorageGoldView
+    {
+        public byte Type { get; init; }
+
+        /// <summary>Who moved it, when a member did; empty when the guild itself spent it.</summary>
+        public string Name { get; init; }
+
+        public uint Amount { get; init; }
+    }
 }

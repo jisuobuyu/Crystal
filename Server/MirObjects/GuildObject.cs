@@ -1,6 +1,7 @@
 using Server.MirEnvir;
 using Server.MirDatabase;
 using Server.Library.MirDatabase;
+using Server.MirNetwork;
 
 namespace Server.MirObjects
 {
@@ -622,6 +623,28 @@ namespace Server.MirObjects
                     if (player != null)
                     {
                         player.Enqueue(p);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// The same walk for a view: every online member is sent the same drawing, and the packet that
+        /// carries it stays in the presenter. The guild picks who; the seam picks bytes. See
+        /// docs/adr/0013-views-are-pushed.md.
+        /// </summary>
+        public void SendView(GuildStorageGoldView view)
+        {
+            if (view == null) return;
+
+            for (int i = 0; i < Ranks.Count; i++)
+            {
+                for (int j = 0; j < Ranks[i].Members.Count; j++)
+                {
+                    PlayerObject player = (PlayerObject)Ranks[i].Members[j].Player;
+                    if (player != null)
+                    {
+                        ViewPresenter.GuildStorageGold(player, view);
                     }
                 }
             }

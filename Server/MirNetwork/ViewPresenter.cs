@@ -161,5 +161,21 @@ namespace Server.MirNetwork
 
             told.Enqueue(new S.SendMemberLocation { MemberName = view.MemberName, MemberLocation = view.MemberLocation });
         }
+
+        /// <summary>
+        /// Gold leaving or entering the guild's storage, drawn on every member's guild window. The
+        /// guild decides which members those are; this is called once per member.
+        /// </summary>
+        public static void GuildStorageGold(PlayerObject told, GuildStorageGoldView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.GuildStorageGoldChange
+            {
+                Type = view.Type,
+                Name = view.Name,
+                Amount = view.Amount
+            });
+        }
     }
 }
