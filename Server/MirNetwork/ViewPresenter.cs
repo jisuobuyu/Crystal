@@ -622,5 +622,96 @@ namespace Server.MirNetwork
 
             told.Enqueue(new S.IntelligentCreatureEnableRename());
         }
+
+        /// <summary>Addressed to a connection: an observer's own player is not the one described.</summary>
+        public static void UserInformation(MirConnection c, UserInformationView view)
+        {
+            if (c == null || view == null) return;
+
+            c.Enqueue(new S.UserInformation
+            {
+                ObjectID = view.ObjectID,
+                RealId = view.RealId,
+                Name = view.Name,
+                GuildName = view.GuildName,
+                GuildRank = view.GuildRank,
+                NameColour = view.NameColour,
+                Class = view.Class,
+                Gender = view.Gender,
+                Level = view.Level,
+                Location = view.Location,
+                Direction = view.Direction,
+                Hair = view.Hair,
+                HP = view.HP,
+                MP = view.MP,
+                Experience = view.Experience,
+                MaxExperience = view.MaxExperience,
+                LevelEffects = view.LevelEffects,
+                HasHero = view.HasHero,
+                HeroBehaviour = view.HeroBehaviour,
+                Inventory = view.Inventory,
+                Equipment = view.Equipment,
+                QuestInventory = view.QuestInventory,
+                Gold = view.Gold,
+                Credit = view.Credit,
+                HasExpandedStorage = view.HasExpandedStorage,
+                HasStoragePassword = view.HasStoragePassword,
+                RequireStoragePassword = view.RequireStoragePassword,
+                StoragePasswordLastSet = view.StoragePasswordLastSet,
+                ExpandedStorageExpiryTime = view.ExpandedStorageExpiryTime,
+                Magics = view.Magics,
+                IntelligentCreatures = view.IntelligentCreatures,
+                SummonedCreatureType = view.SummonedCreatureType,
+                CreatureSummoned = view.CreatureSummoned,
+                AllowObserve = view.AllowObserve,
+                Observer = view.Observer
+            });
+        }
+
+        public static void IntelligentCreatureList(PlayerObject told, IntelligentCreatureListView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.UpdateIntelligentCreatureList
+            {
+                CreatureSummoned = view.CreatureSummoned,
+                SummonedCreatureType = view.SummonedCreatureType,
+                PearlCount = view.PearlCount,
+                CreatureList = view.CreatureList
+            });
+        }
+
+        public static void ManageHeroes(PlayerObject told, ManageHeroesView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.ManageHeroes
+            {
+                MaximumCount = view.MaximumCount,
+                CurrentHero = view.CurrentHero,
+                Heroes = view.Heroes
+            });
+        }
+
+        public static void MentorRequest(PlayerObject told, MentorRequestView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.MentorRequest { Name = view.Name, Level = view.Level });
+        }
+
+        public static void SearchMapResult(PlayerObject told, SearchMapResultView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.SearchMapResult { MapIndex = view.MapIndex, NPCIndex = view.NPCIndex });
+        }
+
+        public static void Death(PlayerObject told, DeathView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.Death { Direction = view.Direction, Location = view.Location });
+        }
     }
 }

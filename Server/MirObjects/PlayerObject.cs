@@ -642,7 +642,7 @@ namespace Server.MirObjects
 
             MarkDead();
 
-            Enqueue(new S.Death { Direction = Direction, Location = CurrentLocation });
+            EmitView(new DeathView { Direction = Direction, Location = CurrentLocation });
             Broadcast(new S.ObjectDied { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
 
             ClearOnDeathEffects();
@@ -1337,7 +1337,7 @@ namespace Server.MirObjects
 
         private void StartGameFailed()
         {
-            Enqueue(new S.StartGame { Result = 3 });
+            EmitView(new StartGameView { Result = 3 });
             CleanUp();
         }
         public void GiveRestedBonus(int count)
@@ -1624,7 +1624,23 @@ namespace Server.MirObjects
         {
             string guildname = MyGuild != null ? MyGuild.Name : "";
             string guildrank = MyGuild != null ? MyGuildRank.Name : "";
-            S.UserInformation packet = new S.UserInformation
+
+            var magics = new List<ClientMagic>();
+            for (int i = 0; i < Info.Magics.Count; i++)
+                magics.Add(Info.Magics[i].CreateClientMagic());
+
+            var inventory = new UserItem[Info.Inventory.Length];
+            var equipment = new UserItem[Info.Equipment.Length];
+            var questInventory = new UserItem[Info.QuestInventory.Length];
+            Info.Inventory.CopyTo(inventory, 0);
+            Info.Equipment.CopyTo(equipment, 0);
+            Info.QuestInventory.CopyTo(questInventory, 0);
+
+            var creatures = new List<ClientIntelligentCreature>();
+            for (int i = 0; i < Info.IntelligentCreatures.Count; i++)
+                creatures.Add(Info.IntelligentCreatures[i].CreateClientIntelligentCreature());
+
+            ViewPresenter.UserInformation(c, new UserInformationView
             {
                 ObjectID = ObjectID,
                 RealId = (uint)Info.Index,
@@ -1649,9 +1665,9 @@ namespace Server.MirObjects
                 HasHero = HasHero,
                 HeroBehaviour = Info.HeroBehaviour,
 
-                Inventory = new UserItem[Info.Inventory.Length],
-                Equipment = new UserItem[Info.Equipment.Length],
-                QuestInventory = new UserItem[Info.QuestInventory.Length],
+                Inventory = inventory,
+                Equipment = equipment,
+                QuestInventory = questInventory,
                 Gold = Account.Gold,
                 Credit = Account.Credit,
                 HasExpandedStorage = Account.ExpandedStorageExpiryDate > Context.Now ? true : false,
@@ -1661,25 +1677,12 @@ namespace Server.MirObjects
                 ExpandedStorageExpiryTime = Account.ExpandedStorageExpiryDate,
                 AllowObserve = AllowObserve,
                 Observer = c != Connection,
-            };
 
-            //Copy this method to prevent modification before sending packet information.
-            for (int i = 0; i < Info.Magics.Count; i++)
-                packet.Magics.Add(Info.Magics[i].CreateClientMagic());
-
-            Info.Inventory.CopyTo(packet.Inventory, 0);
-            Info.Equipment.CopyTo(packet.Equipment, 0);
-            Info.QuestInventory.CopyTo(packet.QuestInventory, 0);
-
-            for (int i = 0; i < Info.IntelligentCreatures.Count; i++)
-            {
-                packet.IntelligentCreatures.Add(Info.IntelligentCreatures[i].CreateClientIntelligentCreature());
-            }
-
-            packet.SummonedCreatureType = SummonedCreatureType;
-            packet.CreatureSummoned = CreatureSummoned;
-
-            Enqueue(packet, c);
+                Magics = magics,
+                IntelligentCreatures = creatures,
+                SummonedCreatureType = SummonedCreatureType,
+                CreatureSummoned = CreatureSummoned
+            });
         }
         private void GetMapInfo(MirConnection c)
         {
@@ -7002,14 +7005,11 @@ EmitView(new UnlockHeroAutoPotView());
         {
             if (string.IsNullOrWhiteSpace(text) || text.Length < 3) return;
 
-            S.SearchMapResult p = new S.SearchMapResult();
-
             Map map = Context.GetWorldMap(text);
             if (map != null)
             {
                 CheckMapInfo(map.Info);
-                p.MapIndex = map.Info.Index;
-                Enqueue(p);
+                EmitView(new SearchMapResultView { MapIndex = map.Info.Index });
                 return;
             }
 
@@ -7017,14 +7017,11 @@ EmitView(new UnlockHeroAutoPotView());
             if (npc != null)
             {
                 CheckMapInfo(npc.CurrentMap.Info);
-                p.MapIndex = npc.CurrentMap.Info.Index;
-                p.NPCIndex = npc.ObjectID;
-                Enqueue(p);
+                EmitView(new SearchMapResultView { MapIndex = npc.CurrentMap.Info.Index, NPCIndex = npc.ObjectID });
                 return;
             }
 
-            Enqueue(p);
-            return;
+            EmitView(new SearchMapResultView { MapIndex = -1 });
         }
         private bool IsGroupMember(MapObject player)
         {
@@ -10411,6 +10408,16 @@ EmitView(new UnlockHeroAutoPotView());
 
         protected void EmitView(IntelligentCreatureRenameView view) => ViewPresenter.IntelligentCreatureRename(this, view);
 
+        protected void EmitView(IntelligentCreatureListView view) => ViewPresenter.IntelligentCreatureList(this, view);
+
+        protected void EmitView(ManageHeroesView view) => ViewPresenter.ManageHeroes(this, view);
+
+        protected void EmitView(MentorRequestView view) => ViewPresenter.MentorRequest(this, view);
+
+        protected void EmitView(SearchMapResultView view) => ViewPresenter.SearchMapResult(this, view);
+
+        protected void EmitView(DeathView view) => ViewPresenter.Death(this, view);
+
         /// <summary>
         /// The screen after a map change. Two places sent the same eleven fields, so the list lives
         /// here once. See docs/adr/0013-views-are-pushed.md.
@@ -12073,17 +12080,18 @@ EmitView(new UnlockHeroAutoPotView());
 
         private void GetCreaturesInfo()
         {
-            S.UpdateIntelligentCreatureList packet = new S.UpdateIntelligentCreatureList
+            var creatureList = new List<ClientIntelligentCreature>();
+
+            for (int i = 0; i < Info.IntelligentCreatures.Count; i++)
+                creatureList.Add(Info.IntelligentCreatures[i].CreateClientIntelligentCreature());
+
+            EmitView(new IntelligentCreatureListView
             {
                 CreatureSummoned = CreatureSummoned,
                 SummonedCreatureType = SummonedCreatureType,
                 PearlCount = Info.PearlCount,
-            };
-
-            for (int i = 0; i < Info.IntelligentCreatures.Count; i++)
-                packet.CreatureList.Add(Info.IntelligentCreatures[i].CreateClientIntelligentCreature());
-
-            Enqueue(packet);
+                CreatureList = creatureList
+            });
         }
 
 
@@ -13208,7 +13216,7 @@ EmitView(new UnlockHeroAutoPotView());
                 }
 
                 mentor.MentorRequest = this;
-                mentor.Enqueue(new S.MentorRequest { Name = Info.Name, Level = Info.Level });
+                mentor.EmitView(new MentorRequestView { Name = Info.Name, Level = Info.Level });
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.RequestSent), ChatType.System);
             }
 
@@ -14257,17 +14265,22 @@ EmitView(new UnlockHeroAutoPotView());
 
         public void ManageHeroes()
         {
-            S.ManageHeroes p = new S.ManageHeroes() { MaximumCount = Info.MaximumHeroCount, CurrentHero = CurrentHero?.ClientInformation };
+            ClientHeroInformation[] heroes = null;
 
             if (!Connection.HeroStorageSent)
             {
-                p.Heroes = new ClientHeroInformation[Info.Heroes.Length - 1];
+                heroes = new ClientHeroInformation[Info.Heroes.Length - 1];
                 for (int i = 1; i < Info.Heroes.Length; i++)
-                    p.Heroes[i - 1] = Info.Heroes[i]?.ClientInformation;
+                    heroes[i - 1] = Info.Heroes[i]?.ClientInformation;
                 Connection.HeroStorageSent = true;
             }
 
-            Enqueue(p);
+            EmitView(new ManageHeroesView
+            {
+                MaximumCount = Info.MaximumHeroCount,
+                CurrentHero = CurrentHero?.ClientInformation,
+                Heroes = heroes
+            });
         }
 
         public void SendNPCGoods(List<UserItem> goods, float rate, PanelType panelType, bool hideAddedStats = false)

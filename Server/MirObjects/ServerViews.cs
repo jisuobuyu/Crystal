@@ -547,4 +547,86 @@ namespace Server.MirObjects
     public sealed class IntelligentCreatureRenameView
     {
     }
+
+    /// <summary>
+    /// Everything the client needs to draw one player: who they are, what they wear and carry, and
+    /// what a watcher may see. It is sent to a connection, because an observer's own player is not
+    /// the one being described.
+    /// </summary>
+    public sealed class UserInformationView
+    {
+        public uint ObjectID { get; init; }
+        public uint RealId { get; init; }
+        public string Name { get; init; }
+        public string GuildName { get; init; }
+        public string GuildRank { get; init; }
+        public System.Drawing.Color NameColour { get; init; }
+        public MirClass Class { get; init; }
+        public MirGender Gender { get; init; }
+        public ushort Level { get; init; }
+        public System.Drawing.Point Location { get; init; }
+        public MirDirection Direction { get; init; }
+        public byte Hair { get; init; }
+        public int HP { get; init; }
+        public int MP { get; init; }
+        public long Experience { get; init; }
+        public long MaxExperience { get; init; }
+        public LevelEffects LevelEffects { get; init; }
+        public bool HasHero { get; init; }
+        public HeroBehaviour HeroBehaviour { get; init; }
+        public UserItem[] Inventory { get; init; }
+        public UserItem[] Equipment { get; init; }
+        public UserItem[] QuestInventory { get; init; }
+        public uint Gold { get; init; }
+        public uint Credit { get; init; }
+        public bool HasExpandedStorage { get; init; }
+        public bool HasStoragePassword { get; init; }
+        public bool RequireStoragePassword { get; init; }
+        public System.DateTime StoragePasswordLastSet { get; init; }
+        public System.DateTime ExpandedStorageExpiryTime { get; init; }
+        public List<ClientMagic> Magics { get; init; }
+        public List<ClientIntelligentCreature> IntelligentCreatures { get; init; }
+        public IntelligentCreatureType SummonedCreatureType { get; init; }
+        public bool CreatureSummoned { get; init; }
+        public bool AllowObserve { get; init; }
+        public bool Observer { get; init; }
+    }
+
+    /// <summary>The intelligent-creature panel's list, with which one is out and how many pearls.</summary>
+    public sealed class IntelligentCreatureListView
+    {
+        public bool CreatureSummoned { get; init; }
+        public IntelligentCreatureType SummonedCreatureType { get; init; }
+        public int PearlCount { get; init; }
+        public List<ClientIntelligentCreature> CreatureList { get; init; }
+    }
+
+    /// <summary>The hero roster screen: how many heroes are allowed and who they are.</summary>
+    public sealed class ManageHeroesView
+    {
+        public int MaximumCount { get; init; }
+        public ClientHeroInformation CurrentHero { get; init; }
+        public ClientHeroInformation[] Heroes { get; init; }
+    }
+
+    /// <summary>An invitation to be somebody's mentor, which the invited player's window shows.</summary>
+    public sealed class MentorRequestView
+    {
+        public string Name { get; init; }
+        public ushort Level { get; init; }
+    }
+
+    /// <summary>The answer to a world-map search: which map, and the NPC if one was named.</summary>
+    public sealed class SearchMapResultView
+    {
+        public int MapIndex { get; init; }
+        public uint NPCIndex { get; init; }
+    }
+
+    /// <summary>You died; the client draws the corpse and the death screen.</summary>
+    public sealed class DeathView
+    {
+        public MirDirection Direction { get; init; }
+        public System.Drawing.Point Location { get; init; }
+    }
 }
