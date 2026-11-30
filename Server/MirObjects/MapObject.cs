@@ -460,7 +460,63 @@ namespace Server.MirObjects
             }
         }
 
-        /// <summary>The same walk for a door opening.</summary>
+        /// <summary>The same walk for a pet turning.</summary>
+        public void BroadcastView(PetTurnView view)
+        {
+            if (view == null || CurrentMap == null) return;
+
+            for (int i = CurrentMap.Players.Count - 1; i >= 0; i--)
+            {
+                PlayerObject player = CurrentMap.Players[i];
+                if (player == this) continue;
+
+                if (Functions.InRange(CurrentLocation, player.CurrentLocation, Globals.DataRange))
+                    ViewPresenter.PetTurn(player, view);
+            }
+        }        /// <summary>The same walk for a corpse appearance.</summary>
+        public void BroadcastView(ObjectDiedView view)
+        {
+            if (view == null || CurrentMap == null) return;
+
+            for (int i = CurrentMap.Players.Count - 1; i >= 0; i--)
+            {
+                PlayerObject player = CurrentMap.Players[i];
+                if (player == this) continue;
+
+                if (Functions.InRange(CurrentLocation, player.CurrentLocation, Globals.DataRange))
+                    ViewPresenter.ObjectDied(player, view);
+            }
+        }
+
+        /// <summary>The same walk for a revival.</summary>
+        public void BroadcastView(ObjectRevivedView view)
+        {
+            if (view == null || CurrentMap == null) return;
+
+            for (int i = CurrentMap.Players.Count - 1; i >= 0; i--)
+            {
+                PlayerObject player = CurrentMap.Players[i];
+                if (player == this) continue;
+
+                if (Functions.InRange(CurrentLocation, player.CurrentLocation, Globals.DataRange))
+                    ViewPresenter.ObjectRevived(player, view);
+            }
+        }
+
+        /// <summary>The same walk for a pick swing.</summary>
+        public void BroadcastView(ObjectHarvestView view)
+        {
+            if (view == null || CurrentMap == null) return;
+
+            for (int i = CurrentMap.Players.Count - 1; i >= 0; i--)
+            {
+                PlayerObject player = CurrentMap.Players[i];
+                if (player == this) continue;
+
+                if (Functions.InRange(CurrentLocation, player.CurrentLocation, Globals.DataRange))
+                    ViewPresenter.ObjectHarvest(player, view);
+            }
+        }        /// <summary>The same walk for a door opening.</summary>
         public void BroadcastView(DoorView view)
         {
             if (view == null || CurrentMap == null) return;

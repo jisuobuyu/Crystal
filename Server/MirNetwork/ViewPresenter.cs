@@ -713,5 +713,34 @@ namespace Server.MirNetwork
 
             told.Enqueue(new S.Death { Direction = view.Direction, Location = view.Location });
         }
+
+        public static void ObjectDied(PlayerObject told, ObjectDiedView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.ObjectDied { ObjectID = view.ObjectID, Location = view.Location, Direction = view.Direction });
+        }
+
+        public static void ObjectRevived(PlayerObject told, ObjectRevivedView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.ObjectRevived { ObjectID = view.ObjectID, Effect = view.Effect });
+        }
+
+        public static void ObjectHarvest(PlayerObject told, ObjectHarvestView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.ObjectHarvest { ObjectID = view.ObjectID, Location = view.Location, Direction = view.Direction });
+        }
+
+        public static void PetTurn(PlayerObject told, PetTurnView view)
+        {
+            if (told == null || view == null) return;
+
+            // ObjectID is left at its default, as it always was for this packet.
+            told.Enqueue(new S.ObjectTurn { Location = view.Location, Direction = view.Direction });
+        }
     }
 }

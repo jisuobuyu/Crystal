@@ -643,7 +643,7 @@ namespace Server.MirObjects
             MarkDead();
 
             EmitView(new DeathView { Direction = Direction, Location = CurrentLocation });
-            Broadcast(new S.ObjectDied { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            BroadcastView(new ObjectDiedView { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
 
             ClearOnDeathEffects();
 
@@ -1412,7 +1412,7 @@ namespace Server.MirObjects
 
             GetObjects();
             EmitView(new RevivedView());
-            Broadcast(new S.ObjectRevived { ObjectID = ObjectID, Effect = true });
+            BroadcastView(new ObjectRevivedView { ObjectID = ObjectID, Effect = true });
 
             InSafeZone = true;
             Fishing = false;
@@ -1500,7 +1500,7 @@ namespace Server.MirObjects
                     pet.PMode = PetMode.None;
 
                     // small visual nudge
-                    pet.Broadcast(new S.ObjectTurn { Direction = pet.Direction, Location = pet.CurrentLocation });
+                    pet.BroadcastView(new PetTurnView { Direction = pet.Direction, Location = pet.CurrentLocation });
                     restrictedPetFound = true;
                 }
 
@@ -4299,7 +4299,7 @@ namespace Server.MirObjects
             Direction = dir;
 
             EmitView(new UserLocationView { Direction = Direction, Location = CurrentLocation });
-            Broadcast(new S.ObjectHarvest { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            BroadcastView(new ObjectHarvestView { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
 
             Point front = Front;
             bool send = false;
