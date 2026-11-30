@@ -460,6 +460,21 @@ namespace Server.MirObjects
             }
         }
 
+        /// <summary>The same walk for a door opening.</summary>
+        public void BroadcastView(DoorView view)
+        {
+            if (view == null || CurrentMap == null) return;
+
+            for (int i = CurrentMap.Players.Count - 1; i >= 0; i--)
+            {
+                PlayerObject player = CurrentMap.Players[i];
+                if (player == this) continue;
+
+                if (Functions.InRange(CurrentLocation, player.CurrentLocation, Globals.DataRange))
+                    ViewPresenter.Door(player, view);
+            }
+        }
+
         public virtual void BroadcastInfo()
         {
             Broadcast(GetInfo());

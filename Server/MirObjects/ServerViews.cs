@@ -338,4 +338,51 @@ namespace Server.MirObjects
     {
         public System.Drawing.Point Location { get; init; }
     }
+
+    /// <summary>Experience arriving, which the client shows as a number and a bar.</summary>
+    public sealed class ExperienceGainedView
+    {
+        public uint Amount { get; init; }
+    }
+
+    /// <summary>The level line: the new level, the experience and what the next one needs.</summary>
+    public sealed class LevelChangedView
+    {
+        public ushort Level { get; init; }
+        public long Experience { get; init; }
+        public long MaxExperience { get; init; }
+    }
+
+    /// <summary>A spell getting better, drawn over the caster.</summary>
+    public sealed class MagicLeveledView
+    {
+        public uint ObjectID { get; init; }
+        public Spell Spell { get; init; }
+        public byte Level { get; init; }
+        public ushort Experience { get; init; }
+    }
+
+    /// <summary>Whether other players may watch this one's screen.</summary>
+    public sealed class AllowObserveView
+    {
+        public bool Allow { get; init; }
+    }
+
+    /// <summary>A spell leaving somebody's book, which another player's window has to drop.</summary>
+    public sealed class MagicRemovedView
+    {
+        public int PlaceId { get; init; }
+    }
+
+    /// <summary>A quest item arriving, which goes into the quest bag rather than the inventory.</summary>
+    public sealed class QuestItemGainedView
+    {
+        public UserItem Item { get; init; }
+    }
+
+    /// <summary>A door opening, drawn by everybody in range.</summary>
+    public sealed class DoorView
+    {
+        public byte DoorIndex { get; init; }
+    }
 }

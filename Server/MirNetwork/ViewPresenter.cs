@@ -386,5 +386,54 @@ namespace Server.MirNetwork
 
             told.Enqueue(new S.SetCompass { Location = view.Location });
         }
+
+        public static void ExperienceGained(PlayerObject told, ExperienceGainedView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.GainExperience { Amount = view.Amount });
+        }
+
+        public static void LevelChanged(PlayerObject told, LevelChangedView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.LevelChanged { Level = view.Level, Experience = view.Experience, MaxExperience = view.MaxExperience });
+        }
+
+        public static void MagicLeveled(PlayerObject told, MagicLeveledView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.MagicLeveled { ObjectID = view.ObjectID, Spell = view.Spell, Level = view.Level, Experience = view.Experience });
+        }
+
+        public static void AllowObserve(PlayerObject told, AllowObserveView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.AllowObserve { Allow = view.Allow });
+        }
+
+        public static void MagicRemoved(PlayerObject told, MagicRemovedView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.RemoveMagic { PlaceId = view.PlaceId });
+        }
+
+        public static void QuestItemGained(PlayerObject told, QuestItemGainedView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.GainedQuestItem { Item = view.Item });
+        }
+
+        public static void Door(PlayerObject told, DoorView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.Opendoor { DoorIndex = view.DoorIndex });
+        }
     }
 }

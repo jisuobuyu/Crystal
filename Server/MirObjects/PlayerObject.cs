@@ -876,7 +876,7 @@ namespace Server.MirObjects
 
             Experience += amount;
 
-            Enqueue(new S.GainExperience { Amount = amount });
+            EmitView(new ExperienceGainedView { Amount = amount });
 
             for (int i = 0; i < Pets.Count; i++)
             {
@@ -921,7 +921,7 @@ namespace Server.MirObjects
 
             base.LevelUp();
 
-            Enqueue(new S.LevelChanged { Level = Level, Experience = Experience, MaxExperience = MaxExperience });
+            EmitView(new LevelChangedView { Level = Level, Experience = Experience, MaxExperience = MaxExperience });
 
             if (Info.Mentor != 0 && !Info.IsMentor)
             {
@@ -3185,7 +3185,7 @@ namespace Server.MirObjects
                         {
                             player.Info.Magics.FirstOrDefault(e => e.Spell == skill).Level = spellLevel;
 
-                            Enqueue(new S.MagicLeveled { ObjectID = ObjectID, Spell = magic.Spell, Level = magic.Level, Experience = 0 });
+                            EmitView(new MagicLeveledView { ObjectID = ObjectID, Spell = magic.Spell, Level = magic.Level, Experience = 0 });
 
                             string skillChangeMsg = GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.SpellChangedByGM), player.Name, skill.ToString(), spellLevel, Name);
 
@@ -3706,7 +3706,7 @@ namespace Server.MirObjects
 
                     case "ALLOWOBSERVE":
                         AllowObserve = !AllowObserve;
-                        Enqueue(new S.AllowObserve { Allow = AllowObserve });
+                        EmitView(new AllowObserveView { Allow = AllowObserve });
                         break;
 
                     case "INFO":
@@ -4094,7 +4094,7 @@ namespace Server.MirObjects
                             if (player.Info.Magics[i].Spell != skill1) continue;
 
                             player.Info.Magics.RemoveAt(i);
-                            player.Enqueue(new S.RemoveMagic { PlaceId = i });
+                            player.EmitView(new MagicRemovedView { PlaceId = i });
                             removed = true;
                         }
 
@@ -7293,7 +7293,7 @@ namespace Server.MirObjects
 
             UserItem clonedItem = item.Clone();
 
-            Enqueue(new S.GainedQuestItem { Item = clonedItem });
+            EmitView(new QuestItemGainedView { Item = clonedItem });
 
             AddQuestItem(item);
         }
@@ -7342,8 +7342,8 @@ namespace Server.MirObjects
             //todo: add check for sw doors
             if (CurrentMap.OpenDoor(Doorindex))
             {
-                Enqueue(new S.Opendoor() { DoorIndex = Doorindex });
-                Broadcast(new S.Opendoor() { DoorIndex = Doorindex });
+                EmitView(new DoorView { DoorIndex = Doorindex });
+                BroadcastView(new DoorView { DoorIndex = Doorindex });
             }
         }
 
@@ -10431,6 +10431,41 @@ namespace Server.MirObjects
         protected void EmitView(CompassView view)
         {
             ViewPresenter.Compass(this, view);
+        }
+
+        protected void EmitView(ExperienceGainedView view)
+        {
+            ViewPresenter.ExperienceGained(this, view);
+        }
+
+        protected void EmitView(LevelChangedView view)
+        {
+            ViewPresenter.LevelChanged(this, view);
+        }
+
+        protected void EmitView(MagicLeveledView view)
+        {
+            ViewPresenter.MagicLeveled(this, view);
+        }
+
+        protected void EmitView(AllowObserveView view)
+        {
+            ViewPresenter.AllowObserve(this, view);
+        }
+
+        protected void EmitView(MagicRemovedView view)
+        {
+            ViewPresenter.MagicRemoved(this, view);
+        }
+
+        protected void EmitView(QuestItemGainedView view)
+        {
+            ViewPresenter.QuestItemGained(this, view);
+        }
+
+        protected void EmitView(DoorView view)
+        {
+            ViewPresenter.Door(this, view);
         }
 
         public void TradeUnlock()
