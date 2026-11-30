@@ -93,4 +93,50 @@ namespace Server.MirObjects
         public bool Online { get; init; }
         public long MenteeEXP { get; init; }
     }
+
+    /// <summary>The group window's on/off switch.</summary>
+    public sealed class GroupEnabledView
+    {
+        public bool Allow { get; init; }
+    }
+
+    /// <summary>
+    /// The group is over: every member disappears from the window and it closes. It carries nothing,
+    /// which is why it is the one view with no fields — the drawing is the absence of one.
+    /// </summary>
+    public sealed class GroupEndedView
+    {
+    }
+
+    /// <summary>A member joined the group.</summary>
+    public sealed class GroupMemberAddedView
+    {
+        public string Name { get; init; }
+    }
+
+    /// <summary>A member left the group.</summary>
+    public sealed class GroupMemberRemovedView
+    {
+        public string Name { get; init; }
+    }
+
+    /// <summary>Somebody is asking this player to join their group.</summary>
+    public sealed class GroupInvitationView
+    {
+        public string Name { get; init; }
+    }
+
+    /// <summary>Which map a member is on, as the group window shows it next to their name.</summary>
+    public sealed class GroupMemberMapView
+    {
+        public string PlayerName { get; init; }
+        public string PlayerMap { get; init; }
+    }
+
+    /// <summary>Where a member is standing, for the members whose group shares locations.</summary>
+    public sealed class GroupMemberLocationView
+    {
+        public string MemberName { get; init; }
+        public System.Drawing.Point MemberLocation { get; init; }
+    }
 }

@@ -110,5 +110,56 @@ namespace Server.MirNetwork
                 MenteeEXP = view.MenteeEXP
             });
         }
+
+        /// <summary>The group window's switch.</summary>
+        public static void GroupEnabled(PlayerObject told, GroupEnabledView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.SwitchGroup { AllowGroup = view.Allow });
+        }
+
+        /// <summary>The group window closing, which every member is told about separately.</summary>
+        public static void GroupEnded(PlayerObject told, GroupEndedView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.DeleteGroup());
+        }
+
+        public static void GroupMemberAdded(PlayerObject told, GroupMemberAddedView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.AddMember { Name = view.Name });
+        }
+
+        public static void GroupMemberRemoved(PlayerObject told, GroupMemberRemovedView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.DeleteMember { Name = view.Name });
+        }
+
+        public static void GroupInvitation(PlayerObject told, GroupInvitationView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.GroupInvite { Name = view.Name });
+        }
+
+        public static void GroupMemberMap(PlayerObject told, GroupMemberMapView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.GroupMembersMap { PlayerName = view.PlayerName, PlayerMap = view.PlayerMap });
+        }
+
+        public static void GroupMemberLocation(PlayerObject told, GroupMemberLocationView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.SendMemberLocation { MemberName = view.MemberName, MemberLocation = view.MemberLocation });
+        }
     }
 }

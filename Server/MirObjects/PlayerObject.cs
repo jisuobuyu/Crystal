@@ -1202,7 +1202,7 @@ namespace Server.MirObjects
             Enqueue(new S.TimeOfDay { Lights = Context.Lights });
             Enqueue(new S.ChangeAMode { Mode = AMode });
             Enqueue(new S.ChangePMode { Mode = PMode });
-            Enqueue(new S.SwitchGroup { AllowGroup = AllowGroup });
+            EmitView(new GroupEnabledView { Allow = AllowGroup });
 
             Enqueue(new S.DefaultNPC { ObjectID = Context.DefaultNPCObjectID });
 
@@ -8717,7 +8717,7 @@ namespace Server.MirObjects
 
         public void SwitchGroup(bool allow)
         {
-            Enqueue(new S.SwitchGroup { AllowGroup = allow });
+            EmitView(new GroupEnabledView { Allow = allow });
 
             if (AllowGroup == allow) return;
             AllowGroup = allow;
@@ -8740,20 +8740,20 @@ namespace Server.MirObjects
             // Notify remaining members
             if (GroupMembers.Count > 1)
             {
-                Packet p = new S.DeleteMember { Name = Name };
+                var left = new GroupMemberRemovedView { Name = Name };
                 for (int i = 0; i < GroupMembers.Count; i++)
-                    GroupMembers[i]?.Enqueue(p);
+                    GroupMembers[i]?.EmitView(left);
             }
             else if (GroupMembers.Count == 1)
             {
                 // Last member loses the group UI
-                GroupMembers[0].Enqueue(new S.DeleteGroup());
+                GroupMembers[0].EmitView(new GroupEndedView());
                 GroupMembers[0].GroupMembers = null;
             }
 
             // Clear self
             GroupMembers = null;
-            Enqueue(new S.DeleteGroup());
+            EmitView(new GroupEndedView());
 
             // --- Immediate RG enforcement ---
             // Self first
@@ -8834,7 +8834,7 @@ namespace Server.MirObjects
             }
 
             SwitchGroup(true);
-            player.Enqueue(new S.GroupInvite { Name = Name });
+            player.EmitView(new GroupInvitationView { Name = Name });
             player.GroupInvitation = this;
         }
 
@@ -8866,7 +8866,7 @@ namespace Server.MirObjects
                 return;
             }
 
-            player.Enqueue(new S.DeleteGroup());
+            player.EmitView(new GroupEndedView());
             player.LeaveGroup(); // will enforce RG for self & others
         }
 
@@ -8929,12 +8929,12 @@ namespace Server.MirObjects
             if (GroupInvitation.GroupMembers == null)
             {
                 GroupInvitation.GroupMembers = new List<PlayerObject> { GroupInvitation };
-                GroupInvitation.Enqueue(new S.AddMember { Name = GroupInvitation.Name });
-                GroupInvitation.Enqueue(new S.GroupMembersMap { PlayerName = GroupInvitation.Name, PlayerMap = GroupInvitation.CurrentMap.Info.Title });
-                GroupInvitation.Enqueue(new S.SendMemberLocation { MemberName = GroupInvitation.Name, MemberLocation = GroupInvitation.CurrentLocation });
+                GroupInvitation.EmitView(new GroupMemberAddedView { Name = GroupInvitation.Name });
+                GroupInvitation.EmitView(new GroupMemberMapView { PlayerName = GroupInvitation.Name, PlayerMap = GroupInvitation.CurrentMap.Info.Title });
+                GroupInvitation.EmitView(new GroupMemberLocationView { MemberName = GroupInvitation.Name, MemberLocation = GroupInvitation.CurrentLocation });
             }
 
-            Packet p = new S.AddMember { Name = Name };
+            var joined = new GroupMemberAddedView { Name = Name };
             GroupMembers = GroupInvitation.GroupMembers;
             GroupInvitation = null;
 
@@ -8942,8 +8942,8 @@ namespace Server.MirObjects
             {
                 PlayerObject member = GroupMembers[i];
 
-                member.Enqueue(p);
-                Enqueue(new S.AddMember { Name = member.Name });
+                member.EmitView(joined);
+                EmitView(new GroupMemberAddedView { Name = member.Name });
 
                 if (CurrentMap == member.CurrentMap && Functions.InRange(CurrentLocation, member.CurrentLocation, Globals.DataRange))
                 {
@@ -8971,7 +8971,7 @@ namespace Server.MirObjects
             for (int j = 0; j < Pets.Count; j++)
                 Pets[j].BroadcastHealthChange();
 
-            Enqueue(p);
+            EmitView(joined);
             GroupMemberMapNameChanged();
             GetPlayerLocation();
 
@@ -8992,10 +8992,10 @@ namespace Server.MirObjects
             for (int i = 0; i < GroupMembers.Count; i++)
             {
                 PlayerObject member = GroupMembers[i];
-                member.Enqueue(new S.GroupMembersMap { PlayerName = Name, PlayerMap = CurrentMap.Info.Title });
-                Enqueue(new S.GroupMembersMap { PlayerName = member.Name, PlayerMap = member.CurrentMap.Info.Title });
+                member.EmitView(new GroupMemberMapView { PlayerName = Name, PlayerMap = CurrentMap.Info.Title });
+                EmitView(new GroupMemberMapView { PlayerName = member.Name, PlayerMap = member.CurrentMap.Info.Title });
             }
-            Enqueue(new S.GroupMembersMap { PlayerName = Name, PlayerMap = CurrentMap.Info.Title });
+            EmitView(new GroupMemberMapView { PlayerName = Name, PlayerMap = CurrentMap.Info.Title });
         }
 
         private void DisbandGroup(string reason = null)
@@ -9017,7 +9017,7 @@ namespace Server.MirObjects
             foreach (var member in snapshot)
             {
                 if (member == null) continue;
-                member.Enqueue(new S.DeleteGroup());
+                member.EmitView(new GroupEndedView());
                 if (!string.IsNullOrEmpty(reason))
                     member.ReceiveChat(reason, ChatType.System);
             }
@@ -10309,6 +10309,41 @@ namespace Server.MirObjects
         protected void EmitView(FishingView view)
         {
             ViewPresenter.Fishing(this, view);
+        }
+
+        protected void EmitView(GroupEnabledView view)
+        {
+            ViewPresenter.GroupEnabled(this, view);
+        }
+
+        protected void EmitView(GroupEndedView view)
+        {
+            ViewPresenter.GroupEnded(this, view);
+        }
+
+        protected void EmitView(GroupMemberAddedView view)
+        {
+            ViewPresenter.GroupMemberAdded(this, view);
+        }
+
+        protected void EmitView(GroupMemberRemovedView view)
+        {
+            ViewPresenter.GroupMemberRemoved(this, view);
+        }
+
+        protected void EmitView(GroupInvitationView view)
+        {
+            ViewPresenter.GroupInvitation(this, view);
+        }
+
+        protected void EmitView(GroupMemberMapView view)
+        {
+            ViewPresenter.GroupMemberMap(this, view);
+        }
+
+        protected void EmitView(GroupMemberLocationView view)
+        {
+            ViewPresenter.GroupMemberLocation(this, view);
         }
 
         public void TradeUnlock()

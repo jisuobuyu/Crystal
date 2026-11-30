@@ -181,5 +181,61 @@ namespace Crystal.Tests
                 Assert.True(packet.FoundFish);
             }
         }
+
+        [Fact]
+        public void TheGroupSwitchCarriesTheStateItWasSetTo()
+        {
+            var player = Headless.Player(1, "Leader");
+
+            ViewPresenter.GroupEnabled(player, new GroupEnabledView { Allow = true });
+
+            Assert.True(Assert.Single(player.Packets.OfType<S.SwitchGroup>()).AllowGroup);
+        }
+
+        /// <summary>
+        /// Joining and leaving are two different lines on the window, so they are two view types
+        /// rather than one with a flag.
+        /// </summary>
+        [Fact]
+        public void AMemberJoiningAndLeavingAreTwoDifferentLines()
+        {
+            var player = Headless.Player(1, "Leader");
+
+            ViewPresenter.GroupMemberAdded(player, new GroupMemberAddedView { Name = "Newcomer" });
+            ViewPresenter.GroupMemberRemoved(player, new GroupMemberRemovedView { Name = "Leaver" });
+
+            Assert.Equal("Newcomer", Assert.Single(player.Packets.OfType<S.AddMember>()).Name);
+            Assert.Equal("Leaver", Assert.Single(player.Packets.OfType<S.DeleteMember>()).Name);
+        }
+
+        [Fact]
+        public void AnInvitationAndAGroupEndingAreBothSingleLines()
+        {
+            var invited = Headless.Player(1, "Invited");
+            var member = Headless.Player(2, "Member");
+
+            ViewPresenter.GroupInvitation(invited, new GroupInvitationView { Name = "Leader" });
+            ViewPresenter.GroupEnded(member, new GroupEndedView());
+
+            Assert.Equal("Leader", Assert.Single(invited.Packets.OfType<S.GroupInvite>()).Name);
+            Assert.Single(member.Packets.OfType<S.DeleteGroup>());
+        }
+
+        [Fact]
+        public void AMembersMapAndWhereTheyStandAreSeparateLines()
+        {
+            var player = Headless.Player(1, "Leader");
+
+            ViewPresenter.GroupMemberMap(player, new GroupMemberMapView { PlayerName = "Scout", PlayerMap = "Bichon" });
+            ViewPresenter.GroupMemberLocation(player, new GroupMemberLocationView { MemberName = "Scout", MemberLocation = new Point(5, 6) });
+
+            var map = Assert.Single(player.Packets.OfType<S.GroupMembersMap>());
+            Assert.Equal("Scout", map.PlayerName);
+            Assert.Equal("Bichon", map.PlayerMap);
+
+            var location = Assert.Single(player.Packets.OfType<S.SendMemberLocation>());
+            Assert.Equal("Scout", location.MemberName);
+            Assert.Equal(new Point(5, 6), location.MemberLocation);
+        }
     }
 }
