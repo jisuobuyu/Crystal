@@ -19,6 +19,13 @@ namespace Server.MirObjects
 
         public CharacterInfo Info;
 
+        /// <summary>
+        /// GM panel attack interval override in ms (0 = original calculation). The client learns
+        /// it through the gm-settings.ini file watch, never through a packet: pushing it during
+        /// scene load crashed the client.
+        /// </summary>
+        public int GM_AttackIntervalMs = 0;
+
         protected MirConnection connection;
         public virtual MirConnection Connection
         {
@@ -254,6 +261,14 @@ namespace Server.MirObjects
             {
                 return original * 2;
             }
+
+            // GM panel movement bonus: only the walk/run delay, never spell or attack timing.
+            if (original == MoveDelay && this is PlayerObject gmPlayer && gmPlayer.GM_MoveSpeedLevel > 0)
+            {
+                var shortened = MoveDelay - gmPlayer.GM_MoveSpeedLevel * 45L;
+                return shortened < 150 ? 150 : shortened;
+            }
+
             return original;
         }
         public override void Process()
@@ -1705,6 +1720,18 @@ namespace Server.MirObjects
             AttackSpeed = 1400 - ((Stats[Stat.AttackSpeed] * 60) + Math.Min(370, (Level * 14)));
 
             if (AttackSpeed < 550) AttackSpeed = 550;
+
+            // GM panel override (0 = keep the value computed above). Re-applied on every
+            // stat refresh so equipment/level changes cannot silently drop it.
+            if (GM_AttackIntervalMs > 0) AttackSpeed = Math.Max(50, GM_AttackIntervalMs);
+
+            // restore persisted GM overrides the first time this character's stats are built
+            if (this is PlayerObject gmRestore && !gmRestore.GM_OverridesApplied)
+            {
+                gmRestore.GM_OverridesApplied = true;
+                if (GmOverrides.TryApply(gmRestore) && GM_AttackIntervalMs > 0)
+                    AttackSpeed = Math.Max(50, GM_AttackIntervalMs);
+            }
         }
         public virtual void RefreshGuildBuffs() { }
 
@@ -2781,9 +2808,17 @@ namespace Server.MirObjects
             Broadcast(new S.ObjectRangeAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, TargetID = targetID, Target = location, Spell = spell });
 
             AttackTime = Context.Time + AttackSpeed;
-            ActionTime = Context.Time + 550;
+            ActionTime = Context.Time + AttackActionLock();
             RegenTime = Context.Time + RegenDelay;
         }
+
+        /// <summary>
+        /// Server-side lock after an attack. 550 ms by default; the GM panel can lower it
+        /// (the client only paces itself at 100 ms ticks, so this is what caps attack rate).
+        /// </summary>
+        long AttackActionLock() =>
+            this is PlayerObject gm && gm.GM_AttackIntervalMs > 0 ? Math.Max(100, gm.GM_AttackIntervalMs) : 550;
+
         public void Attack(MirDirection dir, Spell spell)
         {
             LogTime = Context.Time + Globals.LogDelay;
@@ -2911,7 +2946,7 @@ namespace Server.MirObjects
             Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = spell, Level = level });
 
             AttackTime = Context.Time + AttackSpeed;
-            ActionTime = Context.Time + 550;
+            ActionTime = Context.Time + AttackActionLock();
             RegenTime = Context.Time + RegenDelay;
 
             Point target = Functions.PointMove(CurrentLocation, dir, 1);

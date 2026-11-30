@@ -23,8 +23,11 @@ namespace Server.MirObjects
         /// <summary>Stored overrides are looked up once per login.</summary>
         public bool GM_OverridesApplied;
 
-        /// <summary>Next time the GM attack-speed override is re-pushed to the client.</summary>
-        public long GM_NextAttackPush;
+        /// <summary>Last position before a GM teleport (for the panel's "return" action).</summary>
+        public Map GM_LastMap;
+        public Point GM_LastLocation;
+        public bool GM_HasLast;
+
 
         public string GMPassword = Settings.GMPassword;
         public bool GMLogin, EnableGroupRecall, EnableGuildInvite, AllowMarriage, AllowLoverRecall, AllowMentor, HasMapShout, HasServerShout; //TODO - Remove        

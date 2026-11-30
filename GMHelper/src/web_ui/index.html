@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crystal GM 助手</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f5c45e'/%3E%3Cstop offset='100%25' stop-color='%23b56d0d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='4' y='4' width='56' height='56' rx='13' fill='none' stroke='%23fff4d2' stroke-opacity='0.35' stroke-width='2'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Segoe UI,Arial,sans-serif' font-weight='800' font-size='26' fill='%23161108'%3EBM%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <script>window.__GM_TOKEN__ = "__INJECT_GM_TOKEN__";</script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">BM</div>
+        <div class="brand-text">
+          <div class="brand-title">Crystal GM 助手</div>
+          <div class="brand-sub">管理接口直连 · 透明代理</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="nav-list">
+        <button class="nav-item active" data-page="dashboard">
+          <span class="nav-icon">⚡</span>
+          <span class="nav-label">总览与快捷</span>
+        </button>
+        <button class="nav-item" data-page="automation">
+          <span class="nav-icon">🤖</span>
+          <span class="nav-label">挂机与拾取</span>
+          <span class="nav-badge hidden" id="nav-auto-badge">运行中</span>
+        </button>
+        <button class="nav-item" data-page="equipment">
+          <span class="nav-icon">⚔️</span>
+          <span class="nav-label">装备工坊</span>
+        </button>
+        <button class="nav-item" data-page="character">
+          <span class="nav-icon">🛡️</span>
+          <span class="nav-label">角色与强化</span>
+        </button>
+        <button class="nav-item" data-page="world">
+          <span class="nav-icon">🗺️</span>
+          <span class="nav-label">刷怪与传送</span>
+        </button>
+        <button class="nav-item" data-page="catalog">
+          <span class="nav-icon">📦</span>
+          <span class="nav-label">物品与图鉴</span>
+        </button>
+        <button class="nav-item" data-page="mods">
+          <span class="nav-icon">✨</span>
+          <span class="nav-label">玩法扩展</span>
+          <span class="nav-badge" id="nav-mods-badge" style="background:var(--accent-soft);color:var(--accent);">NEW</span>
+        </button>
+        <button class="nav-item" data-page="system">
+          <span class="nav-icon">🩺</span>
+          <span class="nav-label">方案与诊断</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="mini-status" style="color:var(--text-muted);" title="游戏在前台也可直接按">⌨️ F9挂机 · F10停 · F11回血</div>
+        <div class="mini-status" id="sidebar-root-info" title="当前游戏目录">等待连接游戏…</div>
+        <div class="sidebar-actions">
+          <button class="btn btn-ghost btn-xs" id="btn-theme-toggle" title="切换深色/浅色主题">🌙 深色</button>
+          <button class="btn btn-ghost btn-xs" id="btn-refresh-now" title="立即刷新角色状态">↻ 刷新</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <!-- Top Persistent Status Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="status-pill disconnected" id="conn-pill">
+            <span class="dot"></span>
+            <span id="conn-pill-text">未连接游戏</span>
+          </div>
+          <div class="char-summary hidden" id="char-summary"></div>
+        </div>
+        <div class="topbar-right">
+          <div class="auto-quick hidden" id="topbar-auto-controls">
+            <span class="pill pill-emerald" id="topbar-auto-status">挂机中</span>
+            <button class="btn btn-xs btn-secondary" id="topbar-auto-pause">暂停</button>
+            <button class="btn btn-xs btn-danger" id="topbar-auto-stop">停止</button>
+          </div>
+          <button class="btn btn-sm btn-secondary hidden" id="btn-gm-toggle">GM：已关闭</button>
+          <button class="btn btn-sm btn-primary" id="btn-connect">连接游戏</button>
+        </div>
+      </header>
+
+      <!-- Page Viewport -->
+      <main class="content-scroll" id="page-container">
+        <div class="loading-state">正在初始化 Crystal GM 助手…</div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal & Toast Layer -->
+  <div class="modal-backdrop hidden" id="modal-backdrop">
+    <div class="modal-card" id="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">提示</h3>
+        <button class="btn-icon" id="modal-close">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer"></div>
+    </div>
+  </div>
+  <div class="toast-stack" id="toast-stack"></div>
+
+  <script src="/assets/app.js"></script>
+  <script src="/assets/pages_core.js"></script>
+  <script src="/assets/pages_extra.js"></script>
+</body>
+</html>

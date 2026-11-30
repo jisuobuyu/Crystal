@@ -77,6 +77,12 @@ namespace Server
         public static string HTTPIPAddress = "http://127.0.0.1:5679/";
         public static string HTTPTrustedIPAddress = "127.0.0.1";
 
+        //GM panel admin socket (loopback only; key must be >= 16 bytes to enable)
+        public static bool StartGMService = false;
+        public static string GMServiceBind = "127.0.0.1";
+        public static int GMServicePort = 6850;
+        public static string GMServiceKey = "";
+
         //Permission
         public static bool AllowNewAccount = true,
                            AllowChangePassword = true,
@@ -404,6 +410,12 @@ namespace Server
             HTTPIPAddress = Reader.ReadString("Network", "HTTPIPAddress", HTTPIPAddress);
             HTTPTrustedIPAddress = Reader.ReadString("Network", "HTTPTrustedIPAddress", HTTPTrustedIPAddress);
 
+            //GM panel admin socket
+            StartGMService = Reader.ReadBoolean("Network", "StartGMService", StartGMService);
+            GMServiceBind = Reader.ReadString("Network", "GMServiceBind", GMServiceBind);
+            GMServicePort = Reader.ReadInt32("Network", "GMServicePort", GMServicePort);
+            GMServiceKey = Reader.ReadString("Network", "GMServiceKey", GMServiceKey);
+
             //Permission
             AllowNewAccount = Reader.ReadBoolean("Permission", "AllowNewAccount", AllowNewAccount);
             AllowChangePassword = Reader.ReadBoolean("Permission", "AllowChangePassword", AllowChangePassword);
@@ -691,6 +703,10 @@ namespace Server
             Reader.Write("Network", "StartHTTPService", StartHTTPService);
             Reader.Write("Network", "HTTPIPAddress", HTTPIPAddress);
             Reader.Write("Network", "HTTPTrustedIPAddress", HTTPTrustedIPAddress);
+            Reader.Write("Network", "StartGMService", StartGMService);
+            Reader.Write("Network", "GMServiceBind", GMServiceBind);
+            Reader.Write("Network", "GMServicePort", GMServicePort);
+            Reader.Write("Network", "GMServiceKey", GMServiceKey);
 
             //Permission
             Reader.Write("Permission", "AllowNewAccount", AllowNewAccount);

@@ -1,4 +1,4 @@
-﻿using Client.MirScenes;
+using Client.MirScenes;
 using Client.MirScenes.Dialogs;
 using S = ServerPackets;
 
@@ -11,6 +11,9 @@ namespace Client.MirObjects
         public int HP, MP;
 
         public int AttackSpeed;
+
+        /// <summary>GM panel override (ms). 0 = use the value computed below.</summary>
+        public int AttackSpeedOverride;
 
         public Stats Stats;
 
@@ -172,6 +175,10 @@ namespace Client.MirObjects
             if (this == User && Light < 3) Light = 3;
             AttackSpeed = 1400 - ((Stats[Stat.AttackSpeed] * 60) + Math.Min(370, (Level * 14)));
             if (AttackSpeed < 550) AttackSpeed = 550;
+
+            // GM panel override: bypasses the 550 ms floor so the panel value is what the
+            // client actually gates on (GameScene.AttackTime = CMain.Time + User.AttackSpeed).
+            if (AttackSpeedOverride > 0) AttackSpeed = Math.Max(50, AttackSpeedOverride);
 
             PercentHealth = (byte)(HP / (float)Stats[Stat.HP] * 100);
 

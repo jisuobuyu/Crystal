@@ -1,4 +1,4 @@
-﻿using Client.MirControls;
+using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirObjects;
@@ -17,6 +17,313 @@ namespace Client.MirScenes
 {
     public sealed class GameScene : MirScene
     {
+        static long _gmNextSettingsRead;
+        static DateTime _gmAutomationCutoff;
+        static bool _gmSessionReady;
+
+        /// <summary>Scene animation speed multiplier from the GM panel (1.0 = original).</summary>
+        public static double GmAnimSpeed = 1.0;
+
+        public static bool GmAutoLoot, GmAutoAttack;
+        static long _gmNextLoot, _gmNextAutoAttack, _gmNextHeartbeat;
+
+        /// <summary>Auto-loot rules written by the GM panel next to the client (gm-loot.json).</summary>
+        public sealed class GmLootRules
+        {
+            public int radius = 2;
+            public bool gold = true;
+            public bool whitelist_only;
+            public int min_grade;
+            public List<System.Text.RegularExpressions.Regex> whitelist = new List<System.Text.RegularExpressions.Regex>();
+            public List<System.Text.RegularExpressions.Regex> blacklist = new List<System.Text.RegularExpressions.Regex>();
+            public Dictionary<string, bool> buckets = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+            public Dictionary<string, int> types = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        }
+
+        static GmLootRules _gmLoot = new GmLootRules();
+        static DateTime _gmLootStamp;
+
+        /// <summary>
+        /// Read the GM panel's local override file (gm-settings.ini next to the client)
+        /// once per second. A file is used instead of a packet because early packets
+        /// raced with scene construction.
+        /// </summary>
+        public static void GmPollLocalSettings()
+        {
+            if (CMain.Time < _gmNextSettingsRead) return;
+            _gmNextSettingsRead = CMain.Time + 1000;
+
+            // Automation only starts when the panel writes settings after this client session
+            // began, so a file left over from an earlier run can never restart it by itself.
+            if (!_gmSessionReady)
+            {
+                _gmSessionReady = true;
+                _gmAutomationCutoff = DateTime.UtcNow;
+            }
+
+            GmPollLootRules();
+
+            try
+            {
+                string path = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "gm-settings.ini");
+                if (!System.IO.File.Exists(path)) return;
+
+                int attack = 0, move = 0;
+                double animSpeed = 1.0;
+                int autoLoot = 0, autoAttack = 0;
+                foreach (var raw in System.IO.File.ReadAllLines(path))
+                {
+                    var line = raw.Trim();
+                    int eq = line.IndexOf('=');
+                    if (eq <= 0) continue;
+                    var key = line.Substring(0, eq).Trim();
+                    int value;
+                    if (!int.TryParse(line.Substring(eq + 1).Trim(), out value)) continue;
+                    if (key.Equals("AttackSpeed", StringComparison.OrdinalIgnoreCase)) attack = value;
+                    else if (key.Equals("MoveSpeed", StringComparison.OrdinalIgnoreCase)) move = value;
+                    else if (key.Equals("AnimSpeed", StringComparison.OrdinalIgnoreCase)) animSpeed = Math.Max(0.5, Math.Min(3.0, value / 100.0));
+                    else if (key.Equals("AutoLoot", StringComparison.OrdinalIgnoreCase)) autoLoot = value;
+                    else if (key.Equals("AutoAttack", StringComparison.OrdinalIgnoreCase)) autoAttack = value;
+                }
+
+                bool fresh = System.IO.File.GetLastWriteTimeUtc(path) >= _gmAutomationCutoff;
+                GmAnimSpeed = animSpeed;
+                GmAutoLoot = fresh && autoLoot > 0;
+                GmAutoAttack = fresh && autoAttack > 0;
+
+                if (User == null) return;
+                if (User.AttackSpeedOverride == attack) return;
+
+                User.AttackSpeedOverride = attack;
+                if (attack > 0) User.AttackSpeed = Math.Max(50, attack);
+                else if (User.Stats != null) User.RefreshStats();
+                GmTrace($"file SetAttackSpeed={attack} effective={User.AttackSpeed} move={move}");
+            }
+            catch (Exception ex)
+            {
+                GmTrace("GmPollLocalSettings failed: " + ex.Message);
+            }
+        }
+
+        /// <summary>Read gm-loot.json (auto-loot rules) when the panel rewrites it.</summary>
+        static void GmPollLootRules()
+        {
+            try
+            {
+                var path = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "gm-loot.json");
+                if (!System.IO.File.Exists(path)) return;
+                var stamp = System.IO.File.GetLastWriteTimeUtc(path);
+                if (stamp == _gmLootStamp) return;
+                _gmLootStamp = stamp;
+
+                var rules = new GmLootRules();
+                using (var doc = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(path)))
+                {
+                    var root = doc.RootElement;
+                    rules.radius = Math.Max(0, Math.Min(6, GmJsonInt(root, "radius", 2)));
+                    rules.gold = GmJsonBool(root, "gold", true);
+                    rules.whitelist_only = GmJsonBool(root, "whitelist_only", false);
+                    rules.min_grade = Math.Max(0, Math.Min(5, GmJsonInt(root, "min_grade", 0)));
+
+                    if (root.TryGetProperty("whitelist", out var wl) && wl.ValueKind == System.Text.Json.JsonValueKind.Array)
+                        foreach (var entry in wl.EnumerateArray())
+                            if (entry.ValueKind == System.Text.Json.JsonValueKind.String)
+                                rules.whitelist.Add(GmGlob(entry.GetString()));
+                    if (root.TryGetProperty("blacklist", out var bl) && bl.ValueKind == System.Text.Json.JsonValueKind.Array)
+                        foreach (var entry in bl.EnumerateArray())
+                            if (entry.ValueKind == System.Text.Json.JsonValueKind.String)
+                                rules.blacklist.Add(GmGlob(entry.GetString()));
+                    if (root.TryGetProperty("buckets", out var bk) && bk.ValueKind == System.Text.Json.JsonValueKind.Object)
+                        foreach (var prop in bk.EnumerateObject())
+                            rules.buckets[prop.Name] = prop.Value.ValueKind == System.Text.Json.JsonValueKind.True;
+                    if (root.TryGetProperty("types", out var ty) && ty.ValueKind == System.Text.Json.JsonValueKind.Object)
+                        foreach (var prop in ty.EnumerateObject())
+                            if (prop.Value.TryGetInt32(out var type)) rules.types[prop.Name] = type;
+                }
+
+                _gmLoot = rules;
+                GmTrace("loot rules radius=" + rules.radius + " gold=" + rules.gold +
+                        " whitelist_only=" + rules.whitelist_only + " wl=" + rules.whitelist.Count +
+                        " bl=" + rules.blacklist.Count + " types=" + rules.types.Count +
+                        " min_grade=" + rules.min_grade);
+            }
+            catch (Exception ex)
+            {
+                GmTrace("GmPollLootRules failed: " + ex.Message);
+            }
+        }
+
+        static int GmJsonInt(System.Text.Json.JsonElement root, string name, int fallback)
+        {
+            return root.TryGetProperty(name, out var value) && value.TryGetInt32(out var parsed) ? parsed : fallback;
+        }
+
+        static bool GmJsonBool(System.Text.Json.JsonElement root, string name, bool fallback)
+        {
+            if (!root.TryGetProperty(name, out var value)) return fallback;
+            if (value.ValueKind == System.Text.Json.JsonValueKind.True) return true;
+            if (value.ValueKind == System.Text.Json.JsonValueKind.False) return false;
+            return fallback;
+        }
+
+        static System.Text.RegularExpressions.Regex GmGlob(string pattern)
+        {
+            var text = (pattern ?? "").Trim();
+            if (text.Length == 0) text = "\u0000";
+            if (text.IndexOf('*') < 0 && text.IndexOf('?') < 0) text = "*" + text + "*";
+            var rx = "^" + System.Text.RegularExpressions.Regex.Escape(text)
+                .Replace("\\*", ".*").Replace("\\?", ".") + "$";
+            return new System.Text.RegularExpressions.Regex(rx,
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase |
+                System.Text.RegularExpressions.RegexOptions.Compiled);
+        }
+
+        static readonly System.Text.RegularExpressions.Regex GmGoldName =
+            new System.Text.RegularExpressions.Regex(@"^\D*\d[\d,]*$");
+
+        static string GmBucketOf(int type)
+        {
+            switch (type)
+            {
+                case 13: case 15: case 17: case 27: return "potion";
+                case 14: case 16: case 18: case 33: return "material";
+                case 20: return "book";
+                case 1: case 2: case 4: case 5: case 6: case 7: case 8: case 9: case 10:
+                case 11: case 12: case 19: case 22: case 23: case 24: case 25: case 26:
+                    return "equipment";
+                default: return "";
+            }
+        }
+
+        /// <summary>Panel-side loot rules: blacklist always wins, then gold, whitelist, category and grade.</summary>
+        static bool GmShouldPick(ItemObject item)
+        {
+            var name = item.Name ?? "";
+            foreach (var rule in _gmLoot.blacklist) if (rule.IsMatch(name)) return false;
+            if (GmGoldName.IsMatch(name)) return _gmLoot.gold;
+
+            foreach (var rule in _gmLoot.whitelist) if (rule.IsMatch(name)) return true;
+            if (_gmLoot.whitelist_only) return false;
+
+            if (!_gmLoot.types.TryGetValue(name, out var type)) return true;
+            var bucket = GmBucketOf(type);
+            if (bucket.Length == 0) return true;
+            bool enabled;
+            if (_gmLoot.buckets.TryGetValue(bucket, out enabled) && !enabled) return false;
+            if (bucket == "equipment" && _gmLoot.min_grade > 0 && (int)item.Grade < _gmLoot.min_grade) return false;
+            return true;
+        }
+
+        /// <summary>
+        /// Minimal automation: step onto loot within the configured radius, pick it up, and attack
+        /// monsters within two tiles (stepping towards them when not adjacent).
+        /// monsters within two tiles (stepping towards them when not adjacent).
+        /// It only queues actions while the player is standing, so it cannot fight the
+        /// client's own action queue.
+        /// </summary>
+        void GmAutomation()
+        {
+            if (User == null || MapControl == null || User.Dead) return;
+
+            if (CMain.Time >= _gmNextHeartbeat)
+            {
+                _gmNextHeartbeat = CMain.Time + 3000;
+                GmTrace($"auto loot={GmAutoLoot} atk={GmAutoAttack} action={User.CurrentAction} " +
+                        $"objs={MapControl.ObjectsList.Count} at={User.CurrentLocation}");
+            }
+
+            bool idle = User.CurrentAction == MirAction.Standing
+                        || User.CurrentAction == MirAction.MountStanding
+                        || User.CurrentAction == MirAction.Stance
+                        || User.CurrentAction == MirAction.Stance2;
+            if (!idle) return;
+
+            if (GmAutoLoot && CMain.Time >= _gmNextLoot)
+            {
+                _gmNextLoot = CMain.Time + 250;
+                ItemObject target = null;
+                int best = _gmLoot.radius + 1;      // 0 = same tile, 1 = adjacent, ...
+                foreach (var ob in MapControl.ObjectsList)
+                {
+                    if (!(ob is ItemObject item)) continue;
+                    if (!GmShouldPick(item)) continue;
+                    int dist = Math.Max(Math.Abs(item.CurrentLocation.X - User.CurrentLocation.X),
+                                        Math.Abs(item.CurrentLocation.Y - User.CurrentLocation.Y));
+                    if (dist >= best) continue;
+                    best = dist;
+                    target = item;
+                }
+
+                if (target != null)
+                {
+                    if (best == 0) GmTrace("auto pickup on tile");
+                    if (best == 0) Network.Enqueue(new C.PickUp());
+                    else GmStepToward(target.CurrentLocation);
+                    return;
+                }
+            }
+
+            if (GmAutoAttack && CMain.Time >= _gmNextAutoAttack)
+            {
+                _gmNextAutoAttack = CMain.Time + 150;
+                MonsterObject target = null;
+                int best = 3;
+                foreach (var ob in MapControl.ObjectsList)
+                {
+                    if (!(ob is MonsterObject mon) || mon.Dead) continue;
+                    // Guards (6/57/58/113) fight back and town archers count as guards;
+                    // MasterObjectId != 0 marks someone else's pet or summon.
+                    if (mon.AI == 6 || mon.AI == 57 || mon.AI == 58 || mon.AI == 113) continue;
+                    if (mon.MasterObjectId != 0) continue;
+                    int dist = Math.Max(Math.Abs(mon.CurrentLocation.X - User.CurrentLocation.X),
+                                        Math.Abs(mon.CurrentLocation.Y - User.CurrentLocation.Y));
+                    if (dist >= best) continue;
+                    best = dist;
+                    target = mon;
+                }
+
+                if (target == null) return;
+                var dir = Functions.DirectionFromPoint(User.CurrentLocation, target.CurrentLocation);
+                if (best <= 1 && CMain.Time > AttackTime)
+                {
+                    User.QueuedAction = new QueuedAction
+                    {
+                        Action = MirAction.Attack1,
+                        Direction = dir,
+                        Location = User.CurrentLocation,
+                    };
+                }
+                else if (best > 1)
+                {
+                    GmStepToward(target.CurrentLocation);
+                }
+            }
+        }
+
+        void GmStepToward(Point destination)
+        {
+            var dir = Functions.DirectionFromPoint(User.CurrentLocation, destination);
+            var next = Functions.PointMove(User.CurrentLocation, dir, 1);
+            if (next == User.CurrentLocation) return;
+            User.QueuedAction = new QueuedAction
+            {
+                Action = MirAction.Walking,
+                Direction = dir,
+                Location = next,
+            };
+        }
+
+        /// <summary>Diagnostic trace for GM panel verification (Build\Client\Release\gm-client.log).</summary>
+        public static void GmTrace(string message)
+        {
+            try
+            {
+                System.IO.File.AppendAllText(
+                    System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "gm-client.log"),
+                    $"{DateTime.Now:HH:mm:ss.fff} {message}{Environment.NewLine}");
+            }
+            catch { }
+        }
         public static GameScene Scene;
         public static bool Observing;
         public static bool AllowObserve;
@@ -1185,9 +1492,14 @@ namespace Client.MirScenes
             if (MapControl == null || User == null)
                 return;
 
+            GmPollLocalSettings();
+            GmAutomation();
+
             if (CMain.Time >= MoveTime)
             {
-                MoveTime = CMain.Time + 100; //Move Speed
+                // GM panel animation speed: shortens the per-frame tick so the local walk/attack
+                // animations complete sooner (the server only gates, it cannot pace the client).
+                MoveTime = CMain.Time + Math.Max(20, (int)(100 / GmAnimSpeed));
                 CanMove = true;
                 MapControl.AnimationCount++;
                 MapControl.TextureValid = false;

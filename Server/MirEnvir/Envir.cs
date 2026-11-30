@@ -181,6 +181,7 @@ namespace Server.MirEnvir
         public List<RankCharacterInfo>[] RankClass = new List<RankCharacterInfo>[5];
 
         static HttpServer http;
+        static GmSocketService gmService;
 
         static Envir()
         {
@@ -2459,6 +2460,11 @@ namespace Server.MirEnvir
                     http = new HttpServer();
                     http.Start();
                 }
+                if (Settings.StartGMService)
+                {
+                    gmService = new GmSocketService(Settings.GMServiceBind, Settings.GMServicePort, Settings.GMServiceKey);
+                    gmService.Start();
+                }
                 try
                 {
                     while (Running)
@@ -2495,6 +2501,9 @@ namespace Server.MirEnvir
                                     StatusConnections[i].Process();
                                 }
                             }
+
+                            // GM panel calls run here, on the game thread, never on a socket thread.
+                            GmSocketService.Drain();
                         }
 
 
@@ -3867,6 +3876,7 @@ namespace Server.MirEnvir
         private void StopNetwork()
         {
             _listener.Stop();
+            try { gmService?.Stop(); } catch { }
             lock (Connections)
             {
                 for (var i = Connections.Count - 1; i >= 0; i--)

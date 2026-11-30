@@ -1,4 +1,4 @@
-﻿using Client.MirGraphics;
+using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirScenes;
 using Client.MirSounds;
@@ -1414,6 +1414,7 @@ namespace Client.MirObjects
                             }
 
                             Network.Enqueue(new C.Attack { Direction = Direction, Spell = Spell });
+                            GameScene.GmTrace($"attack spell={Spell} attackSpeed={User.AttackSpeed} nextActionIn={MapControl.NextAction - CMain.Time}");
 
                             if (Spell == Spell.Slaying)
                                 GameScene.User.Slaying = false;

@@ -1,4 +1,4 @@
-﻿using Client.MirGraphics;
+using Client.MirGraphics;
 using Client.MirScenes;
 using S = ServerPackets;
 using System.Text.RegularExpressions;
@@ -18,6 +18,9 @@ namespace Client.MirObjects
 
         public Size Size;
 
+        /// <summary>Ground-item grade from S.ObjectItem, used by the GM auto-loot rules.</summary>
+        public ItemGrade Grade;
+
 
         public ItemObject(uint objectID) : base(objectID)
         {
@@ -35,6 +38,7 @@ namespace Client.MirObjects
             MapLocation = info.Location;
             GameScene.Scene.MapControl.AddObject(this);
             DrawFrame = info.Image;
+            Grade = info.grade;
 
             Size = BodyLibrary.GetTrueSize(DrawFrame);
 

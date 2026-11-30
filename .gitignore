@@ -364,3 +364,13 @@ FodyWeavers.xsd
 /Build
 /.idea/.idea.Legend of Mir/.idea
 /.idea/config
+
+# GMHelper：第三方二进制、解包产物、stdlib 副本与运行期数据（都可重新生成，不入库）
+GMHelper/BackMir GM助手_v22.exe
+GMHelper/BackMir GM助手_v22.exe_extracted/
+GMHelper/src/_stdlib/
+GMHelper/src/__pycache__/
+GMHelper/backups/
+GMHelper/logs/
+GMHelper/state/
+GMHelper/*.png
