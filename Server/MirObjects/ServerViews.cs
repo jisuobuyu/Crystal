@@ -173,4 +173,44 @@ namespace Server.MirObjects
     {
         public GuildStorageItem[] Items { get; init; }
     }
+
+    /// <summary>Somebody is being asked to join a guild.</summary>
+    public sealed class GuildInvitationView
+    {
+        public string Name { get; init; }
+    }
+
+    /// <summary>
+    /// The guild's buff window. One packet carries either the active buffs or the catalogue of the
+    /// ones that can be bought, never both, so the view carries both fields and the caller fills one.
+    /// </summary>
+    public sealed class GuildBuffListView
+    {
+        public byte Remove { get; init; }
+        public List<GuildBuff> ActiveBuffs { get; init; }
+        public List<GuildBuffInfo> GuildBuffs { get; init; }
+    }
+
+    /// <summary>The guild notice, as the window shows it.</summary>
+    public sealed class GuildNoticeView
+    {
+        public int Update { get; init; }
+        public List<string> Notice { get; init; }
+    }
+
+    /// <summary>A member's status line changing, and the rank table it is drawn against.</summary>
+    public sealed class GuildMemberChangeView
+    {
+        public string Name { get; init; }
+        public byte Status { get; init; }
+        public byte RankIndex { get; init; }
+        public List<GuildRank> Ranks { get; init; }
+    }
+
+    /// <summary>One page of the guild territory list.</summary>
+    public sealed class GuildTerritoryPageView
+    {
+        public List<ClientGTMap> Listings { get; init; }
+        public int Length { get; init; }
+    }
 }

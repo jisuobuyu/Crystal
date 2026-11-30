@@ -1206,7 +1206,7 @@ namespace Server.MirObjects
 
             Enqueue(new S.DefaultNPC { ObjectID = Context.DefaultNPCObjectID });
 
-            Enqueue(new S.GuildBuffList() { GuildBuffs = Settings.Guild_BuffList });
+            EmitView(new GuildBuffListView { GuildBuffs = Settings.Guild_BuffList });
             RequestedGuildBuffInfo = true;
 
             if (Info.Thrusting) Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.Thrusting, CanUse = true });
@@ -1297,7 +1297,7 @@ namespace Server.MirObjects
                 MyGuild.PlayerLogged(this, true);
                 if (MyGuild.BuffList.Count > 0)
                 {
-                    Enqueue(new S.GuildBuffList() { ActiveBuffs = MyGuild.BuffList });
+                    EmitView(new GuildBuffListView { ActiveBuffs = MyGuild.BuffList });
                 }
             }
 
@@ -9399,7 +9399,7 @@ namespace Server.MirObjects
                         return;
                     }
 
-                    player.Enqueue(new S.GuildInvite { Name = MyGuild.Name });
+                    player.EmitView(new GuildInvitationView { Name = MyGuild.Name });
                     player.PendingGuildInvite = MyGuild;
                     break;
                 case 1: //delete member
@@ -9523,7 +9523,7 @@ namespace Server.MirObjects
             //refresh guildbuffs
             RefreshStats();
             if (MyGuild.BuffList.Count > 0)
-                Enqueue(new S.GuildBuffList() { ActiveBuffs = MyGuild.BuffList });
+                EmitView(new GuildBuffListView { ActiveBuffs = MyGuild.BuffList });
         }
         public void RequestGuildInfo(byte Type)
         {
@@ -9533,12 +9533,12 @@ namespace Server.MirObjects
             {
                 case 0://notice
                     if (GuildNoticeChanged)
-                        Enqueue(new S.GuildNoticeChange() { notice = MyGuild.Info.Notice });
+                        EmitView(new GuildNoticeView { Notice = MyGuild.Info.Notice });
                     GuildNoticeChanged = false;
                     break;
                 case 1://memberlist
                     if (GuildMembersChanged)
-                        Enqueue(new S.GuildMemberChange() { Status = 255, Ranks = MyGuild.Ranks });
+                        EmitView(new GuildMemberChangeView { Status = 255, Ranks = MyGuild.Ranks });
                     break;
             }
         }
@@ -9841,7 +9841,7 @@ namespace Server.MirObjects
             {
                 case 0://request info list
                     if (RequestedGuildBuffInfo) return;
-                    Enqueue(new S.GuildBuffList() { GuildBuffs = Settings.Guild_BuffList });
+                    EmitView(new GuildBuffListView { GuildBuffs = Settings.Guild_BuffList });
                     break;
                 case 1://buy the buff
                     if (!MyGuildRank.Options.HasFlag(GuildRankOptions.CanActivateBuff))
@@ -9934,7 +9934,7 @@ namespace Server.MirObjects
                 tempList.Add(Context.GuildTerritoryAt(i).ToClientGTMap());
             }
 
-            Enqueue(new S.GuildTerritoryPage { Listings = tempList, length = Context.GuildTerritoryCount });
+            EmitView(new GuildTerritoryPageView { Listings = tempList, Length = Context.GuildTerritoryCount });
         }
 
         public void PurchaseGuildTerritory(string owner)
@@ -10318,6 +10318,31 @@ namespace Server.MirObjects
         protected void EmitView(GuildStorageListView view)
         {
             ViewPresenter.GuildStorageList(this, view);
+        }
+
+        protected void EmitView(GuildInvitationView view)
+        {
+            ViewPresenter.GuildInvitation(this, view);
+        }
+
+        protected void EmitView(GuildBuffListView view)
+        {
+            ViewPresenter.GuildBuffList(this, view);
+        }
+
+        protected void EmitView(GuildNoticeView view)
+        {
+            ViewPresenter.GuildNotice(this, view);
+        }
+
+        protected void EmitView(GuildMemberChangeView view)
+        {
+            ViewPresenter.GuildMemberChange(this, view);
+        }
+
+        protected void EmitView(GuildTerritoryPageView view)
+        {
+            ViewPresenter.GuildTerritoryPage(this, view);
         }
 
         public void TradeUnlock()

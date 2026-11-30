@@ -295,5 +295,43 @@ namespace Crystal.Tests
 
             Assert.Same(grid, Assert.Single(player.Packets.OfType<S.GuildStorageList>()).Items);
         }
+
+        /// <summary>
+        /// The buff window is one packet with two lists, and each caller fills one of them; the view
+        /// carries both so the caller never has to know the other exists.
+        /// </summary>
+        [Fact]
+        public void TheGuildBuffWindowCarriesWhicheverListWasFilled()
+        {
+            var player = Headless.Player(1, "Guildmate");
+            var active = new List<GuildBuff>();
+
+            ViewPresenter.GuildBuffList(player, new GuildBuffListView { ActiveBuffs = active });
+
+            var packet = Assert.Single(player.Packets.OfType<S.GuildBuffList>());
+
+            Assert.Same(active, packet.ActiveBuffs);
+            Assert.Empty(packet.GuildBuffs);
+        }
+
+        [Fact]
+        public void AMemberStatusLineCarriesTheRankTableToo()
+        {
+            var player = Headless.Player(1, "Guildmate");
+            var ranks = new List<GuildRank>();
+
+            ViewPresenter.GuildMemberChange(player, new GuildMemberChangeView
+            {
+                Name = "Departed",
+                Status = 255,
+                Ranks = ranks
+            });
+
+            var packet = Assert.Single(player.Packets.OfType<S.GuildMemberChange>());
+
+            Assert.Equal("Departed", packet.Name);
+            Assert.Equal(255, packet.Status);
+            Assert.Same(ranks, packet.Ranks);
+        }
     }
 }

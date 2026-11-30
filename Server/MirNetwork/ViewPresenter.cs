@@ -200,5 +200,54 @@ namespace Server.MirNetwork
 
             told.Enqueue(new S.GuildStorageList { Items = view.Items });
         }
+
+        public static void GuildInvitation(PlayerObject told, GuildInvitationView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.GuildInvite { Name = view.Name });
+        }
+
+        public static void GuildBuffList(PlayerObject told, GuildBuffListView view)
+        {
+            if (told == null || view == null) return;
+
+            // The packet's own fields start as empty lists, and a writer that meets a null list throws.
+            // A view only fills one of the two, so the untouched one is kept as an empty list rather
+            // than passed through as null.
+            told.Enqueue(new S.GuildBuffList
+            {
+                Remove = view.Remove,
+                ActiveBuffs = view.ActiveBuffs ?? new List<GuildBuff>(),
+                GuildBuffs = view.GuildBuffs ?? new List<GuildBuffInfo>()
+            });
+        }
+
+        public static void GuildNotice(PlayerObject told, GuildNoticeView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.GuildNoticeChange { update = view.Update, notice = view.Notice });
+        }
+
+        public static void GuildMemberChange(PlayerObject told, GuildMemberChangeView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.GuildMemberChange
+            {
+                Name = view.Name,
+                Status = view.Status,
+                RankIndex = view.RankIndex,
+                Ranks = view.Ranks
+            });
+        }
+
+        public static void GuildTerritoryPage(PlayerObject told, GuildTerritoryPageView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.GuildTerritoryPage { Listings = view.Listings, length = view.Length });
+        }
     }
 }
