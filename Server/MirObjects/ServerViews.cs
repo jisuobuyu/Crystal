@@ -224,4 +224,42 @@ namespace Server.MirObjects
     {
         public string Name { get; init; }
     }
+
+    /// <summary>
+    /// A line in the client's scrolling output log — a quest bullet, a location visited. The type is
+    /// the client's own, because the same packet carries messages that are not about quests.
+    /// </summary>
+    public sealed class OutputMessageView
+    {
+        public string Message { get; init; }
+        public OutputMessageType Type { get; init; }
+    }
+
+    /// <summary>A quest item leaving the quest bag, whole or by a count.</summary>
+    public sealed class QuestItemRemovedView
+    {
+        public ulong UniqueID { get; init; }
+        public ushort Count { get; init; }
+    }
+
+    /// <summary>Somebody is sharing a quest with this player.</summary>
+    public sealed class SharedQuestView
+    {
+        public int QuestIndex { get; init; }
+        public string SharerName { get; init; }
+    }
+
+    /// <summary>A quest's progress changing, which is the line the quest log draws.</summary>
+    public sealed class QuestUpdateView
+    {
+        public ClientQuestProgress Quest { get; init; }
+        public QuestState State { get; init; }
+        public bool TrackQuest { get; init; }
+    }
+
+    /// <summary>The list of quests this character has finished.</summary>
+    public sealed class QuestLogView
+    {
+        public List<int> CompletedQuests { get; init; }
+    }
 }

@@ -7304,14 +7304,14 @@ namespace Server.MirObjects
 
                 if (count > item.Count)
                 {
-                    Enqueue(new S.DeleteQuestItem { UniqueID = item.UniqueID, Count = item.Count });
+                    EmitView(new QuestItemRemovedView { UniqueID = item.UniqueID, Count = item.Count });
                     Info.QuestInventory[o] = null;
 
                     count -= item.Count;
                     continue;
                 }
 
-                Enqueue(new S.DeleteQuestItem { UniqueID = item.UniqueID, Count = count });
+                EmitView(new QuestItemRemovedView { UniqueID = item.UniqueID, Count = count });
 
                 if (count == item.Count)
                     Info.QuestInventory[o] = null;
@@ -7332,7 +7332,7 @@ namespace Server.MirObjects
         }
         public void ReceiveOutputMessage(string text, OutputMessageType type)
         {
-            Enqueue(new S.SendOutputMessage { Message = text, Type = type });
+            EmitView(new OutputMessageView { Message = text, Type = type });
         }
         public void Opendoor(byte Doorindex)
         {
@@ -10355,6 +10355,31 @@ namespace Server.MirObjects
             ViewPresenter.DivorceRequest(this, view);
         }
 
+        protected void EmitView(OutputMessageView view)
+        {
+            ViewPresenter.OutputMessage(this, view);
+        }
+
+        protected void EmitView(QuestItemRemovedView view)
+        {
+            ViewPresenter.QuestItemRemoved(this, view);
+        }
+
+        protected void EmitView(SharedQuestView view)
+        {
+            ViewPresenter.SharedQuest(this, view);
+        }
+
+        protected void EmitView(QuestUpdateView view)
+        {
+            ViewPresenter.QuestUpdate(this, view);
+        }
+
+        protected void EmitView(QuestLogView view)
+        {
+            ViewPresenter.QuestLog(this, view);
+        }
+
         public void TradeUnlock()
         {
             TradeLocked = false;
@@ -11070,7 +11095,7 @@ namespace Server.MirObjects
                         Functions.InRange(player.CurrentLocation, CurrentLocation, Globals.DataRange) &&
                         !player.Dead && player != this))
                 {
-                    player.Enqueue(new S.ShareQuest { QuestIndex = questIndex, SharerName = Name });
+                    player.EmitView(new SharedQuestView { QuestIndex = questIndex, SharerName = Name });
                     shared = true;
                 }
             }
@@ -11138,7 +11163,7 @@ namespace Server.MirObjects
                     GainQuestItem(item);
                     quest.ProcessItem(Info.QuestInventory);
 
-                    Enqueue(new S.SendOutputMessage { Message = GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.YouFound), item.FriendlyName), Type = OutputMessageType.Quest });
+                    EmitView(new OutputMessageView { Message = GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.YouFound), item.FriendlyName), Type = OutputMessageType.Quest });
 
                     SendUpdateQuest(quest, QuestState.Update);
 
@@ -11173,7 +11198,7 @@ namespace Server.MirObjects
             {
                 quest.ProcessKill(mInfo);
 
-                Enqueue(new S.SendOutputMessage { Message = GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.YouKilled), mInfo.GameName), Type = OutputMessageType.Quest });
+                EmitView(new OutputMessageView { Message = GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.YouKilled), mInfo.GameName), Type = OutputMessageType.Quest });
 
                 SendUpdateQuest(quest, QuestState.Update);
             }
@@ -11214,7 +11239,7 @@ namespace Server.MirObjects
                 if (!itemRequired && !isCarryItem)
                 {
                     Info.QuestInventory[i] = null;
-                    Enqueue(new S.DeleteQuestItem { UniqueID = itm.UniqueID, Count = itm.Count });
+                    EmitView(new QuestItemRemovedView { UniqueID = itm.UniqueID, Count = itm.Count });
                 }
             }
         }
@@ -11241,20 +11266,17 @@ namespace Server.MirObjects
                     break;
             }
 
-            Enqueue(new S.ChangeQuest
+            EmitView(new QuestUpdateView
             {
                 Quest = quest.CreateClientQuestProgress(),
-                QuestState = state,
+                State = state,
                 TrackQuest = trackQuest
             });
         }
 
         public void GetCompletedQuests()
         {
-            Enqueue(new S.CompleteQuest
-            {
-                CompletedQuests = CompletedQuests
-            });
+            EmitView(new QuestLogView { CompletedQuests = CompletedQuests });
         }
 
         #endregion

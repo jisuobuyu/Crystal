@@ -333,5 +333,50 @@ namespace Crystal.Tests
             Assert.Equal(255, packet.Status);
             Assert.Same(ranks, packet.Ranks);
         }
+
+        /// <summary>
+        /// The output log carries quest bullets, but not only quests — so its view carries the
+        /// client's own message type rather than being named after the caller.
+        /// </summary>
+        [Fact]
+        public void TheOutputLogCarriesItsOwnMessageType()
+        {
+            var player = Headless.Player(1, "Quester");
+
+            ViewPresenter.OutputMessage(player, new OutputMessageView
+            {
+                Message = "You killed a hen",
+                Type = OutputMessageType.Quest
+            });
+
+            var packet = Assert.Single(player.Packets.OfType<S.SendOutputMessage>());
+
+            Assert.Equal("You killed a hen", packet.Message);
+            Assert.Equal(OutputMessageType.Quest, packet.Type);
+        }
+
+        [Fact]
+        public void AQuestLeavingTheQuestBagSaysHowMany()
+        {
+            var player = Headless.Player(1, "Quester");
+
+            ViewPresenter.QuestItemRemoved(player, new QuestItemRemovedView { UniqueID = 42, Count = 3 });
+
+            var packet = Assert.Single(player.Packets.OfType<S.DeleteQuestItem>());
+
+            Assert.Equal(42u, packet.UniqueID);
+            Assert.Equal(3, packet.Count);
+        }
+
+        [Fact]
+        public void TheQuestLogIsTheFinishedListItself()
+        {
+            var player = Headless.Player(1, "Quester");
+            var finished = new List<int> { 1, 2, 3 };
+
+            ViewPresenter.QuestLog(player, new QuestLogView { CompletedQuests = finished });
+
+            Assert.Same(finished, Assert.Single(player.Packets.OfType<S.CompleteQuest>()).CompletedQuests);
+        }
     }
 }

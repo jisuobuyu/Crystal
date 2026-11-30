@@ -263,5 +263,45 @@ namespace Server.MirNetwork
 
             told.Enqueue(new S.DivorceRequest { Name = view.Name });
         }
+
+        public static void OutputMessage(PlayerObject told, OutputMessageView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.SendOutputMessage { Message = view.Message, Type = view.Type });
+        }
+
+        public static void QuestItemRemoved(PlayerObject told, QuestItemRemovedView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.DeleteQuestItem { UniqueID = view.UniqueID, Count = view.Count });
+        }
+
+        public static void SharedQuest(PlayerObject told, SharedQuestView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.ShareQuest { QuestIndex = view.QuestIndex, SharerName = view.SharerName });
+        }
+
+        public static void QuestUpdate(PlayerObject told, QuestUpdateView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.ChangeQuest
+            {
+                Quest = view.Quest,
+                QuestState = view.State,
+                TrackQuest = view.TrackQuest
+            });
+        }
+
+        public static void QuestLog(PlayerObject told, QuestLogView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.CompleteQuest { CompletedQuests = view.CompletedQuests });
+        }
     }
 }
