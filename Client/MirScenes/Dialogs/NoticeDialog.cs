@@ -1,7 +1,8 @@
 ﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirSounds;
-using System.Text.RegularExpressions;
+using Shared.Dialogue;
+using System.Text;
 using System.Globalization;
 using System.Diagnostics;
 
@@ -9,9 +10,6 @@ namespace Client.MirScenes.Dialogs
 {
     public sealed class NoticeDialog : MirImageControl
     {
-        public static Regex C = new Regex(@"{((.*?)\/(.*?))}");
-        public static Regex L = new Regex(@"\(((.*?)\/(.*?))\)");
-
         public MirButton CloseButton, UpButton, DownButton, PositionBar, OkButton;
         public MirLabel[] TextLabel;
         public List<MirLabel> TextButtons;
@@ -280,39 +278,52 @@ namespace Client.MirScenes.Dialogs
 
                 string currentLine = lines[i];
 
-                List<Match> matchList = C.Matches(currentLine).Cast<Match>().ToList();
-                matchList.AddRange(L.Matches(currentLine).Cast<Match>());
+                // One grammar, one parser (docs/adr/0004). A notice draws the two kinds it has a
+                // handler for — a url and a coloured run — and writes every other kind back from its
+                // source: a notice has no dialogue buttons, and a bracketed entity link is text the
+                // author typed, not something this window resolves.
+                var rendered = new StringBuilder(currentLine.Length);
 
-                int oldLength = currentLine.Length;
-
-                foreach (Match match in matchList.OrderBy(o => o.Index).ToList())
+                foreach (var segment in DialogueLineParser.Parse(currentLine))
                 {
-                    int offSet = oldLength - currentLine.Length;
-
-                    Capture capture = match.Groups[1].Captures[0];
-                    string txt = match.Groups[2].Captures[0].Value;
-                    string action = match.Groups[3].Captures[0].Value;
-
-                    currentLine = currentLine.Remove(capture.Index - 1 - offSet, capture.Length + 2).Insert(capture.Index - 1 - offSet, txt);
-                    string text = currentLine.Substring(0, capture.Index - 1 - offSet) + " ";
-                    Size size = TextRenderer.MeasureText(CMain.Graphics, text, TextLabel[i].Font, TextLabel[i].Size, TextFormatFlags.TextBoxControl);
-
-                    if (L.Match(match.Value).Success)
+                    if (segment.Kind == DialogueSegmentKind.Url)
                     {
-                        NewLink(txt, action, TextLabel[i].Location.Add(new Point(size.Width - 11, 0)));
+                        int start = rendered.Length;
+                        rendered.Append(segment.Text);
+
+                        Point offset = NPCDialog.CalculateLinkOffset(rendered.ToString(0, start), TextLabel[i]);
+                        NewLink(segment.Text, UrlTarget(segment), TextLabel[i].Location.Add(offset));
+                        continue;
                     }
 
-                    if (C.Match(match.Value).Success)
+                    if (segment.Kind == DialogueSegmentKind.Text && segment.IsMarkup)
                     {
-                        NewColour(txt, action, TextLabel[i].Location.Add(new Point(size.Width - 11, 0)));
+                        int start = rendered.Length;
+                        rendered.Append(segment.Text);
+
+                        Point offset = NPCDialog.CalculateLinkOffset(rendered.ToString(0, start), TextLabel[i]);
+                        NewColour(segment.Text, segment.ColourName, TextLabel[i].Location.Add(offset));
+                        continue;
                     }
+
+                    rendered.Append(segment.RawText);
                 }
 
-                TextLabel[i].Text = currentLine;
+                TextLabel[i].Text = rendered.ToString();
                 TextLabel[i].MouseWheel += LoginNoticeDialog_MouseWheel;
 
             }
             OkButton.BringToFront();
+        }
+
+        /// <summary>The url behind a <see cref="DialogueSegmentKind.Url"/> segment, without the parser's marker.</summary>
+        private static string UrlTarget(DialogueSegment segment)
+        {
+            const string prefix = "URL:";
+
+            return segment.Action != null && segment.Action.StartsWith(prefix, StringComparison.Ordinal)
+                ? segment.Action.Substring(prefix.Length)
+                : segment.Action;
         }
 
         private void NewLink(string text, string link, Point p)

@@ -31,6 +31,14 @@ namespace Shared.Dialogue
         /// so a kind it does not know survives verbatim instead of being dropped or rebuilt.
         /// </summary>
         public string RawText { get; init; } = string.Empty;
+
+        /// <summary>
+        /// True when markup was here, rather than a plain gap between two constructs. A renderer that
+        /// draws a run on top of the line asks this to know whether the run still carries its source
+        /// markers: <c>{text/White}</c> is markup even though white is the default colour, and its
+        /// braces have to disappear.
+        /// </summary>
+        public bool IsMarkup => RawText != Text;
     }
 
     /// <summary>

@@ -1296,7 +1296,7 @@ namespace Client.MirScenes.Dialogs
                         continue;
                     }
 
-                    if (segment.Kind == DialogueSegmentKind.Text && segment.ColourName != DialogueLineParser.TextColour)
+                    if (segment.Kind == DialogueSegmentKind.Text && segment.IsMarkup)
                     {
                         // Place the coloured run the same way links are placed. The old code measured
                         // the whole prefix with TextBoxControl and shifted by a hard-coded -10, which

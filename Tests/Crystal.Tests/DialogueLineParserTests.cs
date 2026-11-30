@@ -239,5 +239,22 @@ namespace Crystal.Tests
 
             Assert.False(DialogueLineParser.HasInlineMarkup(inline, DialogueLineParser.StripBigButtons(line)));
         }
+
+        /// <summary>
+        /// "Was markup here" cannot be answered by comparing the colour with the default: white is the
+        /// default and <c>{danger/White}</c> is still markup whose braces must disappear.
+        /// </summary>
+        [Fact]
+        public void MarkupRunsAreToldApartFromPlainGapsByTheirSource()
+        {
+            var segments = DialogueLineParser.Parse("A {danger/White} C");
+
+            Assert.Equal(3, segments.Count);
+            Assert.False(segments[0].IsMarkup);
+            Assert.True(segments[1].IsMarkup);
+            Assert.False(segments[2].IsMarkup);
+
+            Assert.False(Assert.Single(DialogueLineParser.Parse("just words")).IsMarkup);
+        }
     }
 }

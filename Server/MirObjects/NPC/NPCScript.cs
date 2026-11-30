@@ -3,6 +3,7 @@ using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirNetwork;
 using System.Text.RegularExpressions;
+using Shared.Dialogue;
 using S = ServerPackets;
 
 namespace Server.MirObjects
@@ -529,8 +530,6 @@ namespace Server.MirObjects
             List<string> lines = scriptLines.ToList();
             List<string> currentSay = say, currentButtons = buttons;
 
-            Regex regex = new Regex(@"<.*?/(\@.*?)>");
-
             for (int i = 0; i < lines.Count; i++)
             {
                 if (string.IsNullOrEmpty(lines[i])) continue;
@@ -571,15 +570,13 @@ namespace Server.MirObjects
 
                 if (currentButtons != null)
                 {
-                    Match match = regex.Match(lines[i]);
-
-                    while (match.Success)
+                    // The buttons of a SAY/ACT block are the line's action markup; the grammar is
+                    // the parser's (docs/adr/0004), so this only names the candidates.
+                    foreach (var markup in DialogueLineParser.Parse(lines[i]))
                     {
-                        string argu = match.Groups[1].Captures[0].Value;
-                        argu = argu.Split('/')[0];
+                        if (markup.Kind != DialogueSegmentKind.Action && markup.Kind != DialogueSegmentKind.BigButton) continue;
 
-                        currentButtons.Add(string.Format("[{0}]", argu));
-                        match = match.NextMatch();
+                        currentButtons.Add(string.Format("[{0}]", markup.Action));
                     }
 
                     //Check if line has a goto command
