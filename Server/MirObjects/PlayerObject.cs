@@ -5368,9 +5368,8 @@ namespace Server.MirObjects
 
             return OperationResult.Ok();
         }
-        public override void UseItem(ulong id)
+        public OperationResult UseItem(ulong id)
         {
-            S.UseItem p = new S.UseItem { UniqueID = id, Grid = MirGridType.Inventory, Success = false };
 
             UserItem item = null;
             int index = -1;
@@ -5385,14 +5384,12 @@ namespace Server.MirObjects
 
             if (item == null || index == -1 || !CanUseItem(item))
             {
-                Enqueue(p);
-                return;
+                return OperationResult.Fail(ItemActionReason.CannotUseItem);
             }
 
             if (Dead && !(item.Info.Type == ItemType.Scroll && item.Info.Shape == 6))
             {
-                Enqueue(p);
-                return;
+                return OperationResult.Fail(ItemActionReason.CannotUseItem);
             }
 
             switch (item.Info.Type)
@@ -5412,8 +5409,7 @@ namespace Server.MirObjects
                             if (UnlockCurse)
                             {
                                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CanAlreadyUnequipCursedItem), ChatType.Hint);
-                                Enqueue(p);
-                                return;
+                                return OperationResult.Fail(ItemActionReason.CannotUseItem);
                             }
                             ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CanNowUnequipCursedItem), ChatType.Hint);
                             UnlockCurse = true;
@@ -5471,8 +5467,7 @@ namespace Server.MirObjects
                         case 0: //DE
                             if (!TeleportEscape(20))
                             {
-                                Enqueue(p);
-                                return;
+                                return OperationResult.Fail(ItemActionReason.CannotUseItem);
                             }
                             foreach (DelayedAction ac in ActionList.Where(u => u.Type == DelayedType.NPC))
                             {
@@ -5482,8 +5477,7 @@ namespace Server.MirObjects
                         case 1: //TT
                             if (!Teleport(Context.GetMap(BindMapIndex), BindLocation))
                             {
-                                Enqueue(p);
-                                return;
+                                return OperationResult.Fail(ItemActionReason.CannotUseItem);
                             }
                             foreach (DelayedAction ac in ActionList.Where(u => u.Type == DelayedType.NPC))
                             {
@@ -5493,8 +5487,7 @@ namespace Server.MirObjects
                         case 2: //RT
                             if (!TeleportRandom(200, item.Info.Durability))
                             {
-                                Enqueue(p);
-                                return;
+                                return OperationResult.Fail(ItemActionReason.CannotUseItem);
                             }
                             foreach (DelayedAction ac in ActionList.Where(u => u.Type == DelayedType.NPC))
                             {
@@ -5504,21 +5497,18 @@ namespace Server.MirObjects
                         case 3: //BenedictionOil
                             if (!TryLuckWeapon())
                             {
-                                Enqueue(p);
-                                return;
+                                return OperationResult.Fail(ItemActionReason.CannotUseItem);
                             }
                             break;
                         case 4: //RepairOil
                             temp = Info.Equipment[(int)EquipmentSlot.Weapon];
                             if (temp == null || temp.MaxDura == temp.CurrentDura)
                             {
-                                Enqueue(p);
-                                return;
+                                return OperationResult.Fail(ItemActionReason.CannotUseItem);
                             }
                             if (temp.Info.Bind.HasFlag(BindMode.DontRepair))
                             {
-                                Enqueue(p);
-                                return;
+                                return OperationResult.Fail(ItemActionReason.CannotUseItem);
                             }
                             temp.MaxDura = (ushort)Math.Max(0, temp.MaxDura - Math.Min(5000, temp.MaxDura - temp.CurrentDura) / 30);
 
@@ -5532,13 +5522,11 @@ namespace Server.MirObjects
                             temp = Info.Equipment[(int)EquipmentSlot.Weapon];
                             if (temp == null || temp.MaxDura == temp.CurrentDura)
                             {
-                                Enqueue(p);
-                                return;
+                                return OperationResult.Fail(ItemActionReason.CannotUseItem);
                             }
                             if (temp.Info.Bind.HasFlag(BindMode.DontRepair) || (temp.Info.Bind.HasFlag(BindMode.NoSRepair)))
                             {
-                                Enqueue(p);
-                                return;
+                                return OperationResult.Fail(ItemActionReason.CannotUseItem);
                             }
                             temp.CurrentDura = temp.MaxDura;
                             temp.DuraChanged = false;
@@ -5550,8 +5538,7 @@ namespace Server.MirObjects
                             if (CurrentMap.Info.NoReincarnation)
                             {
                                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CannotUseOnMap), ChatType.System);
-                                Enqueue(p);
-                                return;
+                                return OperationResult.Fail(ItemActionReason.CannotUseItem);
                             }
                             if (Dead)
                             {
@@ -5580,8 +5567,7 @@ namespace Server.MirObjects
                         case 11://HomeTeleport
                             if (MyGuild != null && MyGuild.Conquest != null && !MyGuild.Conquest.WarIsOn && MyGuild.Conquest.PalaceMap != null && !TeleportRandom(200, 0, MyGuild.Conquest.PalaceMap))
                             {
-                                Enqueue(p);
-                                return;
+                                return OperationResult.Fail(ItemActionReason.CannotUseItem);
                             }
                             break;
                         case 12://LotteryTicket                                                                                    
@@ -5623,27 +5609,24 @@ namespace Server.MirObjects
                         case 13://Hero unlock autopot
                             if (!HeroSpawned || Hero.AutoPot)
                             {
-                                Enqueue(p);
-                                return;
+                                return OperationResult.Fail(ItemActionReason.CannotUseItem);
                             }
                             Hero.AutoPot = true;
-                            Enqueue(new S.UnlockHeroAutoPot());
+EmitView(new UnlockHeroAutoPotView());
                             ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.HeroAutoPotUnlocked), ChatType.Hint);
                             break;
                         case 14: //Increase maximum hero count
                             if (Info.MaximumHeroCount >= Settings.MaximumHeroCount)
                             {
                                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.MaximumHeroCountReached), ChatType.Hint);
-                                Enqueue(p);
-                                return;
+                                return OperationResult.Fail(ItemActionReason.CannotUseItem);
                             }
                             Info.MaximumHeroCount++;
                             Array.Resize(ref Info.Heroes, Info.MaximumHeroCount);
                             break;
                         case 15: //Increase Hero Inventory
                             ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.MustBeUsedOnHero), ChatType.Hint);
-                            Enqueue(p);
-                            break;
+                            return OperationResult.Fail(ItemActionReason.CannotUseItem);
                     }
                     break;
                 case ItemType.Book:
@@ -5651,8 +5634,7 @@ namespace Server.MirObjects
 
                     if (magic.Info == null)
                     {
-                        Enqueue(p);
-                        return;
+                        return OperationResult.Fail(ItemActionReason.CannotUseItem);
                     }
 
                     Info.Magics.Add(magic);
@@ -5666,8 +5648,7 @@ namespace Server.MirObjects
                     temp = Info.Equipment[(int)EquipmentSlot.Mount];
                     if (temp == null || temp.MaxDura == temp.CurrentDura)
                     {
-                        Enqueue(p);
-                        return;
+                        return OperationResult.Fail(ItemActionReason.CannotUseItem);
                     }
 
                     switch (item.Info.Shape)
@@ -5702,11 +5683,9 @@ namespace Server.MirObjects
                                     if (item.Count > 1) item.Count--;
                                     else Info.Inventory[index] = null;
                                     RefreshBagWeight();
-                                    p.Success = true;
-                                    Enqueue(p);
                                     BlackstoneRewardItem();
+                                    return OperationResult.Ok();
                                 }
-                                return;
                             case 22://Nuts
                                 {
                                     if (CreatureSummoned)
@@ -5767,18 +5746,15 @@ namespace Server.MirObjects
                                     if (item.Count > 1) item.Count--;
                                     else Info.Inventory[index] = null;
                                     RefreshBagWeight();
-                                    p.Success = true;
-                                    Enqueue(p);
                                     StrongboxRewardItem(boxtype);
+                                    return OperationResult.Ok();
                                 }
-                                return;
                             case 26://Wonderdrug
                                 {
                                     if (HasBuff(BuffType.WonderDrug, out _))
                                     {
                                         ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.WonderDrugActive), ChatType.System);
-                                        Enqueue(p);
-                                        return;
+                                        return OperationResult.Fail(ItemActionReason.CannotUseItem);
                                     }
 
                                     var time = item.Info.Durability;
@@ -5809,8 +5785,7 @@ namespace Server.MirObjects
 
                         if (petInfo == null || slotIndex >= 10)
                         {
-                            Enqueue(p);
-                            return;
+                            return OperationResult.Fail(ItemActionReason.CannotUseItem);
                         }
 
                         ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.ObtainedNewCreature), petInfo.CustomName), ChatType.Hint);
@@ -5856,8 +5831,7 @@ namespace Server.MirObjects
                         if (Pets.Count(t => !t.Dead && t.Race != ObjectType.Creature) >= Globals.MaxPets)
                         {
                             ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.MaximumPetsReached), ChatType.Hint);
-                            Enqueue(p);
-                            return;
+                            return OperationResult.Fail(ItemActionReason.CannotUseItem);
                         }
 
                         monster.Master = this;
@@ -5873,8 +5847,7 @@ namespace Server.MirObjects
                         if (con == null)
                         {
                             ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.SpawnOnlyDuringConquest), monsterInfo.GameName), ChatType.Hint);
-                            Enqueue(p);
-                            return;
+                            return OperationResult.Fail(ItemActionReason.CannotUseItem);
                         }
                     }
 
@@ -5891,12 +5864,13 @@ namespace Server.MirObjects
                     HeroInfo heroInfo = Context.GetHeroInfo(item.AddedStats[Stat.Hero]);
                     if (heroInfo == null || !AddHero(heroInfo))
                     {
-                        Enqueue(p);
-                        return;
+                        return OperationResult.Fail(ItemActionReason.CannotUseItem);
                     }
                     break;
                 default:
-                    return;
+                    // Nothing was sent for an item type this switch does not know, and the item was
+                    // left alone. Silent, to keep that.
+                    return OperationResult.SilentFail(ItemActionReason.CannotUseItem);
             }
 
             if (item.Count > 1) item.Count--;
@@ -5905,8 +5879,7 @@ namespace Server.MirObjects
 
             Report.ItemChanged(item, 1, 1);
 
-            p.Success = true;
-            Enqueue(p);
+            return OperationResult.Ok();
         }
         public void HeroUseItem(ulong id)
         {
@@ -10419,6 +10392,11 @@ namespace Server.MirObjects
         protected void EmitView(RevivedView view)
         {
             ViewPresenter.Revived(this, view);
+        }
+
+        protected void EmitView(UnlockHeroAutoPotView view)
+        {
+            ViewPresenter.UnlockHeroAutoPot(this, view);
         }
 
         /// <summary>

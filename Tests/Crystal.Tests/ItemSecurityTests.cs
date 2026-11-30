@@ -119,7 +119,10 @@ namespace Crystal.Tests
             var scroll = Item(1, 2, new ItemInfo { Type = ItemType.Scroll, Shape = 1, StackSize = 100 });
             p.Info.Inventory[0] = scroll;
 
-            p.UseItem(scroll.UniqueID);
+            var failed = p.UseItem(scroll.UniqueID);
+
+            // The connection builds the echo from the outcome; the scroll is not consumed.
+            p.Enqueue(new S.UseItem { UniqueID = scroll.UniqueID, Grid = MirGridType.Inventory, Success = failed.Success });
 
             Assert.IsType<S.UseItem>(p.Packets.Last());
             Assert.False(((S.UseItem)p.Packets.Last()).Success);

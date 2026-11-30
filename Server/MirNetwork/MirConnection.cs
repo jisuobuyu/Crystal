@@ -1403,12 +1403,15 @@ namespace Server.MirNetwork
             switch (p.Grid)
             {
                 case MirGridType.Inventory:
-                    Player.UseItem(p.UniqueID);
+                    var result = Player.UseItem(p.UniqueID);
+
+                    if (!result.Silent)
+                        Player.Enqueue(new S.UseItem { UniqueID = p.UniqueID, Grid = MirGridType.Inventory, Success = result.Success });
                     break;
                 case MirGridType.HeroInventory:
                     Player.HeroUseItem(p.UniqueID);
                     break;
-            }            
+            }
         }
         private void DropItem(C.DropItem p)
         {

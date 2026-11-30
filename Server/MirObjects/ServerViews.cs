@@ -446,4 +446,9 @@ namespace Server.MirObjects
     public sealed class RevivedView
     {
     }
+
+    /// <summary>The hero can now drink potions by itself; the client unlocks the panel's controls.</summary>
+    public sealed class UnlockHeroAutoPotView
+    {
+    }
 }

@@ -504,5 +504,12 @@ namespace Server.MirNetwork
 
             told.Enqueue(new S.Revived());
         }
+
+        public static void UnlockHeroAutoPot(PlayerObject told, UnlockHeroAutoPotView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.UnlockHeroAutoPot());
+        }
     }
 }

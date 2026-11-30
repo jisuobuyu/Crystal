@@ -90,6 +90,12 @@ namespace Server.MirObjects.Items
         NoGuildStorageRetrievePermission,
         NoGuildStorageMovePermission,
         GuildStorageBusy,
+
+        /// <summary>
+        /// The use of an item was refused. The client is only told "no" for any of these, so the
+        /// rules stay in the code that checks them rather than in twenty reason names.
+        /// </summary>
+        CannotUseItem,
         SealedRestricted,
 
         ItemNotFound,
