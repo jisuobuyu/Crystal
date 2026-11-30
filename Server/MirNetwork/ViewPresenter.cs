@@ -317,5 +317,23 @@ namespace Server.MirNetwork
 
             told.Enqueue(new S.GameShopInfo { Item = view.Item, StockLevel = view.StockLevel });
         }
+
+        public static void SpellToggle(PlayerObject told, SpellToggleView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.SpellToggle { ObjectID = view.ObjectID, Spell = view.Spell, CanUse = view.CanUse });
+        }
+
+        /// <summary>
+        /// The same drawing, addressed to a connection rather than a player: an observer is a
+        /// connection that is watching somebody else's screen, and it may have no player of its own.
+        /// </summary>
+        public static void SpellToggle(MirConnection observer, SpellToggleView view)
+        {
+            if (observer == null || view == null) return;
+
+            observer.Enqueue(new S.SpellToggle { ObjectID = view.ObjectID, Spell = view.Spell, CanUse = view.CanUse });
+        }
     }
 }

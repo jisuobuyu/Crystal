@@ -1209,10 +1209,10 @@ namespace Server.MirObjects
             EmitView(new GuildBuffListView { GuildBuffs = Settings.Guild_BuffList });
             RequestedGuildBuffInfo = true;
 
-            if (Info.Thrusting) Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.Thrusting, CanUse = true });
-            if (Info.HalfMoon) Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.HalfMoon, CanUse = true });
-            if (Info.CrossHalfMoon) Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.CrossHalfMoon, CanUse = true });
-            if (Info.DoubleSlash) Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.DoubleSlash, CanUse = true });
+            if (Info.Thrusting) EmitView(new SpellToggleView { ObjectID = ObjectID, Spell = Spell.Thrusting, CanUse = true });
+            if (Info.HalfMoon) EmitView(new SpellToggleView { ObjectID = ObjectID, Spell = Spell.HalfMoon, CanUse = true });
+            if (Info.CrossHalfMoon) EmitView(new SpellToggleView { ObjectID = ObjectID, Spell = Spell.CrossHalfMoon, CanUse = true });
+            if (Info.DoubleSlash) EmitView(new SpellToggleView { ObjectID = ObjectID, Spell = Spell.DoubleSlash, CanUse = true });
 
             // --- Re-spawn saved pets ---
             for (int i = 0; i < Info.Pets.Count; i++)
@@ -1594,12 +1594,12 @@ namespace Server.MirObjects
             GetUserInfo(observer);
             GetObjectsPassive(observer);
 
-            if (Info.Thrusting) Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.Thrusting, CanUse = true }, observer);
-            if (Info.HalfMoon) Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.HalfMoon, CanUse = true }, observer);
-            if (Info.CrossHalfMoon) Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.CrossHalfMoon, CanUse = true }, observer);
-            if (Info.DoubleSlash) Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.DoubleSlash, CanUse = true }, observer);
-            if (Slaying) Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.Slaying, CanUse = true }, observer);
-            if (FlamingSword) Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.FlamingSword, CanUse = true }, observer);
+            if (Info.Thrusting) ViewPresenter.SpellToggle(observer, new SpellToggleView { ObjectID = ObjectID, Spell = Spell.Thrusting, CanUse = true });
+            if (Info.HalfMoon) ViewPresenter.SpellToggle(observer, new SpellToggleView { ObjectID = ObjectID, Spell = Spell.HalfMoon, CanUse = true });
+            if (Info.CrossHalfMoon) ViewPresenter.SpellToggle(observer, new SpellToggleView { ObjectID = ObjectID, Spell = Spell.CrossHalfMoon, CanUse = true });
+            if (Info.DoubleSlash) ViewPresenter.SpellToggle(observer, new SpellToggleView { ObjectID = ObjectID, Spell = Spell.DoubleSlash, CanUse = true });
+            if (Slaying) ViewPresenter.SpellToggle(observer, new SpellToggleView { ObjectID = ObjectID, Spell = Spell.Slaying, CanUse = true });
+            if (FlamingSword) ViewPresenter.SpellToggle(observer, new SpellToggleView { ObjectID = ObjectID, Spell = Spell.FlamingSword, CanUse = true });
 
             if (observer.Player != null)
                 observer.Player.StopGame(24);
@@ -10388,6 +10388,11 @@ namespace Server.MirObjects
         protected void EmitView(GameShopInfoView view)
         {
             ViewPresenter.GameShopInfo(this, view);
+        }
+
+        protected void EmitView(SpellToggleView view)
+        {
+            ViewPresenter.SpellToggle(this, view);
         }
 
         public void TradeUnlock()

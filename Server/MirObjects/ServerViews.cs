@@ -276,4 +276,12 @@ namespace Server.MirObjects
         public GameShopItem Item { get; init; }
         public int StockLevel { get; init; }
     }
+
+    /// <summary>A stance a warrior has switched on, which everybody nearby has to draw.</summary>
+    public sealed class SpellToggleView
+    {
+        public uint ObjectID { get; init; }
+        public Spell Spell { get; init; }
+        public bool CanUse { get; init; }
+    }
 }
