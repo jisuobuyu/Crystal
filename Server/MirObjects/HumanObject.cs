@@ -1667,7 +1667,7 @@ namespace Server.MirObjects
             });
 
             Enqueue(new S.Revived());
-            Broadcast(new S.ObjectRevived { ObjectID = ObjectID, Effect = effect });
+            BroadcastRevived(effect);
         }
 
         protected virtual void SendBaseStats()
@@ -3749,8 +3749,8 @@ namespace Server.MirObjects
                 magic.CastTime = Context.Time;
             }
 
-            Enqueue(new S.Magic { Spell = spell, TargetID = targetID, Target = location, Cast = cast, Level = level });
-            Broadcast(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = spell, TargetID = targetID, Target = location, Cast = cast, Level = level });
+            Enqueue(ActionPackets.MagicSelf(spell, targetID, location, cast, level));
+            Broadcast(ActionPackets.Magic(this, spell, targetID, location, cast, level));
         }
 
         #region Elemental System
@@ -5124,7 +5124,7 @@ namespace Server.MirObjects
             long now = Context.Time;
 
             magic.CastTime = now;
-            Enqueue(new S.MagicCast { Spell = magic.Spell });
+            Enqueue(ActionPackets.MagicCast(magic.Spell));
 
             CellTime = now + 500;
             _stepCounter = 0;
@@ -5200,7 +5200,7 @@ namespace Server.MirObjects
 
             if (Functions.InRange(CurrentLocation, target.CurrentLocation, 1) == false) return;
             if (Context.Random.Next(10) > magic.Level + 6) return;
-            Enqueue(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.CounterAttack, TargetID = target.ObjectID, Target = target.CurrentLocation, Cast = true, Level = GetMagic(Spell.CounterAttack).Level, SelfBroadcast = true });
+            Enqueue(ActionPackets.Magic(this, Spell.CounterAttack, target.ObjectID, target.CurrentLocation, true, GetMagic(Spell.CounterAttack).Level, selfBroadcast: true));
             DelayedAction action = new DelayedAction(DelayedType.Damage, AttackTime, target, damageFinal, DefenceType.AC, true);
             ActionList.Add(action);
             LevelMagic(magic);
@@ -5470,7 +5470,7 @@ namespace Server.MirObjects
                 LevelMagic(magic);
 
             magic.CastTime = Context.Time;
-            Enqueue(new S.MagicCast { Spell = magic.Spell });
+            Enqueue(ActionPackets.MagicCast(magic.Spell));
         }
         #endregion
 
@@ -5586,7 +5586,7 @@ namespace Server.MirObjects
             }
 
             magic.CastTime = Context.Time;
-            Enqueue(new S.MagicCast { Spell = magic.Spell });
+            Enqueue(ActionPackets.MagicCast(magic.Spell));
 
             CellTime = Context.Time + 500;
         }
@@ -5833,8 +5833,8 @@ namespace Server.MirObjects
                 }
             }
 
-            Broadcast(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = magic.Info.Spell, TargetID = target.ObjectID, Target = target.CurrentLocation, Cast = true, Level = magic.Level, SecondaryTargetIDs = targetIDs });
-            Enqueue(new S.Magic { Spell = Spell.MeteorShower, TargetID = target.ObjectID, Target = target.CurrentLocation, Cast = true, Level = magic.Level, SecondaryTargetIDs = targetIDs });
+            Broadcast(ActionPackets.Magic(this, magic.Info.Spell, target.ObjectID, target.CurrentLocation, true, magic.Level, secondaryTargetIds: targetIDs));
+            Enqueue(ActionPackets.MagicSelf(Spell.MeteorShower, target.ObjectID, target.CurrentLocation, true, magic.Level, targetIDs));
 
             DelayedAction action = new DelayedAction(DelayedType.Magic, Context.Time + delay, magic, damage, target, target.CurrentLocation);
             ActionList.Add(action);
@@ -7213,7 +7213,7 @@ namespace Server.MirObjects
 
             CounterAttackCast(GetMagic(Spell.CounterAttack), LastHitter);
 
-            Enqueue(new S.Struck { AttackerID = attacker.ObjectID });
+            Enqueue(ActionPackets.Struck(attacker.ObjectID));
             BroadcastStruck(attacker);
 
             var applied = ReportHit(damage, armour);
@@ -7305,7 +7305,7 @@ namespace Server.MirObjects
 
             if (StruckTime < Context.Time)
             {
-                Enqueue(new S.Struck { AttackerID = attacker.ObjectID });
+                Enqueue(ActionPackets.Struck(attacker.ObjectID));
                 Broadcast(ObjectStruckPacket(attacker.ObjectID));
                 StruckTime = Context.Time + 500;
             }
@@ -7372,7 +7372,7 @@ namespace Server.MirObjects
             DamageDura();
             ActiveBlizzard = false;
             ActiveReincarnation = false;
-            Enqueue(new S.Struck { AttackerID = 0 });
+            Enqueue(ActionPackets.Struck(0));
             Broadcast(ObjectStruckPacket(0));
 
             ChangeHP(armour - damage);
@@ -8416,7 +8416,7 @@ namespace Server.MirObjects
                     TwinDrakeBlade = true;
                     ChangeMP(-cost);
 
-                    Enqueue(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = spell });
+                    Enqueue(ActionPackets.Magic(this, spell));
                     break;
                 case Spell.FlamingSword:
                     if (FlamingSword || Context.Time < FlamingSwordTime) return;

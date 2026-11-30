@@ -278,7 +278,7 @@ namespace Server.MirObjects.Monsters
             //DeadTime = Context.Time + DeadDelay;
             DeadTime = 0;
 
-            Broadcast(new S.ObjectDied { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = (byte)2 });
+            Broadcast(PresencePackets.Died(this, 2));
 
             if (EXPOwner != null && EXPOwner.Node != null && Master == null && EXPOwner.Race == ObjectType.Player) EXPOwner.WinExp(Experience);
 

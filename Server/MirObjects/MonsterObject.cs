@@ -953,7 +953,7 @@ namespace Server.MirObjects
 
             DeadTime = Context.Time + DeadDelay;
 
-            Broadcast(new S.ObjectDied { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            Broadcast(PresencePackets.Died(this));
 
             if (Info.HasDieScript && (Context.HasMonsterScript))
             {
@@ -1004,7 +1004,7 @@ namespace Server.MirObjects
             Dead = false;
             ActionTime = Context.Time + RevivalDelay;
 
-            Broadcast(new S.ObjectRevived { ObjectID = ObjectID, Effect = effect });
+            BroadcastRevived(effect);
 
             if (Respawn != null)
                 Respawn.Count++;

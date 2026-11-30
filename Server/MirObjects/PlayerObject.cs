@@ -646,7 +646,7 @@ namespace Server.MirObjects
             MarkDead();
 
             EmitView(new DeathView { Direction = Direction, Location = CurrentLocation });
-            BroadcastView(new ObjectDiedView { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            BroadcastDied();
 
             ClearOnDeathEffects();
 
@@ -1415,7 +1415,7 @@ namespace Server.MirObjects
 
             GetObjects();
             EmitView(new RevivedView());
-            BroadcastView(new ObjectRevivedView { ObjectID = ObjectID, Effect = true });
+            BroadcastRevived(true);
 
             InSafeZone = true;
             Fishing = false;

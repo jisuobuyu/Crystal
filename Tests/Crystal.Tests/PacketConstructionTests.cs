@@ -152,6 +152,13 @@ namespace Crystal.Tests
                 ["UserDashAttack"] = "ActionPackets.cs",
                 ["ObjectAttack"] = "ActionPackets.cs",
                 ["ObjectRangeAttack"] = "ActionPackets.cs",
+                ["Struck"] = "ActionPackets.cs",
+                ["ObjectStruck"] = "ActionPackets.cs",
+                ["ObjectMagic"] = "ActionPackets.cs",
+                ["Magic"] = "ActionPackets.cs",
+                ["MagicCast"] = "ActionPackets.cs",
+                ["ObjectDied"] = "PresencePackets.cs",
+                ["ObjectRevived"] = "PresencePackets.cs",
                 ["UserLocation"] = "PresencePackets.cs",
                 ["ObjectRemove"] = "PresencePackets.cs",
                 ["ObjectShow"] = "PresencePackets.cs",
@@ -171,7 +178,7 @@ namespace Crystal.Tests
 
                 foreach (var type in expected.Keys)
                 {
-                    if (code.Contains("new S." + type) || code.Contains("new ServerPackets." + type))
+                    if (Regex.IsMatch(code, @"new\s+(?:S|ServerPackets)\." + Regex.Escape(type) + @"\b"))
                         actual.Add(Path.GetFileName(path) + " (" + type + ")");
                 }
             }

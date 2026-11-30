@@ -56,7 +56,7 @@ namespace Server.MirObjects.Monsters
 
             if (Functions.InRange(CurrentLocation, Target.CurrentLocation, 2) && Context.Random.Next(3) == 0)
             {
-                Broadcast(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.FlameField, TargetID = Target.ObjectID, Target = Target.CurrentLocation });
+                Broadcast(ActionPackets.Magic(this, Spell.FlameField, Target.ObjectID, Target.CurrentLocation));
                 ProjectileAttack(damage);
 
                 return;

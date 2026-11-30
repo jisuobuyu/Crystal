@@ -39,5 +39,30 @@ namespace Crystal.Tests
             Assert.Equal(3u, arrived.ObjectID);
             Assert.Equal(7, arrived.Type);
         }
+
+        [Fact]
+        public void Died_CarriesTheBodyAndThePetMarker()
+        {
+            var body = new TestMapObject(new FakeWorldContext());
+            body.Direction = MirDirection.Left;
+            body.CurrentLocation = new Point(9, 1);
+
+            var plain = Assert.IsType<ServerPackets.ObjectDied>(PresencePackets.Died(body));
+            Assert.Equal(body.ObjectID, plain.ObjectID);
+            Assert.Equal(new Point(9, 1), plain.Location);
+            Assert.Equal(MirDirection.Left, plain.Direction);
+            Assert.Equal(0, plain.Type);
+
+            Assert.Equal(2, Assert.IsType<ServerPackets.ObjectDied>(PresencePackets.Died(body, 2)).Type);
+        }
+
+        [Fact]
+        public void Revived_CarriesTheEffect()
+        {
+            var body = new TestMapObject(new FakeWorldContext());
+
+            Assert.True(Assert.IsType<ServerPackets.ObjectRevived>(PresencePackets.Revived(body, true)).Effect);
+            Assert.False(Assert.IsType<ServerPackets.ObjectRevived>(PresencePackets.Revived(body, false)).Effect);
+        }
     }
 }

@@ -96,7 +96,7 @@ namespace Server.MirObjects.Monsters
 
             if (PercentHealth <= 90 && Context.Random.Next(8) == 0)
             {
-                Broadcast(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.MassHealing, TargetID = ObjectID, Target = CurrentLocation, Cast = true, Level = 3 });
+                Broadcast(ActionPackets.Magic(this, Spell.MassHealing, ObjectID, CurrentLocation, true, 3));
                 TriangleAttack(damage, 2, 1, 800);
                 return;
             }

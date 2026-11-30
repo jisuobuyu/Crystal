@@ -622,7 +622,7 @@ namespace Server.MirObjects
 
             MarkDead();
 
-            Broadcast(new S.ObjectDied { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            Broadcast(PresencePackets.Died(this));
             Owner.Enqueue(new S.UpdateHeroSpawnState { State = HeroSpawnState.Dead });
 
             ClearOnDeathEffects();
@@ -643,7 +643,7 @@ namespace Server.MirObjects
 
             CurrentMap.AddObject(this);
             BroadcastInfo();
-            Broadcast(new S.ObjectRevived { ObjectID = ObjectID, Effect = effect });
+            BroadcastRevived(effect);
         }
 
         public override void LevelUp()

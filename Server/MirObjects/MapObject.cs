@@ -473,34 +473,6 @@ namespace Server.MirObjects
                 if (Functions.InRange(CurrentLocation, player.CurrentLocation, Globals.DataRange))
                     ViewPresenter.PetTurn(player, view);
             }
-        }        /// <summary>The same walk for a corpse appearance.</summary>
-        public void BroadcastView(ObjectDiedView view)
-        {
-            if (view == null || CurrentMap == null) return;
-
-            for (int i = CurrentMap.Players.Count - 1; i >= 0; i--)
-            {
-                PlayerObject player = CurrentMap.Players[i];
-                if (player == this) continue;
-
-                if (Functions.InRange(CurrentLocation, player.CurrentLocation, Globals.DataRange))
-                    ViewPresenter.ObjectDied(player, view);
-            }
-        }
-
-        /// <summary>The same walk for a revival.</summary>
-        public void BroadcastView(ObjectRevivedView view)
-        {
-            if (view == null || CurrentMap == null) return;
-
-            for (int i = CurrentMap.Players.Count - 1; i >= 0; i--)
-            {
-                PlayerObject player = CurrentMap.Players[i];
-                if (player == this) continue;
-
-                if (Functions.InRange(CurrentLocation, player.CurrentLocation, Globals.DataRange))
-                    ViewPresenter.ObjectRevived(player, view);
-            }
         }
 
         /// <summary>The same walk for a pick swing.</summary>
@@ -1201,7 +1173,7 @@ namespace Server.MirObjects
         /// <summary>This object being hit. A zero attacker means "no attacker", as in a trap.</summary>
         public Packet ObjectStruckPacket(uint attackerId)
         {
-            return new S.ObjectStruck { ObjectID = ObjectID, AttackerID = attackerId, Direction = Direction, Location = CurrentLocation };
+            return ActionPackets.Struck(this, attackerId);
         }
 
         /// <summary>
@@ -1210,17 +1182,7 @@ namespace Server.MirObjects
         /// </summary>
         public Packet ObjectMagicPacket(Spell spell, MapObject target = null, bool cast = false, byte level = 0)
         {
-            return new S.ObjectMagic
-            {
-                ObjectID = ObjectID,
-                Direction = Direction,
-                Location = CurrentLocation,
-                Spell = spell,
-                TargetID = target?.ObjectID ?? 0,
-                Target = target?.CurrentLocation ?? default,
-                Cast = cast,
-                Level = level
-            };
+            return ActionPackets.Magic(this, spell, target?.ObjectID ?? 0, target?.CurrentLocation, cast, level);
         }
 
         /// <summary>Tells everyone in range about an effect on this object.</summary>
@@ -1253,13 +1215,13 @@ namespace Server.MirObjects
         /// </summary>
         protected void BroadcastDied()
         {
-            Broadcast(new S.ObjectDied
-            {
-                ObjectID = ObjectID,
-                Direction = Direction,
-                Location = CurrentLocation,
-                Type = (byte)(Master != null ? 1 : 0),
-            });
+            Broadcast(PresencePackets.Died(this, (byte)(Master != null ? 1 : 0)));
+        }
+
+        /// <summary>Tells everyone in range that this object came back, with or without the effect.</summary>
+        protected void BroadcastRevived(bool effect)
+        {
+            Broadcast(PresencePackets.Revived(this, effect));
         }
 
         /// <summary>Tells everyone in range that this object turned on the spot.</summary>

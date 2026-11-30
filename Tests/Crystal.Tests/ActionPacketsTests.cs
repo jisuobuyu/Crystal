@@ -137,6 +137,75 @@ namespace Crystal.Tests
             Assert.Equal(cell, Assert.IsType<ServerPackets.UserDashAttack>(ActionPackets.UserDashAttack(MirDirection.Right, cell)).Location);
         }
 
+
+        [Fact]
+        public void Struck_IsSentToOnlookersWithTheBodyAndToTheVictimWithoutOne()
+        {
+            var victim = NewObject();
+            victim.Direction = MirDirection.DownRight;
+            victim.CurrentLocation = new Point(7, 8);
+
+            var seen = Assert.IsType<ServerPackets.ObjectStruck>(ActionPackets.Struck(victim, 42));
+            Assert.Equal(victim.ObjectID, seen.ObjectID);
+            Assert.Equal(42u, seen.AttackerID);
+            Assert.Equal(new Point(7, 8), seen.Location);
+
+            Assert.Equal(42u, Assert.IsType<ServerPackets.Struck>(ActionPackets.Struck(42)).AttackerID);
+            Assert.Equal(0u, Assert.IsType<ServerPackets.Struck>(ActionPackets.Struck(0)).AttackerID);
+        }
+
+        [Fact]
+        public void Magic_CarriesTheTargetCastFlagAndTheSecondaryTargets()
+        {
+            var caster = NewObject();
+            caster.Direction = MirDirection.Up;
+            caster.CurrentLocation = new Point(2, 3);
+
+            var plain = Assert.IsType<ServerPackets.ObjectMagic>(ActionPackets.Magic(caster, Spell.FireBall));
+
+            Assert.Equal(caster.ObjectID, plain.ObjectID);
+            Assert.Equal(new Point(2, 3), plain.Location);
+            Assert.Equal(Spell.FireBall, plain.Spell);
+            Assert.Equal(0u, plain.TargetID);
+            Assert.Equal(0, plain.Level);
+            Assert.False(plain.Cast);
+
+            var targeted = Assert.IsType<ServerPackets.ObjectMagic>(
+                ActionPackets.Magic(caster, Spell.MeteorStrike, 11, new Point(4, 4), true, 3, secondaryTargetIds: new List<uint> { 5, 6 }));
+
+            Assert.Equal(11u, targeted.TargetID);
+            Assert.Equal(new Point(4, 4), targeted.Target);
+            Assert.True(targeted.Cast);
+            Assert.Equal(3, targeted.Level);
+            Assert.Equal(new List<uint> { 5, 6 }, targeted.SecondaryTargetIDs);
+        }
+
+        [Fact]
+        public void MagicCast_CarriesTheSpell()
+        {
+            Assert.Equal(Spell.Haste, Assert.IsType<ServerPackets.MagicCast>(ActionPackets.MagicCast(Spell.Haste)).Spell);
+        }
+
+
+        [Fact]
+        public void MagicSelf_CarriesTheCastersCopyOfTheSpell()
+        {
+            var plain = Assert.IsType<ServerPackets.Magic>(ActionPackets.MagicSelf(Spell.Healing));
+
+            Assert.Equal(Spell.Healing, plain.Spell);
+            Assert.Equal(0u, plain.TargetID);
+            Assert.False(plain.Cast);
+
+            var aimed = Assert.IsType<ServerPackets.Magic>(
+                ActionPackets.MagicSelf(Spell.MeteorStrike, 12, new Point(1, 2), true, 4, new List<uint> { 8 }));
+
+            Assert.Equal(12u, aimed.TargetID);
+            Assert.Equal(new Point(1, 2), aimed.Target);
+            Assert.True(aimed.Cast);
+            Assert.Equal(4, aimed.Level);
+            Assert.Equal(new List<uint> { 8 }, aimed.SecondaryTargetIDs);
+        }
+
         private static TestMapObject NewObject() => new TestMapObject(new FakeWorldContext());
     }
 }

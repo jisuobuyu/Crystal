@@ -626,21 +626,6 @@ namespace Server.MirObjects
         public System.Drawing.Point Location { get; init; }
     }
 
-    /// <summary>This object died and everybody nearby has to draw the corpse.</summary>
-    public sealed class ObjectDiedView
-    {
-        public uint ObjectID { get; init; }
-        public System.Drawing.Point Location { get; init; }
-        public MirDirection Direction { get; init; }
-    }
-
-    /// <summary>It came back, and the bystanders draw the revival.</summary>
-    public sealed class ObjectRevivedView
-    {
-        public uint ObjectID { get; init; }
-        public bool Effect { get; init; }
-    }
-
     /// <summary>The swing of a pick, drawn by everybody nearby.</summary>
     public sealed class ObjectHarvestView
     {

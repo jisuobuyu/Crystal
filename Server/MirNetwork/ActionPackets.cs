@@ -146,5 +146,72 @@ namespace Server.MirNetwork
         {
             return new S.UserDashAttack { Direction = direction, Location = location };
         }
+        /// <summary>This object being hit, as everyone in range draws it. A zero attacker means a trap.</summary>
+        public static Packet Struck(MapObject ob, uint attackerId)
+        {
+            return new S.ObjectStruck { ObjectID = ob.ObjectID, AttackerID = attackerId, Direction = ob.Direction, Location = ob.CurrentLocation };
+        }
+
+        /// <summary>This object being hit, as its own client is told. A zero attacker means a trap.</summary>
+        public static Packet Struck(uint attackerId)
+        {
+            return new S.Struck { AttackerID = attackerId };
+        }
+
+        /// <summary>
+        /// A spell this object is casting. <paramref name="targetId"/>/<paramref name="target"/> 0/null
+        /// means the spell has no aimed target; <paramref name="cast"/> distinguishes a wind-up from an
+        /// instant effect; <paramref name="selfBroadcast"/> is the caster's own copy; and
+        /// <paramref name="secondaryTargetIds"/> is for the spells that hit a list as well.
+        /// </summary>
+        public static Packet Magic(
+            MapObject caster,
+            Spell spell,
+            uint targetId = 0,
+            Point? target = null,
+            bool cast = false,
+            byte level = 0,
+            bool selfBroadcast = false,
+            List<uint> secondaryTargetIds = null)
+        {
+            return new S.ObjectMagic
+            {
+                ObjectID = caster.ObjectID,
+                Direction = caster.Direction,
+                Location = caster.CurrentLocation,
+                Spell = spell,
+                TargetID = targetId,
+                Target = target ?? default,
+                Cast = cast,
+                Level = level,
+                SelfBroadcast = selfBroadcast,
+                SecondaryTargetIDs = secondaryTargetIds ?? new List<uint>(),
+            };
+        }
+
+        /// <summary>The caster's own client being told a spell started.</summary>
+        public static Packet MagicCast(Spell spell)
+        {
+            return new S.MagicCast { Spell = spell };
+        }
+        /// <summary>The caster's own client being told about a spell, with the target it should draw.</summary>
+        public static Packet MagicSelf(
+            Spell spell,
+            uint targetId = 0,
+            Point? target = null,
+            bool cast = false,
+            byte level = 0,
+            List<uint> secondaryTargetIds = null)
+        {
+            return new S.Magic
+            {
+                Spell = spell,
+                TargetID = targetId,
+                Target = target ?? default,
+                Cast = cast,
+                Level = level,
+                SecondaryTargetIDs = secondaryTargetIds ?? new List<uint>(),
+            };
+        }
     }
 }

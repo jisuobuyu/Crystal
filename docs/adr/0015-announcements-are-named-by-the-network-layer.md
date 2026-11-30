@@ -37,10 +37,18 @@ One more batch followed the same rule: turns, shoves, hops, dashes, the failed d
 - **The move found two turns that had always carried a zero id.** One is the direct broadcast a pet sends when it cannot follow its master into a map; the other is the `PetTurnView` path, whose comment has recorded the gap since ADR-0013. The presenter now names the zero at both call sites — `ActionPackets.Turn(0, …)` — instead of letting a default struct value stand in. Making the pet actually turn would be a behaviour change with no test to hold it, so it is recorded here rather than bundled, the same call ADR-0008 made for the stale trade window.
 - `MapChanged` and `PlayerUpdate` were left behind on purpose: the first is a whole map description, the second is appearance state. Neither is a movement announcement, and both will need their own shape rather than an argument on this presenter.
 
+## Being hit, dying and casting
+
+The next naming batch took the seven packets that report combat and life state: `S.ObjectDied`, `S.ObjectRevived`, `S.Struck`, `S.ObjectStruck`, `S.ObjectMagic`, `S.Magic` and `S.MagicCast`.
+
+- **Two struck shapes, one story.** `S.ObjectStruck` is what everyone in range draws (body, attacker, facing, cell); `S.Struck` is the victim's own copy and carries only the attacker. `ActionPackets` keeps them as two methods rather than one flag, and both spell out the zero attacker a trap sends.
+- **The widest field set so far is `S.ObjectMagic`.** `ActionPackets.Magic` takes target id, target cell, cast flag, level, self-broadcast flag and secondary-target list as options; the caster's own copy is `MagicSelf`, the same pairing as the two struck shapes. `ObjectMagicPacket` stays as the object-model convenience for the common aim-at-that-object shape and forwards to it, because 32 call sites want that shape.
+- **Two lifecycle views went away.** `ObjectDiedView` and `ObjectRevivedView` were the ADR-0013 spelling of two packets `PresencePackets` now names; `PlayerObject` calls `BroadcastDied()`/`BroadcastRevived(true)` like every other body, and the views, their `BroadcastView` overloads and the presenter methods are deleted. The range walk is the one `Broadcast` already did, so the wire is unchanged — including the pet marker: the player path still sends type 0, and `HumanAssassin` keeps its explicit type 2.
+
 ## Consequences
 
-- Nothing under `Server/MirObjects` names any of the twenty packet types an object uses to announce its movement, action or presence; `ActionPackets` and `PresencePackets` are the only files that do, and the ratchet in `PacketConstructionTests` maps every type to the one file allowed to name it.
+- Nothing under `Server/MirObjects` names any of the twenty-seven packet types an object uses to announce its movement, action, presence or life state; `ActionPackets` and `PresencePackets` are the only files that do, and the ratchet in `PacketConstructionTests` maps every type to the one file allowed to name it.
 - The wire is byte-identical: same fields, same defaults, same recipients. The only object-model change is that the 15 direct constructions are helper calls with the same values.
 - The helpers grew optional parameters ADR-0007 deliberately withheld. That is not a contradiction: its reason was "the helper does not expose parameters nobody else needs", and the direct constructions were the somebody.
 - `ObjectWalkPacket()` and `ObjectRunPacket()` are gone; `BroadcastWalk()` and `BroadcastRun()` replace them, so the object model never holds a walk packet it could send somewhere else by mistake.
-- 174 `new S.*` constructions remain in the object model — 63 fewer than before the announcement, presence and movement families. ADR-0009's plan still applies: one packet at a time, recipient rule untouched.
+- 151 `new S.*` constructions remain in the object model — 86 fewer than before the announcement, presence, movement and life-state families. ADR-0009's plan still applies: one packet at a time, recipient rule untouched.
