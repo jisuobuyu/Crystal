@@ -7499,27 +7499,24 @@ namespace Server.MirObjects
         }
 
 
-        public void SellItem(ulong uniqueID, ushort count)
+        public OperationResult SellItem(ulong uniqueID, ushort count)
         {
-            S.SellItem p = new S.SellItem { UniqueID = uniqueID, Count = count };
+            if (Dead) return OperationResult.Fail(ItemActionReason.PlayerDead);
 
-            if (Dead || count == 0)
-            {
-                Enqueue(p);
-                return;
-            }
+            if (count == 0) return OperationResult.Fail(ItemActionReason.InvalidCount);
 
             if (NPCPage == null || !(String.Equals(NPCPage.Key, NPCScript.BuySellKey, StringComparison.CurrentCultureIgnoreCase) || String.Equals(NPCPage.Key, NPCScript.SellKey, StringComparison.CurrentCultureIgnoreCase)))
-            {
-                Enqueue(p);
-                return;
-            }
+                return OperationResult.Fail(ItemActionReason.NotAtNpc);
 
             for (int n = 0; n < CurrentMap.NPCs.Count; n++)
             {
                 NPCObject ob = CurrentMap.NPCs[n];
                 if (ob.ObjectID != NPCObjectID) continue;
-                if (!Functions.InRange(ob.CurrentLocation, CurrentLocation, Globals.DataRange)) return;
+
+                // The one refusal that was never sent: out of reach returned before the answer was
+                // built, so the client's cell stayed locked rather than being told no.
+                if (!Functions.InRange(ob.CurrentLocation, CurrentLocation, Globals.DataRange))
+                    return OperationResult.SilentFail(ItemActionReason.OutOfRange);
 
                 UserItem temp = null;
                 int index = -1;
@@ -7532,32 +7529,27 @@ namespace Server.MirObjects
                     break;
                 }
 
-                if (temp == null || index == -1 || count > temp.Count ||
-                    (count < temp.Count && temp.Slots.Any(slot => slot != null)))
-                {
-                    Enqueue(p);
-                    return;
-                }
+                if (temp == null || index == -1) return OperationResult.Fail(ItemActionReason.ItemNotFound);
+
+                if (count > temp.Count) return OperationResult.Fail(ItemActionReason.InvalidCount);
+
+                // Sockets live on the stack, not on a count, so a partial sale would leave them
+                // undefined. The same reason the split operation uses.
+                if (count < temp.Count && temp.Slots.Any(slot => slot != null))
+                    return OperationResult.Fail(ItemActionReason.CannotSplit);
 
                 if (temp.Info.Bind.HasFlag(BindMode.DontSell))
-                {
-                    Enqueue(p);
-                    return;
-                }
+                    return OperationResult.Fail(ItemActionReason.BindRestricted);
 
                 if (temp.RentalInformation != null && temp.RentalInformation.BindingFlags.HasFlag(BindMode.DontSell))
-                {
-                    Enqueue(p);
-                    return;
-                }
+                    return OperationResult.Fail(ItemActionReason.RentalRestricted);
 
                 NPCScript script = NPCScript.Get(Context, NPCScriptID);
 
                 if (script.Types.Count != 0 && !script.Types.Contains(temp.Info.Type))
                 {
                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CannotSellItemHere), ChatType.System);
-                    Enqueue(p);
-                    return;
+                    return OperationResult.Fail(ItemActionReason.CannotSellHere);
                 }
 
                 if (temp.Info.StackSize > 1 && count != temp.Count)
@@ -7567,10 +7559,7 @@ namespace Server.MirObjects
                     item.Count = count;
 
                     if (!CanGainGold(item.Price() / 2))
-                    {
-                        Enqueue(p);
-                        return;
-                    }
+                        return OperationResult.Fail(ItemActionReason.GoldOverflow);
 
                     temp.Count -= count;
                     temp = item;
@@ -7578,10 +7567,7 @@ namespace Server.MirObjects
                 else
                 {
                     if (!CanGainGold(temp.Price() / 2))
-                    {
-                        Enqueue(p);
-                        return;
-                    }
+                        return OperationResult.Fail(ItemActionReason.GoldOverflow);
                     Info.Inventory[index] = null;
                 }
 
@@ -7603,29 +7589,28 @@ namespace Server.MirObjects
                     }
                 }
 
-                p.Success = true;
-                Enqueue(p);
                 GainGold(temp.Price() / 2);
                 RefreshBagWeight();
 
-                return;
+                return OperationResult.Ok();
             }
 
-            Enqueue(p);
+            return OperationResult.Fail(ItemActionReason.NpcNotFound);
         }
-        public void RepairItem(ulong uniqueID, bool special = false)
+        public OperationResult RepairItem(ulong uniqueID, bool special = false)
         {
-            Enqueue(new S.RepairItem { UniqueID = uniqueID });
+            if (Dead) return OperationResult.SilentFail(ItemActionReason.PlayerDead);
 
-            if (Dead) return;
-
-            if (NPCPage == null || (!String.Equals(NPCPage.Key, NPCScript.RepairKey, StringComparison.CurrentCultureIgnoreCase) && !special) || (!String.Equals(NPCPage.Key, NPCScript.SRepairKey, StringComparison.CurrentCultureIgnoreCase) && special)) return;
+            if (NPCPage == null || (!String.Equals(NPCPage.Key, NPCScript.RepairKey, StringComparison.CurrentCultureIgnoreCase) && !special) || (!String.Equals(NPCPage.Key, NPCScript.SRepairKey, StringComparison.CurrentCultureIgnoreCase) && special))
+                return OperationResult.SilentFail(ItemActionReason.NotAtNpc);
 
             for (int n = 0; n < CurrentMap.NPCs.Count; n++)
             {
                 NPCObject ob = CurrentMap.NPCs[n];
                 if (ob.ObjectID != NPCObjectID) continue;
-                if (!Functions.InRange(ob.CurrentLocation, CurrentLocation, Globals.DataRange)) return;
+
+                if (!Functions.InRange(ob.CurrentLocation, CurrentLocation, Globals.DataRange))
+                    return OperationResult.SilentFail(ItemActionReason.OutOfRange);
 
                 UserItem temp = null;
                 int index = -1;
@@ -7638,12 +7623,12 @@ namespace Server.MirObjects
                     break;
                 }
 
-                if (temp == null || index == -1) return;
+                if (temp == null || index == -1) return OperationResult.SilentFail(ItemActionReason.ItemNotFound);
 
                 if ((temp.Info.Bind.HasFlag(BindMode.DontRepair)) || (temp.Info.Bind.HasFlag(BindMode.NoSRepair) && special))
                 {
                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CannotRepairItem), ChatType.System);
-                    return;
+                    return OperationResult.Fail(ItemActionReason.RepairRestricted);
                 }
 
                 NPCScript script = NPCScript.Get(Context, NPCScriptID);
@@ -7651,7 +7636,7 @@ namespace Server.MirObjects
                 if (script.Types.Count != 0 && !script.Types.Contains(temp.Info.Type))
                 {
                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CannotRepairItemHere), ChatType.System);
-                    return;
+                    return OperationResult.Fail(ItemActionReason.CannotRepairHere);
                 }
 
                 uint cost;
@@ -7667,10 +7652,9 @@ namespace Server.MirObjects
                     baseCost = (uint)(temp.RepairPrice() * 3 * script.PriceRate(this, true));
                 }
 
-                if (cost > Account.Gold) return;
+                if (cost > Account.Gold) return OperationResult.SilentFail(ItemActionReason.NotEnoughGold);
 
                 Account.Gold -= cost;
-                Enqueue(new S.LoseGold { Gold = cost });
                 if (ob.Conq != null) ob.Conq.GuildInfo.GoldStorage += (cost - baseCost);
 
                 if (!special) temp.MaxDura = (ushort)Math.Max(0, temp.MaxDura - (temp.MaxDura - temp.CurrentDura) / 30);
@@ -7678,9 +7662,12 @@ namespace Server.MirObjects
                 temp.CurrentDura = temp.MaxDura;
                 temp.DuraChanged = false;
 
-                Enqueue(new S.ItemRepaired { UniqueID = uniqueID, MaxDura = temp.MaxDura, CurrentDura = temp.CurrentDura });
-                return;
+                return OperationResult.Ok(
+                    ItemEffect.GoldSpent(this, cost),
+                    ItemEffect.DurabilityRestored(this, temp));
             }
+
+            return OperationResult.SilentFail(ItemActionReason.NpcNotFound);
         }
         public void SendStorage()
         {

@@ -208,6 +208,14 @@ namespace Server.MirNetwork
                 case ItemEffectKind.HeroRosterRotated:
                     told.Enqueue(new S.ChangeHero { FromIndex = effect.To });
                     break;
+                case ItemEffectKind.DurabilityRestored:
+                    told.Enqueue(new S.ItemRepaired
+                    {
+                        UniqueID = effect.Item.UniqueID,
+                        MaxDura = effect.Item.MaxDura,
+                        CurrentDura = effect.Item.CurrentDura
+                    });
+                    break;
                 case ItemEffectKind.GoldSpent:
                     told.Enqueue(new S.LoseGold { Gold = effect.Amount });
                     break;

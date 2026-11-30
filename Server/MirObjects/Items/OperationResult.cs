@@ -71,6 +71,13 @@ namespace Server.MirObjects.Items
         NoHeroSpawned,
         AutoPotDisabled,
         BehaviourUnchanged,
+
+        NotAtNpc,
+        NpcNotFound,
+        OutOfRange,
+        CannotSellHere,
+        RepairRestricted,
+        CannotRepairHere,
         SealedRestricted,
 
         ItemNotFound,
@@ -194,6 +201,7 @@ namespace Server.MirObjects.Items
         AutoPotItemSet,
         HeroSpawnStateChanged,
         HeroRosterRotated,
+        DurabilityRestored,
         GoldSpent,
         MarketMessage,
         AwakeningBroke,
@@ -425,6 +433,14 @@ namespace Server.MirObjects.Items
         /// </summary>
         public static ItemEffect HeroRosterRotated(PlayerObject told, int fromIndex) =>
             new ItemEffect { Kind = ItemEffectKind.HeroRosterRotated, Recipient = told, To = fromIndex };
+
+        /// <summary>
+        /// The shop put an item's durability back, and the client redraws that figure. It builds the
+        /// same packet as <see cref="Repaired"/> but without the hint that one sends: the object model
+        /// said nothing here, and a new chat line is not something a packet move should add.
+        /// </summary>
+        public static ItemEffect DurabilityRestored(PlayerObject told, UserItem item) =>
+            new ItemEffect { Kind = ItemEffectKind.DurabilityRestored, Recipient = told, Item = item };
 
         /// <summary>
         /// Gold left the purse for a fee the request does not carry — a market listing, for instance.

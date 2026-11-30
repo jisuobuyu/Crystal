@@ -1610,13 +1610,29 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            Player.SellItem(p.UniqueID, p.Count);
+            var result = Player.SellItem(p.UniqueID, p.Count);
+
+            // The answer is also the unlock: the client frees the cell either way.
+            if (!result.Silent)
+                Player.Enqueue(new S.SellItem { UniqueID = p.UniqueID, Count = p.Count, Success = result.Success });
         }
         private void RepairItem(C.RepairItem p)
         {
             if (Stage != GameStage.Game) return;
 
-            Player.RepairItem(p.UniqueID);
+            RepairItem(p.UniqueID, false);
+        }
+
+        /// <summary>
+        /// Both repair requests send the same receipt before anything is decided: it unlocks the bag
+        /// cell the client locked, which is not an outcome. See
+        /// docs/adr/0002-item-operations-return-outcomes.md.
+        /// </summary>
+        private void RepairItem(ulong uniqueID, bool special)
+        {
+            Player.Enqueue(new S.RepairItem { UniqueID = uniqueID });
+
+            ApplyItemEffects(Player.RepairItem(uniqueID, special));
         }
         private void BuyItemBack(C.BuyItemBack p)
         {
@@ -1628,7 +1644,7 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            Player.RepairItem(p.UniqueID, true);
+            RepairItem(p.UniqueID, true);
         }
         private void MagicKey(C.MagicKey p)
         {
