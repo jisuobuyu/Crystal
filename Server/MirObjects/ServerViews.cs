@@ -262,4 +262,18 @@ namespace Server.MirObjects
     {
         public List<int> CompletedQuests { get; init; }
     }
+
+    /// <summary>How many of a game shop product are left.</summary>
+    public sealed class GameShopStockView
+    {
+        public int GIndex { get; init; }
+        public int StockLevel { get; init; }
+    }
+
+    /// <summary>One game shop product and how many are left, as the shop window draws it.</summary>
+    public sealed class GameShopInfoView
+    {
+        public GameShopItem Item { get; init; }
+        public int StockLevel { get; init; }
+    }
 }

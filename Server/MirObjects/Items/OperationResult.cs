@@ -215,6 +215,7 @@ namespace Server.MirObjects.Items
         HeroRosterRotated,
         DurabilityRestored,
         Equipped,
+        CreditSpent,
         GoldSpent,
         MarketMessage,
         AwakeningBroke,
@@ -469,6 +470,13 @@ namespace Server.MirObjects.Items
         /// </summary>
         public static ItemEffect GoldSpent(PlayerObject told, uint amount) =>
             new ItemEffect { Kind = ItemEffectKind.GoldSpent, Recipient = told, Amount = amount };
+
+        /// <summary>
+        /// Credit left the purse, which the game shop spends instead of gold. It is the same shape as
+        /// <see cref="GoldSpent"/> and a separate kind because the client draws it on another line.
+        /// </summary>
+        public static ItemEffect CreditSpent(PlayerObject told, uint amount) =>
+            new ItemEffect { Kind = ItemEffectKind.CreditSpent, Recipient = told, Amount = amount };
 
         /// <summary>
         /// A trust merchant told this player something worth a message box, not a chat line. The text

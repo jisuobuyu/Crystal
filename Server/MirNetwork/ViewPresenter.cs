@@ -303,5 +303,19 @@ namespace Server.MirNetwork
 
             told.Enqueue(new S.CompleteQuest { CompletedQuests = view.CompletedQuests });
         }
+
+        public static void GameShopStock(PlayerObject told, GameShopStockView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.GameShopStock { GIndex = view.GIndex, StockLevel = view.StockLevel });
+        }
+
+        public static void GameShopInfo(PlayerObject told, GameShopInfoView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.GameShopInfo { Item = view.Item, StockLevel = view.StockLevel });
+        }
     }
 }

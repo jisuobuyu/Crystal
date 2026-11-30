@@ -10380,6 +10380,16 @@ namespace Server.MirObjects
             ViewPresenter.QuestLog(this, view);
         }
 
+        protected void EmitView(GameShopStockView view)
+        {
+            ViewPresenter.GameShopStock(this, view);
+        }
+
+        protected void EmitView(GameShopInfoView view)
+        {
+            ViewPresenter.GameShopInfo(this, view);
+        }
+
         public void TradeUnlock()
         {
             TradeLocked = false;
@@ -13291,7 +13301,7 @@ namespace Server.MirObjects
             if (item.Stock - purchased >= 0)
             {
                 StockLevel = item.Stock - purchased;
-                Enqueue(new S.GameShopStock { GIndex = item.GIndex, StockLevel = StockLevel });
+                EmitView(new GameShopStockView { GIndex = item.GIndex, StockLevel = StockLevel });
             }
 
         }
@@ -13399,14 +13409,14 @@ namespace Server.MirObjects
                 {
                     Account.Credit -= CreditCost;
                     Report.CreditChanged(CreditCost, true, Product.Info.FriendlyName);
-                    if (CreditCost != 0) Enqueue(new S.LoseCredit { Credit = CreditCost });
+                    if (CreditCost != 0) EmitEffects(ItemEffect.CreditSpent(this, CreditCost));
 
                 }
                 if (PType == 1)
                 {
                     Account.Gold -= GoldCost;
                     Report.GoldChanged(GoldCost, true, Product.Info.FriendlyName);
-                    if (GoldCost != 0) Enqueue(new S.LoseGold { Gold = GoldCost });
+                    if (GoldCost != 0) EmitEffects(ItemEffect.GoldSpent(this, GoldCost));
                 }
 
                 if (Product.iStock && Product.Stock != 0)
@@ -13507,12 +13517,12 @@ namespace Server.MirObjects
                     if (item.Stock - purchased >= 0)
                     {
                         stockLevel = item.Stock - purchased;
-                        Enqueue(new S.GameShopInfo { Item = item, StockLevel = stockLevel });
+                        EmitView(new GameShopInfoView { Item = item, StockLevel = stockLevel });
                     }
                 }
                 else
                 {
-                    Enqueue(new S.GameShopInfo { Item = item, StockLevel = item.Stock });
+                    EmitView(new GameShopInfoView { Item = item, StockLevel = item.Stock });
                 }
             }
         }
