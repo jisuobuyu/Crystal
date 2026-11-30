@@ -445,6 +445,21 @@ namespace Server.MirObjects
             }
         }
 
+        /// <summary>The same walk for a line of speech drawn over this object's head.</summary>
+        public void BroadcastView(ObjectSpeechView view)
+        {
+            if (view == null || CurrentMap == null) return;
+
+            for (int i = CurrentMap.Players.Count - 1; i >= 0; i--)
+            {
+                PlayerObject player = CurrentMap.Players[i];
+                if (player == this) continue;
+
+                if (Functions.InRange(CurrentLocation, player.CurrentLocation, Globals.DataRange))
+                    ViewPresenter.ObjectSpeech(player, view);
+            }
+        }
+
         public virtual void BroadcastInfo()
         {
             Broadcast(GetInfo());

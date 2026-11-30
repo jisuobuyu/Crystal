@@ -4149,10 +4149,10 @@ namespace Server.MirObjects
 
                 message = ProcessChatItems(message, null, linkedItems);
 
-                p = new S.ObjectChat { ObjectID = ObjectID, Text = message, Type = ChatType.Normal };
+                var speech = new ObjectSpeechView { ObjectID = ObjectID, Text = message, Type = ChatType.Normal };
 
-                Enqueue(p);
-                Broadcast(p);
+                EmitView(speech);
+                BroadcastView(speech);
             }
         }
         private string ProcessChatItems(string text, List<PlayerObject> recipients, List<ChatItem> chatItems)
