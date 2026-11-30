@@ -986,7 +986,7 @@ namespace Server.MirObjects
             if (temp == null || !temp.ValidPoint(location)) return false;
 
             CurrentMap.RemoveObject(this);
-            if (effects) Broadcast(new S.ObjectTeleportOut {ObjectID = ObjectID, Type = effectnumber});
+            if (effects) Broadcast(PresencePackets.TeleportOut(ObjectID, effectnumber));
             BroadcastRemove();
 
             OnTeleportingMap(CurrentMap, temp);
@@ -999,7 +999,7 @@ namespace Server.MirObjects
             CurrentMap.AddObject(this);
             BroadcastInfo();
 
-            if (effects) Broadcast(new S.ObjectTeleportIn { ObjectID = ObjectID, Type = effectnumber });
+            if (effects) Broadcast(PresencePackets.TeleportIn(ObjectID, effectnumber));
             
             BroadcastHealthChange();
             
@@ -1265,7 +1265,7 @@ namespace Server.MirObjects
         /// <summary>Tells everyone in range that this object turned on the spot.</summary>
         protected void BroadcastTurn()
         {
-            Broadcast(new S.ObjectTurn { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            Broadcast(ActionPackets.Turn(this));
         }
 
         /// <summary>

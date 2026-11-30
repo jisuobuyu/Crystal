@@ -85,7 +85,7 @@ namespace Server.MirObjects.Monsters
                         AddObjects(jumpDir, 1);
                     }
                    
-                    Broadcast(new S.ObjectBackStep { ObjectID = ObjectID, Direction = Direction, Location = location, Distance = jumpDistance });
+                    Broadcast(ActionPackets.BackStep(this, location, jumpDistance));
                 }
                 return;
             }

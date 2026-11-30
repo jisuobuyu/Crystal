@@ -1,5 +1,6 @@
 using System.Drawing;
 ﻿using Server.MirDatabase;
+using Server.MirNetwork;
 using Server.MirEnvir;
 using S = ServerPackets;
 
@@ -135,7 +136,7 @@ namespace Server.MirObjects.Monsters
                 AddObjects(jumpDir, 1);
             }
 
-            Broadcast(new S.ObjectBackStep { ObjectID = ObjectID, Direction = Direction, Location = location, Distance = 2 });
+            Broadcast(ActionPackets.BackStep(this, location, 2));
 
             int damage = Stats[Stat.MaxDC];
             if (damage == 0) return;

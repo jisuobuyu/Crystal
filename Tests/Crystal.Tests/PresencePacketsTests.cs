@@ -27,5 +27,17 @@ namespace Crystal.Tests
             Assert.Equal(9u, Assert.IsType<ServerPackets.ObjectShow>(PresencePackets.Show(9)).ObjectID);
             Assert.Equal(9u, Assert.IsType<ServerPackets.ObjectHide>(PresencePackets.Hide(9)).ObjectID);
         }
+
+        [Fact]
+        public void Teleports_CarryTheObjectIdAndTheEffect()
+        {
+            var gone = Assert.IsType<ServerPackets.ObjectTeleportOut>(PresencePackets.TeleportOut(3, 7));
+            Assert.Equal(3u, gone.ObjectID);
+            Assert.Equal(7, gone.Type);
+
+            var arrived = Assert.IsType<ServerPackets.ObjectTeleportIn>(PresencePackets.TeleportIn(3, 7));
+            Assert.Equal(3u, arrived.ObjectID);
+            Assert.Equal(7, arrived.Type);
+        }
     }
 }

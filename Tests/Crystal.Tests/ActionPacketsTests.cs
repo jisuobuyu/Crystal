@@ -85,6 +85,58 @@ namespace Crystal.Tests
             Assert.Equal(2, packet.Level);
         }
 
+        [Fact]
+        public void TurnAndPushed_CarryTheObjectAndFacing()
+        {
+            var ob = NewObject();
+            ob.Direction = MirDirection.DownLeft;
+            ob.CurrentLocation = new Point(6, 7);
+
+            var turn = Assert.IsType<ServerPackets.ObjectTurn>(ActionPackets.Turn(ob));
+            Assert.Equal(ob.ObjectID, turn.ObjectID);
+            Assert.Equal(MirDirection.DownLeft, turn.Direction);
+            Assert.Equal(new Point(6, 7), turn.Location);
+
+            var pushed = Assert.IsType<ServerPackets.ObjectPushed>(ActionPackets.Pushed(ob));
+            Assert.Equal(ob.ObjectID, pushed.ObjectID);
+            Assert.Equal(new Point(6, 7), pushed.Location);
+        }
+
+        [Fact]
+        public void HopAndDash_CarryTheDestinationAndDistance()
+        {
+            var ob = NewObject();
+            ob.Direction = MirDirection.Left;
+            ob.CurrentLocation = new Point(1, 1);
+
+            var hop = Assert.IsType<ServerPackets.ObjectBackStep>(ActionPackets.BackStep(ob, new Point(2, 2), 3));
+            Assert.Equal(new Point(2, 2), hop.Location);
+            Assert.Equal(3, hop.Distance);
+            Assert.Equal(ob.ObjectID, hop.ObjectID);
+
+            var dash = Assert.IsType<ServerPackets.ObjectDash>(ActionPackets.Dash(ob, new Point(4, 4)));
+            Assert.Equal(new Point(4, 4), dash.Location);
+
+            var dashAttack = Assert.IsType<ServerPackets.ObjectDashAttack>(ActionPackets.DashAttack(ob, new Point(5, 5), 2));
+            Assert.Equal(new Point(5, 5), dashAttack.Location);
+            Assert.Equal(2, dashAttack.Distance);
+
+            var failed = Assert.IsType<ServerPackets.ObjectDashFail>(ActionPackets.DashFail(ob));
+            Assert.Equal(ob.CurrentLocation, failed.Location);
+        }
+
+        /// <summary>The player's own echoes have no object id: the client already knows which body it is.</summary>
+        [Fact]
+        public void ThePlayerEchoes_CarryDirectionAndCellOnly()
+        {
+            var cell = new Point(3, 3);
+
+            Assert.Equal(MirDirection.Right, Assert.IsType<ServerPackets.UserDash>(ActionPackets.UserDash(MirDirection.Right, cell)).Direction);
+            Assert.Equal(cell, Assert.IsType<ServerPackets.UserBackStep>(ActionPackets.UserBackStep(MirDirection.Right, cell)).Location);
+            Assert.Equal(cell, Assert.IsType<ServerPackets.UserDashFail>(ActionPackets.UserDashFail(MirDirection.Right, cell)).Location);
+            Assert.Equal(cell, Assert.IsType<ServerPackets.UserDashAttack>(ActionPackets.UserDashAttack(MirDirection.Right, cell)).Location);
+        }
+
         private static TestMapObject NewObject() => new TestMapObject(new FakeWorldContext());
     }
 }

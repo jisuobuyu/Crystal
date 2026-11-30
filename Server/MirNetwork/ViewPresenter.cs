@@ -740,8 +740,11 @@ namespace Server.MirNetwork
         {
             if (told == null || view == null) return;
 
-            // ObjectID is left at its default, as it always was for this packet.
-            told.Enqueue(new S.ObjectTurn { Location = view.Location, Direction = view.Direction });
+            // The zero is the wire this call has always sent: the packet has never carried an id here,
+            // and the gap is recorded rather than fixed (docs/adr/0013, and 0008's rule for behaviour
+            // changes with no test to hold them). The presenter spells the zero out instead of leaving
+            // it as a default.
+            told.Enqueue(ActionPackets.Turn(0, view.Direction, view.Location));
         }
 
         /// <summary>

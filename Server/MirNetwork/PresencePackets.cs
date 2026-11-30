@@ -4,10 +4,10 @@ using S = ServerPackets;
 namespace Server.MirNetwork
 {
     /// <summary>
-    /// Names the four packets an object uses to say where it is and whether it is there at all: its
-    /// own location, its removal, and being shown or hidden. The object model keeps every recipient
-    /// decision — its own client, one connection, or the map broadcast with or without an excluded
-    /// player — and calls these to name the bytes. See
+    /// Names the packets an object uses to say where it is and whether it is there at all: its own
+    /// location, its removal, being shown or hidden, and the two teleport effects. The object model
+    /// keeps every recipient decision — its own client, one connection, or the map broadcast with or
+    /// without an excluded player — and calls these to name the bytes. See
     /// docs/adr/0015-announcements-are-named-by-the-network-layer.md.
     /// </summary>
     public static class PresencePackets
@@ -34,6 +34,18 @@ namespace Server.MirNetwork
         public static Packet Hide(uint objectId)
         {
             return new S.ObjectHide { ObjectID = objectId };
+        }
+
+        /// <summary>This object leaving its cell through a teleport, with the effect the client plays.</summary>
+        public static Packet TeleportOut(uint objectId, byte type)
+        {
+            return new S.ObjectTeleportOut { ObjectID = objectId, Type = type };
+        }
+
+        /// <summary>This object arriving in its cell through a teleport.</summary>
+        public static Packet TeleportIn(uint objectId, byte type)
+        {
+            return new S.ObjectTeleportIn { ObjectID = objectId, Type = type };
         }
     }
 }

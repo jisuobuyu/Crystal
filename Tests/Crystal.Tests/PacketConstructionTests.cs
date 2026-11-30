@@ -140,12 +140,24 @@ namespace Crystal.Tests
             {
                 ["ObjectWalk"] = "ActionPackets.cs",
                 ["ObjectRun"] = "ActionPackets.cs",
+                ["ObjectTurn"] = "ActionPackets.cs",
+                ["ObjectPushed"] = "ActionPackets.cs",
+                ["ObjectBackStep"] = "ActionPackets.cs",
+                ["UserBackStep"] = "ActionPackets.cs",
+                ["ObjectDash"] = "ActionPackets.cs",
+                ["UserDash"] = "ActionPackets.cs",
+                ["ObjectDashFail"] = "ActionPackets.cs",
+                ["UserDashFail"] = "ActionPackets.cs",
+                ["ObjectDashAttack"] = "ActionPackets.cs",
+                ["UserDashAttack"] = "ActionPackets.cs",
                 ["ObjectAttack"] = "ActionPackets.cs",
                 ["ObjectRangeAttack"] = "ActionPackets.cs",
                 ["UserLocation"] = "PresencePackets.cs",
                 ["ObjectRemove"] = "PresencePackets.cs",
                 ["ObjectShow"] = "PresencePackets.cs",
                 ["ObjectHide"] = "PresencePackets.cs",
+                ["ObjectTeleportIn"] = "PresencePackets.cs",
+                ["ObjectTeleportOut"] = "PresencePackets.cs",
             };
 
             var actual = new List<string>();

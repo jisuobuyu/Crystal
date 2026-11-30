@@ -2646,7 +2646,7 @@ namespace Server.MirObjects
                 Moved();
 
                 Enqueue(new S.Pushed { Direction = Direction, Location = CurrentLocation });
-                Broadcast(new S.ObjectPushed { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                Broadcast(ActionPackets.Pushed(this));
                 GetPlayerLocation();
                 result++;
             }
@@ -5065,8 +5065,8 @@ namespace Server.MirObjects
                     CurrentMap.GetCell(CurrentLocation).Remove(this);
                     RemoveObjects(Direction, 1);
 
-                    Enqueue(new S.UserDash { Direction = Direction, Location = _nextLocation });
-                    Broadcast(new S.ObjectDash { ObjectID = ObjectID, Direction = Direction, Location = _nextLocation });
+                    Enqueue(ActionPackets.UserDash(Direction, _nextLocation));
+                    Broadcast(ActionPackets.Dash(this, _nextLocation));
 
                     CurrentMap.GetCell(_nextLocation).Add(this);
                     AddObjects(Direction, 1);
@@ -5101,8 +5101,8 @@ namespace Server.MirObjects
 
             if (_cellsTravelled == 0)
             {
-                Enqueue(new S.UserDashFail { Direction = Direction, Location = CurrentLocation });
-                Broadcast(new S.ObjectDashFail { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                Enqueue(ActionPackets.UserDashFail(Direction, CurrentLocation));
+                Broadcast(ActionPackets.DashFail(this));
 
                 if (InSafeZone)
                 {
@@ -5118,7 +5118,7 @@ namespace Server.MirObjects
                 _target?.Attacked(this, magic.GetDamage(0), DefenceType.None, false);
                 LevelMagic(magic);
 
-                // Broadcast(new S.ObjectDash { ObjectID = ObjectID, Direction = Direction, Location = Front });
+                // Broadcast(ActionPackets.Dash(this, Front));
             }
 
             long now = Context.Time;
@@ -5422,8 +5422,8 @@ namespace Server.MirObjects
                 CurrentLocation = location;
                 CurrentMap.GetCell(CurrentLocation).Add(this);
                 AddObjects(Direction, 1);
-                Enqueue(new S.UserDashAttack { Direction = Direction, Location = location });
-                Broadcast(new S.ObjectDashAttack { ObjectID = ObjectID, Direction = Direction, Location = location, Distance = jumpDistance });
+                Enqueue(ActionPackets.UserDashAttack(Direction, location));
+                Broadcast(ActionPackets.DashAttack(this, location, jumpDistance));
             }
             else
             {
@@ -5575,13 +5575,13 @@ namespace Server.MirObjects
                     CurrentMap.GetCell(CurrentLocation).Add(this);
                     AddObjects(jumpDir, 1);
                 }
-                Enqueue(new S.UserBackStep { Direction = Direction, Location = location });
-                Broadcast(new S.ObjectBackStep { ObjectID = ObjectID, Direction = Direction, Location = location, Distance = jumpDistance });
+                Enqueue(ActionPackets.UserBackStep(Direction, location));
+                Broadcast(ActionPackets.BackStep(this, location, jumpDistance));
                 LevelMagic(magic);
             }
             else
             {
-                Broadcast(new S.ObjectBackStep { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Distance = jumpDistance });
+                Broadcast(ActionPackets.BackStep(this, CurrentLocation, jumpDistance));
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.NotEnoughJumpingPower), ChatType.System);
             }
 
@@ -6980,7 +6980,7 @@ namespace Server.MirObjects
                 Music = CurrentMap.Info.Music
             });
 
-            if (effects) Enqueue(new S.ObjectTeleportIn { ObjectID = ObjectID, Type = effectnumber });
+            if (effects) Enqueue(PresencePackets.TeleportIn(ObjectID, effectnumber));
 
             if (RidingMount) RefreshMount();
             if (ActiveBlizzard) ActiveBlizzard = false;

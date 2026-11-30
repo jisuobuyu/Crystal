@@ -1,5 +1,6 @@
 using System.Drawing;
 ﻿using Server.MirDatabase;
+using Server.MirNetwork;
 using Server.MirEnvir;
 using S = ServerPackets;
 
@@ -228,7 +229,7 @@ namespace Server.MirObjects.Monsters
                 }
             }
 
-            Broadcast(new S.ObjectDashAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Distance = 3 });
+            Broadcast(ActionPackets.DashAttack(this, CurrentLocation, 3));
         }
 
         protected override void CompleteRangeAttack(IList<object> data)

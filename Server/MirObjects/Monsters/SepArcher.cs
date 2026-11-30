@@ -77,8 +77,8 @@ namespace Server.MirObjects.Monsters
                         CurrentMap.GetCell(CurrentLocation).Add(this);
                         AddObjects(jumpDir, 1);
                     }
-                    //Enqueue(new S.UserBackStep { Direction = Direction, Location = location });
-                    Broadcast(new S.ObjectBackStep { ObjectID = ObjectID, Direction = Direction, Location = location, Distance = jumpDistance });
+                    //Enqueue(ActionPackets.UserBackStep(Direction, location));
+                    Broadcast(ActionPackets.BackStep(this, location, jumpDistance));
                 }
                 return;
             }
