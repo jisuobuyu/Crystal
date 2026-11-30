@@ -1408,20 +1408,7 @@ namespace Server.MirObjects
 
             CurrentMap.AddObject(this);
 
-            Enqueue(new S.MapChanged
-            {
-                MapIndex = CurrentMap.Info.Index,
-                FileName = CurrentMap.Info.FileName,
-                Title = CurrentMap.Info.Title,
-                Weather = CurrentMap.Info.WeatherParticles,
-                MiniMap = CurrentMap.Info.MiniMap,
-                BigMap = CurrentMap.Info.BigMap,
-                Lights = CurrentMap.Info.Light,
-                Location = CurrentLocation,
-                Direction = Direction,
-                MapDarkLight = CurrentMap.Info.MapDarkLight,
-                Music = CurrentMap.Info.Music
-            });
+            EmitView(BuildMapChangedView());
 
             GetObjects();
             Enqueue(new S.Revived());
@@ -4551,20 +4538,7 @@ namespace Server.MirObjects
 
             MovementTime = Context.Time + MovementDelay;
 
-            Enqueue(new S.MapChanged
-            {
-                MapIndex = CurrentMap.Info.Index,
-                FileName = CurrentMap.Info.FileName,
-                Title = CurrentMap.Info.Title,
-                Weather = CurrentMap.Info.WeatherParticles,
-                MiniMap = CurrentMap.Info.MiniMap,
-                BigMap = CurrentMap.Info.BigMap,
-                Lights = CurrentMap.Info.Light,
-                Location = CurrentLocation,
-                Direction = Direction,
-                MapDarkLight = CurrentMap.Info.MapDarkLight,
-                Music = CurrentMap.Info.Music
-            });
+            EmitView(BuildMapChangedView());
 
             if (RidingMount) RefreshMount();
 
@@ -10466,6 +10440,33 @@ namespace Server.MirObjects
         protected void EmitView(DoorView view)
         {
             ViewPresenter.Door(this, view);
+        }
+
+        protected void EmitView(MapChangedView view)
+        {
+            ViewPresenter.MapChanged(this, view);
+        }
+
+        /// <summary>
+        /// The screen after a map change. Two places sent the same eleven fields, so the list lives
+        /// here once. See docs/adr/0013-views-are-pushed.md.
+        /// </summary>
+        MapChangedView BuildMapChangedView()
+        {
+            return new MapChangedView
+            {
+                MapIndex = CurrentMap.Info.Index,
+                FileName = CurrentMap.Info.FileName,
+                Title = CurrentMap.Info.Title,
+                Weather = CurrentMap.Info.WeatherParticles,
+                MiniMap = CurrentMap.Info.MiniMap,
+                BigMap = CurrentMap.Info.BigMap,
+                Lights = CurrentMap.Info.Light,
+                Location = CurrentLocation,
+                Direction = Direction,
+                MapDarkLight = CurrentMap.Info.MapDarkLight,
+                Music = CurrentMap.Info.Music
+            };
         }
 
         public void TradeUnlock()

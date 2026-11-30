@@ -385,4 +385,23 @@ namespace Server.MirObjects
     {
         public byte DoorIndex { get; init; }
     }
+
+    /// <summary>
+    /// The whole screen after a map change: which map, what it looks like, and where you are on it.
+    /// One view per map rather than eleven packet setters at each of the two places that send it.
+    /// </summary>
+    public sealed class MapChangedView
+    {
+        public int MapIndex { get; init; }
+        public string FileName { get; init; }
+        public string Title { get; init; }
+        public WeatherSetting Weather { get; init; }
+        public ushort MiniMap { get; init; }
+        public ushort BigMap { get; init; }
+        public LightSetting Lights { get; init; }
+        public System.Drawing.Point Location { get; init; }
+        public MirDirection Direction { get; init; }
+        public byte MapDarkLight { get; init; }
+        public ushort Music { get; init; }
+    }
 }

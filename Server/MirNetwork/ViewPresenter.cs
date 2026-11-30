@@ -435,5 +435,25 @@ namespace Server.MirNetwork
 
             told.Enqueue(new S.Opendoor { DoorIndex = view.DoorIndex });
         }
+
+        public static void MapChanged(PlayerObject told, MapChangedView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.MapChanged
+            {
+                MapIndex = view.MapIndex,
+                FileName = view.FileName,
+                Title = view.Title,
+                Weather = view.Weather,
+                MiniMap = view.MiniMap,
+                BigMap = view.BigMap,
+                Lights = view.Lights,
+                Location = view.Location,
+                Direction = view.Direction,
+                MapDarkLight = view.MapDarkLight,
+                Music = view.Music
+            });
+        }
     }
 }
