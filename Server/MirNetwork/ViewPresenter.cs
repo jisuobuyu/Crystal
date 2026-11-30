@@ -63,5 +63,33 @@ namespace Server.MirNetwork
 
             told.Enqueue(new S.ReceiveMail { Mail = view.Mail });
         }
+
+        /// <summary>The lover line, which is also how each side learns the other is online.</summary>
+        public static void Lover(PlayerObject told, LoverView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.LoverUpdate
+            {
+                Name = view.Name,
+                Date = view.Date,
+                MapName = view.MapName,
+                MarriedDays = view.MarriedDays
+            });
+        }
+
+        /// <summary>The mentor line, on the same window as the lover one.</summary>
+        public static void Mentor(PlayerObject told, MentorView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.MentorUpdate
+            {
+                Name = view.Name,
+                Level = view.Level,
+                Online = view.Online,
+                MenteeEXP = view.MenteeEXP
+            });
+        }
     }
 }

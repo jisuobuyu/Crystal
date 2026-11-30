@@ -55,3 +55,13 @@ Three more views followed with no new decision needed: `StorageView`, `StorageSi
 `S.ReceiveMail` is the case ADR-0010 predicted would be awkward — the mailbox list is assembled by `MailInfo.Send` for the recipient and by `GetMail` for the owner — and it turned out unremarkable: `GetMail` already built a `List<ClientMail>` before naming the packet, so the view is that list under a name.
 
 The overload count did not justify a dispatch switch. Five `EmitView` overloads and five presenter methods are more lines than one `switch (view)`, but a view with no arm is a compile error rather than a silently dropped packet, and that is worth the lines.
+## The batch that was supposed to be the awkward one
+
+The lover and mentor lines are the reason I put this family off for three turns. `S.MentorUpdate` carries a name, a level, an online flag and an experience total; `S.LoverUpdate` carries a name, a date, a map name and a day count. Neither fits a field on `ItemEffect`, and I had argued that adding one per feature is how that type stops meaning anything.
+
+With views as their own carrier, both are two lines each: the record is the packet's fields under a name, and `EmitView` is the same call the market uses. What made them look hard was the missing carrier, not the payload. Worth writing down, because "this does not fit the current seam" and "this is hard" are different claims and I had been treating them as the same.
+
+Two things the code had to be careful about:
+
+- **Three shapes, one record.** The lover line says "nobody" (empty name, zero days), "somebody offline" (name, empty map) or "somebody online" (name, map title) — the empty strings *are* the discriminator. Collapsing that into an enum would have been tidier and would have moved a wire detail into the domain. The record keeps the strings and the seam copies them.
+- **The recipient is sometimes the other player.** `LogoutRelationship` and `LogoutMentor` tell *the other side* that somebody went offline. Those stay `player.EmitView(...)` — the same shape the `player.Enqueue(...)` had — because a view has no `Recipient` field to set. Who hears it was already decided by the domain; this only moves who builds the bytes.

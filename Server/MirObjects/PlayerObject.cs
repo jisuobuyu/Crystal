@@ -10296,6 +10296,16 @@ namespace Server.MirObjects
             ViewPresenter.Mail(this, view);
         }
 
+        protected void EmitView(LoverView view)
+        {
+            ViewPresenter.Lover(this, view);
+        }
+
+        protected void EmitView(MentorView view)
+        {
+            ViewPresenter.Mentor(this, view);
+        }
+
         public void TradeUnlock()
         {
             TradeLocked = false;
@@ -12890,7 +12900,7 @@ namespace Server.MirObjects
         {
             if (Info.Married == 0)
             {
-                Enqueue(new S.LoverUpdate { Name = "", Date = Info.MarriedDate, MapName = "", MarriedDays = 0 });
+                EmitView(new LoverView { Name = "", Date = Info.MarriedDate, MapName = "", MarriedDays = 0 });
             }
             else
             {
@@ -12899,10 +12909,10 @@ namespace Server.MirObjects
                 PlayerObject player = Context.GetPlayer(Lover.Name);
 
                 if (player == null)
-                    Enqueue(new S.LoverUpdate { Name = Lover.Name, Date = Info.MarriedDate, MapName = "", MarriedDays = (short)(Context.Now - Info.MarriedDate).TotalDays });
+                    EmitView(new LoverView { Name = Lover.Name, Date = Info.MarriedDate, MapName = "", MarriedDays = (short)(Context.Now - Info.MarriedDate).TotalDays });
                 else
                 {
-                    Enqueue(new S.LoverUpdate { Name = Lover.Name, Date = Info.MarriedDate, MapName = player.CurrentMap.Info.Title, MarriedDays = (short)(Context.Now - Info.MarriedDate).TotalDays });
+                    EmitView(new LoverView { Name = Lover.Name, Date = Info.MarriedDate, MapName = player.CurrentMap.Info.Title, MarriedDays = (short)(Context.Now - Info.MarriedDate).TotalDays });
                     if (CheckOnline)
                     {
                         player.GetRelationship(false);
@@ -12925,7 +12935,7 @@ namespace Server.MirObjects
             PlayerObject player = Context.GetPlayer(lover.Name);
             if (player != null)
             {
-                player.Enqueue(new S.LoverUpdate { Name = Info.Name, Date = player.Info.MarriedDate, MapName = "", MarriedDays = (short)(Context.Now - Info.MarriedDate).TotalDays });
+                player.EmitView(new LoverView { Name = Info.Name, Date = player.Info.MarriedDate, MapName = "", MarriedDays = (short)(Context.Now - Info.MarriedDate).TotalDays });
                 player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerHasGoneOffline), Info.Name), ChatType.System);
             }
         }
@@ -13139,7 +13149,7 @@ namespace Server.MirObjects
         {
             if (Info.Mentor == 0)
             {
-                Enqueue(new S.MentorUpdate { Name = "", Level = 0, Online = false, MenteeEXP = 0 });
+                EmitView(new MentorView { Name = "", Level = 0, Online = false, MenteeEXP = 0 });
             }
             else
             {
@@ -13147,7 +13157,7 @@ namespace Server.MirObjects
 
                 PlayerObject player = Context.GetPlayer(mentor.Name);
 
-                Enqueue(new S.MentorUpdate { Name = mentor.Name, Level = mentor.Level, Online = player != null, MenteeEXP = Info.MentorExp });
+                EmitView(new MentorView { Name = mentor.Name, Level = mentor.Level, Online = player != null, MenteeEXP = Info.MentorExp });
 
                 if (player != null && CheckOnline)
                 {
@@ -13178,7 +13188,7 @@ namespace Server.MirObjects
 
             if (player != null)
             {
-                player.Enqueue(new S.MentorUpdate { Name = Info.Name, Level = Info.Level, Online = false, MenteeEXP = mentor.MentorExp });
+                player.EmitView(new MentorView { Name = Info.Name, Level = Info.Level, Online = false, MenteeEXP = mentor.MentorExp });
                 player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerHasGoneOffline), Info.Name), ChatType.System);
             }
         }

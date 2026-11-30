@@ -53,4 +53,29 @@ namespace Server.MirObjects
     {
         public List<ClientMail> Mail { get; init; }
     }
+
+    /// <summary>
+    /// The lover line on the relationship window. The same four fields describe three different
+    /// situations — nobody, somebody offline, somebody online and standing on a map — and the empty
+    /// strings are how the client is told which one it is.
+    /// </summary>
+    public sealed class LoverView
+    {
+        public string Name { get; init; }
+        public System.DateTime Date { get; init; }
+        public string MapName { get; init; }
+        public short MarriedDays { get; init; }
+    }
+
+    /// <summary>
+    /// The mentor line on the same window, and it has the same shape of problem: one record says
+    /// either "nobody", or somebody and whether they are online.
+    /// </summary>
+    public sealed class MentorView
+    {
+        public string Name { get; init; }
+        public ushort Level { get; init; }
+        public bool Online { get; init; }
+        public long MenteeEXP { get; init; }
+    }
 }

@@ -96,5 +96,52 @@ namespace Crystal.Tests
 
             Assert.Same(mail, Assert.Single(player.Packets.OfType<S.ReceiveMail>()).Mail);
         }
+
+        /// <summary>
+        /// The lover line carries the map name only when the lover is standing on one, so the whole
+        /// record travels as data rather than being worked out at the seam.
+        /// </summary>
+        [Fact]
+        public void TheLoverLineCarriesWhereTheyAre()
+        {
+            var player = Headless.Player(1, "Spouse");
+            var date = new DateTime(2026, 5, 6);
+
+            ViewPresenter.Lover(player, new LoverView
+            {
+                Name = "Other",
+                Date = date,
+                MapName = "Bichon",
+                MarriedDays = 12
+            });
+
+            var packet = Assert.Single(player.Packets.OfType<S.LoverUpdate>());
+
+            Assert.Equal("Other", packet.Name);
+            Assert.Equal(date, packet.Date);
+            Assert.Equal("Bichon", packet.MapName);
+            Assert.Equal(12, packet.MarriedDays);
+        }
+
+        [Fact]
+        public void TheMentorLineSaysWhetherTheyAreOnline()
+        {
+            var player = Headless.Player(1, "Student");
+
+            ViewPresenter.Mentor(player, new MentorView
+            {
+                Name = "Teacher",
+                Level = 40,
+                Online = true,
+                MenteeEXP = 1234
+            });
+
+            var packet = Assert.Single(player.Packets.OfType<S.MentorUpdate>());
+
+            Assert.Equal("Teacher", packet.Name);
+            Assert.Equal(40, packet.Level);
+            Assert.True(packet.Online);
+            Assert.Equal(1234, packet.MenteeEXP);
+        }
     }
 }
