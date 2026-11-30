@@ -8,6 +8,7 @@ using S = ServerPackets;
 using Timer = Server.MirEnvir.Timer;
 using Server.MirNetwork;
 using Server.Library.MirDatabase;
+using Server.MirObjects.Items;
 
 namespace Server.MirObjects
 {
@@ -3405,14 +3406,14 @@ namespace Server.MirObjects
 
                                 if (count > item.Count)
                                 {
-                                    player.Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                                    ItemEffectPresenter.Apply(ItemEffect.ItemDeleted(player, item));
                                     player.Info.Inventory[j] = null;
 
                                     count -= item.Count;
                                     continue;
                                 }
 
-                                player.Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = count });
+                                ItemEffectPresenter.Apply(ItemEffect.ItemDeleted(player, item, count));
                                 if (count == item.Count)
                                     player.Info.Inventory[j] = null;
                                 else

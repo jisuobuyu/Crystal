@@ -5,6 +5,7 @@ using Server.MirNetwork;
 using System.Text.RegularExpressions;
 using Shared.Dialogue;
 using S = ServerPackets;
+using Server.MirObjects.Items;
 
 namespace Server.MirObjects
 {
@@ -1443,13 +1444,13 @@ namespace Server.MirObjects
 
                     if (item.Count > amount)
                     {
-                        player.Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = amount });
+                        ItemEffectPresenter.Apply(ItemEffect.ItemDeleted(player, item, amount));
                         player.Info.Inventory[slot].Count -= amount;
                         break;
                     }
                     else
                     {
-                        player.Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                        ItemEffectPresenter.Apply(ItemEffect.ItemDeleted(player, item));
                         amount -= item.Count;
                         player.Info.Inventory[slot] = null;
                     }

@@ -9,8 +9,10 @@ namespace Server.MirNetwork
     /// The packet seam for item operations: the domain reports what happened and this is the only
     /// place that turns it into packets and hint text. Extracted from <c>MirConnection</c> so a test
     /// can hand it two players and assert who received what — which is the behaviour a two-sided
-    /// flow can get wrong. See docs/adr/0002-item-operations-return-outcomes.md,
-    /// docs/adr/0010-effect-recipient.md and docs/adr/0011-effects-without-a-caller.md.
+    /// flow can get wrong. It is also where the item echoes a tick or a death produces are named,
+    /// because those flows have no caller to return to. See
+    /// docs/adr/0002-item-operations-return-outcomes.md, docs/adr/0010-effect-recipient.md,
+    /// docs/adr/0011-effects-without-a-caller.md and docs/adr/0016-a-bag-has-one-client.md.
     /// </summary>
     public static class ItemEffectPresenter
     {
@@ -141,6 +143,9 @@ namespace Server.MirNetwork
                     break;
                 case ItemEffectKind.ItemDeleted:
                     told.Enqueue(new S.DeleteItem { UniqueID = effect.Item.UniqueID, Count = (ushort)effect.Amount });
+                    break;
+                case ItemEffectKind.Gained:
+                    told.Enqueue(new S.GainedItem { Item = effect.Item });
                     break;
                 case ItemEffectKind.RentalCancelled:
                     told.Enqueue(new S.CancelItemRental());

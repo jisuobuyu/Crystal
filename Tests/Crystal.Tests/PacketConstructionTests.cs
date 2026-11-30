@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using System.Text;
 using Xunit;
 
 namespace Crystal.Tests
@@ -7,7 +8,9 @@ namespace Crystal.Tests
     /// The object model decides what happened; the seams decide what the client is told
     /// (docs/adr/0010, 0011 and 0013). This is the ratchet on that boundary: <c>PlayerObject</c> may
     /// only name the packet types listed below, and every entry has to still be needed, so the list
-    /// is only ever able to shrink. It is empty now, which is the point of having it.
+    /// is only ever able to shrink. It is empty now, which is the point of having it. The two checks
+    /// at the end make the other direction stick: a family's packet types are named only in the seam
+    /// that owns them, and in the files the list allows.
     /// </summary>
     public class PacketConstructionTests
     {
@@ -136,37 +139,70 @@ namespace Crystal.Tests
         [Fact]
         public void TheAnnouncementAndPresencePacketsAreOnlyNamedByTheirPresenters()
         {
-            var expected = new Dictionary<string, string>
+            var expected = new Dictionary<string, string[]>
             {
-                ["ObjectWalk"] = "ActionPackets.cs",
-                ["ObjectRun"] = "ActionPackets.cs",
-                ["ObjectTurn"] = "ActionPackets.cs",
-                ["ObjectPushed"] = "ActionPackets.cs",
-                ["ObjectBackStep"] = "ActionPackets.cs",
-                ["UserBackStep"] = "ActionPackets.cs",
-                ["ObjectDash"] = "ActionPackets.cs",
-                ["UserDash"] = "ActionPackets.cs",
-                ["ObjectDashFail"] = "ActionPackets.cs",
-                ["UserDashFail"] = "ActionPackets.cs",
-                ["ObjectDashAttack"] = "ActionPackets.cs",
-                ["UserDashAttack"] = "ActionPackets.cs",
-                ["ObjectAttack"] = "ActionPackets.cs",
-                ["ObjectRangeAttack"] = "ActionPackets.cs",
-                ["Struck"] = "ActionPackets.cs",
-                ["ObjectStruck"] = "ActionPackets.cs",
-                ["ObjectMagic"] = "ActionPackets.cs",
-                ["Magic"] = "ActionPackets.cs",
-                ["MagicCast"] = "ActionPackets.cs",
-                ["ObjectDied"] = "PresencePackets.cs",
-                ["ObjectRevived"] = "PresencePackets.cs",
-                ["UserLocation"] = "PresencePackets.cs",
-                ["ObjectRemove"] = "PresencePackets.cs",
-                ["ObjectShow"] = "PresencePackets.cs",
-                ["ObjectHide"] = "PresencePackets.cs",
-                ["ObjectTeleportIn"] = "PresencePackets.cs",
-                ["ObjectTeleportOut"] = "PresencePackets.cs",
+                ["ObjectWalk"] = Action,
+                ["ObjectRun"] = Action,
+                ["ObjectTurn"] = Action,
+                ["ObjectPushed"] = Action,
+                ["ObjectBackStep"] = Action,
+                ["UserBackStep"] = Action,
+                ["ObjectDash"] = Action,
+                ["UserDash"] = Action,
+                ["ObjectDashFail"] = Action,
+                ["UserDashFail"] = Action,
+                ["ObjectDashAttack"] = Action,
+                ["UserDashAttack"] = Action,
+                ["ObjectAttack"] = Action,
+                ["ObjectRangeAttack"] = Action,
+                ["Struck"] = Action,
+                ["ObjectStruck"] = Action,
+                ["ObjectMagic"] = Action,
+                ["Magic"] = Action,
+                ["MagicCast"] = Action,
+                ["ObjectDied"] = Presence,
+                ["ObjectRevived"] = Presence,
+                ["UserLocation"] = Presence,
+                ["ObjectRemove"] = Presence,
+                ["ObjectShow"] = Presence,
+                ["ObjectHide"] = Presence,
+                ["ObjectTeleportIn"] = Presence,
+                ["ObjectTeleportOut"] = Presence,
             };
 
+            AssertNamedOnlyBy(expected);
+        }
+
+        /// <summary>
+        /// The four item echoes — the cell an item left, the cell it arrived in, the item as it now
+        /// is, and a durability put back — were the last packets the shared human inventory code built
+        /// itself: twenty-five sites across the player, the hero and the NPC scripts, plus the world's
+        /// rental sweep. Each names one client — the player's own, or a hero's owner — and only
+        /// <c>ItemEffectPresenter</c> writes the bytes (docs/adr/0016). <c>MirConnection</c> is the
+        /// second allowed namer of <c>DeleteItem</c>: its echo of the request is the adapter's job,
+        /// not an effect's (docs/adr/0008).
+        /// </summary>
+        [Fact]
+        public void TheItemEchoesAreOnlyNamedByTheItemEffectPresenter()
+        {
+            var expected = new Dictionary<string, string[]>
+            {
+                ["DeleteItem"] = new[] { "ItemEffectPresenter.cs", "MirConnection.cs" },
+                ["RefreshItem"] = ItemEffects,
+                ["ItemRepaired"] = ItemEffects,
+                ["GainedItem"] = ItemEffects,
+            };
+
+            AssertNamedOnlyBy(expected);
+        }
+
+        /// <summary>
+        /// Fails when a file names one of <paramref name="expected"/> that the list does not allow, and
+        /// when an allowed file stops naming one. One entry per file and type: the family has one seam,
+        /// and this is where it says which file that is.
+        /// </summary>
+        private static void AssertNamedOnlyBy(Dictionary<string, string[]> expected)
+        {
             var actual = new List<string>();
 
             foreach (var path in Directory.EnumerateFiles(Path.Combine(Root(), "Server"), "*.cs", SearchOption.AllDirectories))
@@ -184,7 +220,7 @@ namespace Crystal.Tests
             }
 
             var wanted = expected
-                .Select(pair => pair.Value + " (" + pair.Key + ")")
+                .SelectMany(pair => pair.Value.Select(file => file + " (" + pair.Key + ")"))
                 .OrderBy(entry => entry, StringComparer.Ordinal)
                 .ToList();
 
@@ -192,6 +228,10 @@ namespace Crystal.Tests
 
             Assert.Equal(wanted, actual);
         }
+
+        private static readonly string[] Action = { "ActionPackets.cs" };
+        private static readonly string[] Presence = { "PresencePackets.cs" };
+        private static readonly string[] ItemEffects = { "ItemEffectPresenter.cs" };
 
         /// <summary>
         /// Every <c>new S.X</c> in the file, with comments stripped so that a commented-out site does
@@ -206,12 +246,79 @@ namespace Crystal.Tests
                 .Select(match => match.Groups[1].Value));
         }
 
-        /// <summary>The file with its comments stripped, so a commented-out site does not count.</summary>
+        /// <summary>
+        /// The file with its comments stripped — line and block alike, and not the <c>//</c> inside a
+        /// string literal — so a commented-out site does not count as a live one. Block comments
+        /// matter here: the one recipe the object model keeps for breaking a mining pick is spelled
+        /// out inside one.
+        /// </summary>
         private static string CodeIn(string path)
         {
-            return string.Join("\n", File.ReadAllLines(path)
-                .Where(line => !line.TrimStart().StartsWith("//"))
-                .Select(line => line.Split(new[] { "//" }, StringSplitOptions.None)[0]));
+            var code = new StringBuilder();
+            var text = File.ReadAllText(path);
+
+            bool inLine = false, inBlock = false, inVerbatim = false, inLiteral = false, inCharacter = false;
+
+            for (int i = 0; i < text.Length; i++)
+            {
+                char c = text[i];
+                char next = i + 1 < text.Length ? text[i + 1] : '\0';
+
+                if (inLine)
+                {
+                    if (c == '\n') { inLine = false; code.Append(c); }
+                    continue;
+                }
+
+                if (inBlock)
+                {
+                    if (c == '*' && next == '/') { inBlock = false; i++; }
+                    else if (c == '\n') code.Append(c);
+                    continue;
+                }
+
+                if (inVerbatim)
+                {
+                    code.Append(c);
+
+                    if (c != '"') continue;
+
+                    if (next == '"') { code.Append(next); i++; }
+                    else inVerbatim = false;
+
+                    continue;
+                }
+
+                if (inLiteral)
+                {
+                    code.Append(c);
+
+                    if (c == '\\') { if (next != '\0') { code.Append(next); i++; } }
+                    else if (c == '"') inLiteral = false;
+
+                    continue;
+                }
+
+                if (inCharacter)
+                {
+                    code.Append(c);
+
+                    if (c == '\\') { if (next != '\0') { code.Append(next); i++; } }
+                    else if (c == '\'') inCharacter = false;
+
+                    continue;
+                }
+
+                if (c == '/' && next == '/') { inLine = true; i++; continue; }
+                if (c == '/' && next == '*') { inBlock = true; i++; continue; }
+                if (c == '@' && next == '"') { inVerbatim = true; code.Append(c).Append(next); i++; continue; }
+                if (c == '"') { inLiteral = true; code.Append(c); continue; }
+                if (c == '\'') { inCharacter = true; code.Append(c); continue; }
+
+                code.Append(c);
+            }
+
+            return code.ToString();
         }
 
         private static string Source()

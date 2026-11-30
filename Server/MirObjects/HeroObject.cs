@@ -168,6 +168,12 @@ namespace Server.MirObjects
             Grade = (byte)Context.Random.Next(4);
         }
 
+        /// <summary>
+        /// A hero has no connection of its own, so a packet handed to this object has to be forwarded
+        /// to its owner. Only the buffs and the use-item echo still arrive this way; the item echoes
+        /// name the owner themselves, which is what <see cref="ClientPlayer"/> is for. See
+        /// docs/adr/0016-a-bag-has-one-client.md.
+        /// </summary>
         public override void Enqueue(Packet p) 
         {
             if (p == null) return;
@@ -179,12 +185,14 @@ namespace Server.MirObjects
                 case ServerPacketIds.PauseBuff:
                 case ServerPacketIds.MagicDelay:
                 case ServerPacketIds.MagicLeveled:
-                case ServerPacketIds.DeleteItem:
                 case ServerPacketIds.UseItem:
                     Owner.Enqueue(p);
                     break;
             }
         }
+
+        /// <summary>The owner's window is the one that draws this hero's bag and equipment.</summary>
+        public override PlayerObject ClientPlayer => Owner;
 
         public override void RefreshNameColour()
         {
@@ -438,7 +446,7 @@ namespace Server.MirObjects
                             temp.DuraChanged = false;
 
                             ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.HeroWeaponPartiallyRepaired), ChatType.Hint);
-                            Owner.Enqueue(new S.ItemRepaired { UniqueID = temp.UniqueID, MaxDura = temp.MaxDura, CurrentDura = temp.CurrentDura });
+                            EmitDurabilityRestored(temp);
                             break;
                         case 5: //WarGodOil
                             temp = Info.Equipment[(int)EquipmentSlot.Weapon];
@@ -456,7 +464,7 @@ namespace Server.MirObjects
                             temp.DuraChanged = false;
 
                             ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.HeroWeaponRepaired), ChatType.Hint);
-                            Owner.Enqueue(new S.ItemRepaired { UniqueID = temp.UniqueID, MaxDura = temp.MaxDura, CurrentDura = temp.CurrentDura });
+                            EmitDurabilityRestored(temp);
                             break;
                         case 6: //ResurrectionScroll
                             if (CurrentMap.Info.NoReincarnation)
@@ -519,7 +527,7 @@ namespace Server.MirObjects
                     temp.DuraChanged = false;
 
                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.HeroMountFed), ChatType.Hint);
-                    Owner.Enqueue(new S.ItemRepaired { UniqueID = temp.UniqueID, MaxDura = temp.MaxDura, CurrentDura = temp.CurrentDura });
+                    EmitDurabilityRestored(temp);
 
                     RefreshStats();
                     break;                

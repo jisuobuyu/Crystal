@@ -355,7 +355,7 @@ namespace Server.MirObjects
                     if (item.CurrentDura == 0)
                     {
                         Info.Equipment[(int)EquipmentSlot.Torch] = null;
-                        Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                        EmitItemDeleted(item);
                         RefreshStats();
                     }
                 }
@@ -859,7 +859,7 @@ namespace Server.MirObjects
                 if (item?.ExpireInfo?.ExpiryDate <= Context.Now)
                 {
                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.ItemHasExpiredFromInventory), item.Info.FriendlyName), ChatType.Hint);
-                    Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                    EmitItemDeleted(item);
                     Info.Inventory[i] = null;
                     continue;
                 }
@@ -878,7 +878,7 @@ namespace Server.MirObjects
                 if (item?.ExpireInfo?.ExpiryDate <= Context.Now)
                 {
                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.EquipmentExpired), item.Info.FriendlyName), ChatType.Hint);
-                    Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                    EmitItemDeleted(item);
                     Info.Equipment[i] = null;
                     continue;
                 }
@@ -898,7 +898,7 @@ namespace Server.MirObjects
                 if (item?.ExpireInfo?.ExpiryDate <= Context.Now)
                 {
                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.ItemExpiredFromStorage), item.Info.FriendlyName), ChatType.Hint);
-                    Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                    EmitItemDeleted(item);
                     Info.AccountInfo.Storage[i] = null;
                     continue;
                 }
@@ -1072,7 +1072,7 @@ namespace Server.MirObjects
             {
                 Stats[Stat.Luck]--;
                 item.AddedStats[Stat.Luck]--;
-                Enqueue(new S.RefreshItem { Item = item });
+                EmitItemRefreshed(item);
 
                 message = GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.WeaponCurse);
                 chatType = ChatType.System;
@@ -1082,7 +1082,7 @@ namespace Server.MirObjects
             {
                 Stats[Stat.Luck]++;
                 item.AddedStats[Stat.Luck]++;
-                Enqueue(new S.RefreshItem { Item = item });
+                EmitItemRefreshed(item);
 
                 message = GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.WeaponLuck);
                 chatType = ChatType.Hint;
@@ -1093,14 +1093,10 @@ namespace Server.MirObjects
                 chatType = ChatType.Hint;
             }
 
+            // The weapon itself was refreshed above, for whichever client draws this bag. Only the
+            // sentence differs here: a hero has no chat of its own, so its owner is told about it.
             if (this is HeroObject hero)
             {
-                if (message == GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.WeaponCurse) ||
-                    message == GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.WeaponLuck))
-                {
-                    hero.Owner.Enqueue(new S.RefreshItem { Item = item });
-                }
-
                 hero.Owner.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.HeroOwnerReceiveChat), hero.Name, message), chatType);
             }
             else
@@ -1293,7 +1289,7 @@ namespace Server.MirObjects
         protected void ConsumeItem(UserItem item, byte cost)
         {
             item.Count -= cost;
-            Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = cost });
+            EmitItemDeleted(item, cost);
 
             if (item.Count != 0) return;
 
@@ -1366,7 +1362,7 @@ namespace Server.MirObjects
                         if (item.Info.Bind.HasFlag(BindMode.BreakOnDeath))
                         {
                             Info.Equipment[i] = null;
-                            Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                            EmitItemDeleted(item);
                             ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.YourItemShatteredUponDeath), item.FriendlyName), ChatType.System2);
                             Report?.ItemChanged(item, item.Count, 1);
                         }
@@ -1376,7 +1372,7 @@ namespace Server.MirObjects
                         if (item.Info.Set == ItemSet.Spirit)
                         {
                             Info.Equipment[i] = null;
-                            Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                            EmitItemDeleted(item);
 
                             Report?.ItemChanged(item, item.Count, 1);
                         }
@@ -1399,7 +1395,7 @@ namespace Server.MirObjects
                         if (count == item.Count)
                             Info.Equipment[i] = null;
 
-                        Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = count });
+                        EmitItemDeleted(item, count);
                         item.Count -= count;
 
                         Report?.ItemChanged(item, count, 1);
@@ -1409,7 +1405,7 @@ namespace Server.MirObjects
                         if (Context.ReturnRentalItem(item, item.RentalInformation?.OwnerName, Info))
                         {
                             Info.Equipment[i] = null;
-                            Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                            EmitItemDeleted(item);
 
                             ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.YouDiedItemReturnedOwner), item.Info.FriendlyName), ChatType.Hint);
                             Report?.ItemMailed(item, 1, 1);
@@ -1431,7 +1427,7 @@ namespace Server.MirObjects
                         }
 
                         Info.Equipment[i] = null;
-                        Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                        EmitItemDeleted(item);
 
                         Report?.ItemChanged(item, item.Count, 1);
                     }
@@ -1476,7 +1472,7 @@ namespace Server.MirObjects
                     if (count == item.Count)
                         Info.Inventory[i] = null;
 
-                    Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = count });
+                    EmitItemDeleted(item, count);
                     item.Count -= count;
 
                     Report?.ItemChanged(item, count, 1);
@@ -1486,7 +1482,7 @@ namespace Server.MirObjects
                     if (Context.ReturnRentalItem(item, item.RentalInformation?.OwnerName, Info))
                     {
                         Info.Inventory[i] = null;
-                        Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                        EmitItemDeleted(item);
 
                         ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerDiedItemReturnedOwner), item.Info), ChatType.Hint);
                         Report?.ItemMailed(item, 1, 1);
@@ -1504,7 +1500,7 @@ namespace Server.MirObjects
                         }
 
                     Info.Inventory[i] = null;
-                    Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                    EmitItemDeleted(item);
 
                     Report?.ItemChanged(item, item.Count, 1);
                 }
@@ -7702,7 +7698,7 @@ namespace Server.MirObjects
 
             UserItem clonedItem = item.Clone();
 
-            Enqueue(new S.GainedItem { Item = clonedItem }); //Cloned because we are probably going to change the amount.
+            EmitItemGained(clonedItem); //Cloned because we are probably going to change the amount.
 
             AddItem(item);
             RefreshBagWeight();
@@ -8381,6 +8377,53 @@ namespace Server.MirObjects
             c.Enqueue(p);
         }
 
+        /// <summary>
+        /// The player whose client draws this body's bag and equipment. A player draws itself; a hero
+        /// has no connection of its own and is drawn in its owner's window. The shared inventory code
+        /// used to enqueue a packet and rely on <c>HeroObject.Enqueue</c> to forward it, which only
+        /// carried a hand-picked few packet types — the second, hand-written weapon refresh in
+        /// <see cref="TryLuckWeapon"/> is what that looked like. See
+        /// docs/adr/0016-a-bag-has-one-client.md.
+        /// </summary>
+        public virtual PlayerObject ClientPlayer => this as PlayerObject;
+
+        /// <summary>
+        /// Applies effects that have no caller to return to. The lifecycle paths — logging out,
+        /// moving, teleporting, dying — are handed nothing back by their callers, so they say what
+        /// happened themselves. The presenter is still the only place an outgoing packet is named.
+        /// See docs/adr/0011-effects-without-a-caller.md.
+        /// </summary>
+        protected void EmitEffects(params ItemEffect[] effects)
+        {
+            if (effects == null) return;
+
+            foreach (var effect in effects) ItemEffectPresenter.Apply(effect);
+        }
+
+        /// <summary>
+        /// The item echoes, named for the client that draws the bag. The recipient has to be spelled
+        /// out here: an effect that names nobody is dropped by the presenter, which is the trap
+        /// ADR-0011 records being hit twice. See docs/adr/0016-a-bag-has-one-client.md.
+        /// </summary>
+        protected void EmitItemDeleted(UserItem item) =>
+            EmitEffects(ItemEffect.ItemDeleted(ClientPlayer, item));
+
+        /// <summary>The same, when only part of a stack left the bag.</summary>
+        protected void EmitItemDeleted(UserItem item, ushort count) =>
+            EmitEffects(ItemEffect.ItemDeleted(ClientPlayer, item, count));
+
+        /// <summary>The item itself changed — a weapon's luck, a binding, a worn ring.</summary>
+        protected void EmitItemRefreshed(UserItem item) =>
+            EmitEffects(ItemEffect.RefreshedTo(ClientPlayer, item));
+
+        /// <summary>A worn or fed item's durability went back up.</summary>
+        protected void EmitDurabilityRestored(UserItem item) =>
+            EmitEffects(ItemEffect.DurabilityRestored(ClientPlayer, item));
+
+        /// <summary>An item arrived in the bag.</summary>
+        protected void EmitItemGained(UserItem item) =>
+            EmitEffects(ItemEffect.Gained(ClientPlayer, item));
+
         public void SpellToggle(Spell spell, SpellToggleState state)
         {
             if (Dead) return;
@@ -8521,7 +8564,7 @@ namespace Server.MirObjects
             {
                 item.CurrentDura = (ushort)Math.Min(item.MaxDura, item.CurrentDura + amount);
                 item.DuraChanged = false;
-                Enqueue(new S.ItemRepaired { UniqueID = item.UniqueID, MaxDura = item.MaxDura, CurrentDura = item.CurrentDura });
+                EmitDurabilityRestored(item);
             }
         }
         public void DecreaseMountLoyalty(int amount)

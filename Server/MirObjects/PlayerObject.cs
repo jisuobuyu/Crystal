@@ -678,7 +678,7 @@ namespace Server.MirObjects
                     if (item.Info.Bind.HasFlag(BindMode.BreakOnDeath))
                     {
                         Info.Equipment[i] = null;
-                        EmitEffects(ItemEffect.ItemDeleted(this, item));
+                        EmitItemDeleted(item);
                         ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.ShatteredOnDeath), item.FriendlyName), ChatType.System2);
                         Report.ItemChanged(item, item.Count, 1, "RedDeathDrop");
                     }
@@ -700,7 +700,7 @@ namespace Server.MirObjects
                         if (count == item.Count)
                             Info.Equipment[i] = null;
 
-                        EmitEffects(ItemEffect.ItemDeleted(this, item, count));
+                        EmitItemDeleted(item, count);
                         item.Count -= count;
 
                         Report.ItemChanged(item, count, 1, "RedDeathDrop");
@@ -710,7 +710,7 @@ namespace Server.MirObjects
                         if (Context.ReturnRentalItem(item, item.RentalInformation?.OwnerName, Info))
                         {
                             Info.Equipment[i] = null;
-                            EmitEffects(ItemEffect.ItemDeleted(this, item));
+                            EmitItemDeleted(item);
 
                             ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerDeathItemReturn), item.Info.FriendlyName), ChatType.Hint);
                             Report.ItemMailed(item, 1, 1, "Death Dropped Rental Item");
@@ -728,7 +728,7 @@ namespace Server.MirObjects
                             }
 
                         Info.Equipment[i] = null;
-                        EmitEffects(ItemEffect.ItemDeleted(this, item));
+                        EmitItemDeleted(item);
 
                         Report.ItemChanged(item, item.Count, 1, "RedDeathDrop");
                     }
@@ -755,7 +755,7 @@ namespace Server.MirObjects
                 if (Context.ReturnRentalItem(item, item.RentalInformation?.OwnerName, Info))
                 {
                     Info.Inventory[i] = null;
-                    EmitEffects(ItemEffect.ItemDeleted(this, item));
+                    EmitItemDeleted(item);
 
                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.ItemReturnedToOwnerOnDeath), item.Info.FriendlyName), ChatType.Hint);
                     Report.ItemMailed(item, 1, 1, "Death Dropped Rental Item");
@@ -773,7 +773,7 @@ namespace Server.MirObjects
                     }
 
                 Info.Inventory[i] = null;
-                EmitEffects(ItemEffect.ItemDeleted(this, item));
+                EmitItemDeleted(item);
 
                 Report.ItemChanged(item, item.Count, 1, "RedDeathDrop");
             }
@@ -4414,7 +4414,7 @@ namespace Server.MirObjects
 
             UserItem slotItem = Info.Equipment[(int)EquipmentSlot.Weapon].Slots[(int)type];
 
-            EmitEffects(ItemEffect.ItemDeleted(this, slotItem, 1));
+            EmitItemDeleted(slotItem, 1);
             Info.Equipment[(int)EquipmentSlot.Weapon].Slots[(int)type] = null;
 
             Report.ItemChanged(slotItem, 1, 1);
@@ -9165,19 +9165,19 @@ EmitView(new UnlockHeroAutoPotView());
 
                             if ((Required.Item.Type == ItemType.Ore) && (item.CurrentDura / 1000 > Required.Amount))
                             {
-                                EmitEffects(ItemEffect.ItemDeleted(this, item));
+                                EmitItemDeleted(item);
                                 Info.Inventory[o] = null;
                                 break;
                             }
                             if (count > item.Count)
                             {
-                                EmitEffects(ItemEffect.ItemDeleted(this, item));
+                                EmitItemDeleted(item);
                                 Info.Inventory[o] = null;
                                 count -= item.Count;
                                 continue;
                             }
 
-                            EmitEffects(ItemEffect.ItemDeleted(this, item, (ushort)count));
+                            EmitItemDeleted(item, (ushort)count);
                             if (count == item.Count)
                                 Info.Inventory[o] = null;
                             else
@@ -10076,19 +10076,6 @@ EmitView(new UnlockHeroAutoPotView());
             }
 
             return new[] { ItemEffect.TradeWindowChanged(TradePartner, Info.Trade) };
-        }
-
-        /// <summary>
-        /// Applies effects that have no caller to return to. The lifecycle paths — logging out,
-        /// moving, teleporting, dying — are handed nothing back by their callers, so they say what
-        /// happened themselves. The presenter is still the only place an outgoing packet is named.
-        /// See docs/adr/0011-effects-without-a-caller.md.
-        /// </summary>
-        protected void EmitEffects(params ItemEffect[] effects)
-        {
-            if (effects == null) return;
-
-            foreach (var effect in effects) ItemEffectPresenter.Apply(effect);
         }
 
         /// <summary>
@@ -12241,7 +12228,7 @@ EmitView(new UnlockHeroAutoPotView());
                     }
                     else //Send item via mail if it can no longer be stored
                     {
-                        EmitEffects(ItemEffect.ItemDeleted(this, temp));
+                        EmitItemDeleted(temp);
 
                         MailInfo mail = new MailInfo(Info.Index)
                         {

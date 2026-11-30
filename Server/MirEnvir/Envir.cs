@@ -12,6 +12,7 @@ using System.Net.Sockets;
 using System.Numerics;
 using System.Text.RegularExpressions;
 using S = ServerPackets;
+using Server.MirObjects.Items;
 
 namespace Server.MirEnvir
 {
@@ -5386,7 +5387,7 @@ namespace Server.MirEnvir
                         }
 
                         rentingPlayer.Player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.ItemExpiredFromInventory), item.Info.FriendlyName), ChatType.Hint);
-                        rentingPlayer.Player.Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                        ItemEffectPresenter.Apply(ItemEffect.ItemDeleted(rentingPlayer.Player, item));
                         rentingPlayer.Player.RefreshStats();
                     }
 
@@ -5414,7 +5415,7 @@ namespace Server.MirEnvir
                         }
 
                         rentingPlayer.Player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.ItemExpiredInventory), item.Info.FriendlyName), ChatType.Hint);
-                        rentingPlayer.Player.Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                        ItemEffectPresenter.Apply(ItemEffect.ItemDeleted(rentingPlayer.Player, item));
                         rentingPlayer.Player.RefreshStats();
                     }
                 }

@@ -229,6 +229,7 @@ namespace Server.MirObjects.Items
         AwakeningBroke,
         Awakened,
         ItemDeleted,
+        Gained,
         Hint
     }
 
@@ -345,6 +346,14 @@ namespace Server.MirObjects.Items
         /// <summary>The same, with an explicit count — a stamp loses one from a stack, not the whole stack.</summary>
         public static ItemEffect ItemDeleted(PlayerObject told, UserItem item, ushort count) =>
             new ItemEffect { Kind = ItemEffectKind.ItemDeleted, Recipient = told, Item = item, Amount = count };
+
+        /// <summary>
+        /// An item arrived in the bag, so the client draws a cell it did not have before. The item is
+        /// the copy the caller kept: the one being gained is about to be merged or stacked and its
+        /// count changed, and the cell has to keep the figure it arrived with.
+        /// </summary>
+        public static ItemEffect Gained(PlayerObject told, UserItem item) =>
+            new ItemEffect { Kind = ItemEffectKind.Gained, Recipient = told, Item = item };
 
         /// <summary>The rental is off; both sides close the window.</summary>
         public static ItemEffect RentalCancelled(PlayerObject told) =>

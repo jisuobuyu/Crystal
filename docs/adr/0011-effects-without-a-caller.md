@@ -40,7 +40,7 @@ What B does not do is make the domain independent of the network. Nothing in thi
 ## The decision
 
 1. An operation with a caller that can carry a result **returns** `OperationResult`, and the adapter applies it. Unchanged.
-2. An operation with no such caller **applies its own effects** through `ItemEffectPresenter`. `PlayerObject.EmitEffects(params ItemEffect[])` is the single entry point, so the five legacy sites read as one kind of thing.
+2. An operation with no such caller **applies its own effects** through `ItemEffectPresenter`. `HumanObject.EmitEffects(params ItemEffect[])` is the single entry point, so the five legacy sites read as one kind of thing — it moved down from `PlayerObject` in [ADR-0016](0016-a-bag-has-one-client.md), which also had to answer who hears an effect emitted by a body whose client belongs to somebody else.
 3. `ItemEffectPresenter` stops taking an actor for these: `Apply(ItemEffect)` requires `effect.Recipient` and does nothing without one. Emitted effects name who they are for, because there is no actor to fall back on.
 4. No queue, no drain point, no new state on the player. Delivery is synchronous, as it is today.
 5. Reversibility: `EmitEffects` is one method. If a queue is ever wanted for another reason, the five call sites change and nothing else does.

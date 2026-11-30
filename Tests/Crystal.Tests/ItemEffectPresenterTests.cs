@@ -103,5 +103,56 @@ namespace Crystal.Tests
             Assert.Equal(40u, Assert.Single(actor.Packets.OfType<S.LoseCredit>()).Credit);
             Assert.Equal(25u, Assert.Single(actor.Packets.OfType<S.GainedCredit>()).Credit);
         }
+
+        /// <summary>
+        /// The cell an item left and the cell one arrived in are two packets, not one "bag changed"
+        /// event: the client drops by id and draws by value. The gained item is the copy taken before
+        /// the real one is merged, so the cell draws the figure the item arrived with.
+        /// </summary>
+        [Fact]
+        public void AnItemLeavingAndAnItemArrivingAreDifferentPackets()
+        {
+            var actor = Headless.Player();
+
+            var left = Item();
+            left.UniqueID = 11;
+            left.Count = 3;
+
+            var arrived = Item();
+            arrived.UniqueID = 12;
+
+            ItemEffectPresenter.Apply(ItemEffect.ItemDeleted(actor, left, 1));
+            ItemEffectPresenter.Apply(ItemEffect.Gained(actor, arrived));
+
+            var deleted = Assert.Single(actor.Packets.OfType<S.DeleteItem>());
+            Assert.Equal(11ul, deleted.UniqueID);
+            Assert.Equal((ushort)1, deleted.Count);
+
+            Assert.Equal(12ul, Assert.Single(actor.Packets.OfType<S.GainedItem>()).Item.UniqueID);
+        }
+
+        /// <summary>
+        /// A durability put back is the repair packet without the sentence <c>Repaired</c> says: the
+        /// object model said nothing at these sites, and a packet move must not add a chat line.
+        /// </summary>
+        [Fact]
+        public void ARestoredDurabilityIsTheRepairPacketWithoutASentence()
+        {
+            var actor = Headless.Player();
+
+            var item = Item();
+            item.UniqueID = 21;
+            item.MaxDura = 5000;
+            item.CurrentDura = 2500;
+
+            ItemEffectPresenter.Apply(ItemEffect.DurabilityRestored(actor, item));
+
+            var repaired = Assert.Single(actor.Packets.OfType<S.ItemRepaired>());
+            Assert.Equal(21ul, repaired.UniqueID);
+            Assert.Equal((ushort)5000, repaired.MaxDura);
+            Assert.Equal((ushort)2500, repaired.CurrentDura);
+
+            Assert.Empty(actor.Chats);
+        }
     }
 }
