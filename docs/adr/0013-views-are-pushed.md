@@ -85,9 +85,10 @@ So the vocabulary moved in one piece, and the split mattered less than what came
 
 ## Where the migration stops, and why
 
-`PlayerObject` now names seven packet types in seven places, in two groups that are not the same kind of unfinished:
+`PlayerObject` now builds five packet types, in five places, and they are all the same block:
 
-1. **The GM command dispatcher** (six sites: `S.Chat` for a server announcement, two `S.RefreshItem`, an `S.LoseGold`, `S.ResizeInventory`, `S.ResizeStorage`). That whole `@`-command method is being lifted into `Server/MirEnvir/GmCommands.cs` on another work line, which is editing those files right now. Converting the sites here would be thrown away or would conflict, so they stay.
-2. **`GetInfo()`'s `S.ObjectPlayer`** (one site). This one is a different decision rather than a debt: `MapObject.GetInfo()` is a virtual method whose return type *is* the packet, every object type overrides it, and `BroadcastInfo`, the object list and the observer path all consume it. Changing it means changing the base-class API for movement, appearance and everything built on them. That is ADR-0007's subject (it already reshaped the attack packet), not this one's.
+1. **The GM command dispatcher** (five types: `S.Chat` for a server announcement, `S.RefreshItem`, an `S.LoseGold`, `S.ResizeInventory`, `S.ResizeStorage`). That whole `@`-command method is being lifted into `Server/MirEnvir/GmCommands.cs` on another work line, which is editing those files right now. Converting the sites here would be thrown away or would conflict, so they stay.
 
-The distinction matters for the next person: the first group is *blocked*, and it is the one that will resolve itself — it is not waiting for a decision, it is moving to another file. The second is *out of scope on purpose*, and it will need its own ADR rather than another batch like these.
+`GetInfo()`'s `S.ObjectPlayer` used to be the second group. It is gone from the object model, but not by becoming a push: it is a value the caller sends where it likes, so it moved to a factory instead — `PlayerInfoView` out of the object, `ObjectInfoPackets.Player(view)` naming the bytes. That is ADR-0009's shape and its own ADR, 0014.
+
+The distinction matters for the next person: what is left is *blocked*, and it is the kind of blocked that resolves itself — it is not waiting for a decision, it is moving to another file. Everything else in this ADR is done.

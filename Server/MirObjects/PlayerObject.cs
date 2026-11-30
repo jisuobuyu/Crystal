@@ -4729,6 +4729,16 @@ namespace Server.MirObjects
             //should never use this but i leave it in for safety
             if (Observer) return null;
 
+            return ObjectInfoPackets.Player(BuildInfoView());
+        }
+
+        /// <summary>
+        /// What everybody else may know about this player. The guild line carries the conquest tag,
+        /// and a map that hides names hides all three of them — those two rules are the reason this is
+        /// more than a field-for-field copy. See docs/adr/0014-getinfo-stays-a-value.md.
+        /// </summary>
+        private PlayerInfoView BuildInfoView()
+        {
             string gName = "";
             string conquest = "";
             if (MyGuild != null)
@@ -4742,7 +4752,7 @@ namespace Server.MirObjects
 
             }
 
-            return new S.ObjectPlayer
+            return new PlayerInfoView
             {
                 ObjectID = ObjectID,
                 Name = CurrentMap.Info.NoNames ? "?????" : Name,

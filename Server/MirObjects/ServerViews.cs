@@ -706,4 +706,47 @@ namespace Server.MirObjects
     {
         public HeroCreationOutcome Outcome { get; init; }
     }
+
+    /// <summary>
+    /// How one player looks to everybody else: the appearance half of the object model's public
+    /// state, with the guild line and the anonymity rule already applied.
+    /// </summary>
+    /// <remarks>
+    /// Unlike every other record in this file, this one is not pushed by a presenter — it goes
+    /// through <c>MapObject.GetInfo()</c>, which returns a <c>Packet</c> value that the caller sends
+    /// where it likes (see docs/adr/0009-packets-as-values.md and 0014). So the record describes
+    /// what may be published, and <c>ObjectInfoPackets</c> names the packet that carries it.
+    /// </remarks>
+    public sealed class PlayerInfoView
+    {
+        public uint ObjectID { get; init; }
+        public string Name { get; init; }
+        public string GuildName { get; init; }
+        public string GuildRankName { get; init; }
+        public System.Drawing.Color NameColour { get; init; }
+        public MirClass Class { get; init; }
+        public MirGender Gender { get; init; }
+        public ushort Level { get; init; }
+        public System.Drawing.Point Location { get; init; }
+        public MirDirection Direction { get; init; }
+        public byte Hair { get; init; }
+        public byte Light { get; init; }
+        public short Weapon { get; init; }
+        public short WeaponEffect { get; init; }
+        public short Armour { get; init; }
+        public PoisonType Poison { get; init; }
+        public bool Dead { get; init; }
+        public bool Hidden { get; init; }
+        public SpellEffect Effect { get; init; }
+        public byte WingEffect { get; init; }
+        public short MountType { get; init; }
+        public bool RidingMount { get; init; }
+        public bool Fishing { get; init; }
+        public short TransformType { get; init; }
+        public uint ElementOrbEffect { get; init; }
+        public uint ElementOrbLvl { get; init; }
+        public uint ElementOrbMax { get; init; }
+        public LevelEffects LevelEffects { get; init; }
+        public List<BuffType> Buffs { get; init; }
+    }
 }

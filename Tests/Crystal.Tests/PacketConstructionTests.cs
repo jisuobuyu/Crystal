@@ -23,7 +23,6 @@ namespace Crystal.Tests
             ["LoseGold"] = "the GM dispatcher's inventory shrink; same move",
             ["ResizeInventory"] = "the GM dispatcher's inventory shrink; same move",
             ["ResizeStorage"] = "the GM dispatcher's storage shrink; same move",
-            ["ObjectPlayer"] = "MapObject.GetInfo() returns the packet by contract; that is ADR-0007's subject",
         };
 
         [Fact]
