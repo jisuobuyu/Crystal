@@ -7331,7 +7331,7 @@ namespace Server.MirObjects
 
         public override void ReceiveChat(string text, ChatType type)
         {
-            Enqueue(new S.Chat { Message = text, Type = type });
+            EmitView(new SpeechView { Message = text, Type = type });
         }
         public void ReceiveOutputMessage(string text, OutputMessageType type)
         {
@@ -10398,6 +10398,16 @@ namespace Server.MirObjects
             ViewPresenter.SpellToggle(this, view);
         }
 
+        protected void EmitView(SpeechView view)
+        {
+            ViewPresenter.Speech(this, view);
+        }
+
+        protected void EmitView(ObjectSpeechView view)
+        {
+            ViewPresenter.ObjectSpeech(this, view);
+        }
+
         public void TradeUnlock()
         {
             TradeLocked = false;
@@ -11908,7 +11918,7 @@ namespace Server.MirObjects
                 var pet = (IntelligentCreatureObject)Pets[i];
                 if (pet.PetType != pType) continue;
 
-                Enqueue(new S.ObjectChat { ObjectID = Pets[i].ObjectID, Text = message, Type = ChatType.Normal });
+                EmitView(new ObjectSpeechView { ObjectID = Pets[i].ObjectID, Text = message, Type = ChatType.Normal });
                 return;
             }
         }

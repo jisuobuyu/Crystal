@@ -284,4 +284,22 @@ namespace Server.MirObjects
         public Spell Spell { get; init; }
         public bool CanUse { get; init; }
     }
+
+    /// <summary>
+    /// A line of speech in the chat window. It is a view of what was said: the type is the client's
+    /// own colour/channel, and there is nothing to allow or refuse.
+    /// </summary>
+    public sealed class SpeechView
+    {
+        public string Message { get; init; }
+        public ChatType Type { get; init; }
+    }
+
+    /// <summary>Speech drawn over somebody's head rather than in the chat window.</summary>
+    public sealed class ObjectSpeechView
+    {
+        public uint ObjectID { get; init; }
+        public string Text { get; init; }
+        public ChatType Type { get; init; }
+    }
 }

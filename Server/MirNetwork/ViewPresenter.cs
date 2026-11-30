@@ -335,5 +335,21 @@ namespace Server.MirNetwork
 
             observer.Enqueue(new S.SpellToggle { ObjectID = view.ObjectID, Spell = view.Spell, CanUse = view.CanUse });
         }
+
+        /// <summary>One line in the chat window.</summary>
+        public static void Speech(PlayerObject told, SpeechView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.Chat { Message = view.Message, Type = view.Type });
+        }
+
+        /// <summary>Speech drawn over an object's head.</summary>
+        public static void ObjectSpeech(PlayerObject told, ObjectSpeechView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.ObjectChat { ObjectID = view.ObjectID, Text = view.Text, Type = view.Type });
+        }
     }
 }
