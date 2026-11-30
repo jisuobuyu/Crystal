@@ -49,3 +49,10 @@ Two smaller decisions. The collect answer is `RefineCollected` or `RefineCollect
 `CheckRefine` needed no seam for randomness, which is worth recording because it looked like it would. Both rolls are `Random.Next(1, 100)`, so a test picks the inputs that make them irrelevant: a success chance of 99 cannot be beaten by a roll of at most 99, a crit chance of 100 always fires, and a verdict that is already `None` is not changed by a failed roll. Five tests cover the three stat branches, the smash and both silent refusals without touching the random source.
 
 With that, the refining region of `PlayerObject` names no packet type.
+## The receipt is not a one-off
+
+The shop's two repair requests open with the same kind of line, for the same reason: `S.RepairItem` goes out before `Dead`, before the page check and before the item is even looked up, because the client's handler only unlocks the bag cell. Both requests share one adapter helper, which sends the receipt and then applies whatever the operation returned — so the pattern is not `RefineItem`'s private trick but the answer for any packet that says "received" rather than "done". The test for it asserts the packet is present on a refusal, which is the only way to tell a receipt from an outcome.
+
+`SellItem` is the opposite case and a reminder that the echo rule has a cost: its ten exits all built one `S.SellItem`, flipped `Success` on the way out, so the adapter reproduces it from the request. The catch is ordering. The object model used to send that echo and *then* pay the player, so the client saw the sale before the gold; the adapter sends it after, because there is nothing left to return once the operation has run. The sale and the payment are independent lines on the client — one frees a cell, one redraws the purse — but the order is now the other way round, and it is written down rather than left to be discovered.
+
+Repair's success needed one more kind, `DurabilityRestored`, and it is worth saying why the existing `Repaired` was not reused: that one also sends a hint line, which this flow never did. A packet move must not add a chat line, so the packet gets a second name.
