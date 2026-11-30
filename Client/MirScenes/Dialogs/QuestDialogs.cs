@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using System.Text.RegularExpressions;
+using System.Text;
 using System.Threading.Tasks;
 using Client.MirControls;
 using Client.MirGraphics;
@@ -1006,8 +1006,6 @@ namespace Client.MirScenes.Dialogs
         public ClientQuestProgress Quest;
         public MirButton ScrollUpButton, ScrollDownButton, PositionBar;
 
-        private static readonly Regex C = new Regex(@"{(.*?/.*?)}");
-
         private readonly MirLabel[] _textLabel;
         private readonly List<MirLabel> _textButtons = new List<MirLabel>();
 
@@ -1276,66 +1274,46 @@ namespace Client.MirScenes.Dialogs
 
                 string currentLine = lines[i];
 
-                List<Match> matchList = C.Matches(currentLine).Cast<Match>().ToList();
+                // One grammar, one parser (docs/adr/0004). This dialog draws links and coloured runs;
+                // anything else a line carries — an action, a url, a big-button directive — goes back
+                // to the visible text exactly as it was written, because a quest line has no buttons
+                // and its parentheses can be prose such as "(10/20)".
+                var rendered = new StringBuilder(currentLine.Length);
 
-                // Add link patterns (using static patterns from NPCDialog)
-                matchList.AddRange(DialogueLineParser.MonsterLink.Matches(currentLine).Cast<Match>());
-                matchList.AddRange(DialogueLineParser.NpcLink.Matches(currentLine).Cast<Match>());
-                matchList.AddRange(DialogueLineParser.ItemLink.Matches(currentLine).Cast<Match>());
-                
-                int oldLength = currentLine.Length;
-
-                foreach (Match match in matchList.OrderBy(o => o.Index).ToList())
+                foreach (var segment in DialogueLineParser.Parse(currentLine))
                 {
-                    int offSet = oldLength - currentLine.Length;
-
-                    // Check if this is a link type
-                    string linkType = null;
-                    if (DialogueLineParser.MonsterLink.Match(match.Value).Success)
-                        linkType = "MONSTER";
-                    else if (DialogueLineParser.NpcLink.Match(match.Value).Success)
-                        linkType = "NPC";
-                    else if (DialogueLineParser.ItemLink.Match(match.Value).Success)
-                        linkType = "ITEM";
-
-                    if (linkType != null)
+                    if (segment.Kind == DialogueSegmentKind.EntityLink)
                     {
-                        string linkIdx = match.Groups["idx"].Captures.Count > 0 ? match.Groups["idx"].Captures[0].Value : match.Groups["idx"].Value;
-                        string providedName = match.Groups["name"].Success ? match.Groups["name"].Captures[0].Value : null;
-                        string displayName = NPCDialog.GetDisplayNameForLink(linkType, linkIdx, providedName);
+                        string displayName = NPCDialog.GetDisplayNameForLink(segment.LinkType, segment.LinkIdx, segment.ProvidedName);
                         if (string.IsNullOrEmpty(displayName))
-                            displayName = $"LINK_{linkIdx}";
+                            displayName = $"LINK_{segment.LinkIdx}";
 
-                        int matchStart = match.Index - offSet;
-                        int matchLength = match.Length;
+                        int start = rendered.Length;
+                        rendered.Append(displayName);
 
-                        currentLine = currentLine.Remove(matchStart, matchLength).Insert(matchStart, displayName);
-                        string text2 = currentLine.Substring(0, matchStart);
-                        Point offset = NPCDialog.CalculateLinkOffset(text2, _textLabel[i - TopLine]);
-
-                        Point anchorPoint = _textLabel[i - TopLine].Location.Add(offset);
-                        NewLink(displayName, linkType, linkIdx, anchorPoint);
-
+                        Point offset = NPCDialog.CalculateLinkOffset(rendered.ToString(0, start), _textLabel[i - TopLine]);
+                        NewLink(displayName, segment.LinkType, segment.LinkIdx, _textLabel[i - TopLine].Location.Add(offset));
                         continue;
                     }
 
-                    Capture capture = match.Groups[1].Captures[0];
-                    string[] values = capture.Value.Split('/');
-                    int colourStart = capture.Index - 1 - offSet;
-                    currentLine = currentLine.Remove(colourStart, capture.Length + 2).Insert(colourStart, values[0]);
-
-                    if (C.Match(match.Value).Success)
+                    if (segment.Kind == DialogueSegmentKind.Text && segment.ColourName != DialogueLineParser.TextColour)
                     {
                         // Place the coloured run the same way links are placed. The old code measured
                         // the whole prefix with TextBoxControl and shifted by a hard-coded -10, which
                         // drifts on CJK text and leaves the white copy of the word showing beside the
                         // coloured one.
-                        Point colourOffset = NPCDialog.CalculateLinkOffset(currentLine.Substring(0, colourStart), _textLabel[i - TopLine]);
-                        NewColour(values[0], values[1], _textLabel[i - TopLine].Location.Add(colourOffset));
+                        int start = rendered.Length;
+                        rendered.Append(segment.Text);
+
+                        Point offset = NPCDialog.CalculateLinkOffset(rendered.ToString(0, start), _textLabel[i - TopLine]);
+                        NewColour(segment.Text, segment.ColourName, _textLabel[i - TopLine].Location.Add(offset));
+                        continue;
                     }
+
+                    rendered.Append(segment.RawText);
                 }
 
-                _textLabel[i - TopLine].Text = currentLine;
+                _textLabel[i - TopLine].Text = rendered.ToString();
                 _textLabel[i - TopLine].MouseWheel += QuestMessage_MouseWheel;
             }
         }

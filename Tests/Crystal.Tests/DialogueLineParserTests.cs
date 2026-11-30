@@ -84,7 +84,8 @@ namespace Crystal.Tests
         [Fact]
         public void ItemLink_InAngleForm_BecomesTheSameSegment()
         {
-            // The server rewrites <$ITEM:n> into [ITEM:n|Name], so both spellings reach the client.
+            // Both spellings reach the client verbatim: the server stopped rewriting <$ITEM:n> into
+            // [ITEM:n|Name] once the client could resolve either (docs/adr/0004).
             var only = Assert.Single(DialogueLineParser.Parse("<$ITEM:123>"));
 
             Assert.Equal(DialogueSegmentKind.EntityLink, only.Kind);
@@ -180,6 +181,44 @@ namespace Crystal.Tests
 
             Assert.Equal(line, stripped);
             Assert.Equal(2, DialogueLineParser.Inline(stripped).Count(s => s.Kind == DialogueSegmentKind.EntityLink));
+        }
+
+        [Fact]
+        public void RawText_KeepsTheSourceOfEveryKind()
+        {
+            const string line = "A {b/red} <Buy/@buy> (site/http://x) [ITEM:1|Sword] <<Go/@go>>";
+
+            var segments = DialogueLineParser.Parse(line);
+
+            Assert.Contains(segments, s => s.Kind == DialogueSegmentKind.Text && s.RawText == "A ");
+            Assert.Contains(segments, s => s.Kind == DialogueSegmentKind.Text && s.RawText == "{b/red}");
+            Assert.Contains(segments, s => s.Kind == DialogueSegmentKind.Action && s.RawText == "<Buy/@buy>");
+            Assert.Contains(segments, s => s.Kind == DialogueSegmentKind.Url && s.RawText == "(site/http://x)");
+            Assert.Contains(segments, s => s.Kind == DialogueSegmentKind.EntityLink && s.RawText == "[ITEM:1|Sword]");
+            Assert.Contains(segments, s => s.Kind == DialogueSegmentKind.BigButton && s.RawText == "<<Go/@go>>");
+        }
+
+        /// <summary>
+        /// A quest line is prose as well as markup: "(10/20)" matches the url grammar, and the quest
+        /// window has no url handler. `RawText` is what lets it put the parenthesis back untouched
+        /// instead of dropping the brackets and colouring the progress figure.
+        /// </summary>
+        [Fact]
+        public void ProseInParentheses_KeepsItsSourceSoACallerMayLeaveItAlone()
+        {
+            var only = Assert.Single(DialogueLineParser.Parse("(10/20)"));
+
+            Assert.Equal(DialogueSegmentKind.Url, only.Kind);
+            Assert.Equal("(10/20)", only.RawText);
+        }
+
+        [Fact]
+        public void Inline_MergesRawTextWithTheTextRun()
+        {
+            var only = Assert.Single(DialogueLineParser.Inline("Hi <<B/@b>> there"));
+
+            Assert.Equal("Hi  there", only.Text);
+            Assert.Equal("Hi  there", only.RawText);
         }
 
         [Fact]

@@ -24,6 +24,13 @@ namespace Shared.Dialogue
         public string LinkType { get; init; }
         public string LinkIdx { get; init; }
         public string ProvidedName { get; init; }
+
+        /// <summary>
+        /// The exact source text this segment came from. A renderer that draws only some kinds — the
+        /// quest window draws links and colours but has no buttons — writes this back for the rest,
+        /// so a kind it does not know survives verbatim instead of being dropped or rebuilt.
+        /// </summary>
+        public string RawText { get; init; } = string.Empty;
     }
 
     /// <summary>
@@ -44,15 +51,9 @@ namespace Shared.Dialogue
         private static readonly Regex ColourRegex = new Regex(@"{((.*?)/(.*?))}", RegexOptions.Compiled);
         private static readonly Regex UrlRegex = new Regex(@"\(((.*?)/(.*?))\)", RegexOptions.Compiled);
 
-        // Public so the quest dialog, which still renders links its own way, matches the same
-        // patterns instead of keeping a second copy of them.
-        public static readonly Regex MonsterLink = new Regex(@"\[MONSTER:(?<idx>\d+)(\|(?<name>[^\]]+))?\]|<\$MONSTER:(?<idx>\d+)>", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-        public static readonly Regex NpcLink = new Regex(@"\[NPC:(?<idx>\d+)(\|(?<name>[^\]]+))?\]|<\$NPC:(?<idx>\d+)>", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-        public static readonly Regex ItemLink = new Regex(@"\[ITEM:(?<idx>\d+)(\|(?<name>[^\]]+))?\]|<\$ITEM:(?<idx>\d+)>", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-
-        private static readonly Regex MonsterLinkRegex = MonsterLink;
-        private static readonly Regex NpcLinkRegex = NpcLink;
-        private static readonly Regex ItemLinkRegex = ItemLink;
+        private static readonly Regex MonsterLinkRegex = new Regex(@"\[MONSTER:(?<idx>\d+)(\|(?<name>[^\]]+))?\]|<\$MONSTER:(?<idx>\d+)>", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex NpcLinkRegex = new Regex(@"\[NPC:(?<idx>\d+)(\|(?<name>[^\]]+))?\]|<\$NPC:(?<idx>\d+)>", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex ItemLinkRegex = new Regex(@"\[ITEM:(?<idx>\d+)(\|(?<name>[^\]]+))?\]|<\$ITEM:(?<idx>\d+)>", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         private readonly struct Run
         {
@@ -98,7 +99,8 @@ namespace Shared.Dialogue
                         {
                             Kind = DialogueSegmentKind.Text,
                             Text = previous.Text + segment.Text,
-                            ColourName = previous.ColourName
+                            ColourName = previous.ColourName,
+                            RawText = previous.RawText + segment.RawText
                         };
                         continue;
                     }
@@ -153,7 +155,8 @@ namespace Shared.Dialogue
                     Kind = DialogueSegmentKind.BigButton,
                     Text = match.Groups[2].Value,
                     Action = action,
-                    ColourName = colour ?? ButtonColour
+                    ColourName = colour ?? ButtonColour,
+                    RawText = match.Value
                 }));
             }
 
@@ -170,7 +173,8 @@ namespace Shared.Dialogue
                     Kind = DialogueSegmentKind.Action,
                     Text = match.Groups[2].Value,
                     Action = action,
-                    ColourName = colour ?? ActionColour
+                    ColourName = colour ?? ActionColour,
+                    RawText = match.Value
                 }));
             }
 
@@ -182,7 +186,8 @@ namespace Shared.Dialogue
                 {
                     Kind = DialogueSegmentKind.Text,
                     Text = match.Groups[2].Value,
-                    ColourName = string.IsNullOrWhiteSpace(match.Groups[3].Value) ? TextColour : match.Groups[3].Value
+                    ColourName = string.IsNullOrWhiteSpace(match.Groups[3].Value) ? TextColour : match.Groups[3].Value,
+                    RawText = match.Value
                 }));
             }
 
@@ -195,7 +200,8 @@ namespace Shared.Dialogue
                     Kind = DialogueSegmentKind.Url,
                     Text = match.Groups[2].Value,
                     Action = "URL:" + match.Groups[3].Value,
-                    ColourName = UrlColour
+                    ColourName = UrlColour,
+                    RawText = match.Value
                 }));
             }
 
@@ -223,7 +229,8 @@ namespace Shared.Dialogue
                     LinkType = linkType,
                     LinkIdx = idx.Value,
                     ProvidedName = name.Success ? name.Value : null,
-                    ColourName = LinkColour
+                    ColourName = LinkColour,
+                    RawText = match.Value
                 }));
             }
         }
@@ -261,11 +268,14 @@ namespace Shared.Dialogue
 
                 if (run.Start > cursor)
                 {
+                    var gap = line.Substring(cursor, run.Start - cursor);
+
                     filled.Add(new Run(cursor, run.Start - cursor, new DialogueSegment
                     {
                         Kind = DialogueSegmentKind.Text,
-                        Text = line.Substring(cursor, run.Start - cursor),
-                        ColourName = TextColour
+                        Text = gap,
+                        ColourName = TextColour,
+                        RawText = gap
                     }));
                 }
 
@@ -275,11 +285,14 @@ namespace Shared.Dialogue
 
             if (cursor < line.Length)
             {
+                var tail = line.Substring(cursor);
+
                 filled.Add(new Run(cursor, line.Length - cursor, new DialogueSegment
                 {
                     Kind = DialogueSegmentKind.Text,
-                    Text = line.Substring(cursor),
-                    ColourName = TextColour
+                    Text = tail,
+                    ColourName = TextColour,
+                    RawText = tail
                 }));
             }
 
