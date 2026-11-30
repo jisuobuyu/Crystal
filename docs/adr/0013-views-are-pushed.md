@@ -73,3 +73,12 @@ Two details worth keeping:
 
 - The builder mutates. `GetFishInfo` advanced `FishingProgress` before returning the packet, so the view builder had to keep doing that (`BuildFishingView`). A view is data, not a pure function of state, and pretending otherwise would have quietly changed when the progress figure rolls.
 - Two of the seven sites were `Enqueue(x); Broadcast(x)` with two separate calls to the old builder. They now build once and send twice, which is identical on the wire and makes the fact that both sides see the same drawing explicit rather than incidental.
+## Where the migration stops, and why
+
+`PlayerObject` now names nine packet types, in three groups that are not the same kind of unfinished:
+
+1. **The GM command dispatcher** (six sites: `S.Chat` for a server announcement, two `S.RefreshItem`, an `S.LoseGold`, `S.ResizeInventory`, `S.ResizeStorage`). That whole `@`-command method is being lifted into `Server/MirEnvir/GmCommands.cs` on another work line, which is editing those files right now. Converting the sites here would be thrown away or would conflict, so they stay.
+2. **`NewHero`** (three sites: the codes 4, 6 and 10). Its other codes are sent by `Envir.CanCreateHero`, which is in `Server/MirEnvir/Envir.cs` — also being edited on that other line. A request whose answer is split across two files cannot be turned into one outcome until both halves are visible.
+3. **`GetInfo()`'s `S.ObjectPlayer`** (one site). This one is a different decision rather than a debt: `MapObject.GetInfo()` is a virtual method whose return type *is* the packet, every object type overrides it, and `BroadcastInfo`, the object list and the observer path all consume it. Changing it means changing the base-class API for movement, appearance and everything built on them. That is ADR-0007's subject (it already reshaped the attack packet), not this one's.
+
+The distinction matters for the next person: the first two groups are *blocked*, and the day the other line lands they can be finished in an afternoon. The third is *out of scope on purpose*.
