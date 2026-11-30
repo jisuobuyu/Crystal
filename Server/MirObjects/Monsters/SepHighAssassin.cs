@@ -148,9 +148,9 @@ namespace Server.MirObjects.Monsters
             InSafeZone = CurrentMap.GetSafeZone(CurrentLocation) != null;
 
             if (isBreak)
-                Broadcast(ObjectWalkPacket());
+                BroadcastWalk();
             else
-                Broadcast(ObjectRunPacket());
+                BroadcastRun();
 
 
             cell = CurrentMap.GetCell(CurrentLocation);
@@ -232,7 +232,7 @@ namespace Server.MirObjects.Monsters
                 return;
             }
 
-            Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.DoubleSlash });
+            BroadcastAttack(spell: Spell.DoubleSlash);
             Target.Attacked(this, damage);
             action = new DelayedAction(DelayedType.Damage, Context.Time + 500, Target, (int)(damage * 0.8f), DefenceType.ACAgility, false);
             ActionList.Add(action);

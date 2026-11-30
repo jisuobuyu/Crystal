@@ -331,6 +331,10 @@ namespace Crystal.Tests
 
         public void RangeAttack(uint targetId = 0, RangeAttackAnimation animation = RangeAttackAnimation.AttackRange1) => BroadcastRangeAttack(targetId, animation);
 
+        public void Walk() => BroadcastWalk();
+
+        public void Run(MirDirection? direction = null, Point? location = null) => BroadcastRun(direction, location);
+
         public void Remove() => BroadcastRemove();
 
         public void Died() => BroadcastDied();
@@ -339,9 +343,9 @@ namespace Crystal.Tests
     }
 
     /// <summary>
-    /// The two attack helpers replaced 355 hand-built packets. A generated rewrite once left each
-    /// of them calling itself, which stacks over on the first swing; these two pin the wire shape so
-    /// that can never come back. See docs/adr/0007-attack-packet-shape.md.
+    /// The announcement helpers replaced hundreds of hand-built packets. A generated rewrite once left
+    /// two of them calling themselves, which stacks over on the first step or swing, so these pin what
+    /// each helper sends. See docs/adr/0007 and docs/adr/0015.
     /// </summary>
     public class AttackPacketShapeTests
     {
@@ -384,6 +388,44 @@ namespace Crystal.Tests
             Assert.Equal(new Point(3, 4), packet.Location);
             Assert.Equal(77u, packet.TargetID);
             Assert.Equal(RangeAttackAnimation.AttackRange3, packet.Animation);
+        }
+
+        [Fact]
+        public void BroadcastWalk_SendsOneObjectWalk()
+        {
+            var mapObject = new TestMapObject(new FakeWorldContext())
+            {
+                Direction = MirDirection.Left,
+                CurrentLocation = new Point(5, 6),
+            };
+
+            mapObject.Walk();
+
+            var packet = Assert.IsType<ServerPackets.ObjectWalk>(mapObject.LastPacket);
+
+            Assert.Equal(1, mapObject.PacketCount);
+            Assert.Equal(mapObject.ObjectID, packet.ObjectID);
+            Assert.Equal(MirDirection.Left, packet.Direction);
+            Assert.Equal(new Point(5, 6), packet.Location);
+        }
+
+        [Fact]
+        public void BroadcastRun_SendsOneObjectRunAtTheDestination()
+        {
+            var mapObject = new TestMapObject(new FakeWorldContext())
+            {
+                Direction = MirDirection.Up,
+                CurrentLocation = new Point(1, 2),
+            };
+
+            mapObject.Run(MirDirection.Right, new Point(3, 4));
+
+            var packet = Assert.IsType<ServerPackets.ObjectRun>(mapObject.LastPacket);
+
+            Assert.Equal(1, mapObject.PacketCount);
+            Assert.Equal(mapObject.ObjectID, packet.ObjectID);
+            Assert.Equal(MirDirection.Right, packet.Direction);
+            Assert.Equal(new Point(3, 4), packet.Location);
         }
 
         /// <summary>
@@ -596,21 +638,6 @@ namespace Crystal.Tests
             Assert.Equal(2u, timed.EffectType);
             Assert.Equal(1234u, timed.Time);
             Assert.Equal(500u, timed.DelayTime);
-        }
-
-        /// <summary>The three movement packets are one shape: who, where, facing.</summary>
-        [Theory]
-        [InlineData("walk")]
-        [InlineData("run")]
-        public void MovementPackets_CarryPositionAndFacing(string kind)
-        {
-            var mapObject = new TestMapObject(new FakeWorldContext());
-            Packet packet = kind == "walk" ? mapObject.ObjectWalkPacket() : mapObject.ObjectRunPacket();
-
-            var typed = Assert.IsAssignableFrom<Packet>(packet);
-            Assert.Equal(mapObject.ObjectID, (uint)typed.GetType().GetField("ObjectID").GetValue(typed));
-            Assert.Equal(mapObject.CurrentLocation, (Point)typed.GetType().GetField("Location").GetValue(typed));
-            Assert.Equal(mapObject.Direction, (MirDirection)typed.GetType().GetField("Direction").GetValue(typed));
         }
 
         [Fact]

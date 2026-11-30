@@ -2460,7 +2460,7 @@ namespace Server.MirObjects
             ActionTime = Context.Time + GetDelayTime(MoveDelay);          
             
             Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
-            Broadcast(ObjectWalkPacket());
+            BroadcastWalk();
             GetPlayerLocation();
 
             cell = CurrentMap.GetCell(CurrentLocation);
@@ -2550,7 +2550,7 @@ namespace Server.MirObjects
                 if (CheckMovement(location)) return false;
             }
             Enqueue(new S.UserLocation { Direction = dir, Location = location });
-            Broadcast(new S.ObjectRun { ObjectID = ObjectID, Direction = dir, Location = location });
+            BroadcastRun(dir, location);
 
             if (RidingMount && !Sneaking)
             {
@@ -2805,7 +2805,7 @@ namespace Server.MirObjects
                 targetID = 0;
 
             Enqueue(new S.RangeAttack { TargetID = targetID, Target = location, Spell = spell });
-            Broadcast(new S.ObjectRangeAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, TargetID = targetID, Target = location, Spell = spell });
+            BroadcastRangeAttack(targetID, spell: spell, target: location);
 
             AttackTime = Context.Time + AttackSpeed;
             ActionTime = Context.Time + AttackActionLock();
@@ -2943,7 +2943,7 @@ namespace Server.MirObjects
             if (RidingMount) DecreaseMountLoyalty(3);
 
             Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
-            Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = spell, Level = level });
+            BroadcastAttack(spell: spell, level: level);
 
             AttackTime = Context.Time + AttackSpeed;
             ActionTime = Context.Time + AttackActionLock();

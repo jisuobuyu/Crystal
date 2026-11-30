@@ -81,7 +81,7 @@ namespace Server.MirObjects.Monsters
                 _CalledShield = true;
                 _Immune = true;
 
-                Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Animation = AttackAnimation.Attack5, Level = _ShieldSeconds });
+                BroadcastAttack(AttackAnimation.Attack5, level: _ShieldSeconds);
 
                 AddBuff(BuffType.HornedCommanderShield, this, Settings.Second * _ShieldSeconds, new Stats());
 
@@ -194,7 +194,7 @@ namespace Server.MirObjects.Monsters
                 ActionTime = Context.Time + (rockFallDuration) + 500;
                 AttackTime = Context.Time + (rockFallDuration) + 500 + AttackSpeed;
 
-                Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Animation = AttackAnimation.Attack4, Level = rockFallLoops });
+                BroadcastAttack(AttackAnimation.Attack4, level: rockFallLoops);
 
                 var front = Functions.PointMove(CurrentLocation, Direction, 2);
 
@@ -218,7 +218,7 @@ namespace Server.MirObjects.Monsters
                 ActionTime = Context.Time + spinDuration + 1500;
                 AttackTime = Context.Time + spinDuration + 1500 + AttackSpeed;
 
-                Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Animation = AttackAnimation.Attack3, Level = spinLoops });
+                BroadcastAttack(AttackAnimation.Attack3, level: spinLoops);
 
                 int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]) * spinLoops;
 

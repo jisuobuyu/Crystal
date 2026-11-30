@@ -106,7 +106,7 @@ namespace Server.MirObjects.Monsters
                     CurrentLocation = location;
                     travelled++;
 
-                    Broadcast(new S.ObjectRun { ObjectID = ObjectID, Direction = Direction, Location = location });
+                    BroadcastRun(location: location);
 
                     CurrentMap.GetCell(CurrentLocation).Add(this);
                     AddObjects(Direction, 1);

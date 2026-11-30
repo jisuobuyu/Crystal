@@ -537,33 +537,47 @@ namespace Server.MirObjects
         }
 
         /// <summary>
-        /// Announces a melee attack. Every monster subclass used to build this packet by hand — 232
-        /// of the 243 copies were the same three fields with a different <paramref name="animation"/> —
-        /// so the shape now lives here. See docs/adr/0007-attack-packet-shape.md.
+        /// Announces a melee attack. Every monster subclass used to build the packet by hand — 232 of
+        /// the 243 copies were the same three fields with a different <paramref name="animation"/> — so
+        /// the shape lives here and the packet itself is named by the network layer (docs/adr/0015).
+        /// The original sweep is docs/adr/0007-attack-packet-shape.md.
         /// </summary>
         /// <param name="animation">Which attack animation the client draws; the first swing by default.</param>
-        protected void BroadcastAttack(AttackAnimation animation = AttackAnimation.Attack1)
+        /// <param name="spell">The spell a swing is cast through, for the few attackers that do that.</param>
+        /// <param name="level">The spell level, alongside <paramref name="spell"/>.</param>
+        /// <param name="direction">The direction to draw it in; this object's own by default.</param>
+        /// <param name="location">The cell to draw it on; this object's own by default.</param>
+        protected void BroadcastAttack(
+            AttackAnimation animation = AttackAnimation.Attack1,
+            Spell spell = Spell.None,
+            byte level = 0,
+            MirDirection? direction = null,
+            Point? location = null)
         {
-            Broadcast(new S.ObjectAttack
-            {
-                ObjectID = ObjectID,
-                Direction = Direction,
-                Location = CurrentLocation,
-                Animation = animation,
-            });
+            Broadcast(ActionPackets.Melee(this, animation, spell, level, direction, location));
         }
 
         /// <summary>Announces a ranged attack. <paramref name="targetId"/> 0 means "animation only".</summary>
-        protected void BroadcastRangeAttack(uint targetId = 0, RangeAttackAnimation animation = RangeAttackAnimation.AttackRange1)
+        protected void BroadcastRangeAttack(
+            uint targetId = 0,
+            RangeAttackAnimation animation = RangeAttackAnimation.AttackRange1,
+            Spell spell = Spell.None,
+            byte level = 0,
+            Point? target = null)
         {
-            Broadcast(new S.ObjectRangeAttack
-            {
-                ObjectID = ObjectID,
-                Direction = Direction,
-                Location = CurrentLocation,
-                TargetID = targetId,
-                Animation = animation,
-            });
+            Broadcast(ActionPackets.Ranged(this, targetId, animation, spell, level, target));
+        }
+
+        /// <summary>Announces one step from this object's current cell.</summary>
+        protected void BroadcastWalk()
+        {
+            Broadcast(ActionPackets.Walk(this));
+        }
+
+        /// <summary>Announces a run, drawn at the destination when it already differs from the current cell.</summary>
+        protected void BroadcastRun(MirDirection? direction = null, Point? location = null)
+        {
+            Broadcast(ActionPackets.Run(this, direction, location));
         }
 
         public bool IsAttackTarget(MapObject attacker)
@@ -1182,18 +1196,6 @@ namespace Server.MirObjects
         public Packet ObjectEffectPacket(SpellEffect effect, uint effectType = 0, uint time = 0, uint delayTime = 0)
         {
             return new S.ObjectEffect { ObjectID = ObjectID, Effect = effect, EffectType = effectType, Time = time, DelayTime = delayTime };
-        }
-
-        /// <summary>This object taking one step.</summary>
-        public Packet ObjectWalkPacket()
-        {
-            return new S.ObjectWalk { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation };
-        }
-
-        /// <summary>This object sprinting one space.</summary>
-        public Packet ObjectRunPacket()
-        {
-            return new S.ObjectRun { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation };
         }
 
         /// <summary>This object being hit. A zero attacker means "no attacker", as in a trap.</summary>

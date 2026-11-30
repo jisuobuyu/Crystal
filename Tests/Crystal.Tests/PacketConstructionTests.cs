@@ -127,6 +127,37 @@ namespace Crystal.Tests
         }
 
         /// <summary>
+        /// Walk, run, melee and ranged are the four packets an object uses to announce itself. They used
+        /// to be named in the object model; the network layer's ActionPackets names them now, and this
+        /// fails both when the object model starts naming them again and when the class that should name
+        /// them stops. See docs/adr/0015-announcements-are-named-by-the-network-layer.md.
+        /// </summary>
+        [Fact]
+        public void TheAnnouncementPacketsAreOnlyNamedByTheNetworkLayer()
+        {
+            var packetTypes = new[] { "ObjectWalk", "ObjectRun", "ObjectAttack", "ObjectRangeAttack" };
+
+            var named = Directory
+                .EnumerateFiles(Path.Combine(Root(), "Server"), "*.cs", SearchOption.AllDirectories)
+                .Where(path => !path.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar))
+                .Where(path => !path.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar))
+                .SelectMany(path =>
+                {
+                    var code = CodeIn(path);
+                    return packetTypes
+                        .Where(type => code.Contains("new S." + type) || code.Contains("new ServerPackets." + type))
+                        .Select(type => Path.GetFileName(path) + " (" + type + ")");
+                })
+                .OrderBy(entry => entry, StringComparer.Ordinal)
+                .ToList();
+
+            Assert.True(
+                named.Count == packetTypes.Length && named.All(entry => entry.StartsWith("ActionPackets.cs ", StringComparison.Ordinal)),
+                "the announcement packets are named outside Server/MirNetwork/ActionPackets.cs " +
+                "(docs/adr/0015-announcements-are-named-by-the-network-layer.md):\n" + string.Join("\n", named));
+        }
+
+        /// <summary>
         /// Every <c>new S.X</c> in the file, with comments stripped so that a commented-out site does
         /// not count as a live one.
         /// </summary>

@@ -293,9 +293,9 @@ namespace Server.MirObjects.Monsters
             InSafeZone = CurrentMap.GetSafeZone(CurrentLocation) != null;
 
             if (isBreak)
-                Broadcast(ObjectWalkPacket());
+                BroadcastWalk();
             else
-                Broadcast(ObjectRunPacket());
+                BroadcastRun();
 
 
             cell = CurrentMap.GetCell(CurrentLocation);

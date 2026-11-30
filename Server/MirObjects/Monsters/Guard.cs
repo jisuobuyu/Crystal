@@ -66,7 +66,7 @@ namespace Server.MirObjects.Monsters
             Point target = Target.Back;
             MirDirection dir = Functions.DirectionFromPoint(target, Target.CurrentLocation);
 
-            Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = dir, Location = target });
+            BroadcastAttack(direction: dir, location: target);
             BroadcastTurn();
 
             ActionTime = Context.Time + 500;

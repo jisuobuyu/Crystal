@@ -67,7 +67,7 @@ namespace Server.MirObjects.Monsters
 
                 _Immune = true;
 
-                Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Animation = AttackAnimation.Attack3, Level = stompLoops });
+                BroadcastAttack(AttackAnimation.Attack3, level: stompLoops);
 
                 int damage = GetAttackPower(Stats[Stat.MinSC], Stats[Stat.MaxSC]) * stompLoops;
                 if (damage == 0) return;

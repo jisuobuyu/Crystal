@@ -150,9 +150,9 @@ namespace Server.MirObjects.Monsters
             InSafeZone = CurrentMap.GetSafeZone(CurrentLocation) != null;
 
             if (isBreak)
-                Broadcast(ObjectWalkPacket());
+                BroadcastWalk();
             else
-                Broadcast(ObjectRunPacket());
+                BroadcastRun();
 
 
             cell = CurrentMap.GetCell(CurrentLocation);
@@ -186,7 +186,7 @@ namespace Server.MirObjects.Monsters
 
             Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
 
-            Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.DoubleSlash });
+            BroadcastAttack(spell: Spell.DoubleSlash);
             Target.Attacked(this, damage);
             ProjectileAttack(damage);
         }

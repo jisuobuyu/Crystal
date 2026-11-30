@@ -94,7 +94,7 @@ namespace Server.MirObjects.Monsters
             int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
             if (damage == 0) return;
 
-            Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.TwinDrakeBlade });
+            BroadcastAttack(spell: Spell.TwinDrakeBlade);
             Target.Attacked(this, (int)(damage * 0.8), DefenceType.AC);
             ProjectileAttack((int)(damage * 0.8), DefenceType.ACAgility);
 
@@ -110,7 +110,7 @@ namespace Server.MirObjects.Monsters
             int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
             if (damage == 0) return;
 
-            Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.CrossHalfMoon });
+            BroadcastAttack(spell: Spell.CrossHalfMoon);
 
             List<MapObject> targets = FindAllTargets(1, CurrentLocation, false);
             if (targets.Count == 0) return;
@@ -258,9 +258,9 @@ namespace Server.MirObjects.Monsters
             InSafeZone = CurrentMap.GetSafeZone(CurrentLocation) != null;
 
             if (isBreak)
-                Broadcast(ObjectWalkPacket());
+                BroadcastWalk();
             else
-                Broadcast(ObjectRunPacket());
+                BroadcastRun();
 
 
             cell = CurrentMap.GetCell(CurrentLocation);
