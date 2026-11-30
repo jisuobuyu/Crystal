@@ -302,4 +302,40 @@ namespace Server.MirObjects
         public string Text { get; init; }
         public ChatType Type { get; init; }
     }
+
+    /// <summary>An item pasted into a chat line, which the client draws as a link.</summary>
+    public sealed class ChatItemView
+    {
+        public UserItem Item { get; init; }
+    }
+
+    /// <summary>
+    /// Where the client should put you: used to correct it after a refusal to move or harvest, and
+    /// after a turn. The client never works this out by itself.
+    /// </summary>
+    public sealed class UserLocationView
+    {
+        public MirDirection Direction { get; init; }
+        public System.Drawing.Point Location { get; init; }
+    }
+
+    /// <summary>A timer the client draws counting down.</summary>
+    public sealed class TimerSetView
+    {
+        public string Key { get; init; }
+        public int Seconds { get; init; }
+        public byte Type { get; init; }
+    }
+
+    /// <summary>That timer running out.</summary>
+    public sealed class TimerExpiredView
+    {
+        public string Key { get; init; }
+    }
+
+    /// <summary>A point the compass should point at.</summary>
+    public sealed class CompassView
+    {
+        public System.Drawing.Point Location { get; init; }
+    }
 }

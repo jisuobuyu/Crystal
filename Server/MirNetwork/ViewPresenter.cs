@@ -351,5 +351,40 @@ namespace Server.MirNetwork
 
             told.Enqueue(new S.ObjectChat { ObjectID = view.ObjectID, Text = view.Text, Type = view.Type });
         }
+
+        public static void ChatItem(PlayerObject told, ChatItemView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.NewChatItem { Item = view.Item });
+        }
+
+        public static void UserLocation(PlayerObject told, UserLocationView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.UserLocation { Direction = view.Direction, Location = view.Location });
+        }
+
+        public static void TimerSet(PlayerObject told, TimerSetView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.SetTimer { Key = view.Key, Seconds = view.Seconds, Type = view.Type });
+        }
+
+        public static void TimerExpired(PlayerObject told, TimerExpiredView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.ExpireTimer { Key = view.Key });
+        }
+
+        public static void Compass(PlayerObject told, CompassView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.SetCompass { Location = view.Location });
+        }
     }
 }

@@ -4214,7 +4214,7 @@ namespace Server.MirObjects
 
                                 if (!player.Connection.SentChatItem.Contains(item))
                                 {
-                                    player.Enqueue(new S.NewChatItem { Item = item });
+                                    player.EmitView(new ChatItemView { Item = item });
                                     player.Connection.SentChatItem.Add(item);
                                 }
                             }
@@ -4233,7 +4233,7 @@ namespace Server.MirObjects
 
                             if (!player.Connection.SentChatItem.Contains(item))
                             {
-                                player.Enqueue(new S.NewChatItem { Item = item });
+                                player.EmitView(new ChatItemView { Item = item });
                                 player.Connection.SentChatItem.Add(item);
                             }
                         }
@@ -4241,7 +4241,7 @@ namespace Server.MirObjects
 
                     if (!Connection.SentChatItem.Contains(item))
                     {
-                        Enqueue(new S.NewChatItem { Item = item });
+                        EmitView(new ChatItemView { Item = item });
                         Connection.SentChatItem.Add(item);
                     }
                 }
@@ -4294,13 +4294,13 @@ namespace Server.MirObjects
                 BroadcastTurn();
             }
 
-            Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+            EmitView(new UserLocationView { Direction = Direction, Location = CurrentLocation });
         }
         public void Harvest(MirDirection dir)
         {
             if (!CanMove)
             {
-                Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+                EmitView(new UserLocationView { Direction = Direction, Location = CurrentLocation });
                 return;
             }
 
@@ -4308,7 +4308,7 @@ namespace Server.MirObjects
 
             Direction = dir;
 
-            Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+            EmitView(new UserLocationView { Direction = Direction, Location = CurrentLocation });
             Broadcast(new S.ObjectHarvest { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
 
             Point front = Front;
@@ -7201,7 +7201,7 @@ namespace Server.MirObjects
 
             Account.Gold += gold;
 
-            Enqueue(new S.GainedGold { Gold = gold });
+            EmitEffects(ItemEffect.GoldGained(this, gold));
         }
         public void GainCredit(uint credit)
         {
@@ -10406,6 +10406,31 @@ namespace Server.MirObjects
         protected void EmitView(ObjectSpeechView view)
         {
             ViewPresenter.ObjectSpeech(this, view);
+        }
+
+        protected void EmitView(ChatItemView view)
+        {
+            ViewPresenter.ChatItem(this, view);
+        }
+
+        protected void EmitView(UserLocationView view)
+        {
+            ViewPresenter.UserLocation(this, view);
+        }
+
+        protected void EmitView(TimerSetView view)
+        {
+            ViewPresenter.TimerSet(this, view);
+        }
+
+        protected void EmitView(TimerExpiredView view)
+        {
+            ViewPresenter.TimerExpired(this, view);
+        }
+
+        protected void EmitView(CompassView view)
+        {
+            ViewPresenter.Compass(this, view);
         }
 
         public void TradeUnlock()
@@ -14046,7 +14071,7 @@ namespace Server.MirObjects
 
             Context.SetTimer(timerKey, t);
 
-            Enqueue(new S.SetTimer { Key = t.Key, Seconds = t.Seconds, Type = t.Type });
+            EmitView(new TimerSetView { Key = t.Key, Seconds = t.Seconds, Type = t.Type });
         }
         public void ExpireTimer(string key)
         {
@@ -14054,11 +14079,11 @@ namespace Server.MirObjects
 
             Context.RemoveTimer(timerKey);
 
-            Enqueue(new S.ExpireTimer { Key = timerKey });
+            EmitView(new TimerExpiredView { Key = timerKey });
         }
         public void SetCompass(Point location)
         {
-            Enqueue(new S.SetCompass { Location = location });
+            EmitView(new CompassView { Location = location });
         }
         public bool HasHero
         {
