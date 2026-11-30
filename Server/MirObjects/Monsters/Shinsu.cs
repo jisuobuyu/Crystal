@@ -88,12 +88,9 @@ namespace Server.MirObjects.Monsters
             Summoned = true;
         }
 
-        public override Packet GetInfo()
+        protected override MonsterInfoView BuildInfoView()
         {
-            var packet = (S.ObjectMonster)base.GetInfo();
-            packet.Image = Mode ? Monster.Shinsu1 : Monster.Shinsu;
-            packet.Extra = Summoned;
-            return packet;
+            return base.BuildInfoView() with { Image = Mode ? Monster.Shinsu1 : Monster.Shinsu, Extra = Summoned };
         }
     }
 }

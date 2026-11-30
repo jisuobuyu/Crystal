@@ -1,6 +1,7 @@
 using System.Drawing;
 ﻿using Server.MirDatabase;
 using Server.MirEnvir;
+using Server.MirNetwork;
 using S = ServerPackets;
 
 namespace Server.MirObjects
@@ -365,21 +366,35 @@ namespace Server.MirObjects
         public override Packet GetInfo()
         {
             if (Item != null)
-                return new S.ObjectItem
-                    {
-                        ObjectID = ObjectID,
-                        Name = Item.Count > 1 ? string.Format("{0} ({1})", Name, Item.Count) : Name,
-                        NameColour = NameColour,
-                        Location = CurrentLocation,
-                        Image = Item.Image
-                    };
+                return ObjectInfoPackets.Item(BuildItemInfoView());
 
-            return new S.ObjectGold
-                {
-                    ObjectID =  ObjectID,
-                    Gold = Gold,
-                    Location = CurrentLocation,
-                };
+            return ObjectInfoPackets.Gold(BuildGoldInfoView());
+        }
+
+        /// <summary>
+        /// One item on the ground. The stack count belongs to the name because that is what the client
+        /// draws, and computing it here is what keeps the seam from formatting text.
+        /// </summary>
+        private GroundItemInfoView BuildItemInfoView()
+        {
+            return new GroundItemInfoView
+            {
+                ObjectID = ObjectID,
+                Name = Item.Count > 1 ? string.Format("{0} ({1})", Name, Item.Count) : Name,
+                NameColour = NameColour,
+                Location = CurrentLocation,
+                Image = Item.Image
+            };
+        }
+
+        private GroundGoldInfoView BuildGoldInfoView()
+        {
+            return new GroundGoldInfoView
+            {
+                ObjectID = ObjectID,
+                Gold = Gold,
+                Location = CurrentLocation,
+            };
         }
 
         public override Buff AddBuff(BuffType type, MapObject owner, int duration, Stats stats, bool refreshStats = true, bool updateOnly = false, params int[] values)

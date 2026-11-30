@@ -1,5 +1,6 @@
 using System.Drawing;
 ﻿using Server.MirEnvir;
+using Server.MirNetwork;
 using S = ServerPackets;
 
 namespace Server.MirObjects
@@ -92,12 +93,12 @@ namespace Server.MirObjects
 
         public override Packet GetInfo()
         {
-            return new S.ObjectDeco
+            return ObjectInfoPackets.Deco(new DecoInfoView
             {
                 ObjectID = ObjectID,
                 Location = CurrentLocation,
                 Image = Image
-            };
+            });
         }
 
         public override void Despawn()

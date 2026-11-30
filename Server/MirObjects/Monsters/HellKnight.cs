@@ -30,11 +30,9 @@ namespace Server.MirObjects.Monsters
             base.Die();
         }
 
-        public override Packet GetInfo()
+        protected override MonsterInfoView BuildInfoView()
         {
-            var packet = (S.ObjectMonster)base.GetInfo();
-            packet.Extra = Summoned;
-            return packet;
+            return base.BuildInfoView() with { Extra = Summoned };
         }
     }
 }

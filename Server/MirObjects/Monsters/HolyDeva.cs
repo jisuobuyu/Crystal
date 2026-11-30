@@ -103,12 +103,9 @@ namespace Server.MirObjects.Monsters
             Summoned = true;
         }
 
-        public override Packet GetInfo()
+        protected override MonsterInfoView BuildInfoView()
         {
-            var packet = (S.ObjectMonster)base.GetInfo();
-            packet.Image = Monster.HolyDeva;
-            packet.Extra = Summoned;
-            return packet;
+            return base.BuildInfoView() with { Image = Monster.HolyDeva, Extra = Summoned };
         }
     }
 }

@@ -1,6 +1,7 @@
 using System.Drawing;
 using Server.MirDatabase;
 using Server.MirEnvir;
+using Server.MirNetwork;
 using S = ServerPackets;
 
 namespace Server.MirObjects
@@ -313,7 +314,16 @@ namespace Server.MirObjects
 
         public override Packet GetInfo()
         {
-            return new S.ObjectNPC
+            return ObjectInfoPackets.NPC(BuildInfoView());
+        }
+
+        /// <summary>
+        /// What everybody else may draw of this NPC: its look and the quests it is currently willing
+        /// to talk about. See docs/adr/0014-getinfo-stays-a-value.md.
+        /// </summary>
+        private NPCInfoView BuildInfoView()
+        {
+            return new NPCInfoView
             {
                 ObjectID = ObjectID,
                 Name = Name,

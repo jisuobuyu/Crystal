@@ -1,5 +1,6 @@
 using System.Drawing;
 ﻿using Server.MirEnvir;
+using Server.MirNetwork;
 using S = ServerPackets;
 
 
@@ -462,6 +463,19 @@ namespace Server.MirObjects
 
         public override Packet GetInfo()
         {
+            var view = BuildInfoView();
+
+            return view == null ? null : ObjectInfoPackets.Spell(view);
+        }
+
+        /// <summary>
+        /// One spell effect on the map, or nothing when the client must not draw it. Which location it
+        /// carries is the object's decision — a ground-targeted spell is drawn where it was cast, a
+        /// trap where it sits — and both of those answers stay here instead of at the seam.
+        /// See docs/adr/0014-getinfo-stays-a-value.md.
+        /// </summary>
+        private SpellInfoView BuildInfoView()
+        {
             switch (Spell)
             {
                 case Spell.Healing:
@@ -482,32 +496,23 @@ namespace Server.MirObjects
                     if (!Show)
                         return null;
 
-                    return new S.ObjectSpell
-                    {
-                        ObjectID = ObjectID,
-                        Location = CastLocation,
-                        Spell = Spell,
-                        Direction = Direction
-                    };
+                    return SpellAt(CastLocation);
                 case Spell.ExplosiveTrap:
-                    return new S.ObjectSpell
-                    {
-                        ObjectID = ObjectID,
-                        Location = CurrentLocation,
-                        Spell = Spell,
-                        Direction = Direction,
-                        Param = DetonatedTrap
-                    };
+                    return SpellAt(CurrentLocation) with { Param = DetonatedTrap };
                 default:
-                    return new S.ObjectSpell
-                    {
-                        ObjectID = ObjectID,
-                        Location = CurrentLocation,
-                        Spell = Spell,
-                        Direction = Direction
-                    };
+                    return SpellAt(CurrentLocation);
             }
+        }
 
+        private SpellInfoView SpellAt(Point location)
+        {
+            return new SpellInfoView
+            {
+                ObjectID = ObjectID,
+                Location = location,
+                Spell = Spell,
+                Direction = Direction,
+            };
         }
 
 

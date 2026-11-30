@@ -35,11 +35,6 @@ namespace Server.MirObjects.Monsters
             base.ProcessSearch();
         }
 
-        public override Packet GetInfo()
-        {
-            return base.GetInfo();
-        }
-
         public override int Attacked(MonsterObject attacker, int damage, DefenceType type = DefenceType.ACAgility)
         {
             int armour = 0;

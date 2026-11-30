@@ -763,4 +763,103 @@ namespace Server.MirObjects
         public LevelEffects LevelEffects { get; init; }
         public List<BuffType> Buffs { get; init; }
     }
+
+    /// <summary>
+    /// How one monster looks to everybody else. It is a record rather than a pushed view for the same
+    /// reason as <see cref="PlayerInfoView"/>: <c>GetInfo()</c> returns it and the caller decides who
+    /// hears it. A subclass that changes one field copies the record with <c>with</c> instead of
+    /// casting the base packet back out and mutating it.
+    /// </summary>
+    public sealed record MonsterInfoView
+    {
+        public uint ObjectID { get; init; }
+        public string Name { get; init; }
+        public System.Drawing.Color NameColour { get; init; }
+        public System.Drawing.Point Location { get; init; }
+        public Monster Image { get; init; }
+        public MirDirection Direction { get; init; }
+        public byte Effect { get; init; }
+        public byte AI { get; init; }
+        public byte Light { get; init; }
+        public bool Dead { get; init; }
+        public bool Skeleton { get; init; }
+        public PoisonType Poison { get; init; }
+        public bool Hidden { get; init; }
+        public long ShockTime { get; init; }
+        public bool BindingShotCenter { get; init; }
+
+        /// <summary>The wire's <c>Extra</c> flag: summoned, sitting, stoned or a trapped rock.</summary>
+        public bool Extra { get; init; }
+
+        /// <summary>A second, byte-sized flag that a few bosses use for their stage.</summary>
+        public byte ExtraByte { get; init; }
+
+        public uint MasterObjectId { get; init; }
+        public MonsterType Rarity { get; init; }
+        public List<BuffType> Buffs { get; init; }
+    }
+
+    /// <summary>
+    /// One NPC on the map. The quest list is a projection of the NPC's script state — the ids of the
+    /// quests it is willing to talk about right now.
+    /// </summary>
+    public sealed record NPCInfoView
+    {
+        public uint ObjectID { get; init; }
+        public string Name { get; init; }
+        public System.Drawing.Color NameColour { get; init; }
+        public ushort Image { get; init; }
+        public System.Drawing.Color Colour { get; init; }
+        public System.Drawing.Point Location { get; init; }
+        public MirDirection Direction { get; init; }
+        public List<int> QuestIDs { get; init; }
+    }
+
+    /// <summary>
+    /// One item lying on the ground. The name already carries the stack count, because that is what
+    /// the client draws; the object decides it once rather than the seam formatting it.
+    /// </summary>
+    public sealed record GroundItemInfoView
+    {
+        public uint ObjectID { get; init; }
+        public string Name { get; init; }
+        public System.Drawing.Color NameColour { get; init; }
+        public System.Drawing.Point Location { get; init; }
+        public ushort Image { get; init; }
+    }
+
+    /// <summary>
+    /// One pile of gold on the ground. It is a separate record from <see cref="GroundItemInfoView"/>
+    /// because it is a separate packet, not a field on the item one.
+    /// </summary>
+    public sealed record GroundGoldInfoView
+    {
+        public uint ObjectID { get; init; }
+        public uint Gold { get; init; }
+        public System.Drawing.Point Location { get; init; }
+    }
+
+    /// <summary>
+    /// One spell effect that occupies a map cell. Which location it carries is the object's decision —
+    /// a ground-targeted spell is drawn where it was cast, a trap where it sits — so the record is
+    /// already positioned.
+    /// </summary>
+    public sealed record SpellInfoView
+    {
+        public uint ObjectID { get; init; }
+        public System.Drawing.Point Location { get; init; }
+        public Spell Spell { get; init; }
+        public MirDirection Direction { get; init; }
+
+        /// <summary>The wire's single boolean parameter, which only the explosive trap uses.</summary>
+        public bool Param { get; init; }
+    }
+
+    /// <summary>One piece of scenery that was added to the map.</summary>
+    public sealed record DecoInfoView
+    {
+        public uint ObjectID { get; init; }
+        public System.Drawing.Point Location { get; init; }
+        public int Image { get; init; }
+    }
 }

@@ -177,11 +177,9 @@ namespace Server.MirObjects.Monsters
             return true;
         }
 
-        public override Packet GetInfo()
+        protected override MonsterInfoView BuildInfoView()
         {
-            var packet = (S.ObjectMonster)base.GetInfo();
-            packet.Extra = Stoned;
-            return packet;
+            return base.BuildInfoView() with { Extra = Stoned };
         }
     }
 }

@@ -129,11 +129,6 @@ namespace Server.MirObjects.Monsters
 
         protected override void ProcessRoam() { }
         
-        public override Packet GetInfo()
-        {
-            return base.GetInfo();
-        }
-
         public override void Die()
         {
             ActiveDoorWall(false);

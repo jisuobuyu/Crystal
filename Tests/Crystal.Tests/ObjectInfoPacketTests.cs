@@ -201,7 +201,7 @@ namespace Crystal.Tests
         [Fact]
         public void ASummonedHumanoidPublishesItsOwnAppearance()
         {
-            var warrior = Monster<SepWarrior>(new MonsterInfo { Name = "SepWarrior" });
+            var warrior = BuildMonster<SepWarrior>(new MonsterInfo { Name = "SepWarrior" });
             warrior.Summoned = true;
             warrior.CurrentLocation = new Point(5, 6);
             warrior.Direction = MirDirection.Left;
@@ -236,7 +236,7 @@ namespace Crystal.Tests
             master.Looks_Armour = 13;
             master.Looks_Wings = 4;
 
-            var wizard = Monster<HumanWizard>(new MonsterInfo { Name = "HumanWizard" });
+            var wizard = BuildMonster<HumanWizard>(new MonsterInfo { Name = "HumanWizard" });
             wizard.Summoned = true;
             wizard.Master = master;
 
@@ -254,11 +254,100 @@ namespace Crystal.Tests
         }
 
         /// <summary>
+        /// The monster record's carrier, field for field. The subclasses that change one flag copy the
+        /// record, so a field missed here is a field missed for every monster.
+        /// </summary>
+        [Fact]
+        public void EveryFieldOfTheMonsterViewReachesThePacket()
+        {
+            var view = new MonsterInfoView
+            {
+                ObjectID = 42u,
+                Name = "Hen",
+                NameColour = Color.Green,
+                Location = new Point(9, 10),
+                Image = (Monster)77,
+                Direction = MirDirection.DownLeft,
+                Effect = 2,
+                AI = 3,
+                Light = 4,
+                Dead = true,
+                Skeleton = true,
+                Poison = PoisonType.Red,
+                Hidden = true,
+                ShockTime = 1234,
+                BindingShotCenter = true,
+                Extra = true,
+                ExtraByte = 5,
+                MasterObjectId = 6u,
+                Rarity = MonsterType.Elite,
+                Buffs = new List<BuffType> { BuffType.MagicShield },
+            };
+
+            var packet = ObjectInfoPackets.Monster(view);
+
+            Assert.Equal(42u, packet.ObjectID);
+            Assert.Equal("Hen", packet.Name);
+            Assert.Equal(Color.Green, packet.NameColour);
+            Assert.Equal(new Point(9, 10), packet.Location);
+            Assert.Equal((Monster)77, packet.Image);
+            Assert.Equal(MirDirection.DownLeft, packet.Direction);
+            Assert.Equal(2, packet.Effect);
+            Assert.Equal(3, packet.AI);
+            Assert.Equal(4, packet.Light);
+            Assert.True(packet.Dead);
+            Assert.True(packet.Skeleton);
+            Assert.Equal(PoisonType.Red, packet.Poison);
+            Assert.True(packet.Hidden);
+            Assert.Equal(1234, packet.ShockTime);
+            Assert.True(packet.BindingShotCenter);
+            Assert.True(packet.Extra);
+            Assert.Equal(5, packet.ExtraByte);
+            Assert.Equal(6u, packet.MasterObjectId);
+            Assert.Equal(MonsterType.Elite, packet.Rarity);
+            Assert.Equal(new[] { BuffType.MagicShield }, packet.Buffs);
+            Assert.NotEmpty(packet.GetPacketBytes());
+        }
+
+        /// <summary>
+        /// A snake charmed from a monster keeps its own image but is drawn as summoned. That copy of the
+        /// base record used to be a cast back out of <c>base.GetInfo()</c>.
+        /// </summary>
+        [Fact]
+        public void ACharmedSnakeKeepsItsImageAndIsDrawnAsSummoned()
+        {
+            var snake = BuildMonster<CharmedSnake>(new MonsterInfo { Name = "Snake" });
+            snake.Summoned = true;
+
+            var packet = (S.ObjectMonster)snake.GetInfo();
+
+            Assert.Equal(Monster.CharmedSnake, packet.Image);
+            Assert.True(packet.Extra);
+            Assert.Equal("Snake", packet.Name);
+        }
+
+        /// <summary>
+        /// The guard the visibility overrides keep: a buried zombie is not described at all, because the
+        /// base packet would put it on screen.
+        /// </summary>
+        [Fact]
+        public void ABuriedMonsterPublishesNothing()
+        {
+            var zombie = BuildMonster<DigOutZombie>(new MonsterInfo { Name = "Zombie" });
+
+            zombie.Visible = false;
+            Assert.Null(zombie.GetInfo());
+
+            zombie.Visible = true;
+            Assert.NotNull(zombie.GetInfo());
+        }
+
+        /// <summary>
         /// A monster is built through its real constructor, which is <c>protected internal</c> — the
         /// test assembly is not a friend. Skipping the constructor is not an option: the appearance
         /// rules read the world context it injects.
         /// </summary>
-        private static T Monster<T>(MonsterInfo info) where T : MonsterObject
+        private static T BuildMonster<T>(MonsterInfo info) where T : MonsterObject
         {
             return (T)Activator.CreateInstance(typeof(T),
                 BindingFlags.Instance | BindingFlags.NonPublic, null, new object[] { info }, null);

@@ -6,6 +6,7 @@ using Server.MirObjects.Combat;
 using Server.MirObjects.Monsters;
 using System.Diagnostics.Eventing.Reader;
 using Shared;
+using Server.MirNetwork;
 using S = ServerPackets;
 
 namespace Server.MirObjects
@@ -2866,7 +2867,18 @@ namespace Server.MirObjects
 
         public override Packet GetInfo()
         {
-            return new S.ObjectMonster
+            return ObjectInfoPackets.Monster(BuildInfoView());
+        }
+
+        /// <summary>
+        /// What everybody else may draw of this monster: the base appearance plus the two flags its
+        /// subclasses use. A subclass that changes one field copies the record with <c>with</c> rather
+        /// than casting the packet back out of <c>GetInfo()</c>, which is what the fifteen of them
+        /// used to do. See docs/adr/0014-getinfo-stays-a-value.md.
+        /// </summary>
+        protected virtual MonsterInfoView BuildInfoView()
+        {
+            return new MonsterInfoView
             {
                 ObjectID = ObjectID,
                 Name = Name,
@@ -2885,7 +2897,7 @@ namespace Server.MirObjects
                 BindingShotCenter = BindingShotCenter,
                 Buffs = Buffs.Where(d => d.Info.Visible).Select(e => e.Type).ToList(),
                 MasterObjectId = Master?.ObjectID ?? 0,
-                Rarity= MonsterType
+                Rarity = MonsterType
             };
         }
 

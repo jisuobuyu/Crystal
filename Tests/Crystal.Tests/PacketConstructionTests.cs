@@ -74,6 +74,59 @@ namespace Crystal.Tests
         }
 
         /// <summary>
+        /// The monster packet used to be built in <c>MonsterObject</c> and then cast back out of
+        /// <c>base.GetInfo()</c> by fifteen subclasses that each changed one flag. They copy a
+        /// <c>MonsterInfoView</c> now, so this is the only ratchet the family needs.
+        /// </summary>
+        [Fact]
+        public void NoMonsterBuildsTheMonsterPacketByHand()
+        {
+            var sources = new[] { Path.Combine(Root(), "Server", "MirObjects", "MonsterObject.cs") }
+                .Concat(Directory.EnumerateFiles(Path.Combine(Root(), "Server", "MirObjects", "Monsters"), "*.cs"));
+
+            var offenders = sources
+                .Where(file =>
+                {
+                    var code = CodeIn(file);
+                    return code.Contains("new S.ObjectMonster") || code.Contains("new ServerPackets.ObjectMonster");
+                })
+                .Select(Path.GetFileName)
+                .OrderBy(name => name, StringComparer.Ordinal)
+                .ToList();
+
+            Assert.True(offenders.Count == 0,
+                "these files build the monster packet by hand; copy a MonsterInfoView instead " +
+                "(docs/adr/0014-getinfo-stays-a-value.md):\n" + string.Join("\n", offenders));
+        }
+
+        /// <summary>
+        /// The four small families — NPC, item, gold, spell and scenery — each publish a record now.
+        /// They are grouped in one check because each is one file and one factory, which is the whole
+        /// point of them being the easy end of the migration.
+        /// </summary>
+        [Fact]
+        public void TheSmallWorldObjectsDoNotBuildTheirOwnPackets()
+        {
+            var packetTypes = new[] { "ObjectNPC", "ObjectItem", "ObjectGold", "ObjectSpell", "ObjectDeco" };
+
+            var offenders = Directory
+                .EnumerateFiles(Path.Combine(Root(), "Server", "MirObjects"), "*.cs", SearchOption.AllDirectories)
+                .SelectMany(file =>
+                {
+                    var code = CodeIn(file);
+                    return packetTypes
+                        .Where(type => code.Contains("new S." + type) || code.Contains("new ServerPackets." + type))
+                        .Select(type => Path.GetFileName(file) + " (" + type + ")");
+                })
+                .OrderBy(entry => entry, StringComparer.Ordinal)
+                .ToList();
+
+            Assert.True(offenders.Count == 0,
+                "these objects build their own packet; publish a record instead " +
+                "(docs/adr/0014-getinfo-stays-a-value.md):\n" + string.Join("\n", offenders));
+        }
+
+        /// <summary>
         /// Every <c>new S.X</c> in the file, with comments stripped so that a commented-out site does
         /// not count as a live one.
         /// </summary>

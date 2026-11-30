@@ -142,11 +142,9 @@ namespace Server.MirObjects.Monsters
             }
         }
 
-        public override Packet GetInfo()
+        protected override MonsterInfoView BuildInfoView()
         {
-            var packet = (S.ObjectMonster)base.GetInfo();
-            packet.Extra = Summoned;
-            return packet;
+            return base.BuildInfoView() with { Extra = Summoned };
         }
 
         public static bool SpawnRandom(MonsterObject owner, Point spawn, IWorldContext context)

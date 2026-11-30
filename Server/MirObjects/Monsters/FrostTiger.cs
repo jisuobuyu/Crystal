@@ -161,11 +161,9 @@ namespace Server.MirObjects.Monsters
             base.ProcessAI();
         }
 
-        public override Packet GetInfo()
+        protected override MonsterInfoView BuildInfoView()
         {
-            var packet = (S.ObjectMonster)base.GetInfo();
-            packet.Extra = Sitting;
-            return packet;
+            return base.BuildInfoView() with { Extra = Sitting };
         }
     }
 }
