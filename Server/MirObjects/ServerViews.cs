@@ -451,4 +451,100 @@ namespace Server.MirObjects
     public sealed class UnlockHeroAutoPotView
     {
     }
+
+    /* ---- the Get* family: one view per panel the client asks for or is handed on login ---- */
+
+    public sealed class QuestInfoView
+    {
+        public ClientQuestInfo Info { get; init; }
+    }
+
+    public sealed class RecipeInfoView
+    {
+        public ClientRecipeInfo Info { get; init; }
+    }
+
+    /// <summary>The world map screen: its layouts and what a teleport to an NPC costs.</summary>
+    public sealed class WorldMapSetupView
+    {
+        public WorldMapSetup Setup { get; init; }
+        public int TeleportToNPCCost { get; init; }
+    }
+
+    /// <summary>One map's entry in the client's map list.</summary>
+    public sealed class NewMapInfoView
+    {
+        public int MapIndex { get; init; }
+        public ClientMapInfo Info { get; init; }
+    }
+
+    /// <summary>
+    /// The map the player is standing on, with its lighting and weather. It goes to a connection
+    /// rather than a player because an observer may be watching somebody else's screen.
+    /// </summary>
+    public sealed class MapInformationView
+    {
+        public int MapIndex { get; init; }
+        public string FileName { get; init; }
+        public string Title { get; init; }
+        public ushort MiniMap { get; init; }
+        public LightSetting Lights { get; init; }
+        public ushort BigMap { get; init; }
+        public WeatherSetting WeatherParticles { get; init; }
+        public bool Lightning { get; init; }
+        public bool Fire { get; init; }
+        public byte MapDarkLight { get; init; }
+        public ushort Music { get; init; }
+    }
+
+    /// <summary>Which NPC the client should put behind its dialogs.</summary>
+    public sealed class NPCUpdateView
+    {
+        public uint NPCID { get; init; }
+    }
+
+    /// <summary>A resolved character name, which the client shows in a chat link or hover.</summary>
+    public sealed class UserNameView
+    {
+        public uint Id { get; init; }
+        public string Name { get; init; }
+    }
+
+    /// <summary>What the awakening NPC still needs, as its materials dialog lists it.</summary>
+    public sealed class AwakeningMaterialsView
+    {
+        public ItemInfo[] Materials { get; init; }
+        public byte[] MaterialsCount { get; init; }
+    }
+
+    public sealed class FriendListView
+    {
+        public List<ClientFriend> Friends { get; init; }
+    }
+
+    public sealed class RentedItemsView
+    {
+        public List<ItemRentalInformation> RentedItems { get; init; }
+    }
+
+    /// <summary>One of the hero roster's entries, as the hero panel lists it.</summary>
+    public sealed class HeroInfoView
+    {
+        public ClientHeroInformation Info { get; init; }
+        public int StorageIndex { get; init; }
+    }
+
+    /// <summary>A shop's stock, which the NPC dialog draws as a list with a price rate.</summary>
+    public sealed class NPCGoodsView
+    {
+        public List<UserItem> List { get; init; }
+        public float Rate { get; init; }
+        public PanelType Type { get; init; }
+        public bool HideAddedStats { get; init; }
+    }
+
+    /// <summary>The rename control on the intelligent-creature panel becoming usable.</summary>
+    public sealed class IntelligentCreatureRenameView
+    {
+    }
 }

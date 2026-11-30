@@ -970,7 +970,7 @@ namespace Server.MirObjects
         public void CheckQuestInfo(QuestInfo info)
         {
             if (Connection.SentQuestInfo.Contains(info)) return;
-            Enqueue(new S.NewQuestInfo { Info = info.CreateClientQuestInfo(this) });
+            EmitView(new QuestInfoView { Info = info.CreateClientQuestInfo(this) });
             Connection.SentQuestInfo.Add(info);
         }
         public void CheckRecipeInfo(RecipeInfo info)
@@ -989,14 +989,14 @@ namespace Server.MirObjects
                 CheckItemInfo(ingredient.Info);
             }
 
-            Enqueue(new S.NewRecipeInfo { Info = info.CreateClientRecipeInfo() });
+            EmitView(new RecipeInfoView { Info = info.CreateClientRecipeInfo() });
             Connection.SentRecipeInfo.Add(info);
         }
         public void CheckMapInfo(MapInfo mapInfo)
         {
             if (!Connection.WorldMapSetupSent)
             {
-                Enqueue(new S.WorldMapSetupInfo { Setup = Settings.WorldMapSetup, TeleportToNPCCost = Settings.TeleportToNPCCost });
+                EmitView(new WorldMapSetupView { Setup = Settings.WorldMapSetup, TeleportToNPCCost = Settings.TeleportToNPCCost });
                 Connection.WorldMapSetupSent = true;
             }
 
@@ -1037,7 +1037,7 @@ namespace Server.MirObjects
                 info.NPCs.Add(clientInfo);
             }
 
-            Enqueue(new S.NewMapInfo { MapIndex = mapInfo.Index, Info = info });
+            EmitView(new NewMapInfoView { MapIndex = mapInfo.Index, Info = info });
             Connection.SentMapInfo.Add(mapInfo);
         }
         private void SetBind()
@@ -1683,7 +1683,7 @@ namespace Server.MirObjects
         }
         private void GetMapInfo(MirConnection c)
         {
-            Enqueue(new S.MapInformation
+            ViewPresenter.MapInformation(c, new MapInformationView
             {
                 MapIndex = CurrentMap.Info.Index,
                 FileName = CurrentMap.Info.FileName,
@@ -1695,8 +1695,8 @@ namespace Server.MirObjects
                 Lightning = CurrentMap.Info.Lightning,
                 Fire = CurrentMap.Info.Fire,
                 MapDarkLight = CurrentMap.Info.MapDarkLight,
-                Music = CurrentMap.Info.Music,
-            }, c);
+                Music = CurrentMap.Info.Music
+            });
         }
         private void GetQuestInfo()
         {
@@ -5675,7 +5675,7 @@ EmitView(new UnlockHeroAutoPotView());
                         {
                             case 20://Mirror
                                 {
-                                    Enqueue(new S.IntelligentCreatureEnableRename());
+                                    EmitView(new IntelligentCreatureRenameView());
                                 }
                                 break;
                             case 21://BlackStone
@@ -7292,7 +7292,7 @@ EmitView(new UnlockHeroAutoPotView());
             DelayedAction action = new DelayedAction(DelayedType.NPC, Context.Time, Context.DefaultNPCObjectID, Context.DefaultNPCScriptID, key);
             ActionList.Add(action);
 
-            Enqueue(new S.NPCUpdate { NPCID = Context.DefaultNPCObjectID });
+            EmitView(new NPCUpdateView { NPCID = Context.DefaultNPCObjectID });
         }
 
         public void CallDefaultNPC(string key)
@@ -8158,7 +8158,7 @@ EmitView(new UnlockHeroAutoPotView());
         {
             CharacterInfo Character = Context.GetCharacterInfo((int)id);
             if (Character != null)
-                Enqueue(new S.UserName { Id = (uint)Character.Index, Name = Character.Name });
+                EmitView(new UserNameView { Id = (uint)Character.Index, Name = Character.Name });
         }
 
         #endregion
@@ -8462,7 +8462,7 @@ EmitView(new UnlockHeroAutoPotView());
                             }
                         }
 
-                        Enqueue(new S.AwakeningNeedMaterials { Materials = materials, MaterialsCount = materialCount });
+                        EmitView(new AwakeningMaterialsView { Materials = materials, MaterialsCount = materialCount });
                         break;
                     }
                 }
@@ -10399,6 +10399,30 @@ EmitView(new UnlockHeroAutoPotView());
             ViewPresenter.UnlockHeroAutoPot(this, view);
         }
 
+        protected void EmitView(QuestInfoView view) => ViewPresenter.QuestInfo(this, view);
+
+        protected void EmitView(RecipeInfoView view) => ViewPresenter.RecipeInfo(this, view);
+
+        protected void EmitView(WorldMapSetupView view) => ViewPresenter.WorldMapSetup(this, view);
+
+        protected void EmitView(NewMapInfoView view) => ViewPresenter.NewMapInfo(this, view);
+
+        protected void EmitView(NPCUpdateView view) => ViewPresenter.NPCUpdate(this, view);
+
+        protected void EmitView(UserNameView view) => ViewPresenter.UserName(this, view);
+
+        protected void EmitView(AwakeningMaterialsView view) => ViewPresenter.AwakeningMaterials(this, view);
+
+        protected void EmitView(FriendListView view) => ViewPresenter.FriendList(this, view);
+
+        protected void EmitView(RentedItemsView view) => ViewPresenter.RentedItems(this, view);
+
+        protected void EmitView(HeroInfoView view) => ViewPresenter.HeroInfo(this, view);
+
+        protected void EmitView(NPCGoodsView view) => ViewPresenter.NPCGoods(this, view);
+
+        protected void EmitView(IntelligentCreatureRenameView view) => ViewPresenter.IntelligentCreatureRename(this, view);
+
         /// <summary>
         /// The screen after a map change. Two places sent the same eleven fields, so the list lives
         /// here once. See docs/adr/0013-views-are-pushed.md.
@@ -12149,7 +12173,7 @@ EmitView(new UnlockHeroAutoPotView());
                 }
             }
 
-            Enqueue(new S.FriendUpdate { Friends = friends });
+            EmitView(new FriendListView { Friends = friends });
         }
 
         #endregion
@@ -13598,7 +13622,7 @@ EmitView(new UnlockHeroAutoPotView());
 
         public void GetRentedItems()
         {
-            Enqueue(new S.GetRentedItems { RentedItems = Info.RentedItems });
+            EmitView(new RentedItemsView { RentedItems = Info.RentedItems });
         }
 
         public void ItemRentalRequest()
@@ -14234,7 +14258,7 @@ EmitView(new UnlockHeroAutoPotView());
                 else
                 {
                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.HeroAddedToStorage), ChatType.Hint);
-                    Enqueue(new S.NewHeroInfo { Info = hero.ClientInformation, StorageIndex = i - 1 });
+                    EmitView(new HeroInfoView { Info = hero.ClientInformation, StorageIndex = i - 1 });
                 }
 
                 return true;
@@ -14260,7 +14284,7 @@ EmitView(new UnlockHeroAutoPotView());
 
         public void SendNPCGoods(List<UserItem> goods, float rate, PanelType panelType, bool hideAddedStats = false)
         {
-            Enqueue(new S.NPCGoods { List = goods, Rate = rate, Type = panelType, HideAddedStats = hideAddedStats });
+            EmitView(new NPCGoodsView { List = goods, Rate = rate, Type = panelType, HideAddedStats = hideAddedStats });
         }
     }
 }

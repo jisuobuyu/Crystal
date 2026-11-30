@@ -511,5 +511,116 @@ namespace Server.MirNetwork
 
             told.Enqueue(new S.UnlockHeroAutoPot());
         }
+
+        public static void QuestInfo(PlayerObject told, QuestInfoView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.NewQuestInfo { Info = view.Info });
+        }
+
+        public static void RecipeInfo(PlayerObject told, RecipeInfoView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.NewRecipeInfo { Info = view.Info });
+        }
+
+        public static void WorldMapSetup(PlayerObject told, WorldMapSetupView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.WorldMapSetupInfo { Setup = view.Setup, TeleportToNPCCost = view.TeleportToNPCCost });
+        }
+
+        public static void NewMapInfo(PlayerObject told, NewMapInfoView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.NewMapInfo { MapIndex = view.MapIndex, Info = view.Info });
+        }
+
+        /// <summary>Addressed to a connection, because an observer is watching somebody else's screen.</summary>
+        public static void MapInformation(MirConnection c, MapInformationView view)
+        {
+            if (c == null || view == null) return;
+
+            c.Enqueue(new S.MapInformation
+            {
+                MapIndex = view.MapIndex,
+                FileName = view.FileName,
+                Title = view.Title,
+                MiniMap = view.MiniMap,
+                Lights = view.Lights,
+                BigMap = view.BigMap,
+                WeatherParticles = view.WeatherParticles,
+                Lightning = view.Lightning,
+                Fire = view.Fire,
+                MapDarkLight = view.MapDarkLight,
+                Music = view.Music
+            });
+        }
+
+        public static void NPCUpdate(PlayerObject told, NPCUpdateView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.NPCUpdate { NPCID = view.NPCID });
+        }
+
+        public static void UserName(PlayerObject told, UserNameView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.UserName { Id = view.Id, Name = view.Name });
+        }
+
+        public static void AwakeningMaterials(PlayerObject told, AwakeningMaterialsView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.AwakeningNeedMaterials { Materials = view.Materials, MaterialsCount = view.MaterialsCount });
+        }
+
+        public static void FriendList(PlayerObject told, FriendListView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.FriendUpdate { Friends = view.Friends });
+        }
+
+        public static void RentedItems(PlayerObject told, RentedItemsView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.GetRentedItems { RentedItems = view.RentedItems });
+        }
+
+        public static void HeroInfo(PlayerObject told, HeroInfoView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.NewHeroInfo { Info = view.Info, StorageIndex = view.StorageIndex });
+        }
+
+        public static void NPCGoods(PlayerObject told, NPCGoodsView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.NPCGoods
+            {
+                List = view.List,
+                Rate = view.Rate,
+                Type = view.Type,
+                HideAddedStats = view.HideAddedStats
+            });
+        }
+
+        public static void IntelligentCreatureRename(PlayerObject told, IntelligentCreatureRenameView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.IntelligentCreatureEnableRename());
+        }
     }
 }
