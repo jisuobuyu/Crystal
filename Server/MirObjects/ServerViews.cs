@@ -663,4 +663,47 @@ namespace Server.MirObjects
         public System.Drawing.Point Location { get; init; }
         public MirDirection Direction { get; init; }
     }
+
+    /// <summary>
+    /// Every answer the hero-creation window can get, named. The client draws one message box per
+    /// number, so the numbers are its vocabulary, not ours: <see cref="ViewPresenter"/> holds the
+    /// table and this is what the object model is allowed to say.
+    /// </summary>
+    public enum HeroCreationOutcome
+    {
+        /// <summary>The server does not allow new heroes at all; the window closes.</summary>
+        Disabled,
+
+        /// <summary>The name fails the character-name rule, or a GM has reserved it.</summary>
+        NameNotAcceptable,
+
+        /// <summary>Somebody asked for a gender the client cannot offer.</summary>
+        GenderUnavailable,
+
+        /// <summary>Somebody asked for a class this server does not let heroes be.</summary>
+        ClassUnavailable,
+
+        /// <summary>The player already holds as many heroes as they are allowed.</summary>
+        LimitReached,
+
+        /// <summary>Another character already has this name.</summary>
+        NameTaken,
+
+        /// <summary>The hero seal has nowhere to go, so nothing is created.</summary>
+        NoBagSpace,
+
+        /// <summary>It worked, and the hero is either on the field or in the hero store.</summary>
+        Created,
+    }
+
+    /// <summary>
+    /// The heroic-creation window's answer. It is a view rather than an <c>ItemEffect</c> because
+    /// only the client draws it: nothing in the world changes state as a result of it, and the two
+    /// halves of the conversation it ends are in different places — the name and class checks live
+    /// in the server-wide character list, the hero limit and the bag check live on the player.
+    /// </summary>
+    public sealed class HeroCreationView
+    {
+        public HeroCreationOutcome Outcome { get; init; }
+    }
 }

@@ -22,7 +22,7 @@ namespace Crystal.Tests
             ["GuildObject.cs"] = "the parameterless guild constructor does the same",
             ["ConquestObject.cs"] = "the parameterless conquest constructor does the same",
             ["NPCSegment.cs"] = "its field initializer runs before a constructor can inject a context",
-            ["PlayerObject.cs"] = "CanCreateHero validates a client packet against live connection state",
+            ["PlayerObject.cs"] = "CanCreateHero validates a hero name against the live character list",
         };
 
         /// <summary>Matches <c>Envir.Time</c>, <c>Envir.Now</c> and <c>Envir.Random</c> but not <c>Envir.Timers</c> or <c>Envir.RandomomRange</c>.</summary>

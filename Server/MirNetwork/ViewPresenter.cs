@@ -742,5 +742,37 @@ namespace Server.MirNetwork
             // ObjectID is left at its default, as it always was for this packet.
             told.Enqueue(new S.ObjectTurn { Location = view.Location, Direction = view.Direction });
         }
+
+        /// <summary>
+        /// The hero-creation window's answer. The object model decides which outcome happened; the
+        /// number the client switches on is chosen here, so that all eight live in one table instead
+        /// of being spelled out at the seven places that can refuse or accept the request.
+        /// </summary>
+        public static void HeroCreation(PlayerObject told, HeroCreationView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.NewHero { Result = HeroCreationCode(view.Outcome) });
+        }
+
+        /// <summary>
+        /// The client's <c>S.NewHero.Result</c> table. The gaps are the client's too: 7 to 9 are
+        /// unused, and 10 is what success has always been.
+        /// </summary>
+        private static byte HeroCreationCode(HeroCreationOutcome outcome)
+        {
+            switch (outcome)
+            {
+                case HeroCreationOutcome.Disabled: return 0;
+                case HeroCreationOutcome.NameNotAcceptable: return 1;
+                case HeroCreationOutcome.GenderUnavailable: return 2;
+                case HeroCreationOutcome.ClassUnavailable: return 3;
+                case HeroCreationOutcome.LimitReached: return 4;
+                case HeroCreationOutcome.NameTaken: return 5;
+                case HeroCreationOutcome.NoBagSpace: return 6;
+                case HeroCreationOutcome.Created: return 10;
+                default: throw new System.ArgumentOutOfRangeException(nameof(outcome), outcome, "no wire code for this hero-creation outcome");
+            }
+        }
     }
 }

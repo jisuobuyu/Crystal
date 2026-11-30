@@ -8964,13 +8964,16 @@ EmitView(new UnlockHeroAutoPotView());
         #region Heroes
         public void NewHero(C.NewHero p)
         {
-            if (!Server.MirEnvir.Envir.Main.CanCreateHero(p, Connection, IsGM))
+            if (!Server.MirEnvir.Envir.Main.CanCreateHero(p, IsGM, out HeroCreationOutcome refused))
+            {
+                EmitView(new HeroCreationView { Outcome = refused });
                 return;
+            }
 
             int heroCount = Info.Heroes.Count(x => x != null);
             if (heroCount >= Info.MaximumHeroCount)
             {
-                Enqueue(new S.NewHero { Result = 4 });
+                EmitView(new HeroCreationView { Outcome = HeroCreationOutcome.LimitReached });
                 return;
             }
 
@@ -8981,7 +8984,7 @@ EmitView(new UnlockHeroAutoPotView());
 
             if (!passedItemCheck)
             {
-                Enqueue(new S.NewHero { Result = 6 });
+                EmitView(new HeroCreationView { Outcome = HeroCreationOutcome.NoBagSpace });
                 return;
             }
 
@@ -8997,7 +9000,7 @@ EmitView(new UnlockHeroAutoPotView());
             else
                 AddHero(info);
 
-            Enqueue(new S.NewHero { Result = 10 });
+            EmitView(new HeroCreationView { Outcome = HeroCreationOutcome.Created });
         }
         public override void RefreshMaxExperience()
         {
@@ -10417,6 +10420,7 @@ EmitView(new UnlockHeroAutoPotView());
         protected void EmitView(SearchMapResultView view) => ViewPresenter.SearchMapResult(this, view);
 
         protected void EmitView(DeathView view) => ViewPresenter.Death(this, view);
+        protected void EmitView(HeroCreationView view) => ViewPresenter.HeroCreation(this, view);
 
         /// <summary>
         /// The screen after a map change. Two places sent the same eleven fields, so the list lives

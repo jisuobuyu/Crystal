@@ -73,12 +73,21 @@ Two details worth keeping:
 
 - The builder mutates. `GetFishInfo` advanced `FishingProgress` before returning the packet, so the view builder had to keep doing that (`BuildFishingView`). A view is data, not a pure function of state, and pretending otherwise would have quietly changed when the progress figure rolls.
 - Two of the seven sites were `Enqueue(x); Broadcast(x)` with two separate calls to the old builder. They now build once and send twice, which is identical on the wire and makes the fact that both sides see the same drawing explicit rather than incidental.
+## The request whose answer was split across two files
+
+`NewHero` had been written off as blocked: three of its answers were built in `PlayerObject` (4, 6, 10) and the other five in `Envir.CanCreateHero` (0, 1, 2, 3, 5), so one outcome could not be named until both halves were visible. The reason for deferring it was that `Envir.cs` is being edited on another work line — but *that file is being edited* is not the same as *those lines are being edited*. The other line's hunks sit at lines 184, 2463, 2504 and 3879; `CanCreateHero` is at 4492, and neither side touches the other's lines.
+
+So the vocabulary moved in one piece, and the split mattered less than what came out of it:
+
+- **One name per answer.** `HeroCreationOutcome` replaced eight bare numbers at seven call sites. The numbers are the client's, and they have a gap — 7 to 9 unused, 10 meaning success — that no reader of `Result = 10` could have guessed. The table is in `ViewPresenter.HeroCreationCode`, and its `default:` arm throws, so an outcome added later cannot reach the wire as an unearned zero.
+- **The check stopped sending.** `CanCreateHero` answers `out HeroCreationOutcome reason` and no longer takes a `MirConnection`. It is a question about the world — is this name free, is this class allowed — and the player is what the answer is told to. The connection parameter existed only because there was a socket to write to, which is the same confusion between *deciding* and *sending* that this ADR is about.
+- **The two halves stayed two halves.** The name and class checks are the server's, because only it has the character list; the hero limit and the bag check are the player's, because only it has a roster and an inventory. Both now answer in the same vocabulary and one call site decides what to draw.
+
 ## Where the migration stops, and why
 
-`PlayerObject` now names nine packet types, in three groups that are not the same kind of unfinished:
+`PlayerObject` now names seven packet types in seven places, in two groups that are not the same kind of unfinished:
 
 1. **The GM command dispatcher** (six sites: `S.Chat` for a server announcement, two `S.RefreshItem`, an `S.LoseGold`, `S.ResizeInventory`, `S.ResizeStorage`). That whole `@`-command method is being lifted into `Server/MirEnvir/GmCommands.cs` on another work line, which is editing those files right now. Converting the sites here would be thrown away or would conflict, so they stay.
-2. **`NewHero`** (three sites: the codes 4, 6 and 10). Its other codes are sent by `Envir.CanCreateHero`, which is in `Server/MirEnvir/Envir.cs` — also being edited on that other line. A request whose answer is split across two files cannot be turned into one outcome until both halves are visible.
-3. **`GetInfo()`'s `S.ObjectPlayer`** (one site). This one is a different decision rather than a debt: `MapObject.GetInfo()` is a virtual method whose return type *is* the packet, every object type overrides it, and `BroadcastInfo`, the object list and the observer path all consume it. Changing it means changing the base-class API for movement, appearance and everything built on them. That is ADR-0007's subject (it already reshaped the attack packet), not this one's.
+2. **`GetInfo()`'s `S.ObjectPlayer`** (one site). This one is a different decision rather than a debt: `MapObject.GetInfo()` is a virtual method whose return type *is* the packet, every object type overrides it, and `BroadcastInfo`, the object list and the observer path all consume it. Changing it means changing the base-class API for movement, appearance and everything built on them. That is ADR-0007's subject (it already reshaped the attack packet), not this one's.
 
-The distinction matters for the next person: the first two groups are *blocked*, and the day the other line lands they can be finished in an afternoon. The third is *out of scope on purpose*.
+The distinction matters for the next person: the first group is *blocked*, and it is the one that will resolve itself — it is not waiting for a decision, it is moving to another file. The second is *out of scope on purpose*, and it will need its own ADR rather than another batch like these.

@@ -4479,41 +4479,49 @@ namespace Server.MirEnvir
             }
         }
 
-        public bool CanCreateHero(ClientPackets.NewHero p, MirConnection c, bool IsGm)
+        /// <summary>
+        /// Whether this hero may be created, and why not when it may not. It answers with a reason
+        /// rather than sending one: the caller is the player, and the player is what the client's
+        /// window belongs to. Only the name checks need the server-wide character list, which is why
+        /// this one still lives here instead of on the player.
+        /// </summary>
+        public bool CanCreateHero(ClientPackets.NewHero p, bool IsGm, out HeroCreationOutcome reason)
         {
+            reason = HeroCreationOutcome.Created;
+
             if (!Settings.AllowNewHero)
             {
-                c.Enqueue(new S.NewHero { Result = 0 });
+                reason = HeroCreationOutcome.Disabled;
                 return false;
             }
 
             if (!CharacterReg.IsMatch(p.Name))
             {
-                c.Enqueue(new S.NewHero { Result = 1 });
+                reason = HeroCreationOutcome.NameNotAcceptable;
                 return false;
             }
 
             if (!IsGm && DisabledCharNames.Contains(p.Name.ToUpper()))
             {
-                c.Enqueue(new S.NewHero { Result = 1 });
+                reason = HeroCreationOutcome.NameNotAcceptable;
                 return false;
             }
 
             if (p.Gender != MirGender.Male && p.Gender != MirGender.Female)
             {
-                c.Enqueue(new S.NewHero { Result = 2 });
+                reason = HeroCreationOutcome.GenderUnavailable;
                 return false;
             }
 
             if (p.Class != MirClass.Warrior && p.Class != MirClass.Wizard && p.Class != MirClass.Taoist && p.Class != MirClass.Assassin && p.Class != MirClass.Archer)
             {
-                c.Enqueue(new S.NewHero { Result = 3 });
+                reason = HeroCreationOutcome.ClassUnavailable;
                 return false;
             }
 
             if (p.Class == MirClass.Warrior && !Settings.Hero_CanCreateClass[0] || p.Class == MirClass.Wizard && !Settings.Hero_CanCreateClass[1] || p.Class == MirClass.Taoist && !Settings.Hero_CanCreateClass[2] || p.Class == MirClass.Assassin && !Settings.Hero_CanCreateClass[3] || p.Class == MirClass.Archer && !Settings.Hero_CanCreateClass[4])
             {
-                c.Enqueue(new S.NewHero { Result = 3 });
+                reason = HeroCreationOutcome.ClassUnavailable;
                 return false;
             }
 
@@ -4521,7 +4529,7 @@ namespace Server.MirEnvir
             {
                 if (CharacterExists(p.Name))
                 {
-                    c.Enqueue(new S.NewHero { Result = 5 });
+                    reason = HeroCreationOutcome.NameTaken;
                     return false;
                 }
             }

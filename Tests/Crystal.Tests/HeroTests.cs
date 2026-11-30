@@ -1,4 +1,6 @@
 using System.Runtime.CompilerServices;
+using ClientPackets;
+using Server;
 using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirNetwork;
@@ -268,6 +270,160 @@ namespace Crystal.Tests
 
             Assert.Empty(player.Packets.OfType<S.ChangeHero>());
             Assert.Empty(player.Packets.OfType<S.UpdateHeroSpawnState>());
+        }
+
+        /// <summary>
+        /// Every answer the creation window can get, and the number the client switches on. The
+        /// numbers live in one table in the presenter; this is what keeps the table honest.
+        /// </summary>
+        [Fact]
+        public void EveryHeroCreationOutcomeReachesTheClientAsItsOwnCode()
+        {
+            (HeroCreationOutcome Outcome, byte Code)[] answers =
+            {
+                (HeroCreationOutcome.Disabled, 0),
+                (HeroCreationOutcome.NameNotAcceptable, 1),
+                (HeroCreationOutcome.GenderUnavailable, 2),
+                (HeroCreationOutcome.ClassUnavailable, 3),
+                (HeroCreationOutcome.LimitReached, 4),
+                (HeroCreationOutcome.NameTaken, 5),
+                (HeroCreationOutcome.NoBagSpace, 6),
+                (HeroCreationOutcome.Created, 10),
+            };
+
+            var player = Headless.Player(1, "Summoner");
+
+            foreach (var (outcome, code) in answers)
+            {
+                ViewPresenter.HeroCreation(player, new HeroCreationView { Outcome = outcome });
+
+                Assert.Equal(code, Assert.Single(player.Packets.OfType<S.NewHero>()).Result);
+                player.Packets.Clear();
+            }
+        }
+
+        /// <summary>A request that passes every check the world can make, so that only the player's own can refuse it.</summary>
+        private static NewHero Request(string name = "Sidekick")
+        {
+            return new NewHero { Name = name, Class = MirClass.Warrior, Gender = MirGender.Male };
+        }
+
+        /// <summary>
+        /// A player whose hero roster works: the parameterless character constructor leaves it null, and
+        /// a real one is built by the login that creates it.
+        /// </summary>
+        private static TestPlayer Summoner(int maximumHeroes = 4)
+        {
+            var player = Headless.Player(1, "Summoner");
+            player.Info.MaximumHeroCount = maximumHeroes;
+            player.Info.Heroes = new HeroInfo[maximumHeroes];
+
+            return player;
+        }
+
+        /// <summary>Ask, then read the number the client would have switched on. Null means nothing was answered.</summary>
+        private static byte? Answer(TestPlayer player, NewHero request)
+        {
+            player.NewHero(request);
+
+            return player.Packets.OfType<S.NewHero>().LastOrDefault()?.Result;
+        }
+
+        [Fact]
+        public void CreatingHeroesWhenTheServerDoesNotAllowItIsRefused()
+        {
+            var allow = Settings.AllowNewHero;
+            Settings.AllowNewHero = false;
+
+            try
+            {
+                Assert.Equal((byte?)0, Answer(Summoner(), Request()));
+            }
+            finally
+            {
+                Settings.AllowNewHero = allow;
+            }
+        }
+
+        [Fact]
+        public void AHeroNameTheServerWillNotAcceptIsRefused()
+        {
+            Assert.Equal((byte?)1, Answer(Summoner(), Request("!!")));
+        }
+
+        /// <summary>
+        /// The per-class switches are sized when the settings file is read, and a test server never
+        /// reads one, so it starts with an empty array. Here they are all on, as a default server has
+        /// them.
+        /// </summary>
+        private static IDisposable ClassSwitches()
+        {
+            var saved = Settings.Hero_CanCreateClass;
+            Settings.Hero_CanCreateClass = new[] { true, true, true, true, true };
+
+            return new Registration(() => Settings.Hero_CanCreateClass = saved);
+        }
+
+        [Fact]
+        public void AHeroNameAnotherCharacterAlreadyHasIsRefused()
+        {
+            var taken = new CharacterInfo { Index = 90, Name = "Sidekick" };
+            Envir.Main.CharacterList.Add(taken);
+
+            using (ClassSwitches())
+            {
+                try
+                {
+                    Assert.Equal((byte?)5, Answer(Summoner(), Request()));
+                }
+                finally
+                {
+                    Envir.Main.CharacterList.Remove(taken);
+                }
+            }
+        }
+
+        /// <summary>
+        /// The roster is full, so nothing is created — the check that used to be four lines of packet
+        /// construction in the middle of the flow.
+        /// </summary>
+        [Fact]
+        public void ARequestForAnotherHeroWhenTheRosterIsFullIsRefused()
+        {
+            using (ClassSwitches())
+            {
+                Assert.Equal((byte?)4, Answer(Summoner(maximumHeroes: 0), Request()));
+            }
+        }
+
+        /// <summary>
+        /// A hero seal is in play and the bag has no room for it, so the hero is not created — the
+        /// other refusal that used to be a bare number in the middle of the flow.
+        /// </summary>
+        [Fact]
+        public void AHeroSealWithNowhereToGoIsRefused()
+        {
+            var seal = new ItemInfo { Index = 7100, Name = "HeroSeal", Type = ItemType.Potion, Weight = 1 };
+            Envir.Main.ItemInfoList.Add(seal);
+
+            var name = Settings.HeroSealItemName;
+            Settings.HeroSealItemName = seal.Name;
+
+            using (ClassSwitches())
+            {
+                try
+                {
+                    var player = Summoner();
+                    player.Info.Inventory = new UserItem[0];
+
+                    Assert.Equal((byte?)6, Answer(player, Request()));
+                }
+                finally
+                {
+                    Settings.HeroSealItemName = name;
+                    Envir.Main.ItemInfoList.Remove(seal);
+                }
+            }
         }
     }
 }
