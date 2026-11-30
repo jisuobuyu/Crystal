@@ -668,6 +668,24 @@ namespace Server.MirObjects
             }
         }
 
+        /// <summary>The same walk for a line of speech in every member's chat window.</summary>
+        public void SendView(SpeechView view)
+        {
+            if (view == null) return;
+
+            for (int i = 0; i < Ranks.Count; i++)
+            {
+                for (int j = 0; j < Ranks[i].Members.Count; j++)
+                {
+                    PlayerObject player = (PlayerObject)Ranks[i].Members[j].Player;
+                    if (player != null)
+                    {
+                        ViewPresenter.Speech(player, view);
+                    }
+                }
+            }
+        }
+
         public void SendItemInfo(UserItem Item)
         {
             for (int i = 0; i < Ranks.Count; i++)

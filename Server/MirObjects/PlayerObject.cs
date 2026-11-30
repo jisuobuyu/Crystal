@@ -1991,10 +1991,10 @@ namespace Server.MirObjects
 
                 message = ProcessChatItems(message, GroupMembers, linkedItems);
 
-                p = new S.ObjectChat { ObjectID = ObjectID, Text = message, Type = ChatType.Group };
+                var groupSpeech = new ObjectSpeechView { ObjectID = ObjectID, Text = message, Type = ChatType.Group };
 
                 for (int i = 0; i < GroupMembers.Count; i++)
-                    GroupMembers[i].Enqueue(p);
+                    GroupMembers[i].EmitView(groupSpeech);
             }
             else if (message.StartsWith("!~"))
             {
@@ -2053,12 +2053,12 @@ namespace Server.MirObjects
                 {
                     message = ProcessChatItems(message, CurrentMap.Players, linkedItems);
 
-                    p = new S.Chat { Message = message, Type = ChatType.Shout2 };
+                    var mapSpeech = new SpeechView { Message = message, Type = ChatType.Shout2 };
                     HasMapShout = false;
 
                     for (int i = 0; i < CurrentMap.Players.Count; i++)
                     {
-                        CurrentMap.Players[i].Enqueue(p);
+                        CurrentMap.Players[i].EmitView(mapSpeech);
                     }
                     return;
                 }
@@ -2066,12 +2066,12 @@ namespace Server.MirObjects
                 {
                     message = ProcessChatItems(message, Context.OnlinePlayers.ToList(), linkedItems);
 
-                    p = new S.Chat { Message = message, Type = ChatType.Shout3 };
+                    var serverSpeech = new SpeechView { Message = message, Type = ChatType.Shout3 };
                     HasServerShout = false;
 
                     for (int i = 0; i < Context.OnlinePlayerCount; i++)
                     {
-                        Context.PlayerAt(i).Enqueue(p);
+                        Context.PlayerAt(i).EmitView(serverSpeech);
                     }
                     return;
                 }
@@ -2088,11 +2088,11 @@ namespace Server.MirObjects
 
                     message = ProcessChatItems(message, playersInRange, linkedItems);
 
-                    p = new S.Chat { Message = " " + message, Type = ChatType.Shout };
+                    var localSpeech = new SpeechView { Message = " " + message, Type = ChatType.Shout };
 
                     for (int i = 0; i < playersInRange.Count; i++)
                     {
-                        playersInRange[i].Enqueue(p);
+                        playersInRange[i].EmitView(localSpeech);
                     }
 
                 }
@@ -9990,7 +9990,7 @@ namespace Server.MirObjects
                 guild.Gold += (uint)gt.Price;
                 guild.SendView(new GuildStorageGoldView { Type = 3, Amount = (uint)gt.Price });
                 guild.EndGT();
-                guild.SendServerPacket(new S.Chat
+                guild.SendView(new SpeechView
                 {
                     Message = GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.TerritorySold),
                     Type = ChatType.System
