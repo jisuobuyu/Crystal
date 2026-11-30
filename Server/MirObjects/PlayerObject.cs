@@ -675,7 +675,7 @@ namespace Server.MirObjects
                     if (item.Info.Bind.HasFlag(BindMode.BreakOnDeath))
                     {
                         Info.Equipment[i] = null;
-                        Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                        EmitEffects(ItemEffect.ItemDeleted(this, item));
                         ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.ShatteredOnDeath), item.FriendlyName), ChatType.System2);
                         Report.ItemChanged(item, item.Count, 1, "RedDeathDrop");
                     }
@@ -697,7 +697,7 @@ namespace Server.MirObjects
                         if (count == item.Count)
                             Info.Equipment[i] = null;
 
-                        Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = count });
+                        EmitEffects(ItemEffect.ItemDeleted(this, item, count));
                         item.Count -= count;
 
                         Report.ItemChanged(item, count, 1, "RedDeathDrop");
@@ -707,7 +707,7 @@ namespace Server.MirObjects
                         if (Context.ReturnRentalItem(item, item.RentalInformation?.OwnerName, Info))
                         {
                             Info.Equipment[i] = null;
-                            Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                            EmitEffects(ItemEffect.ItemDeleted(this, item));
 
                             ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerDeathItemReturn), item.Info.FriendlyName), ChatType.Hint);
                             Report.ItemMailed(item, 1, 1, "Death Dropped Rental Item");
@@ -725,7 +725,7 @@ namespace Server.MirObjects
                             }
 
                         Info.Equipment[i] = null;
-                        Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                        EmitEffects(ItemEffect.ItemDeleted(this, item));
 
                         Report.ItemChanged(item, item.Count, 1, "RedDeathDrop");
                     }
@@ -752,7 +752,7 @@ namespace Server.MirObjects
                 if (Context.ReturnRentalItem(item, item.RentalInformation?.OwnerName, Info))
                 {
                     Info.Inventory[i] = null;
-                    Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                    EmitEffects(ItemEffect.ItemDeleted(this, item));
 
                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.ItemReturnedToOwnerOnDeath), item.Info.FriendlyName), ChatType.Hint);
                     Report.ItemMailed(item, 1, 1, "Death Dropped Rental Item");
@@ -770,7 +770,7 @@ namespace Server.MirObjects
                     }
 
                 Info.Inventory[i] = null;
-                Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                EmitEffects(ItemEffect.ItemDeleted(this, item));
 
                 Report.ItemChanged(item, item.Count, 1, "RedDeathDrop");
             }
@@ -2414,7 +2414,10 @@ namespace Server.MirObjects
                             item = player.Info.Inventory[i];
                             if (item == null) continue;
 
-                            player.Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                            // The item leaving is on the other player's screen, so the effect has to
+                            // name them: EmitEffects sends to the effect's recipient, not to the
+                            // object it was called on.
+                            player.EmitEffects(ItemEffect.ItemDeleted(player, item));
                             player.Info.Inventory[i] = null;
                         }
                         player.RefreshStats();
@@ -4419,7 +4422,7 @@ namespace Server.MirObjects
 
             UserItem slotItem = Info.Equipment[(int)EquipmentSlot.Weapon].Slots[(int)type];
 
-            Enqueue(new S.DeleteItem { UniqueID = slotItem.UniqueID, Count = 1 });
+            EmitEffects(ItemEffect.ItemDeleted(this, slotItem, 1));
             Info.Equipment[(int)EquipmentSlot.Weapon].Slots[(int)type] = null;
 
             Report.ItemChanged(slotItem, 1, 1);
