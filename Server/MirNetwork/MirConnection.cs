@@ -1269,7 +1269,12 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            Player.RefineItem(p.UniqueID);
+            // Sent before the operation and before any of its refusals, so this is the receipt — the
+            // client unlocks the bag cell it locked when the player picked the item up — not an
+            // outcome. See docs/adr/0002-item-operations-return-outcomes.md.
+            Player.Enqueue(new S.RepairItem { UniqueID = p.UniqueID });
+
+            ApplyItemEffects(Player.RefineItem(p.UniqueID));
         }
 
         private void CheckRefine(C.CheckRefine p)

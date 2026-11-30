@@ -59,6 +59,12 @@ namespace Server.MirObjects.Items
         AwakeningInvalidType,
         RefinerRequired,
         InvalidRefineSlot,
+        RefineNotAtNpc,
+        AlreadyRefining,
+        ItemCannotBeRefined,
+        RefineBeforeCheck,
+        NotRefining,
+        RefineNotReady,
         SealedRestricted,
 
         ItemNotFound,
@@ -174,6 +180,9 @@ namespace Server.MirObjects.Items
         RentalReadyToConfirm,
         RentalItemReturned,
         RefineItemReturned,
+        RefineStarted,
+        RefineCollected,
+        RefineCollectRefused,
         GoldSpent,
         MarketMessage,
         AwakeningBroke,
@@ -351,6 +360,26 @@ namespace Server.MirObjects.Items
         /// <summary>An item came off the refining table into the bag, and its owner is told where.</summary>
         public static ItemEffect RefineItemReturned(PlayerObject told, int from, int to) =>
             new ItemEffect { Kind = ItemEffectKind.RefineItemReturned, Recipient = told, From = from, To = to };
+
+        /// <summary>
+        /// The item went onto the refining table, so the client takes it out of the bag. The
+        /// operation reports it rather than letting the request be echoed: the same call folds the
+        /// refining ingredients away, so what is on the table is not simply what was sent.
+        /// </summary>
+        public static ItemEffect RefineStarted(PlayerObject told, UserItem item) =>
+            new ItemEffect { Kind = ItemEffectKind.RefineStarted, Recipient = told, Item = item };
+
+        /// <summary>
+        /// The refining NPC answered its collect dialog, and the client closes it. Two kinds rather
+        /// than a flag, the way AwakeningBroke and Awakened already split a one-bit outcome: the
+        /// packet's field is all the effect carries, and naming it beats reading a number.
+        /// </summary>
+        public static ItemEffect RefineCollected(PlayerObject told) =>
+            new ItemEffect { Kind = ItemEffectKind.RefineCollected, Recipient = told };
+
+        /// <summary>The same answer when nothing was collected: the dialog closes all the same.</summary>
+        public static ItemEffect RefineCollectRefused(PlayerObject told) =>
+            new ItemEffect { Kind = ItemEffectKind.RefineCollectRefused, Recipient = told };
 
         /// <summary>
         /// Gold left the purse for a fee the request does not carry — a market listing, for instance.

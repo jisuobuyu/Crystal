@@ -12090,13 +12090,13 @@ namespace Server.MirObjects
                 }
             }
         }
-        public void RefineItem(ulong uniqueID)
+        public OperationResult RefineItem(ulong uniqueID)
         {
-            Enqueue(new S.RepairItem { UniqueID = uniqueID }); //CHECK THIS.
+            if (Dead) return OperationResult.SilentFail(ItemActionReason.PlayerDead);
 
-            if (Dead) return;
+            if (!IsAtNPC(NPCScript.RefineKey)) return OperationResult.SilentFail(ItemActionReason.RefineNotAtNpc);
 
-            if (!IsAtNPC(NPCScript.RefineKey) || Info.CurrentRefine != null) return;
+            if (Info.CurrentRefine != null) return OperationResult.SilentFail(ItemActionReason.AlreadyRefining);
 
             int index = -1;
 
@@ -12107,56 +12107,52 @@ namespace Server.MirObjects
                 break;
             }
 
-            if (index == -1) return;
+            if (index == -1) return OperationResult.SilentFail(ItemActionReason.ItemNotFound);
 
             if (Info.Inventory[index].RefineAdded != 0)
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.CheckBeforeRefine), Info.Inventory[index].FriendlyName), ChatType.System);
-                return;
+                return OperationResult.Fail(ItemActionReason.RefineBeforeCheck);
             }
 
             if ((Info.Inventory[index].Info.Type != ItemType.Weapon) && (Settings.OnlyRefineWeapon))
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.ItemCannotBeRefined), Info.Inventory[index].FriendlyName), ChatType.System);
-                return;
+                return OperationResult.Fail(ItemActionReason.ItemCannotBeRefined);
             }
 
             if (Info.Inventory[index].Info.Bind.HasFlag(BindMode.DontUpgrade))
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.ItemCannotBeRefined), Info.Inventory[index].FriendlyName), ChatType.System);
-                return;
+                return OperationResult.Fail(ItemActionReason.ItemCannotBeRefined);
             }
 
             if (Info.Inventory[index].RentalInformation != null && Info.Inventory[index].RentalInformation.BindingFlags.HasFlag(BindMode.DontUpgrade))
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.ItemCannotBeRefined), Info.Inventory[index].FriendlyName), ChatType.System);
-                return;
+                return OperationResult.Fail(ItemActionReason.ItemCannotBeRefined);
             }
 
 
-            if (index == -1) return;
-
-
-
-
-            //CHECK GOLD HERE
             uint cost = (uint)((Info.Inventory[index].Info.RequiredAmount * 10) * Settings.RefineCost);
 
             if (cost > Account.Gold)
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.NotEnoughGoldToRefine), Info.Inventory[index].FriendlyName), ChatType.System);
-                return;
+                return OperationResult.Fail(ItemActionReason.NotEnoughGold);
             }
 
+            var effects = new List<ItemEffect>();
+
             Account.Gold -= cost;
-            Enqueue(new S.LoseGold { Gold = cost });
+            effects.Add(ItemEffect.GoldSpent(this, cost));
 
             //START OF FORMULA
 
             Info.CurrentRefine = Info.Inventory[index];
             Info.Inventory[index] = null;
             Info.CollectTime = (Context.Time + (Settings.RefineTime * Settings.Minute));
-            Enqueue(new S.RefineItem { UniqueID = uniqueID });
+            effects.Add(ItemEffect.RefineStarted(this, Info.CurrentRefine));
 
 
             short orePurity = 0;
@@ -12210,14 +12206,14 @@ namespace Server.MirObjects
 
                 if (Settings.RefineTime == 0)
                 {
-                    CollectRefine();
+                    effects.AddRange(CollectRefine().Effects);
                 }
                 else
                 {
                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.ItemRefiningCheckLater), Info.CurrentRefine.FriendlyName, Settings.RefineTime), ChatType.System);
                 }
 
-                return;
+                return OperationResult.Ok(effects.ToArray());
             }
 
             if (oreAmount == 0)
@@ -12227,13 +12223,13 @@ namespace Server.MirObjects
                 Info.CurrentRefine.RefineAdded = Settings.RefineIncrease;
                 if (Settings.RefineTime == 0)
                 {
-                    CollectRefine();
+                    effects.AddRange(CollectRefine().Effects);
                 }
                 else
                 {
                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.ItemRefiningCheckLater), Info.CurrentRefine.FriendlyName, Settings.RefineTime), ChatType.System);
                 }
-                return;
+                return OperationResult.Ok(effects.ToArray());
             }
 
 
@@ -12300,29 +12296,27 @@ namespace Server.MirObjects
 
             if (Settings.RefineTime == 0)
             {
-                CollectRefine();
+                effects.AddRange(CollectRefine().Effects);
             }
             else
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.ItemRefiningCheckLater), Info.CurrentRefine.FriendlyName, Settings.RefineTime), ChatType.System);
             }
-        }
-        public void CollectRefine()
-        {
-            S.NPCCollectRefine p = new S.NPCCollectRefine { Success = false };
 
+            return OperationResult.Ok(effects.ToArray());
+        }
+        public OperationResult CollectRefine()
+        {
             if (Info.CurrentRefine == null)
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.NotRefiningItems), ChatType.System);
-                Enqueue(p);
-                return;
+                return OperationResult.Fail(ItemActionReason.NotRefining, ItemEffect.RefineCollectRefused(this));
             }
 
             if (Info.CollectTime > Context.Time)
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.ItemReadyInMinutes), Info.CurrentRefine.FriendlyName, ((Info.CollectTime - Context.Time) / Settings.Minute)), ChatType.System);
-                Enqueue(p);
-                return;
+                return OperationResult.Fail(ItemActionReason.RefineNotReady, ItemEffect.RefineCollectRefused(this));
             }
 
             int index = -1;
@@ -12337,18 +12331,17 @@ namespace Server.MirObjects
             if (index == -1)
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.BagNoRoomForItem), Info.CurrentRefine.FriendlyName), ChatType.System);
-                Enqueue(p);
-                return;
+                return OperationResult.Fail(ItemActionReason.NoBagSpace, ItemEffect.RefineCollectRefused(this));
             }
 
             ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ItemReturned), ChatType.System);
-            p.Success = true;
 
             GainItem(Info.CurrentRefine);
 
             Info.CurrentRefine = null;
             Info.CollectTime = 0;
-            Enqueue(p);
+
+            return OperationResult.Ok(ItemEffect.RefineCollected(this));
         }
         public void CheckRefine(ulong uniqueID)
         {

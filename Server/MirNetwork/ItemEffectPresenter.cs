@@ -182,6 +182,17 @@ namespace Server.MirNetwork
                 case ItemEffectKind.RefineItemReturned:
                     told.Enqueue(new S.RetrieveRefineItem { From = effect.From, To = effect.To, Success = true });
                     break;
+                case ItemEffectKind.RefineStarted:
+                    told.Enqueue(new S.RefineItem { UniqueID = effect.Item.UniqueID });
+                    break;
+                case ItemEffectKind.RefineCollected:
+                    told.Enqueue(new S.NPCCollectRefine { Success = true });
+                    break;
+                case ItemEffectKind.RefineCollectRefused:
+                    // The client only hides the dialog with this packet; the flag is kept because the
+                    // object model used to send it, not because anything reads it.
+                    told.Enqueue(new S.NPCCollectRefine { Success = false });
+                    break;
                 case ItemEffectKind.GoldSpent:
                     told.Enqueue(new S.LoseGold { Gold = effect.Amount });
                     break;

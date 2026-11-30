@@ -1,4 +1,6 @@
+using Server;
 using Server.MirDatabase;
+using Server.MirEnvir;
 using Server.MirNetwork;
 using Server.MirObjects;
 using Server.MirObjects.Items;
@@ -166,6 +168,231 @@ namespace Crystal.Tests
             Assert.Equal(0, returned.From);
             Assert.Equal(0, returned.To);
             Assert.True(returned.Success);
+        }
+
+        private static UserItem Weapon(ulong id = 11, byte requiredAmount = 10)
+        {
+            return new UserItem(new ItemInfo { Name = "Sword", Type = ItemType.Weapon, RequiredAmount = requiredAmount, Weight = 1 })
+            { UniqueID = id };
+        }
+
+        private static TestPlayer AtRefinerWithWeapon(out UserItem weapon)
+        {
+            var player = Headless.Player(1, "Refiner");
+
+            Headless.AtNPC(player, NPCScript.RefineKey);
+
+            // The fee is required level × 10 × the NPC's rate, so the default 125 costs 12500.
+            player.Account.Gold = 20000;
+
+            weapon = Weapon();
+            player.Info.Inventory[0] = weapon;
+
+            return player;
+        }
+
+        /// <summary>
+        /// The connection's handler, minus the socket. It unlocks the bag cell before the operation,
+        /// because that packet goes out before any of the operation's refusals.
+        /// </summary>
+        private static OperationResult Refine(TestPlayer player, ulong uniqueID)
+        {
+            player.Enqueue(new S.RepairItem { UniqueID = uniqueID });
+
+            var result = player.RefineItem(uniqueID);
+            ItemEffectPresenter.Apply(player, result);
+
+            return result;
+        }
+
+        /// <summary>The NPC script's collect case, minus the script.</summary>
+        private static OperationResult Collect(TestPlayer player)
+        {
+            var result = player.CollectRefine();
+            ItemEffectPresenter.Apply(player, result);
+
+            return result;
+        }
+
+        /// <summary>
+        /// The fee leaves the purse and the item leaves the bag, in that order: the client draws the
+        /// gold line first, then moves the item to the table.
+        /// </summary>
+        [Fact]
+        public void RefiningAWeaponChargesTheFeeAndPutsItOnTheTable()
+        {
+            var player = AtRefinerWithWeapon(out var sword);
+
+            var result = Refine(player, sword.UniqueID);
+
+            Assert.True(result.Success);
+            Assert.Same(sword, player.Info.CurrentRefine);
+            Assert.Null(player.Info.Inventory[0]);
+            Assert.Equal(7500u, player.Account.Gold);
+
+            var lost = Assert.Single(player.Packets.OfType<S.LoseGold>());
+            var started = Assert.Single(player.Packets.OfType<S.RefineItem>());
+
+            Assert.Equal(12500u, lost.Gold);
+            Assert.Equal(sword.UniqueID, started.UniqueID);
+
+            Assert.True(player.Packets.IndexOf(lost) < player.Packets.IndexOf(started),
+                "the fee is reported before the item leaves the bag");
+        }
+
+        /// <summary>
+        /// With no wait configured the item comes straight back. The collect answer is folded into
+        /// this operation's effects rather than being sent by the inner call, because the inner call
+        /// has no connection to send on — dropping it would leave the client's refine dialog open.
+        /// </summary>
+        [Fact]
+        public void RefiningWithNoWaitHandsTheItemBackAndClosesTheDialog()
+        {
+            var player = AtRefinerWithWeapon(out var sword);
+            var wait = Settings.RefineTime;
+            Settings.RefineTime = 0;
+
+            try
+            {
+                var result = Refine(player, sword.UniqueID);
+
+                Assert.True(result.Success);
+                Assert.Null(player.Info.CurrentRefine);
+                Assert.Equal(0, player.Info.CollectTime);
+                Assert.Equal(7500u, player.Account.Gold);
+
+                Assert.Equal(sword.UniqueID, Assert.Single(player.Info.Inventory, i => i != null).UniqueID);
+                Assert.True(Assert.Single(player.Packets.OfType<S.NPCCollectRefine>()).Success);
+            }
+            finally
+            {
+                Settings.RefineTime = wait;
+            }
+        }
+
+        [Fact]
+        public void RefiningWithoutEnoughGoldIsRefusedBeforeAnythingMoves()
+        {
+            var player = AtRefinerWithWeapon(out var sword);
+            player.Account.Gold = 100;
+
+            var result = Refine(player, sword.UniqueID);
+
+            Assert.False(result.Success);
+            Assert.Equal(ItemActionReason.NotEnoughGold, result.Reason);
+            Assert.Same(sword, player.Info.Inventory[0]);
+            Assert.Null(player.Info.CurrentRefine);
+            Assert.Equal(100u, player.Account.Gold);
+
+            Assert.Empty(player.Packets.OfType<S.LoseGold>());
+            Assert.Empty(player.Packets.OfType<S.RefineItem>());
+        }
+
+        [Fact]
+        public void RefiningSomethingAlreadyRefinedAsksForACheckFirst()
+        {
+            var player = AtRefinerWithWeapon(out var sword);
+            sword.RefineAdded = 1;
+
+            var result = Refine(player, sword.UniqueID);
+
+            Assert.False(result.Success);
+            Assert.Equal(ItemActionReason.RefineBeforeCheck, result.Reason);
+            Assert.Same(sword, player.Info.Inventory[0]);
+            Assert.Empty(player.Packets.OfType<S.LoseGold>());
+        }
+
+        [Fact]
+        public void RefiningSomethingThatIsNotAWeaponIsRefused()
+        {
+            var player = AtRefinerWithWeapon(out _);
+            var armour = new UserItem(new ItemInfo { Name = "Armour", Type = ItemType.Armour, RequiredAmount = 10, Weight = 1 })
+            { UniqueID = 12 };
+            player.Info.Inventory[0] = armour;
+
+            var result = Refine(player, armour.UniqueID);
+
+            Assert.False(result.Success);
+            Assert.Equal(ItemActionReason.ItemCannotBeRefined, result.Reason);
+            Assert.Same(armour, player.Info.Inventory[0]);
+        }
+
+        /// <summary>Nothing is said to the client at all, so no packet and no effect either.</summary>
+        [Fact]
+        public void RefiningWhileSomethingIsAlreadyOnTheTableIsNotAnswered()
+        {
+            var player = AtRefinerWithWeapon(out var sword);
+            player.Info.CurrentRefine = Weapon(12);
+
+            var result = Refine(player, sword.UniqueID);
+
+            Assert.False(result.Success);
+            Assert.True(result.Silent);
+            Assert.Equal(ItemActionReason.AlreadyRefining, result.Reason);
+            Assert.Same(sword, player.Info.Inventory[0]);
+            Assert.Empty(player.Packets.OfType<S.LoseGold>());
+        }
+
+        [Fact]
+        public void RefiningSomethingNotInTheBagIsNotAnswered()
+        {
+            var player = AtRefinerWithWeapon(out var sword);
+
+            var result = Refine(player, sword.UniqueID + 1);
+
+            Assert.False(result.Success);
+            Assert.True(result.Silent);
+            Assert.Equal(ItemActionReason.ItemNotFound, result.Reason);
+        }
+
+        /// <summary>
+        /// A refused collect still closes the dialog, so the answer goes out with the refusal flag
+        /// the object model used to send.
+        /// </summary>
+        [Fact]
+        public void CollectingBeforeTheWorkIsDoneIsRefusedAndStillClosesTheDialog()
+        {
+            var player = AtRefinerWithWeapon(out var sword);
+            player.Info.Inventory[0] = null;
+            player.Info.CurrentRefine = sword;
+            player.Info.CollectTime = Envir.Main.Time + (Settings.Minute * 5);
+
+            var result = Collect(player);
+
+            Assert.False(result.Success);
+            Assert.Equal(ItemActionReason.RefineNotReady, result.Reason);
+            Assert.Same(sword, player.Info.CurrentRefine);
+
+            Assert.False(Assert.Single(player.Packets.OfType<S.NPCCollectRefine>()).Success);
+        }
+
+        [Fact]
+        public void CollectingWithNothingOnTheTableIsRefused()
+        {
+            var player = AtRefinerWithWeapon(out _);
+
+            var result = Collect(player);
+
+            Assert.False(result.Success);
+            Assert.Equal(ItemActionReason.NotRefining, result.Reason);
+            Assert.False(Assert.Single(player.Packets.OfType<S.NPCCollectRefine>()).Success);
+        }
+
+        [Fact]
+        public void CollectingReturnsTheItemToTheBag()
+        {
+            var player = AtRefinerWithWeapon(out var sword);
+            player.Info.Inventory[0] = null;
+            player.Info.CurrentRefine = sword;
+            player.Info.CollectTime = 0;
+
+            var result = Collect(player);
+
+            Assert.True(result.Success);
+            Assert.Null(player.Info.CurrentRefine);
+            Assert.Equal(0, player.Info.CollectTime);
+            Assert.Equal(sword.UniqueID, Assert.Single(player.Info.Inventory, i => i != null).UniqueID);
+            Assert.True(Assert.Single(player.Packets.OfType<S.NPCCollectRefine>()).Success);
         }
     }
 }

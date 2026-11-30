@@ -1,6 +1,7 @@
 using System.Drawing;
 using Server.MirDatabase;
 using Server.MirEnvir;
+using Server.MirNetwork;
 using System.Text.RegularExpressions;
 using S = ServerPackets;
 
@@ -1001,7 +1002,7 @@ namespace Server.MirObjects
                     player.Enqueue(new S.NPCCheckRefine());
                     break;
                 case RefineCollectKey:
-                    player.CollectRefine();
+                    ItemEffectPresenter.Apply(player, player.CollectRefine());
                     break;
                 case ReplaceWedRingKey:
                     player.Enqueue(new S.NPCReplaceWedRing { Rate = Settings.ReplaceWedRingCost });
