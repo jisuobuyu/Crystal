@@ -192,6 +192,8 @@ namespace Server.MirObjects.Items
         RefineChecked,
         RefineSmashed,
         AutoPotItemSet,
+        HeroSpawnStateChanged,
+        HeroRosterRotated,
         GoldSpent,
         MarketMessage,
         AwakeningBroke,
@@ -409,6 +411,20 @@ namespace Server.MirObjects.Items
         /// </summary>
         public static ItemEffect AutoPotItemSet(PlayerObject told, MirGridType grid, int index) =>
             new ItemEffect { Kind = ItemEffectKind.AutoPotItemSet, Recipient = told, Grid = grid, Amount = (uint)index };
+
+        /// <summary>
+        /// The hero appeared, vanished, died or was sealed away. The state is carried as the number it
+        /// is on the wire: it is a four-valued flag, and nothing else in this type holds one.
+        /// </summary>
+        public static ItemEffect HeroSpawnState(PlayerObject told, HeroSpawnState state) =>
+            new ItemEffect { Kind = ItemEffectKind.HeroSpawnStateChanged, Recipient = told, Amount = (uint)state };
+
+        /// <summary>
+        /// The hero roster was rotated, and the client swaps that entry with the current one. The
+        /// index is the request's, one lower — the client's own convention, not a slot.
+        /// </summary>
+        public static ItemEffect HeroRosterRotated(PlayerObject told, int fromIndex) =>
+            new ItemEffect { Kind = ItemEffectKind.HeroRosterRotated, Recipient = told, To = fromIndex };
 
         /// <summary>
         /// Gold left the purse for a fee the request does not carry — a market listing, for instance.

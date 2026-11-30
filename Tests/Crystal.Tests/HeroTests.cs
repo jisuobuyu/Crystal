@@ -232,5 +232,42 @@ namespace Crystal.Tests
             Assert.Equal(ItemActionReason.NoHeroSpawned, result.Reason);
             Assert.Equal(HeroBehaviour.Attack, player.Info.HeroBehaviour);
         }
+
+        /// <summary>
+        /// Rotating the roster tells the client which entry moved, then what happened to the hero on
+        /// the map — here nothing, because the rotated-in hero was not spawned.
+        /// </summary>
+        [Fact]
+        public void RotatingTheHeroRosterTellsTheClientWhichEntryMoved()
+        {
+            var player = Headless.Player(1, "Summoner");
+
+            // The parameterless CharacterInfo constructor leaves the roster null; a real one is built
+            // by the login that creates it.
+            player.Info.Heroes = new HeroInfo[3];
+            player.Info.Heroes[1] = (HeroInfo)RuntimeHelpers.GetUninitializedObject(typeof(HeroInfo));
+
+            player.ChangeHero(1);
+
+            Assert.Same(player.Info.Heroes[0], player.CurrentHero);
+
+            var rotated = Assert.Single(player.Packets.OfType<S.ChangeHero>());
+            Assert.Equal(0, rotated.FromIndex);
+
+            var state = Assert.Single(player.Packets.OfType<S.UpdateHeroSpawnState>());
+            Assert.Equal(HeroSpawnState.Unsummoned, state.State);
+        }
+
+        [Fact]
+        public void RotatingToASlotThatDoesNotExistIsNotAnswered()
+        {
+            var player = Headless.Player(1, "Summoner");
+            player.Info.Heroes = new HeroInfo[3];
+
+            player.ChangeHero(player.Info.Heroes.Length);
+
+            Assert.Empty(player.Packets.OfType<S.ChangeHero>());
+            Assert.Empty(player.Packets.OfType<S.UpdateHeroSpawnState>());
+        }
     }
 }

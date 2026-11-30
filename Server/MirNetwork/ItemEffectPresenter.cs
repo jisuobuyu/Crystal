@@ -202,6 +202,12 @@ namespace Server.MirNetwork
                 case ItemEffectKind.AutoPotItemSet:
                     told.Enqueue(new S.SetAutoPotItem { Grid = effect.Grid, ItemIndex = (int)effect.Amount });
                     break;
+                case ItemEffectKind.HeroSpawnStateChanged:
+                    told.Enqueue(new S.UpdateHeroSpawnState { State = (HeroSpawnState)effect.Amount });
+                    break;
+                case ItemEffectKind.HeroRosterRotated:
+                    told.Enqueue(new S.ChangeHero { FromIndex = effect.To });
+                    break;
                 case ItemEffectKind.GoldSpent:
                     told.Enqueue(new S.LoseGold { Gold = effect.Amount });
                     break;

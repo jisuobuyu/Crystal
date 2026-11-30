@@ -9186,6 +9186,12 @@ namespace Server.MirObjects
             return OperationResult.Ok();
         }
 
+        /// <summary>
+        /// Rotates the hero roster. It returns nothing because it has no answer to give: the refusal
+        /// never spoke, and what the client needs is three position-dependent state updates that have
+        /// to interleave with the despawn and the summon they bracket. Returning them would send them
+        /// after the summon, so this is one of the paths ADR-0011 describes even though it has a caller.
+        /// </summary>
         public void ChangeHero(int index)
         {
             if (Info.Heroes.Length <= index) return;
@@ -9195,7 +9201,7 @@ namespace Server.MirObjects
             {
                 DespawnHero();
                 Info.HeroSpawned = false;
-                Enqueue(new S.UpdateHeroSpawnState { State = HeroSpawnState.None });
+                EmitEffects(ItemEffect.HeroSpawnState(this, HeroSpawnState.None));
             }
 
             HeroInfo temp = Info.Heroes[index];
@@ -9203,11 +9209,11 @@ namespace Server.MirObjects
             Info.Heroes[0] = temp;
             CurrentHero = Info.Heroes[0];
 
-            Enqueue(new S.ChangeHero() { FromIndex = index - 1 });
+            EmitEffects(ItemEffect.HeroRosterRotated(this, index - 1));
 
             if (Info.Heroes[0] == null || !respawn)
             {
-                Enqueue(new S.UpdateHeroSpawnState { State = HeroSpawnState.Unsummoned });
+                EmitEffects(ItemEffect.HeroSpawnState(this, HeroSpawnState.Unsummoned));
                 return;
             }
 
@@ -13945,7 +13951,7 @@ namespace Server.MirObjects
 
             Hero = hero;
             Info.HeroSpawned = true;
-            Enqueue(new S.UpdateHeroSpawnState { State = hero.Dead ? HeroSpawnState.Dead : HeroSpawnState.Summoned });
+            EmitEffects(ItemEffect.HeroSpawnState(this, hero.Dead ? HeroSpawnState.Dead : HeroSpawnState.Summoned));
         }
         private void SpawnHero(HeroObject hero)
         {
@@ -13970,7 +13976,7 @@ namespace Server.MirObjects
             Hero.Despawn(true);
             Hero = null;
 
-            Enqueue(new S.UpdateHeroSpawnState { State = HeroSpawnState.Unsummoned });
+            EmitEffects(ItemEffect.HeroSpawnState(this, HeroSpawnState.Unsummoned));
 
             Console.WriteLine("[Hero] Hero forcibly despawned and removed.");
         }
@@ -13996,7 +14002,7 @@ namespace Server.MirObjects
                     Hero.Dead = false;
                     SpawnHero(Hero);
                 }
-                Enqueue(new S.UpdateHeroSpawnState { State = HeroSpawnState.Summoned });
+                EmitEffects(ItemEffect.HeroSpawnState(this, HeroSpawnState.Summoned));
             }
             else CurrentHero.HP = -1;
         }
@@ -14020,7 +14026,7 @@ namespace Server.MirObjects
             {
                 DespawnHero();
                 Info.HeroSpawned = false;
-                Enqueue(new S.UpdateHeroSpawnState { State = HeroSpawnState.None });
+                EmitEffects(ItemEffect.HeroSpawnState(this, HeroSpawnState.None));
             }
 
             UserItem item = Context.CreateFreshItem(itemInfo);
@@ -14041,7 +14047,7 @@ namespace Server.MirObjects
             {
                 DespawnHero();
                 Info.HeroSpawned = false;
-                Enqueue(new S.UpdateHeroSpawnState { State = HeroSpawnState.None });
+                EmitEffects(ItemEffect.HeroSpawnState(this, HeroSpawnState.None));
             }
 
             Info.Heroes[CurrentHeroIndex] = null;
