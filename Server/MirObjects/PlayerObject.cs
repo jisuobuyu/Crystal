@@ -7870,7 +7870,8 @@ namespace Server.MirObjects
             }
 
             PageSent = page;
-            Enqueue(new S.NPCMarketPage { Listings = clientListings });
+
+            EmitView(new MarketPageView { Listings = clientListings });
         }
 
         public void GetMarket(string name, ItemType type)
@@ -7918,7 +7919,12 @@ namespace Server.MirObjects
             for (int i = 0; i < listings.Count; i++)
                 CheckItem(listings[i].Item);
 
-            Enqueue(new S.NPCMarket { Listings = clientListings, Pages = (Search.Count - 1) / 10 + 1, UserMode = UserMatch });
+            EmitView(new MarketView
+            {
+                Listings = clientListings,
+                Pages = (Search.Count - 1) / 10 + 1,
+                UserMode = UserMatch
+            });
 
             MessageQueue.EnqueueDebugging(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.MsToMatchItems), Context.ElapsedMilliseconds - start, MarketPanelType == MarketPanelType.GameShop ? Context.GameShop.Count : (UserMatch ? Account.Auctions.Count : Context.AuctionCount)));
         }
@@ -10253,6 +10259,21 @@ namespace Server.MirObjects
             if (effects == null) return;
 
             foreach (var effect in effects) ItemEffectPresenter.Apply(effect);
+        }
+
+        /// <summary>
+        /// Publishes a view — state the client draws, with no outcome to report. The object model says
+        /// when it changed and what it now holds; the presenter is still the only place the packet is
+        /// named. See docs/adr/0013-views-are-pushed.md.
+        /// </summary>
+        protected void EmitView(MarketView view)
+        {
+            ViewPresenter.Market(this, view);
+        }
+
+        protected void EmitView(MarketPageView view)
+        {
+            ViewPresenter.MarketPage(this, view);
         }
 
         public void TradeUnlock()

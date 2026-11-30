@@ -1,0 +1,45 @@
+# ADR-0013 — A view is pushed, not returned
+
+**Status:** accepted, first instance implemented (`MarketView`, `MarketPageView`)
+**Context:** ADR-0002 moved every *outcome* out of `PlayerObject`; this is the other half of the packets, the ones that carry no outcome at all.
+
+## The problem
+
+`PlayerObject` still names about ninety packet types. A large share of them are not answers to "may I?" but drawings of state:
+
+- the trust merchant's window (`S.NPCMarket`, `S.NPCMarketPage`)
+- the game shop (`S.GameShopInfo`, `S.GameShopStock`)
+- fishing (`S.FishingUpdate`, sent to everybody in range)
+- the quest list and a quest's progress (`S.CompleteQuest`, `S.ChangeQuest`)
+- the mailbox (`S.ReceiveMail`), storage (`S.UserStorage`), the NPC's own panels (`S.NPCRefine`, `S.NPCUpdate`)
+- a mentor's or a lover's status line (`S.MentorUpdate`, `S.LoverUpdate`)
+
+They share three properties that make `OperationResult` the wrong carrier:
+
+1. **No verdict.** There is no success flag, no refusal, and no reason. `OperationResult.Success` would always be true and always be ignored.
+2. **A payload, not a fact.** What is drawn is a *projection* of several fields or a list built at that instant — one page of a search, an equipment grid, four fields of somebody else's status. `ItemEffect` holds `Item`, `Grid`, `Amount`, `Minutes`, a text key and two players. It fits none of these without growing a field per feature, and a type that holds every feature's payload is a type that says nothing.
+3. **The client may not have asked.** Half of them are pushed after a change the client did not request (a trade changed the search results; a player started fishing). There is no request to echo, so the "the adapter echoes the request" rule does not apply either.
+
+## The decision
+
+**A view is emitted, not returned.** The object model builds a plain data object, says when it changed, and hands it to the seam; the seam names the packet. Concretely:
+
+1. A view is a small class in `Server.MirObjects` (`ServerViews.cs`) with `init` properties and no behaviour — `MarketView`, `MarketPageView`, and whatever else earns one.
+2. `PlayerObject.EmitView(view)` is the only way out, and it exists in two overloads, one per view type. It is the sibling of `EmitEffects` (ADR-0011) and is used even when the operation *does* have a caller, because a view is not the operation's answer.
+3. `ViewPresenter` (`Server.MirNetwork/ViewPresenter.cs`) is the second packet seam. `ItemEffectPresenter` answers "what happened"; `ViewPresenter` answers "what does the window show". The two are separate classes so that neither grows the other's vocabulary, and both are the only places a packet type is named.
+4. A view is emitted **at the point in the code where the state is final**, not returned to the caller. That keeps the ordering the old code had and keeps `OperationResult` about permission.
+
+## Consequences
+
+- `OperationResult` never grows a view field, and `ItemEffect` stays a description of what happened to items and money. This is the whole point: the failure mode being avoided is `ItemEffect` becoming a union of every feature's payload.
+- An operation that refreshes a view on its way through does not have to return it. `MarketSearch` is called by six market operations to rebuild the listing; each of them keeps returning its own outcome, and the refreshed window goes out where it always did.
+- Views are not testable end-to-end from a headless player unless the state they project can be built (a search with listings, a mailbox with letters). The seam itself is testable and is: `ViewPresenterTests` asserts that a view becomes the packet that carries it. What stays untested is the projection — which was untested before too.
+- Multi-recipient views get no new machinery. The object model already decides who is in range (`Broadcast`), and a view send is one call per recipient: the domain owns *who hears it*, the seam owns *what bytes*. ADR-0010's recipient rule is unchanged and unnecessary here, because nothing is queued or returned.
+- The migration order is by payload risk, not by packet count: views whose payload is a list (market, mail, storage) first, then the four-field status lines (mentor, lover), then fishing, which is the only one that also needs the broadcast split.
+
+## What the first implementation found
+
+`S.NPCMarket` and `S.NPCMarketPage` turned out to be a projection of state the player already keeps: `Search`, `UserMatch` and `PageSent` are fields on `PlayerObject`, so the view is assembled at the end of the method that had been assembling the packet, with no new plumbing. Two things were worth naming:
+
+- **The page count is not symmetric.** The full window carries `Pages`, the single page does not, because the client already knows. Two view types rather than one optional field: a packet that sometimes carries a count invites callers to fill it in where it is ignored.
+- **The view travels through an internal caller.** `MarketSearch` calls the builder, and so do six operations. Under the old shape that was invisible; under this one it is the reason the view cannot be a return value. This is the third time ADR-0011's "an operation may not send, but it may hand over" has had to be restated — here for data rather than for effects.
