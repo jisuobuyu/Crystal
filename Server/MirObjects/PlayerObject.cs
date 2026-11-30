@@ -6748,15 +6748,9 @@ EmitView(new UnlockHeroAutoPotView());
             return Stat.Unknown;
         }
 
-        public void DeleteItem(ulong id, ushort count)
+        public OperationResult DeleteItem(ulong id, ushort count)
         {
-            var resp = new S.DeleteItem { UniqueID = id, Count = count };
-
-            if (Dead)
-            {
-                Enqueue(resp);
-                return;
-            }
+            if (Dead) return OperationResult.Fail(ItemActionReason.PlayerDead);
 
             UserItem item = null;
             int idx = -1;
@@ -6774,19 +6768,12 @@ EmitView(new UnlockHeroAutoPotView());
                 break;
             }
 
-            if (item == null)
-            {
-                Enqueue(resp);
-                return;
-            }
+            if (item == null) return OperationResult.Fail(ItemActionReason.ItemNotFound);
 
             if (count == 0 || count > item.Count) count = item.Count;
 
             if (item.RentalInformation != null && item.RentalInformation.BindingFlags != BindMode.None)
-            {
-                Enqueue(resp);
-                return;
-            }
+                return OperationResult.Fail(ItemActionReason.RentalRestricted);
 
             // Adjust or remove
             if (count < item.Count)
@@ -6797,7 +6784,8 @@ EmitView(new UnlockHeroAutoPotView());
             Report?.ItemDeleted(item, count, "InventoryDelete");
 
             RefreshBagWeight();
-            Enqueue(resp);
+
+            return OperationResult.Ok();
         }
 
         //Gems granting multiple stat types are not compatible with this method.        

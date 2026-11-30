@@ -2575,7 +2575,12 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            Player.DeleteItem(p.UniqueID, p.Count);
+            var result = Player.DeleteItem(p.UniqueID, p.Count);
+
+            // The packet carries no verdict — it is the request's own fields either way — so the
+            // adapter answers the same thing whatever happened, and only silence can differ.
+            if (!result.Silent)
+                Player.Enqueue(new S.DeleteItem { UniqueID = p.UniqueID, Count = p.Count });
         }
     }
 
