@@ -12343,11 +12343,11 @@ namespace Server.MirObjects
 
             return OperationResult.Ok(ItemEffect.RefineCollected(this));
         }
-        public void CheckRefine(ulong uniqueID)
+        public OperationResult CheckRefine(ulong uniqueID)
         {
-            if (Dead) return;
+            if (Dead) return OperationResult.SilentFail(ItemActionReason.PlayerDead);
 
-            if (!IsAtNPC(NPCScript.RefineCheckKey)) return;
+            if (!IsAtNPC(NPCScript.RefineCheckKey)) return OperationResult.SilentFail(ItemActionReason.RefineCheckNotAtNpc);
 
             int index = -1;
 
@@ -12359,12 +12359,12 @@ namespace Server.MirObjects
                 break;
             }
 
-            if (index == -1) return;
+            if (index == -1) return OperationResult.SilentFail(ItemActionReason.ItemNotFound);
 
             if (Info.Inventory[index].RefineAdded == 0)
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.NoCheckNotRefined), Info.Inventory[index].FriendlyName), ChatType.System);
-                return;
+                return OperationResult.Fail(ItemActionReason.NothingToCheck);
             }
 
             if (Context.Random.Next(1, 100) > Info.Inventory[index].RefineSuccessChance)
@@ -12406,14 +12406,13 @@ namespace Server.MirObjects
             else if ((Info.Inventory[index].RefinedValue == RefinedValue.None) && (Info.Inventory[index].RefineAdded > 0))
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.ItemSmashedOnTest), Info.Inventory[index].FriendlyName), ChatType.System);
-                Enqueue(new S.RefineItem { UniqueID = Info.Inventory[index].UniqueID });
-                Info.Inventory[index].RefineSuccessChance = 0;
+                var smashed = Info.Inventory[index];
+                smashed.RefineSuccessChance = 0;
                 Info.Inventory[index] = null;
-                return;
+                return OperationResult.Ok(ItemEffect.RefineSmashed(this, smashed));
             }
 
-            Enqueue(new S.ItemUpgraded { Item = Info.Inventory[index] });
-            return;
+            return OperationResult.Ok(ItemEffect.RefineChecked(this, Info.Inventory[index]));
         }
 
         #endregion

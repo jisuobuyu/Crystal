@@ -10,8 +10,10 @@ using S = ServerPackets;
 namespace Crystal.Tests
 {
     /// <summary>
-    /// The refining grid: an item is put on the table at the refiner and taken back off it. Every
-    /// answer is a success flag on the request's own echo, which the adapter builds from the outcome.
+    /// The refining grid: an item is put on the table at the refiner, checked, and taken back off.
+    /// The deposit and retrieve answers are success flags on the request's own echo; the refine and
+    /// the check say what happened through effects, because the fee and the stat gain are not in the
+    /// request.
     /// </summary>
     [Collection("Envir")]
     public class RefiningTests
@@ -393,6 +395,133 @@ namespace Crystal.Tests
             Assert.Equal(0, player.Info.CollectTime);
             Assert.Equal(sword.UniqueID, Assert.Single(player.Info.Inventory, i => i != null).UniqueID);
             Assert.True(Assert.Single(player.Packets.OfType<S.NPCCollectRefine>()).Success);
+        }
+
+        /// <summary>
+        /// A job that can still succeed: the chance is high enough that the first roll cannot fail
+        /// it, whatever the random source returns.
+        /// </summary>
+        private static TestPlayer AtChecker(out UserItem weapon, RefinedValue value)
+        {
+            var player = Headless.Player(1, "Refiner");
+
+            Headless.AtNPC(player, NPCScript.RefineCheckKey);
+
+            weapon = Weapon();
+            weapon.RefinedValue = value;
+            weapon.RefineAdded = 1;
+            weapon.RefineSuccessChance = 99;
+
+            player.Info.Inventory[0] = weapon;
+
+            return player;
+        }
+
+        /// <summary>The connection's handler, minus the socket.</summary>
+        private static OperationResult Check(TestPlayer player, ulong uniqueID)
+        {
+            var result = player.CheckRefine(uniqueID);
+            ItemEffectPresenter.Apply(player, result);
+
+            return result;
+        }
+
+        [Fact]
+        public void CheckingARefinedWeaponAddsTheStat()
+        {
+            var player = AtChecker(out var sword, RefinedValue.DC);
+            var crit = Settings.RefineCritChance;
+            Settings.RefineCritChance = 0;
+
+            try
+            {
+                var result = Check(player, sword.UniqueID);
+
+                Assert.True(result.Success);
+                Assert.Equal(1, sword.AddedStats[Stat.MaxDC]);
+                Assert.Equal(0, sword.RefineAdded);
+                Assert.Equal(RefinedValue.None, sword.RefinedValue);
+                Assert.Equal(0, sword.RefineSuccessChance);
+                Assert.Same(sword, player.Info.Inventory[0]);
+
+                Assert.Same(sword, Assert.Single(player.Packets.OfType<S.ItemUpgraded>()).Item);
+                Assert.Empty(player.Packets.OfType<S.RefineItem>());
+            }
+            finally
+            {
+                Settings.RefineCritChance = crit;
+            }
+        }
+
+        /// <summary>
+        /// A lucky check doubles the gain. The crit roll is the only randomness left, and 100 makes
+        /// it unconditional.
+        /// </summary>
+        [Fact]
+        public void ALuckyCheckDoublesTheGain()
+        {
+            var player = AtChecker(out var sword, RefinedValue.MC);
+            var crit = Settings.RefineCritChance;
+            Settings.RefineCritChance = 100;
+
+            try
+            {
+                Check(player, sword.UniqueID);
+
+                Assert.Equal(2, sword.AddedStats[Stat.MaxMC]);
+                Assert.Equal(0, sword.RefineAdded);
+            }
+            finally
+            {
+                Settings.RefineCritChance = crit;
+            }
+        }
+
+        /// <summary>
+        /// The check came back with nothing, so the weapon is destroyed: the client has to be told to
+        /// take it out of the bag, which is the same packet the table start uses.
+        /// </summary>
+        [Fact]
+        public void CheckingAFailedRefineSmashesTheItem()
+        {
+            var player = AtChecker(out var sword, RefinedValue.None);
+
+            var result = Check(player, sword.UniqueID);
+
+            Assert.True(result.Success);
+            Assert.Null(player.Info.Inventory[0]);
+            Assert.Equal(0, sword.RefineSuccessChance);
+
+            Assert.Equal(sword.UniqueID, Assert.Single(player.Packets.OfType<S.RefineItem>()).UniqueID);
+            Assert.Empty(player.Packets.OfType<S.ItemUpgraded>());
+        }
+
+        [Fact]
+        public void CheckingSomethingThatWasNotRefinedIsRefused()
+        {
+            var player = AtChecker(out var sword, RefinedValue.DC);
+            sword.RefineAdded = 0;
+
+            var result = Check(player, sword.UniqueID);
+
+            Assert.False(result.Success);
+            Assert.Equal(ItemActionReason.NothingToCheck, result.Reason);
+            Assert.Same(sword, player.Info.Inventory[0]);
+            Assert.Empty(player.Packets.OfType<S.ItemUpgraded>());
+            Assert.Empty(player.Packets.OfType<S.RefineItem>());
+        }
+
+        /// <summary>Nothing is said to the client at all, so no packet and no effect either.</summary>
+        [Fact]
+        public void CheckingAwayFromTheRefinerIsNotAnswered()
+        {
+            var player = AtRefinerWithWeapon(out var sword);
+
+            var result = Check(player, sword.UniqueID);
+
+            Assert.False(result.Success);
+            Assert.True(result.Silent);
+            Assert.Equal(ItemActionReason.RefineCheckNotAtNpc, result.Reason);
         }
     }
 }

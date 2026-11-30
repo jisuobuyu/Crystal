@@ -1281,7 +1281,7 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            Player.CheckRefine(p.UniqueID);
+            ApplyItemEffects(Player.CheckRefine(p.UniqueID));
         }
 
         private void ReplaceWedRing(C.ReplaceWedRing p)

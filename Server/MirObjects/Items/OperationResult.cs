@@ -65,6 +65,8 @@ namespace Server.MirObjects.Items
         RefineBeforeCheck,
         NotRefining,
         RefineNotReady,
+        RefineCheckNotAtNpc,
+        NothingToCheck,
         SealedRestricted,
 
         ItemNotFound,
@@ -183,6 +185,8 @@ namespace Server.MirObjects.Items
         RefineStarted,
         RefineCollected,
         RefineCollectRefused,
+        RefineChecked,
+        RefineSmashed,
         GoldSpent,
         MarketMessage,
         AwakeningBroke,
@@ -380,6 +384,18 @@ namespace Server.MirObjects.Items
         /// <summary>The same answer when nothing was collected: the dialog closes all the same.</summary>
         public static ItemEffect RefineCollectRefused(PlayerObject told) =>
             new ItemEffect { Kind = ItemEffectKind.RefineCollectRefused, Recipient = told };
+
+        /// <summary>
+        /// The refiner's verdict on a finished job: the item's added stats changed. It is not the
+        /// shared Upgraded effect, because the hint that one sends would be a second line on top of
+        /// the one the object model already says for each stat.
+        /// </summary>
+        public static ItemEffect RefineChecked(PlayerObject told, UserItem item) =>
+            new ItemEffect { Kind = ItemEffectKind.RefineChecked, Recipient = told, Item = item };
+
+        /// <summary>The verdict was nothing: the item is gone, so the client takes it out of the bag.</summary>
+        public static ItemEffect RefineSmashed(PlayerObject told, UserItem item) =>
+            new ItemEffect { Kind = ItemEffectKind.RefineSmashed, Recipient = told, Item = item };
 
         /// <summary>
         /// Gold left the purse for a fee the request does not carry — a market listing, for instance.

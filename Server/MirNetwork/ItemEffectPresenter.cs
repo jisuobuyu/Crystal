@@ -193,6 +193,12 @@ namespace Server.MirNetwork
                     // object model used to send it, not because anything reads it.
                     told.Enqueue(new S.NPCCollectRefine { Success = false });
                     break;
+                case ItemEffectKind.RefineChecked:
+                    told.Enqueue(new S.ItemUpgraded { Item = effect.Item });
+                    break;
+                case ItemEffectKind.RefineSmashed:
+                    told.Enqueue(new S.RefineItem { UniqueID = effect.Item.UniqueID });
+                    break;
                 case ItemEffectKind.GoldSpent:
                     told.Enqueue(new S.LoseGold { Gold = effect.Amount });
                     break;
