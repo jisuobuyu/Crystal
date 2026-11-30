@@ -1116,7 +1116,7 @@ namespace Server.MirObjects
         {
             Connection.Stage = GameStage.Game;
 
-            Enqueue(new S.StartGame { Result = 4, Resolution = Settings.AllowedResolution });
+            EmitView(new StartGameView { Result = 4, Resolution = Settings.AllowedResolution });
             ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.Welcome), GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.GameName)), ChatType.Hint);
 
             if (Settings.TestServer)
@@ -1157,7 +1157,7 @@ namespace Server.MirObjects
 
             if (!string.IsNullOrWhiteSpace(Settings.Notice.Message) && Settings.Notice.LastUpdate > Info.LastLogoutDate)
             {
-                Enqueue(new S.UpdateNotice { Notice = Settings.Notice });
+                EmitView(new NoticeView { Notice = Settings.Notice });
             }
 
             SetLevelEffects();
@@ -1199,12 +1199,12 @@ namespace Server.MirObjects
 
             SendBaseStats();
             GetObjectsPassive();
-            Enqueue(new S.TimeOfDay { Lights = Context.Lights });
-            Enqueue(new S.ChangeAMode { Mode = AMode });
-            Enqueue(new S.ChangePMode { Mode = PMode });
+            EmitView(new TimeOfDayView { Lights = Context.Lights });
+            EmitView(new AttackModeView { Mode = AMode });
+            EmitView(new PetModeView { Mode = PMode });
             EmitView(new GroupEnabledView { Allow = AllowGroup });
 
-            Enqueue(new S.DefaultNPC { ObjectID = Context.DefaultNPCObjectID });
+            EmitView(new DefaultNPCView { ObjectID = Context.DefaultNPCObjectID });
 
             EmitView(new GuildBuffListView { GuildBuffs = Settings.Guild_BuffList });
             RequestedGuildBuffInfo = true;
@@ -1411,7 +1411,7 @@ namespace Server.MirObjects
             EmitView(BuildMapChangedView());
 
             GetObjects();
-            Enqueue(new S.Revived());
+            EmitView(new RevivedView());
             Broadcast(new S.ObjectRevived { ObjectID = ObjectID, Effect = true });
 
             InSafeZone = true;
@@ -10445,6 +10445,41 @@ namespace Server.MirObjects
         protected void EmitView(MapChangedView view)
         {
             ViewPresenter.MapChanged(this, view);
+        }
+
+        protected void EmitView(StartGameView view)
+        {
+            ViewPresenter.StartGame(this, view);
+        }
+
+        protected void EmitView(NoticeView view)
+        {
+            ViewPresenter.Notice(this, view);
+        }
+
+        protected void EmitView(TimeOfDayView view)
+        {
+            ViewPresenter.TimeOfDay(this, view);
+        }
+
+        protected void EmitView(AttackModeView view)
+        {
+            ViewPresenter.AttackMode(this, view);
+        }
+
+        protected void EmitView(PetModeView view)
+        {
+            ViewPresenter.PetMode(this, view);
+        }
+
+        protected void EmitView(DefaultNPCView view)
+        {
+            ViewPresenter.DefaultNPC(this, view);
+        }
+
+        protected void EmitView(RevivedView view)
+        {
+            ViewPresenter.Revived(this, view);
         }
 
         /// <summary>

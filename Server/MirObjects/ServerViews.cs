@@ -404,4 +404,46 @@ namespace Server.MirObjects
         public byte MapDarkLight { get; init; }
         public ushort Music { get; init; }
     }
+
+    /// <summary>The joined-the-world answer, which also tells the client what resolution it may use.</summary>
+    public sealed class StartGameView
+    {
+        public byte Result { get; init; }
+        public int Resolution { get; init; }
+    }
+
+    /// <summary>A server notice the character has not seen yet.</summary>
+    public sealed class NoticeView
+    {
+        public Notice Notice { get; init; }
+    }
+
+    /// <summary>The world clock's light level, which decides how dark the client draws everything.</summary>
+    public sealed class TimeOfDayView
+    {
+        public LightSetting Lights { get; init; }
+    }
+
+    /// <summary>Which attack mode the client should have selected.</summary>
+    public sealed class AttackModeView
+    {
+        public AttackMode Mode { get; init; }
+    }
+
+    /// <summary>Which pet mode the client should have selected.</summary>
+    public sealed class PetModeView
+    {
+        public PetMode Mode { get; init; }
+    }
+
+    /// <summary>The NPC the client should treat as the default one behind its dialogs.</summary>
+    public sealed class DefaultNPCView
+    {
+        public uint ObjectID { get; init; }
+    }
+
+    /// <summary>You came back from the dead; there is nothing to draw beyond the fact.</summary>
+    public sealed class RevivedView
+    {
+    }
 }

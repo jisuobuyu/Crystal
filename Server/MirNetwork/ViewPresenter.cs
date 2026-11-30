@@ -455,5 +455,54 @@ namespace Server.MirNetwork
                 Music = view.Music
             });
         }
+
+        public static void StartGame(PlayerObject told, StartGameView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.StartGame { Result = view.Result, Resolution = view.Resolution });
+        }
+
+        public static void Notice(PlayerObject told, NoticeView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.UpdateNotice { Notice = view.Notice });
+        }
+
+        public static void TimeOfDay(PlayerObject told, TimeOfDayView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.TimeOfDay { Lights = view.Lights });
+        }
+
+        public static void AttackMode(PlayerObject told, AttackModeView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.ChangeAMode { Mode = view.Mode });
+        }
+
+        public static void PetMode(PlayerObject told, PetModeView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.ChangePMode { Mode = view.Mode });
+        }
+
+        public static void DefaultNPC(PlayerObject told, DefaultNPCView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.DefaultNPC { ObjectID = view.ObjectID });
+        }
+
+        public static void Revived(PlayerObject told, RevivedView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.Revived());
+        }
     }
 }
