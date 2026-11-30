@@ -337,6 +337,10 @@ namespace Crystal.Tests
 
         public void Remove() => BroadcastRemove();
 
+        public void Show() => BroadcastShow();
+
+        public void Hide() => BroadcastHide();
+
         public void Died() => BroadcastDied();
 
         public void Turn() => BroadcastTurn();
@@ -443,6 +447,23 @@ namespace Crystal.Tests
 
             Assert.Equal((int)((byte)MirAction.AttackRange2 - (byte)MirAction.AttackRange1), (int)RangeAttackAnimation.AttackRange2);
             Assert.Equal((int)((byte)MirAction.AttackRange3 - (byte)MirAction.AttackRange1), (int)RangeAttackAnimation.AttackRange3);
+        }
+
+        [Fact]
+        public void BroadcastShowAndHide_NameThisObject()
+        {
+            var mapObject = new TestMapObject(new FakeWorldContext());
+
+            mapObject.Show();
+
+            var shown = Assert.IsType<ServerPackets.ObjectShow>(mapObject.LastPacket);
+            Assert.Equal(mapObject.ObjectID, shown.ObjectID);
+
+            mapObject.Hide();
+
+            var hidden = Assert.IsType<ServerPackets.ObjectHide>(mapObject.LastPacket);
+            Assert.Equal(mapObject.ObjectID, hidden.ObjectID);
+            Assert.Equal(2, mapObject.PacketCount);
         }
 
         [Fact]

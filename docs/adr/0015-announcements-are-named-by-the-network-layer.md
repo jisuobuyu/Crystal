@@ -21,10 +21,18 @@ ADR-0009 sketched "objects emit intents, a presenter turns them into packets" as
 
 The intent layer earns its keep when one announcement has to become *different or several* packets for different recipients. That is a real question here — a walker already gets `S.UserLocation` from a separate `Enqueue` beside the walk broadcast — but it is a delivery question, not a naming one. It waits for an ADR with a case to prove it.
 
+## The presence family, next door
+
+The same move was applied to the four packets an object uses to say where it is and whether it is there: `S.UserLocation`, `S.ObjectRemove`, `S.ObjectShow` and `S.ObjectHide` — 40 call sites in all. `PresencePackets` names them, and every recipient choice stayed where it was. It is a real choice here, because the same removal travels as an `Enqueue` to the removed player, as `player.Enqueue` to one connection, and as `CurrentMap.Broadcast` to a range with or without an excluded player. None of those call sites changed shape; only the packet name left.
+
+Two helpers came with it: `HumanObject.EnqueueLocation` for the player's own position (19 sites, one of them overriding the direction and cell because the move is announced before the fields are set) and `MapObject.BroadcastShow`/`BroadcastHide`. `BroadcastRemove` already existed and now asks the presenter too.
+
+One view went away. `UserLocationView` and `ViewPresenter.UserLocation` were the ADR-0013 spelling of the same packet, used in three places; with `PresencePackets` naming it, a view record carrying `(direction, location)` was a second way to say one thing, so those three sites call `EnqueueLocation()` and the view is deleted.
+
 ## Consequences
 
-- Nothing under `Server/MirObjects` names `S.ObjectWalk`, `S.ObjectRun`, `S.ObjectAttack` or `S.ObjectRangeAttack`; `ActionPackets` is the only file that does, and the ratchet in `PacketConstructionTests` keeps it that way.
+- Nothing under `Server/MirObjects` names any of the eight packets an object uses to announce its action or presence; `ActionPackets` and `PresencePackets` are the only files that do, and the ratchet in `PacketConstructionTests` maps every type to the one file allowed to name it.
 - The wire is byte-identical: same fields, same defaults, same recipients. The only object-model change is that the 15 direct constructions are helper calls with the same values.
 - The helpers grew optional parameters ADR-0007 deliberately withheld. That is not a contradiction: its reason was "the helper does not expose parameters nobody else needs", and the direct constructions were the somebody.
 - `ObjectWalkPacket()` and `ObjectRunPacket()` are gone; `BroadcastWalk()` and `BroadcastRun()` replace them, so the object model never holds a walk packet it could send somewhere else by mistake.
-- About 240 `new S.*` constructions remain in the object model. ADR-0009's plan still applies: one packet at a time, recipient rule untouched.
+- 197 `new S.*` constructions remain in the object model, 40 fewer than before the announcement and presence families. ADR-0009's plan still applies: one packet at a time, recipient rule untouched.

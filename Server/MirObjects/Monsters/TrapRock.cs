@@ -190,7 +190,7 @@ namespace Server.MirObjects.Monsters
             CellTime = ChildRock ? ParentRock.CellTime : Context.Time + 500;
 
             Broadcast(GetInfo());
-            Broadcast(new S.ObjectShow { ObjectID = ObjectID });
+            BroadcastShow();
 
             if (!ChildRock)
             {

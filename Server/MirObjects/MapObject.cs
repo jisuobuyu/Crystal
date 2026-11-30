@@ -294,7 +294,7 @@ namespace Server.MirObjects
 
         public virtual void Remove(HumanObject player)
         {
-            player.Enqueue(new S.ObjectRemove { ObjectID = ObjectID });
+            player.Enqueue(PresencePackets.Remove(ObjectID));
         }
         public virtual void Add(HumanObject player)
         {
@@ -1232,7 +1232,19 @@ namespace Server.MirObjects
         /// <summary>Tells everyone in range that this object has left the map.</summary>
         protected void BroadcastRemove()
         {
-            Broadcast(new S.ObjectRemove { ObjectID = ObjectID });
+            Broadcast(PresencePackets.Remove(ObjectID));
+        }
+
+        /// <summary>Tells everyone in range that this object is visible again in its cell.</summary>
+        protected void BroadcastShow()
+        {
+            Broadcast(PresencePackets.Show(ObjectID));
+        }
+
+        /// <summary>Tells everyone in range that this object is hidden, without leaving its cell.</summary>
+        protected void BroadcastHide()
+        {
+            Broadcast(PresencePackets.Hide(ObjectID));
         }
 
         /// <summary>

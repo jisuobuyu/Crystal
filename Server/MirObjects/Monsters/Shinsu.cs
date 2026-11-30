@@ -32,13 +32,13 @@ namespace Server.MirObjects.Monsters
                 if (!Mode && Context.Time < ModeTime)
                 {
                     Mode = true;
-                    Broadcast(new S.ObjectShow { ObjectID = ObjectID });
+                    BroadcastShow();
                     ActionTime = Context.Time + 1000;
                 }
                 else if (Mode && Context.Time > ModeTime)
                 {
                     Mode = false;
-                    Broadcast(new S.ObjectHide { ObjectID = ObjectID });
+                    BroadcastHide();
                     ActionTime = Context.Time + 1000;
                 }
             }

@@ -367,13 +367,6 @@ namespace Server.MirNetwork
             told.Enqueue(new S.NewChatItem { Item = view.Item });
         }
 
-        public static void UserLocation(PlayerObject told, UserLocationView view)
-        {
-            if (told == null || view == null) return;
-
-            told.Enqueue(new S.UserLocation { Direction = view.Direction, Location = view.Location });
-        }
-
         public static void TimerSet(PlayerObject told, TimerSetView view)
         {
             if (told == null || view == null) return;

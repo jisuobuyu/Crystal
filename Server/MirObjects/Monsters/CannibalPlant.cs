@@ -44,7 +44,7 @@ namespace Server.MirObjects.Monsters
                     Visible = true;
                     CellTime = Context.Time + 500;
                     Broadcast(GetInfo());
-                    Broadcast(new S.ObjectShow { ObjectID = ObjectID });
+                    BroadcastShow();
                     ActionTime = Context.Time + 1000;
                 }
 
@@ -53,7 +53,7 @@ namespace Server.MirObjects.Monsters
                     Visible = false;
                     VisibleTime = Context.Time + 3000;
 
-                    Broadcast(new S.ObjectHide { ObjectID = ObjectID });
+                    BroadcastHide();
 
                     SetHP(Stats[Stat.HP]);
                 }

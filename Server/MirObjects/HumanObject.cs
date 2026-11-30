@@ -2371,7 +2371,7 @@ namespace Server.MirObjects
         {
             if (!CanMove || !CanWalk)
             {
-                Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+                EnqueueLocation();
                 return false;
             }
 
@@ -2379,13 +2379,13 @@ namespace Server.MirObjects
 
             if (!CurrentMap.ValidPoint(location))
             {
-                Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+                EnqueueLocation();
                 return false;
             }
 
             if (!CurrentMap.CheckDoorOpen(location))
             {
-                Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+                EnqueueLocation();
                 return false;
             }
 
@@ -2407,7 +2407,7 @@ namespace Server.MirObjects
                         if (!ob.Blocking || (CheckCellTime && ob.CellTime >= Context.Time)) continue;
                     }
 
-                    Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+                    EnqueueLocation();
                     return false;
                 }
             }
@@ -2459,7 +2459,7 @@ namespace Server.MirObjects
             CellTime = Context.Time + 500;
             ActionTime = Context.Time + GetDelayTime(MoveDelay);          
             
-            Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+            EnqueueLocation();
             BroadcastWalk();
             GetPlayerLocation();
 
@@ -2488,7 +2488,7 @@ namespace Server.MirObjects
 
             if (!CanMove || !CanWalk || !CanRun)
             {
-                Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+                EnqueueLocation();
                 return false;
             }
 
@@ -2519,12 +2519,12 @@ namespace Server.MirObjects
                 location = Functions.PointMove(CurrentLocation, dir, j);
                 if (!CurrentMap.ValidPoint(location))
                 {
-                    Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+                    EnqueueLocation();
                     return false;
                 }
                 if (!CurrentMap.CheckDoorOpen(location))
                 {
-                    Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+                    EnqueueLocation();
                     return false;
                 }
                 Cell cell = CurrentMap.GetCell(location);
@@ -2543,13 +2543,13 @@ namespace Server.MirObjects
                         else
                             if (!ob.Blocking || (CheckCellTime && ob.CellTime >= Context.Time)) continue;
 
-                        Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+                        EnqueueLocation();
                         return false;
                     }
                 }
                 if (CheckMovement(location)) return false;
             }
-            Enqueue(new S.UserLocation { Direction = dir, Location = location });
+            EnqueueLocation(dir, location);
             BroadcastRun(dir, location);
 
             if (RidingMount && !Sneaking)
@@ -2752,7 +2752,7 @@ namespace Server.MirObjects
 
             Direction = dir;
 
-            Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+            EnqueueLocation();
 
             UserMagic magic;
             Spell spell = Spell.None;
@@ -2836,7 +2836,7 @@ namespace Server.MirObjects
                         break;
                 }
 
-                Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+                EnqueueLocation();
                 return;
             }
 
@@ -2942,7 +2942,7 @@ namespace Server.MirObjects
 
             if (RidingMount) DecreaseMountLoyalty(3);
 
-            Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+            EnqueueLocation();
             BroadcastAttack(spell: spell, level: level);
 
             AttackTime = Context.Time + AttackSpeed;
@@ -3375,7 +3375,7 @@ namespace Server.MirObjects
         {
             if (!CanCast)
             {
-                Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+                EnqueueLocation();
                 return;
             }
 
@@ -3383,7 +3383,7 @@ namespace Server.MirObjects
 
             if (magic == null)
             {
-                Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+                EnqueueLocation();
                 return;
             }
 
@@ -3409,7 +3409,7 @@ namespace Server.MirObjects
 
             if (magic != null && Context.Time < (magic.CastTime + delay))
             {
-                Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+                EnqueueLocation();
                 return;
             }
 
@@ -3417,7 +3417,7 @@ namespace Server.MirObjects
 
             if (cost > MP)
             {
-                Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+                EnqueueLocation();
                 return;
             }
 
@@ -3429,7 +3429,7 @@ namespace Server.MirObjects
 
             Direction = dir;
             if (spell != Spell.ShoulderDash && spell != Spell.BackStep && spell != Spell.FlashDash)
-                Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+                EnqueueLocation();
 
             MapObject target = null;
 
@@ -5168,7 +5168,7 @@ namespace Server.MirObjects
             CurrentMap.GetCell(CurrentLocation).Add(this);
             BroadcastInfo();
             AddObjects(Direction, 2);
-            Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+            EnqueueLocation();
         }
         private void FurySpell(UserMagic magic, out bool cast)
         {
@@ -8316,7 +8316,7 @@ namespace Server.MirObjects
             if (player == this) return;
 
             base.Remove(player);
-            Enqueue(new S.ObjectRemove { ObjectID = player.ObjectID });
+            Enqueue(PresencePackets.Remove(player.ObjectID));
         }
         public override void Add(HumanObject player)
         {
@@ -8331,7 +8331,7 @@ namespace Server.MirObjects
         }
         public override void Remove(MonsterObject monster)
         {
-            Enqueue(new S.ObjectRemove { ObjectID = monster.ObjectID });
+            Enqueue(PresencePackets.Remove(monster.ObjectID));
         }
         public override void Add(MonsterObject monster)
         {
@@ -8354,6 +8354,15 @@ namespace Server.MirObjects
             Connection = null;
             Info = null;
         }
+        /// <summary>
+        /// This player's own position, as its client draws it. The overrides are for a move announced
+        /// before <see cref="MapObject.Direction"/> and <see cref="MapObject.CurrentLocation"/> are set.
+        /// </summary>
+        protected void EnqueueLocation(MirDirection? direction = null, Point? location = null)
+        {
+            Enqueue(PresencePackets.Location(direction ?? Direction, location ?? CurrentLocation));
+        }
+
         public virtual void Enqueue(Packet p)
         {
             if (Connection == null) return;

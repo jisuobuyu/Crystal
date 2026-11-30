@@ -315,16 +315,6 @@ namespace Server.MirObjects
         public UserItem Item { get; init; }
     }
 
-    /// <summary>
-    /// Where the client should put you: used to correct it after a refusal to move or harvest, and
-    /// after a turn. The client never works this out by itself.
-    /// </summary>
-    public sealed class UserLocationView
-    {
-        public MirDirection Direction { get; init; }
-        public System.Drawing.Point Location { get; init; }
-    }
-
     /// <summary>A timer the client draws counting down.</summary>
     public sealed class TimerSetView
     {

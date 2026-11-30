@@ -4286,13 +4286,13 @@ namespace Server.MirObjects
                 BroadcastTurn();
             }
 
-            EmitView(new UserLocationView { Direction = Direction, Location = CurrentLocation });
+            EnqueueLocation();
         }
         public void Harvest(MirDirection dir)
         {
             if (!CanMove)
             {
-                EmitView(new UserLocationView { Direction = Direction, Location = CurrentLocation });
+                EnqueueLocation();
                 return;
             }
 
@@ -4300,7 +4300,7 @@ namespace Server.MirObjects
 
             Direction = dir;
 
-            EmitView(new UserLocationView { Direction = Direction, Location = CurrentLocation });
+            EnqueueLocation();
             BroadcastView(new ObjectHarvestView { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
 
             Point front = Front;
@@ -10264,11 +10264,6 @@ EmitView(new UnlockHeroAutoPotView());
         protected void EmitView(ChatItemView view)
         {
             ViewPresenter.ChatItem(this, view);
-        }
-
-        protected void EmitView(UserLocationView view)
-        {
-            ViewPresenter.UserLocation(this, view);
         }
 
         protected void EmitView(TimerSetView view)

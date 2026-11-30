@@ -1,0 +1,31 @@
+using System.Drawing;
+using Server.MirNetwork;
+using Xunit;
+
+namespace Crystal.Tests
+{
+    /// <summary>
+    /// docs/adr/0015: where an object is and whether it is there are named by presence packets, not by
+    /// the object model. The recipient is still the caller's choice — its own client, one connection,
+    /// or the map broadcast — which is why these return packets instead of sending.
+    /// </summary>
+    public class PresencePacketsTests
+    {
+        [Fact]
+        public void Location_CarriesDirectionAndCell()
+        {
+            var packet = Assert.IsType<ServerPackets.UserLocation>(PresencePackets.Location(MirDirection.UpRight, new Point(4, 5)));
+
+            Assert.Equal(MirDirection.UpRight, packet.Direction);
+            Assert.Equal(new Point(4, 5), packet.Location);
+        }
+
+        [Fact]
+        public void RemoveShowAndHide_CarryTheObjectId()
+        {
+            Assert.Equal(9u, Assert.IsType<ServerPackets.ObjectRemove>(PresencePackets.Remove(9)).ObjectID);
+            Assert.Equal(9u, Assert.IsType<ServerPackets.ObjectShow>(PresencePackets.Show(9)).ObjectID);
+            Assert.Equal(9u, Assert.IsType<ServerPackets.ObjectHide>(PresencePackets.Hide(9)).ObjectID);
+        }
+    }
+}

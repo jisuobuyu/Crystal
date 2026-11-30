@@ -52,7 +52,7 @@ namespace Server.MirObjects.Monsters
                     Visible = true;
                     CellTime = Context.Time + 500;
                     Broadcast(GetInfo());
-                    Broadcast(new S.ObjectShow { ObjectID = ObjectID });
+                    BroadcastShow();
                     ActionTime = Context.Time + 2000;
                     DigOutTime = Context.Time;
                     DigOutLocation = CurrentLocation;

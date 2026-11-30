@@ -77,7 +77,7 @@ namespace Server.MirObjects.Monsters
             if (!Stoned) return;
 
             Stoned = false;
-            Broadcast(new S.ObjectShow { ObjectID = ObjectID });
+            BroadcastShow();
             ActionTime = Context.Time + 1000;
         }
 

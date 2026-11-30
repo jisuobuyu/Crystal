@@ -127,34 +127,51 @@ namespace Crystal.Tests
         }
 
         /// <summary>
-        /// Walk, run, melee and ranged are the four packets an object uses to announce itself. They used
-        /// to be named in the object model; the network layer's ActionPackets names them now, and this
-        /// fails both when the object model starts naming them again and when the class that should name
-        /// them stops. See docs/adr/0015-announcements-are-named-by-the-network-layer.md.
+        /// The packets an object uses to announce its own action or presence — walk, run, melee, the
+        /// ranged attack, the player's own location, and leaving/showing/hiding — used to be named in
+        /// the object model. Each family now has exactly one network-layer class that names them
+        /// (docs/adr/0015), and this fails when the object model names one again, when a presenter
+        /// stops naming one, or when a third file starts.
         /// </summary>
         [Fact]
-        public void TheAnnouncementPacketsAreOnlyNamedByTheNetworkLayer()
+        public void TheAnnouncementAndPresencePacketsAreOnlyNamedByTheirPresenters()
         {
-            var packetTypes = new[] { "ObjectWalk", "ObjectRun", "ObjectAttack", "ObjectRangeAttack" };
+            var expected = new Dictionary<string, string>
+            {
+                ["ObjectWalk"] = "ActionPackets.cs",
+                ["ObjectRun"] = "ActionPackets.cs",
+                ["ObjectAttack"] = "ActionPackets.cs",
+                ["ObjectRangeAttack"] = "ActionPackets.cs",
+                ["UserLocation"] = "PresencePackets.cs",
+                ["ObjectRemove"] = "PresencePackets.cs",
+                ["ObjectShow"] = "PresencePackets.cs",
+                ["ObjectHide"] = "PresencePackets.cs",
+            };
 
-            var named = Directory
-                .EnumerateFiles(Path.Combine(Root(), "Server"), "*.cs", SearchOption.AllDirectories)
-                .Where(path => !path.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar))
-                .Where(path => !path.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar))
-                .SelectMany(path =>
+            var actual = new List<string>();
+
+            foreach (var path in Directory.EnumerateFiles(Path.Combine(Root(), "Server"), "*.cs", SearchOption.AllDirectories))
+            {
+                if (path.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar)) continue;
+                if (path.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)) continue;
+
+                var code = CodeIn(path);
+
+                foreach (var type in expected.Keys)
                 {
-                    var code = CodeIn(path);
-                    return packetTypes
-                        .Where(type => code.Contains("new S." + type) || code.Contains("new ServerPackets." + type))
-                        .Select(type => Path.GetFileName(path) + " (" + type + ")");
-                })
+                    if (code.Contains("new S." + type) || code.Contains("new ServerPackets." + type))
+                        actual.Add(Path.GetFileName(path) + " (" + type + ")");
+                }
+            }
+
+            var wanted = expected
+                .Select(pair => pair.Value + " (" + pair.Key + ")")
                 .OrderBy(entry => entry, StringComparer.Ordinal)
                 .ToList();
 
-            Assert.True(
-                named.Count == packetTypes.Length && named.All(entry => entry.StartsWith("ActionPackets.cs ", StringComparison.Ordinal)),
-                "the announcement packets are named outside Server/MirNetwork/ActionPackets.cs " +
-                "(docs/adr/0015-announcements-are-named-by-the-network-layer.md):\n" + string.Join("\n", named));
+            actual.Sort(StringComparer.Ordinal);
+
+            Assert.Equal(wanted, actual);
         }
 
         /// <summary>
