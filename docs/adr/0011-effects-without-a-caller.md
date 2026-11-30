@@ -51,3 +51,9 @@ What B does not do is make the domain independent of the network. Nothing in thi
 - The behaviour is unchanged, and the existing trade tests prove it: they call `TradeCancel` directly and assert the packets, and not one assertion moved. The only new test is the mailbox branch, which could not be driven — `MailInfo.Send()` needs a live mail store, and the harness has none.
 - `ItemEffect` gains `From` and `To`, the two slots a move crosses, because `S.RetrieveTradeItem` carries them and there is no request to read them from.
 - The five flows are unblocked: `TradeCancel` now, the rental cluster and the three refresh sites next, without another decision in between.
+
+## The one rule that keeps biting
+
+`EmitEffects(effect)` sends to `effect.Recipient`, never to the object it was called on. `player.EmitEffects(ItemEffect.ItemDeleted(this, item))` therefore tells *the caller* about an item that left *somebody else's* bag, and it compiles and it is wrong. The factories that serve returned results (`Refreshed(item)`, and every other one without a `told` parameter) leave `Recipient` null, which `Apply(actor, result)` fills from the actor and `Apply(effect)` — the one this ADR is about — does not, so a null recipient means the effect is dropped without a word.
+
+Both halves have now been hit for real: `ReplaceWeddingRing` dropped three ring refreshes that way, caught by the two divorce tests, and `@CLEARBAG` sent a bag-clear to the wrong player, caught by nobody because that command has no test. The rule is short enough to state and easy enough to forget, which is why it is here rather than only at the two sites.
