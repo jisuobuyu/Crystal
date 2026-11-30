@@ -9294,7 +9294,7 @@ namespace Server.MirObjects
                         if (Info.AccountInfo.Gold >= Required.Amount)
                         {
                             Info.AccountInfo.Gold -= Required.Amount;
-                            Enqueue(new S.LoseGold { Gold = Required.Amount });
+                            EmitEffects(ItemEffect.GoldSpent(this, Required.Amount));
                         }
                     }
                     else
@@ -9309,19 +9309,19 @@ namespace Server.MirObjects
 
                             if ((Required.Item.Type == ItemType.Ore) && (item.CurrentDura / 1000 > Required.Amount))
                             {
-                                Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                                EmitEffects(ItemEffect.ItemDeleted(this, item));
                                 Info.Inventory[o] = null;
                                 break;
                             }
                             if (count > item.Count)
                             {
-                                Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                                EmitEffects(ItemEffect.ItemDeleted(this, item));
                                 Info.Inventory[o] = null;
                                 count -= item.Count;
                                 continue;
                             }
 
-                            Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = (ushort)count });
+                            EmitEffects(ItemEffect.ItemDeleted(this, item, (ushort)count));
                             if (count == item.Count)
                                 Info.Inventory[o] = null;
                             else
@@ -9604,7 +9604,7 @@ namespace Server.MirObjects
 
                 Account.Gold -= amount;
                 MyGuild.Gold += amount;
-                Enqueue(new S.LoseGold { Gold = amount });
+                EmitEffects(ItemEffect.GoldSpent(this, amount));
                 MyGuild.SendView(new GuildStorageGoldView { Type = 0, Name = Info.Name, Amount = amount });
                 MyGuild.NeedSave = true;
             }
