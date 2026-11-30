@@ -1241,40 +1241,7 @@ namespace Server.MirObjects
         }
         public override Packet GetInfo()
         {
-            return new S.ObjectHero
-            {
-                ObjectID = ObjectID,
-                Name = CurrentMap.Info.NoNames ? "?????" : Name,
-                NameColour = NameColour,
-                Class = Class,
-                Gender = Gender,
-                Level = Level,
-                Location = CurrentLocation,
-                Direction = Direction,
-                Hair = Hair,
-                Weapon = Looks_Weapon,
-                WeaponEffect = Looks_WeaponEffect,
-                Armour = Looks_Armour,
-                Light = Light,
-                Poison = CurrentPoison,
-                Dead = Dead,
-                Hidden = Hidden,
-                Effect = HasBuff(BuffType.MagicShield, out _) ? SpellEffect.MagicShieldUp : HasBuff(BuffType.ElementalBarrier, out _) ? SpellEffect.ElementalBarrierUp : SpellEffect.None,
-                WingEffect = Looks_Wings,
-                MountType = Mount.MountType,
-                RidingMount = RidingMount,
-
-                TransformType = TransformType,
-
-                ElementOrbEffect = (uint)GetElementalOrbCount(),
-                ElementOrbLvl = (uint)ElementsLevel,
-                ElementOrbMax = (uint)Settings.OrbsExpList[Settings.OrbsExpList.Count - 1],
-
-                Buffs = Buffs.Where(d => d.Info.Visible).Select(e => e.Type).ToList(),
-
-                LevelEffects = LevelEffects,
-                OwnerName = Owner.Name
-            };
+            return ObjectInfoPackets.Hero(BuildAppearanceView(), Owner.Name);
         }
     }
 }

@@ -19,38 +19,56 @@ namespace Server.MirNetwork
         /// <summary>One player, as everybody else draws them.</summary>
         public static S.ObjectPlayer Player(PlayerInfoView view)
         {
-            return new S.ObjectPlayer
-            {
-                ObjectID = view.ObjectID,
-                Name = view.Name,
-                GuildName = view.GuildName,
-                GuildRankName = view.GuildRankName,
-                NameColour = view.NameColour,
-                Class = view.Class,
-                Gender = view.Gender,
-                Level = view.Level,
-                Location = view.Location,
-                Direction = view.Direction,
-                Hair = view.Hair,
-                Light = view.Light,
-                Weapon = view.Weapon,
-                WeaponEffect = view.WeaponEffect,
-                Armour = view.Armour,
-                Poison = view.Poison,
-                Dead = view.Dead,
-                Hidden = view.Hidden,
-                Effect = view.Effect,
-                WingEffect = view.WingEffect,
-                MountType = view.MountType,
-                RidingMount = view.RidingMount,
-                Fishing = view.Fishing,
-                TransformType = view.TransformType,
-                ElementOrbEffect = view.ElementOrbEffect,
-                ElementOrbLvl = view.ElementOrbLvl,
-                ElementOrbMax = view.ElementOrbMax,
-                LevelEffects = view.LevelEffects,
-                Buffs = view.Buffs ?? new System.Collections.Generic.List<BuffType>(),
-            };
+            return Fill(new S.ObjectPlayer(), view);
+        }
+
+        /// <summary>
+        /// One hero, which is a player plus the name of the player who owns it. It carries the same
+        /// record because it is drawn from the same appearance; only the owner line is extra.
+        /// </summary>
+        public static S.ObjectHero Hero(PlayerInfoView view, string ownerName)
+        {
+            return Fill(new S.ObjectHero { OwnerName = ownerName }, view);
+        }
+
+        /// <summary>
+        /// The fields both packets carry, written once so a field added to the record cannot reach one
+        /// carrier and miss the other.
+        /// </summary>
+        private static T Fill<T>(T packet, PlayerInfoView view) where T : S.ObjectPlayer
+        {
+            packet.ObjectID = view.ObjectID;
+            packet.Name = view.Name;
+            packet.GuildName = view.GuildName ?? string.Empty;
+            packet.GuildRankName = view.GuildRankName ?? string.Empty;
+            packet.NameColour = view.NameColour;
+            packet.Class = view.Class;
+            packet.Gender = view.Gender;
+            packet.Level = view.Level;
+            packet.Location = view.Location;
+            packet.Direction = view.Direction;
+            packet.Hair = view.Hair;
+            packet.Light = view.Light;
+            packet.Weapon = view.Weapon;
+            packet.WeaponEffect = view.WeaponEffect;
+            packet.Armour = view.Armour;
+            packet.Poison = view.Poison;
+            packet.Dead = view.Dead;
+            packet.Hidden = view.Hidden;
+            packet.Effect = view.Effect;
+            packet.WingEffect = view.WingEffect;
+            packet.Extra = view.Summoned;
+            packet.MountType = view.MountType;
+            packet.RidingMount = view.RidingMount;
+            packet.Fishing = view.Fishing;
+            packet.TransformType = view.TransformType;
+            packet.ElementOrbEffect = view.ElementOrbEffect;
+            packet.ElementOrbLvl = view.ElementOrbLvl;
+            packet.ElementOrbMax = view.ElementOrbMax;
+            packet.LevelEffects = view.LevelEffects;
+            packet.Buffs = view.Buffs ?? new System.Collections.Generic.List<BuffType>();
+
+            return packet;
         }
     }
 }

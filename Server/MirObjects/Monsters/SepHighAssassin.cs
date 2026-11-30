@@ -1,6 +1,7 @@
 ﻿using System.Drawing;
 using Server.MirDatabase;
 using Server.MirEnvir;
+using Server.MirNetwork;
 using S = ServerPackets;
 
 namespace Server.MirObjects.Monsters
@@ -288,40 +289,13 @@ namespace Server.MirObjects.Monsters
 
         public override Packet GetInfo()
         {
-            PlayerObject master = null;
-            short weapon = -1;
-            short armour = 0;
-            byte wing = 0;
-
-            if (Master != null && Master is PlayerObject) master = (PlayerObject)Master;
-            if (master != null)
-            {
-                weapon = master.Looks_Weapon;
-                armour = master.Looks_Armour;
-                wing = master.Looks_Wings;
-            }
-            return new S.ObjectPlayer
-            {
-                ObjectID = ObjectID,
-                Name = master != null ? master.Name : Name,
-                NameColour = NameColour,
-                Class = MirClass.Assassin,
-                Gender = master != null ? master.Gender : Context.Random.Next(2) == 0 ? MirGender.Male : MirGender.Female,
-                Location = CurrentLocation,
-                Direction = Direction,
-                Hair = master != null ? master.Hair : (byte)Context.Random.Next(0, 5),
-                Weapon = 113,
-                Armour = 34,
-                Light = master != null ? master.Light : Light,
-                Poison = CurrentPoison,
-                Dead = Dead,
-                Hidden = Hidden,
-                Effect = SpellEffect.None,
-                WingEffect = wing,
-                Extra = Summoned,
-                TransformType = -1,
-
-            };
+            return ObjectInfoPackets.Player(BuildHumanoidInfoView(
+                MirClass.Assassin,
+                defaultWeapon: 113,
+                defaultArmour: 34,
+                defaultGender: Context.Random.Next(2) == 0 ? MirGender.Male : MirGender.Female,
+                defaultHair: (byte)Context.Random.Next(0, 5),
+                summoned: Summoned));
         }
     }
 }

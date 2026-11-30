@@ -1,10 +1,12 @@
 using System.Drawing;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using Server;
 using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirNetwork;
 using Server.MirObjects;
+using Server.MirObjects.Monsters;
 using Xunit;
 using S = ServerPackets;
 
@@ -51,6 +53,7 @@ namespace Crystal.Tests
                 MountType = 3,
                 RidingMount = true,
                 Fishing = true,
+                Summoned = true,
                 TransformType = 4,
                 ElementOrbEffect = 9u,
                 ElementOrbLvl = 2u,
@@ -91,9 +94,8 @@ namespace Crystal.Tests
             Assert.Equal(LevelEffects.RedDragon, packet.LevelEffects);
             Assert.Equal(new[] { BuffType.MagicShield, BuffType.ElementalBarrier }, packet.Buffs);
 
-            // Never set by the old construction either; kept so that a field's default does not
-            // start meaning something.
-            Assert.False(packet.Extra);
+            // The wire calls this Extra; only a summoned minion sets it.
+            Assert.True(packet.Extra);
         }
 
         /// <summary>
@@ -144,6 +146,122 @@ namespace Crystal.Tests
                 Assert.Equal("Dragons[Sabuk]", packet.GuildName);
                 Assert.Equal("Leader", packet.GuildRankName);
             }
+        }
+
+        /// <summary>
+        /// A hero is drawn from the same record as a player; only the owner line is extra. The two
+        /// carriers share one field mapping, so this asserts the hero gets the whole record and that a
+        /// guild line it never sets still reaches the wire as an empty string rather than a null.
+        /// </summary>
+        [Fact]
+        public void AHeroCarriesThePlayersRecordAndItsOwnersName()
+        {
+            var view = new PlayerInfoView
+            {
+                ObjectID = 7u,
+                Name = "Sidekick",
+                Class = MirClass.Warrior,
+                Gender = MirGender.Male,
+                Level = 21,
+                Location = new Point(1, 2),
+                Direction = MirDirection.Right,
+                Hair = 2,
+                Weapon = 5,
+                Armour = 6,
+                WingEffect = 1,
+                TransformType = -1,
+            };
+
+            var packet = ObjectInfoPackets.Hero(view, "Owner");
+
+            Assert.Equal(7u, packet.ObjectID);
+            Assert.Equal("Sidekick", packet.Name);
+            Assert.Equal(MirClass.Warrior, packet.Class);
+            Assert.Equal(21, packet.Level);
+            Assert.Equal(new Point(1, 2), packet.Location);
+            Assert.Equal(MirDirection.Right, packet.Direction);
+            Assert.Equal(2, packet.Hair);
+            Assert.Equal(5, packet.Weapon);
+            Assert.Equal(6, packet.Armour);
+            Assert.Equal(1, packet.WingEffect);
+            Assert.Equal(-1, packet.TransformType);
+            Assert.Equal("Owner", packet.OwnerName);
+
+            // A null guild line would throw when the packet is written.
+            Assert.Equal("", packet.GuildName);
+            Assert.Equal("", packet.GuildRankName);
+            Assert.NotEmpty(packet.GetPacketBytes());
+        }
+
+        /// <summary>
+        /// The Sep warriors are monsters the client draws with the player packet: their class and kit
+        /// are fixed, and the summon flag reaches the wire. That last field is the one a real player
+        /// never sets.
+        /// </summary>
+        [Fact]
+        public void ASummonedHumanoidPublishesItsOwnAppearance()
+        {
+            var warrior = Monster<SepWarrior>(new MonsterInfo { Name = "SepWarrior" });
+            warrior.Summoned = true;
+            warrior.CurrentLocation = new Point(5, 6);
+            warrior.Direction = MirDirection.Left;
+
+            var packet = (S.ObjectPlayer)warrior.GetInfo();
+
+            Assert.Equal("SepWarrior", packet.Name);
+            Assert.Equal(MirClass.Warrior, packet.Class);
+            Assert.Equal(29, packet.Weapon);
+            Assert.Equal(6, packet.Armour);
+            Assert.Equal(new Point(5, 6), packet.Location);
+            Assert.Equal(MirDirection.Left, packet.Direction);
+            Assert.Equal(-1, packet.TransformType);
+            Assert.True(packet.Extra);
+            Assert.InRange(packet.Hair, 0, 4);
+            Assert.Contains(packet.Gender, new[] { MirGender.Male, MirGender.Female });
+        }
+
+        /// <summary>
+        /// A charmed humanoid is drawn as the player who owns it — name, class, gender, hair, light and
+        /// all three look shapes. That rule used to be copied into twelve files.
+        /// </summary>
+        [Fact]
+        public void ACharmedHumanoidBorrowsItsOwnersLooks()
+        {
+            var master = Headless.Player(1, "Owner");
+            master.Info.Class = MirClass.Taoist;
+            master.Info.Gender = MirGender.Female;
+            master.Info.Hair = 7;
+            master.Light = 3;
+            master.Looks_Weapon = 12;
+            master.Looks_Armour = 13;
+            master.Looks_Wings = 4;
+
+            var wizard = Monster<HumanWizard>(new MonsterInfo { Name = "HumanWizard" });
+            wizard.Summoned = true;
+            wizard.Master = master;
+
+            var packet = (S.ObjectPlayer)wizard.GetInfo();
+
+            Assert.Equal("Owner", packet.Name);
+            Assert.Equal(MirClass.Taoist, packet.Class);
+            Assert.Equal(MirGender.Female, packet.Gender);
+            Assert.Equal(7, packet.Hair);
+            Assert.Equal(3, packet.Light);
+            Assert.Equal(12, packet.Weapon);
+            Assert.Equal(13, packet.Armour);
+            Assert.Equal(4, packet.WingEffect);
+            Assert.True(packet.Extra);
+        }
+
+        /// <summary>
+        /// A monster is built through its real constructor, which is <c>protected internal</c> — the
+        /// test assembly is not a friend. Skipping the constructor is not an option: the appearance
+        /// rules read the world context it injects.
+        /// </summary>
+        private static T Monster<T>(MonsterInfo info) where T : MonsterObject
+        {
+            return (T)Activator.CreateInstance(typeof(T),
+                BindingFlags.Instance | BindingFlags.NonPublic, null, new object[] { info }, null);
         }
 
         private static GuildObject Guild(string name)

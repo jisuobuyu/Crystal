@@ -4735,61 +4735,28 @@ namespace Server.MirObjects
         }
 
         /// <summary>
-        /// What everybody else may know about this player. The guild line carries the conquest tag,
-        /// and a map that hides names hides all three of them — those two rules are the reason this is
-        /// more than a field-for-field copy. See docs/adr/0014-getinfo-stays-a-value.md.
+        /// What everybody else may know about this player: the shared appearance plus the guild line.
+        /// The guild line carries the conquest tag, and a map that hides names hides all three of
+        /// them — those two rules are the reason this is more than a field-for-field copy.
+        /// See docs/adr/0014-getinfo-stays-a-value.md.
         /// </summary>
         private PlayerInfoView BuildInfoView()
         {
+            var view = BuildAppearanceView();
+
             string gName = "";
-            string conquest = "";
             if (MyGuild != null)
             {
                 gName = MyGuild.Name;
                 if (MyGuild.Conquest != null)
                 {
-                    conquest = "[" + MyGuild.Conquest.Info.Name + "]";
-                    gName = gName + conquest;
+                    gName = gName + "[" + MyGuild.Conquest.Info.Name + "]";
                 }
-
             }
 
-            return new PlayerInfoView
-            {
-                ObjectID = ObjectID,
-                Name = CurrentMap.Info.NoNames ? "?????" : Name,
-                NameColour = NameColour,
-                GuildName = CurrentMap.Info.NoNames ? "?????" : gName,
-                GuildRankName = CurrentMap.Info.NoNames ? "?????" : MyGuildRank != null ? MyGuildRank.Name : "",
-                Class = Class,
-                Gender = Gender,
-                Level = Level,
-                Location = CurrentLocation,
-                Direction = Direction,
-                Hair = Hair,
-                Weapon = Looks_Weapon,
-                WeaponEffect = Looks_WeaponEffect,
-                Armour = Looks_Armour,
-                Light = Light,
-                Poison = CurrentPoison,
-                Dead = Dead,
-                Hidden = Hidden,
-                Effect = HasBuff(BuffType.MagicShield, out _) ? SpellEffect.MagicShieldUp : HasBuff(BuffType.ElementalBarrier, out _) ? SpellEffect.ElementalBarrierUp : SpellEffect.None,
-                WingEffect = Looks_Wings,
-                MountType = Mount.MountType,
-                RidingMount = RidingMount,
-                Fishing = Fishing,
-
-                TransformType = TransformType,
-
-                ElementOrbEffect = (uint)GetElementalOrbCount(),
-                ElementOrbLvl = (uint)ElementsLevel,
-                ElementOrbMax = (uint)Settings.OrbsExpList[Settings.OrbsExpList.Count - 1],
-
-                Buffs = Buffs.Where(d => d.Info.Visible).Select(e => e.Type).ToList(),
-
-                LevelEffects = LevelEffects,
-            };
+            return CurrentMap.Info.NoNames
+                ? view with { GuildName = "?????", GuildRankName = "?????", Fishing = Fishing }
+                : view with { GuildName = gName, GuildRankName = MyGuildRank != null ? MyGuildRank.Name : "", Fishing = Fishing };
         }
         public OperationResult EquipSlotItem(MirGridType grid, ulong id, int to, MirGridType gridTo, ulong idTo)
         {

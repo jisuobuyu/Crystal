@@ -2813,6 +2813,57 @@ namespace Server.MirObjects
             return b;
         }
 
+        /// <summary>
+        /// The view of a minion the client draws with the player packet (<c>S.ObjectPlayer</c>) — the
+        /// charmed humanoids and the summoned Sep warriors. When a player owns it, it borrows that
+        /// player's name and looks; otherwise it falls back to the appearance its subclass names.
+        /// Those two rules are the whole body, which is why twelve otherwise-unrelated classes share
+        /// it. See docs/adr/0014-getinfo-stays-a-value.md.
+        /// </summary>
+        /// <param name="defaultClass">The class to draw when no player owns this object.</param>
+        /// <param name="defaultWeapon">The weapon shape to draw when no player owns this object.</param>
+        /// <param name="defaultArmour">The armour shape to draw when no player owns this object.</param>
+        /// <param name="defaultGender">The gender to draw when no player owns this object.</param>
+        /// <param name="defaultHair">The hair to draw when no player owns this object.</param>
+        /// <param name="summoned">The wire's <c>Extra</c> flag: this body was summoned.</param>
+        /// <param name="classFromMaster">
+        /// Copy a player owner's class as well, which the two humanoids whose point is to look like the
+        /// person who charmed them do.
+        /// </param>
+        protected PlayerInfoView BuildHumanoidInfoView(
+            MirClass defaultClass,
+            short defaultWeapon = -1,
+            short defaultArmour = 0,
+            MirGender defaultGender = MirGender.Male,
+            byte defaultHair = 0,
+            bool summoned = false,
+            bool classFromMaster = false)
+        {
+            PlayerObject master = Master as PlayerObject;
+
+            return new PlayerInfoView
+            {
+                ObjectID = ObjectID,
+                Name = master != null ? master.Name : Name,
+                NameColour = NameColour,
+                Class = classFromMaster && master != null ? master.Class : defaultClass,
+                Gender = master != null ? master.Gender : defaultGender,
+                Location = CurrentLocation,
+                Direction = Direction,
+                Hair = master != null ? master.Hair : defaultHair,
+                Light = master != null ? master.Light : Light,
+                Weapon = master != null ? master.Looks_Weapon : defaultWeapon,
+                Armour = master != null ? master.Looks_Armour : defaultArmour,
+                Poison = CurrentPoison,
+                Dead = Dead,
+                Hidden = Hidden,
+                Effect = SpellEffect.None,
+                WingEffect = master != null ? master.Looks_Wings : (byte)0,
+                Summoned = summoned,
+                TransformType = -1,
+            };
+        }
+
         public override Packet GetInfo()
         {
             return new S.ObjectMonster

@@ -1,6 +1,7 @@
 using System.Drawing;
 ﻿using Server.MirDatabase;
 using Server.MirEnvir;
+using Server.MirNetwork;
 using S = ServerPackets;
 
 namespace Server.MirObjects.Monsters
@@ -330,41 +331,10 @@ namespace Server.MirObjects.Monsters
 
         public override Packet GetInfo()
         {
-            PlayerObject master = null;
-            short weapon = -1;
-            short armour = 0;
-            byte wing = 0;
-            if (Master != null && Master is PlayerObject) 
-                master = (PlayerObject)Master;
-
-            if (master != null)
-            {
-                weapon = master.Looks_Weapon;
-                armour = master.Looks_Armour;
-                wing = master.Looks_Wings;
-            }
-
-            return new S.ObjectPlayer
-            {
-                ObjectID = ObjectID,
-                Name = master != null ? master.Name : Name,
-                NameColour = NameColour,
-                Class = master != null ? master.Class : MirClass.Assassin,
-                Gender = master != null ? master.Gender : MirGender.Male,
-                Location = CurrentLocation,
-                Direction = Direction,
-                Hair = master != null ? master.Hair : (byte)0,
-                Weapon = weapon,
-                Armour = armour,
-                Light = master != null ? master.Light : Light,
-                Poison = CurrentPoison,
-                Dead = Dead,
-                Hidden = Hidden,
-                Effect = SpellEffect.None,
-                WingEffect = wing,
-                Extra = false,
-                TransformType = -1
-            };
+            return ObjectInfoPackets.Player(BuildHumanoidInfoView(
+                MirClass.Assassin,
+                summoned: false, // the old packet hardcoded this, summoned or not
+                classFromMaster: true));
         }
     }
 }

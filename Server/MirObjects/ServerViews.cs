@@ -714,8 +714,9 @@ namespace Server.MirObjects
     }
 
     /// <summary>
-    /// How one player looks to everybody else: the appearance half of the object model's public
-    /// state, with the guild line and the anonymity rule already applied.
+    /// How one humanoid looks to everybody else: the appearance half of the object model's public
+    /// state, with the guild line and the anonymity rule already applied. A player, a hero and a
+    /// minion that the client draws with the player packet all publish this same record.
     /// </summary>
     /// <remarks>
     /// Unlike every other record in this file, this one is not pushed by a presenter — it goes
@@ -723,7 +724,7 @@ namespace Server.MirObjects
     /// where it likes (see docs/adr/0009-packets-as-values.md and 0014). So the record describes
     /// what may be published, and <c>ObjectInfoPackets</c> names the packet that carries it.
     /// </remarks>
-    public sealed class PlayerInfoView
+    public sealed record PlayerInfoView
     {
         public uint ObjectID { get; init; }
         public string Name { get; init; }
@@ -748,6 +749,13 @@ namespace Server.MirObjects
         public short MountType { get; init; }
         public bool RidingMount { get; init; }
         public bool Fishing { get; init; }
+
+        /// <summary>
+        /// The wire's <c>Extra</c> flag: the client plays a summoning effect for this body. Only the
+        /// humanoid minions set it; a real player is drawn without one.
+        /// </summary>
+        public bool Summoned { get; init; }
+
         public short TransformType { get; init; }
         public uint ElementOrbEffect { get; init; }
         public uint ElementOrbLvl { get; init; }

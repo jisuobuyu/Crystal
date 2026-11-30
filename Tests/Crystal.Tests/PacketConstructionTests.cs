@@ -50,21 +50,56 @@ namespace Crystal.Tests
         }
 
         /// <summary>
+        /// The monsters the client draws with the player packet used to build it by hand, twelve times.
+        /// They publish a <c>PlayerInfoView</c> now and <c>ObjectInfoPackets</c> names the bytes, so
+        /// this keeps the next one from starting a new copy. See docs/adr/0014-getinfo-stays-a-value.md.
+        /// </summary>
+        [Fact]
+        public void NoMonsterBuildsThePlayerPacketByHand()
+        {
+            var offenders = Directory
+                .EnumerateFiles(Path.Combine(Root(), "Server", "MirObjects", "Monsters"), "*.cs")
+                .Where(file =>
+                {
+                    var code = CodeIn(file);
+                    return code.Contains("new S.ObjectPlayer") || code.Contains("new ServerPackets.ObjectPlayer");
+                })
+                .Select(Path.GetFileName)
+                .OrderBy(name => name, StringComparer.Ordinal)
+                .ToList();
+
+            Assert.True(offenders.Count == 0,
+                "these monsters build the player packet by hand; publish a PlayerInfoView instead " +
+                "(docs/adr/0014-getinfo-stays-a-value.md):\n" + string.Join("\n", offenders));
+        }
+
+        /// <summary>
         /// Every <c>new S.X</c> in the file, with comments stripped so that a commented-out site does
         /// not count as a live one.
         /// </summary>
         private static HashSet<string> BuiltPacketTypes()
         {
-            var code = string.Join("\n", File.ReadAllLines(Source())
-                .Where(line => !line.TrimStart().StartsWith("//"))
-                .Select(line => line.Split(new[] { "//" }, StringSplitOptions.None)[0]));
+            var code = CodeIn(Source());
 
             return new HashSet<string>(Regex.Matches(code, @"new\s+(?:S|ServerPackets)\.([A-Za-z_][A-Za-z0-9_]*)")
                 .Cast<Match>()
                 .Select(match => match.Groups[1].Value));
         }
 
+        /// <summary>The file with its comments stripped, so a commented-out site does not count.</summary>
+        private static string CodeIn(string path)
+        {
+            return string.Join("\n", File.ReadAllLines(path)
+                .Where(line => !line.TrimStart().StartsWith("//"))
+                .Select(line => line.Split(new[] { "//" }, StringSplitOptions.None)[0]));
+        }
+
         private static string Source()
+        {
+            return Path.Combine(Root(), "Server", "MirObjects", "PlayerObject.cs");
+        }
+
+        private static string Root()
         {
             var root = Directory.GetParent(AppContext.BaseDirectory);
 
@@ -72,7 +107,7 @@ namespace Crystal.Tests
 
             if (root == null) throw new InvalidOperationException("Could not find the repository root from " + AppContext.BaseDirectory);
 
-            return Path.Combine(root.FullName, "Server", "MirObjects", "PlayerObject.cs");
+            return root.FullName;
         }
     }
 }

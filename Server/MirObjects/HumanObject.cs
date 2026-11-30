@@ -7033,6 +7033,49 @@ namespace Server.MirObjects
         {
             Broadcast(GetUpdateInfo());
         }
+
+        /// <summary>
+        /// How this humanoid looks to everybody else — the record a player, a hero and a summoned
+        /// humanoid all publish. The guild line is not here, because only a player has one and its
+        /// anonymity rule is the player's; the caller adds it with <c>with</c>.
+        /// See docs/adr/0014-getinfo-stays-a-value.md.
+        /// </summary>
+        protected PlayerInfoView BuildAppearanceView()
+        {
+            return new PlayerInfoView
+            {
+                ObjectID = ObjectID,
+                Name = CurrentMap.Info.NoNames ? "?????" : Name,
+                NameColour = NameColour,
+                Class = Class,
+                Gender = Gender,
+                Level = Level,
+                Location = CurrentLocation,
+                Direction = Direction,
+                Hair = Hair,
+                Weapon = Looks_Weapon,
+                WeaponEffect = Looks_WeaponEffect,
+                Armour = Looks_Armour,
+                Light = Light,
+                Poison = CurrentPoison,
+                Dead = Dead,
+                Hidden = Hidden,
+                Effect = HasBuff(BuffType.MagicShield, out _) ? SpellEffect.MagicShieldUp : HasBuff(BuffType.ElementalBarrier, out _) ? SpellEffect.ElementalBarrierUp : SpellEffect.None,
+                WingEffect = Looks_Wings,
+                MountType = Mount.MountType,
+                RidingMount = RidingMount,
+
+                TransformType = TransformType,
+
+                ElementOrbEffect = (uint)GetElementalOrbCount(),
+                ElementOrbLvl = (uint)ElementsLevel,
+                ElementOrbMax = (uint)Settings.OrbsExpList[Settings.OrbsExpList.Count - 1],
+
+                Buffs = Buffs.Where(d => d.Info.Visible).Select(e => e.Type).ToList(),
+
+                LevelEffects = LevelEffects,
+            };
+        }
         public Packet GetInfoEx(HumanObject player)
         {
             var p = (S.ObjectPlayer)GetInfo();
