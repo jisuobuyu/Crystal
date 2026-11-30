@@ -31,5 +31,37 @@ namespace Server.MirNetwork
 
             told.Enqueue(new S.NPCMarketPage { Listings = view.Listings });
         }
+
+        /// <summary>The storage window, every cell of it.</summary>
+        public static void Storage(PlayerObject told, StorageView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.UserStorage { Storage = view.Storage });
+        }
+
+        /// <summary>
+        /// How big the storage is. It goes out when a paid expansion expires as well as when one is
+        /// bought, which is why it is a view rather than part of a purchase's outcome.
+        /// </summary>
+        public static void StorageSize(PlayerObject told, StorageSizeView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.ResizeStorage
+            {
+                Size = view.Size,
+                HasExpandedStorage = view.HasExpandedStorage,
+                ExpiryTime = view.ExpiryTime
+            });
+        }
+
+        /// <summary>The mailbox list.</summary>
+        public static void Mail(PlayerObject told, MailView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.ReceiveMail { Mail = view.Mail });
+        }
     }
 }

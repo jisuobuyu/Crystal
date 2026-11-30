@@ -519,7 +519,12 @@ namespace Server.MirObjects
             {
                 Account.HasExpandedStorage = false;
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ExpandedStorageExpired), ChatType.System);
-                Enqueue(new S.ResizeStorage { Size = Account.Storage.Length, HasExpandedStorage = Account.HasExpandedStorage, ExpiryTime = Account.ExpandedStorageExpiryDate });
+                EmitView(new StorageSizeView
+                {
+                    Size = Account.Storage.Length,
+                    HasExpandedStorage = Account.HasExpandedStorage,
+                    ExpiryTime = Account.ExpandedStorageExpiryDate
+                });
             }
 
             if (Fishing && Context.Time > FishingTime)
@@ -7688,7 +7693,7 @@ namespace Server.MirObjects
                 CheckItem(item);
             }
 
-            Enqueue(new S.UserStorage { Storage = Account.Storage }); // Should be no alter before being sent.
+            EmitView(new StorageView { Storage = Account.Storage });
         }
 
         public void ResetStorageUnlock()
@@ -10276,6 +10281,21 @@ namespace Server.MirObjects
             ViewPresenter.MarketPage(this, view);
         }
 
+        protected void EmitView(StorageView view)
+        {
+            ViewPresenter.Storage(this, view);
+        }
+
+        protected void EmitView(StorageSizeView view)
+        {
+            ViewPresenter.StorageSize(this, view);
+        }
+
+        protected void EmitView(MailView view)
+        {
+            ViewPresenter.Mail(this, view);
+        }
+
         public void TradeUnlock()
         {
             TradeLocked = false;
@@ -11491,7 +11511,7 @@ namespace Server.MirObjects
 
             NewMail = false;
 
-            Enqueue(new S.ReceiveMail { Mail = mail });
+            EmitView(new MailView { Mail = mail });
         }
 
         public int GetMailAwaitingCollectionAmount()

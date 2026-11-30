@@ -43,3 +43,15 @@ They share three properties that make `OperationResult` the wrong carrier:
 
 - **The page count is not symmetric.** The full window carries `Pages`, the single page does not, because the client already knows. Two view types rather than one optional field: a packet that sometimes carries a count invites callers to fill it in where it is ignored.
 - **The view travels through an internal caller.** `MarketSearch` calls the builder, and so do six operations. Under the old shape that was invisible; under this one it is the reason the view cannot be a return value. This is the third time ADR-0011's "an operation may not send, but it may hand over" has had to be restated — here for data rather than for effects.
+
+## The second batch: storage and the mailbox
+
+Three more views followed with no new decision needed: `StorageView`, `StorageSizeView`, `MailView`. What they added was evidence that the split is the right shape.
+
+`S.UserStorage` carried a comment — *"Should be no alter before being sent"* — which is the whole reason it was inline: the packet held the account's array by reference, and the client draws every cell from it. A view that holds the same reference keeps that property and makes it visible instead of commented.
+
+`S.ResizeStorage` goes out from two places that are not purchases at all: the purchase (`@` command block, still inline) and the per-tick expiry sweep in `Process`, where a paid expansion simply runs out. That is the clearest argument for a view having no verdict: the same drawing is produced by a purchase and by the passage of time.
+
+`S.ReceiveMail` is the case ADR-0010 predicted would be awkward — the mailbox list is assembled by `MailInfo.Send` for the recipient and by `GetMail` for the owner — and it turned out unremarkable: `GetMail` already built a `List<ClientMail>` before naming the packet, so the view is that list under a name.
+
+The overload count did not justify a dispatch switch. Five `EmitView` overloads and five presenter methods are more lines than one `switch (view)`, but a view with no arm is a compile error rather than a silently dropped packet, and that is worth the lines.
