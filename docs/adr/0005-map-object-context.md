@@ -36,7 +36,20 @@ The ratchet is a test, in two layers: no file may read the static clock or rando
 ## Consequences
 
 - `ObjectID` is now assigned in the constructor rather than a field initializer, so constructing with a fake context yields a different id sequence — which is exactly what the test asserts.
-- `RandomProvider` comes from the context, but the provider itself still funnels to a static thread-local `Random`. Routing randomness per instance is a further step.
+- `RandomProvider` owns its randomness now instead of funnelling to a process-wide static; see "Routing randomness per instance" below.
 - The `protected static Envir Envir => Envir.Main` shim is **gone**. It was the thing that let a class reach the world without holding it, and deleting it forced the last four classes to take a context.
 - `IWorldContext` grew to about ninety members doing this, which is the interface's real cost. The payoff is that a map object, a guild, a conquest, a script and a script segment can all be constructed in a test, and the compiler now rejects any new static reach into the world.
 - The migration was done by generated bulk rewrites with the compiler as the only oracle, and that approach produced two defects worth naming. One rewrite turned `BroadcastAttack`/`BroadcastRangeAttack` into calls to themselves — a stack overflow on the first swing, silent for several commits because nothing exercised it — and another double-encoded line endings on an already-CRLF file. The attack helpers are now pinned by `AttackPacketShapeTests`, and the diff is checked for line-ending churn before every commit.
+
+## Routing randomness per instance
+
+The provider that arrives through `Context.Random` was an instance whose methods ignored the instance: every draw funnelled to one process-wide `ThreadLocal<Random>`. Two contexts therefore shared a single stream — the running server, the editor's `Envir` and every `FakeWorldContext` in the tests — and `RandomProvider.GetThreadRandom()` handed that stream out by name.
+
+Each provider now owns its streams.
+
+- **The streams belong to the instance.** A provider keeps its own `ThreadLocal<Random>`, so two contexts never consume each other's numbers and a test's fake context is genuinely separate from `Envir.Main`. `Envir.Main` and `Envir.Edit` get distinct seeds from a counter; the counter is the only static left, and it exists so two default providers cannot be born with the same seed. Seeding is the shared resource; the streams are not.
+- **A stream per thread is kept.** The mob threads share the world's provider and `Random` is not thread-safe; the old code used a thread-local to avoid both races and a lock, and that property is worth keeping. Stream *n* seeds with `seed + n`, so the first stream a provider creates is exactly `new Random(seed)` — which is what makes a seeded test replay.
+- **The one consumer outside the provider keeps a `Random`.** `MonsterRarityData.Roll` lives in `Shared`, which cannot reference the server's provider, so it still takes a `Random`; `MapRespawn` passes `Envir.Random.CurrentThreadRandom`. The old `RandomProvider.GetThreadRandom()` is gone — the stream is now asked of the world that owns it.
+- **The test fixture is seeded.** `FakeWorldContext` builds its provider from a constant, so map-object tests replay instead of depending on the process clock. `RandomProviderTests` pins the replays: a seed reproduces `new Random(seed)`, two providers with the same seed do not advance each other, each thread gets its own stream, and two fake contexts draw the same numbers.
+
+The consequence worth naming: behaviour is unchanged in distribution, but the actual sequence of rolls differs from before, because every provider starts from its own seed instead of joining one process-wide stream. Nothing depends on the old sequence — it was not reproducible in the first place.

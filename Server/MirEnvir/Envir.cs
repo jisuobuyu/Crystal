@@ -25,20 +25,60 @@ namespace Server.MirEnvir
         public LinkedListNode<MapObject> _current = null;
         public bool Stop = false;
     }
+    /// <summary>
+    /// The random source a map object rolls against. Each provider owns its own streams, so two
+    /// contexts — the running server, the editor, a fake one in a test — never consume each other's
+    /// numbers, and one seeded alike replays the same sequence. See
+    /// docs/adr/0005-map-object-context.md.
+    /// </summary>
     public class RandomProvider
     {
-        private static int seed = Environment.TickCount;
-        private static readonly ThreadLocal<Random> RandomWrapper = new ThreadLocal<Random>(() => new Random(Interlocked.Increment(ref seed)));
+        private static int _nextSeed = Environment.TickCount;
 
-        public static Random GetThreadRandom() =>
-            RandomWrapper.Value;
+        private readonly int _seed;
+        private readonly ThreadLocal<Random> _random;
+        private int _nextStream;
+
+        /// <summary>A provider seeded from the clock, kept distinct from every other default provider.</summary>
+        public RandomProvider() : this(Interlocked.Increment(ref _nextSeed))
+        {
+        }
+
+        /// <summary>A provider whose first stream replays <c>new Random(seed)</c>.</summary>
+        public RandomProvider(int seed)
+        {
+            _seed = seed;
+            _random = new ThreadLocal<Random>(NewStream);
+        }
+
+        /// <summary>The seed this provider was given. Two providers with the same seed draw alike.</summary>
+        public int Seed => _seed;
+
+        /// <summary>
+        /// The calling thread's stream. Exposed because <c>MonsterRarityData</c> lives in Shared and
+        /// takes a <see cref="Random"/>; use it immediately rather than keeping it across threads.
+        /// </summary>
+        public Random CurrentThreadRandom => _random.Value;
 
         public int Next() =>
-            RandomWrapper.Value.Next();
+            CurrentThreadRandom.Next();
         public int Next(int maxValue) =>
-            RandomWrapper.Value.Next(maxValue);
+            CurrentThreadRandom.Next(maxValue);
         public int Next(int minValue, int maxValue) =>
-            RandomWrapper.Value.Next(minValue, maxValue);
+            CurrentThreadRandom.Next(minValue, maxValue);
+
+        /// <summary>
+        /// One stream per thread, as the process-wide provider had: the mob threads share this
+        /// provider and <see cref="Random"/> is not thread-safe, so a single generator would need a
+        /// lock per call. Stream <c>n</c> seeds with <c>seed + n</c>, so the first stream a provider
+        /// creates is exactly <c>new Random(seed)</c>.
+        /// </summary>
+        private Random NewStream()
+        {
+            var offset = Interlocked.Increment(ref _nextStream) - 1;
+
+            return new Random(unchecked(_seed + offset));
+        }
     }
 
     public class Envir : IWorldContext
@@ -101,7 +141,7 @@ namespace Server.MirEnvir
         public int[] OnlineRankingCount = new int[6];
         public int HeroCount => Heroes.Count;
 
-        public RandomProvider Random = new RandomProvider();
+        public readonly RandomProvider Random = new RandomProvider();
 
         private Thread _thread;
         private TcpListener _listener;

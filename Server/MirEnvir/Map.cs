@@ -2560,7 +2560,7 @@ namespace Server.MirEnvir
             if (ob == null) return true;
 
             MonsterType type = Settings.MonsterRarityEnabled
-                ? MonsterRarityData.Roll(RandomProvider.GetThreadRandom())
+                ? MonsterRarityData.Roll(Envir.Random.CurrentThreadRandom)
                 : MonsterType.Normal;
 
             ob.SetMonsterType(type);

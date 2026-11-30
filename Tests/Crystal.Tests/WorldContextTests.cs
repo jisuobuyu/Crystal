@@ -12,15 +12,16 @@ namespace Crystal.Tests
     {
         private uint _nextId;
 
-        public FakeWorldContext(long time = 1_000, uint firstId = 41)
+        public FakeWorldContext(long time = 1_000, uint firstId = 41, int randomSeed = 1234)
         {
             Time = time;
             _nextId = firstId;
+            Random = new RandomProvider(randomSeed);
         }
 
         public long Time { get; set; }
         public DateTime Now => new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddMilliseconds(Time);
-        public RandomProvider Random { get; } = new RandomProvider();
+        public RandomProvider Random { get; }
 
         public uint NextObjectId() => ++_nextId;
 
