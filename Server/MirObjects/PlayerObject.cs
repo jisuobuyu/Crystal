@@ -1935,8 +1935,6 @@ namespace Server.MirObjects
 
             message = message.Replace("$pos", Functions.PointToString(CurrentLocation));
 
-
-            Packet p;
             if (message.StartsWith("/"))
             {
                 //Private Message
@@ -2123,9 +2121,7 @@ namespace Server.MirObjects
 
                 message = ProcessChatItems(message, Context.OnlinePlayers.ToList(), linkedItems);
 
-                p = new S.Chat { Message = message, Type = ChatType.Announcement };
-
-                Context.BroadcastToAll(p);
+                Context.BroadcastToAll(new SpeechView { Message = message, Type = ChatType.Announcement });
             }
             else if (message.StartsWith("@"))
             {
@@ -3529,8 +3525,7 @@ namespace Server.MirObjects
                                             break;
                                         case 1:
                                             ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.AwakeLevelValue), temp.FriendlyName, awake.GetAwakeLevel(), awake.GetAwakeValue(), awake.GetAwakeValue()), ChatType.System);
-                                            p = new S.RefreshItem { Item = temp };
-                                            Enqueue(p);
+                                            EmitEffects(ItemEffect.RefreshedTo(this, temp));
                                             break;
                                         default:
                                             break;
@@ -3564,8 +3559,7 @@ namespace Server.MirObjects
                                             break;
                                         case 1:
                                             ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerRemoveSuccessLevel), temp.FriendlyName, temp.Awake.GetAwakeLevel()), ChatType.System);
-                                            p = new S.RefreshItem { Item = temp };
-                                            Enqueue(p);
+                                            EmitEffects(ItemEffect.RefreshedTo(this, temp));
                                             break;
                                         default:
                                             break;
@@ -3629,8 +3623,8 @@ namespace Server.MirObjects
                             if (Account.Gold >= openGold)
                             {
                                 Account.Gold -= openGold;
-                                Enqueue(new S.LoseGold { Gold = openGold });
-                                Enqueue(new S.ResizeInventory { Size = Info.ResizeInventory() });
+                                EmitEffects(ItemEffect.GoldSpent(this, openGold));
+                                EmitView(new InventorySizeView { Size = Info.ResizeInventory() });
                                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.InventoryIncreased), ChatType.System);
                             }
                             else
@@ -3665,7 +3659,12 @@ namespace Server.MirObjects
                                 }
 
                                 EmitEffects(ItemEffect.GoldSpent(this, cost));
-                                Enqueue(new S.ResizeStorage { Size = sz, HasExpandedStorage = Account.HasExpandedStorage, ExpiryTime = Account.ExpandedStorageExpiryDate });
+                                EmitView(new StorageSizeView
+                                {
+                                    Size = sz,
+                                    HasExpandedStorage = Account.HasExpandedStorage,
+                                    ExpiryTime = Account.ExpandedStorageExpiryDate
+                                });
                             }
                             else
                             {
@@ -10434,6 +10433,7 @@ EmitView(new UnlockHeroAutoPotView());
 
         protected void EmitView(DeathView view) => ViewPresenter.Death(this, view);
         protected void EmitView(HeroCreationView view) => ViewPresenter.HeroCreation(this, view);
+        protected void EmitView(InventorySizeView view) => ViewPresenter.InventorySize(this, view);
 
         /// <summary>
         /// The screen after a map change. Two places sent the same eleven fields, so the list lives

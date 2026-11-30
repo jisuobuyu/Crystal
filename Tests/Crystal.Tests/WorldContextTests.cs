@@ -72,6 +72,8 @@ namespace Crystal.Tests
 
         public void BroadcastToAll(Packet packet) { }
 
+        public void BroadcastToAll(SpeechView view) { }
+
         public int CountMapObjects(Func<MapObject, bool> match) => 0;
 
         public GuildObject GuildByIndex(int index) => null;

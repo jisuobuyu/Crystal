@@ -83,12 +83,19 @@ So the vocabulary moved in one piece, and the split mattered less than what came
 - **The check stopped sending.** `CanCreateHero` answers `out HeroCreationOutcome reason` and no longer takes a `MirConnection`. It is a question about the world — is this name free, is this class allowed — and the player is what the answer is told to. The connection parameter existed only because there was a socket to write to, which is the same confusion between *deciding* and *sending* that this ADR is about.
 - **The two halves stayed two halves.** The name and class checks are the server's, because only it has the character list; the hero limit and the bag check are the player's, because only it has a roster and an inventory. Both now answer in the same vocabulary and one call site decides what to draw.
 
-## Where the migration stops, and why
+## Where the migration stops
 
-`PlayerObject` now builds five packet types, in five places, and they are all the same block:
+It doesn't. `PlayerObject` builds no packet at all now, and `PacketConstructionTests` is the ratchet that keeps it that way: the allow-list it reads is empty, and an entry added to it is a debt that the staleness check will not let rot.
 
-1. **The GM command dispatcher** (five types: `S.Chat` for a server announcement, `S.RefreshItem`, an `S.LoseGold`, `S.ResizeInventory`, `S.ResizeStorage`). That whole `@`-command method is being lifted into `Server/MirEnvir/GmCommands.cs` on another work line, which is editing those files right now. Converting the sites here would be thrown away or would conflict, so they stay.
+The last five were the GM dispatcher's, and this ADR wrote them off twice over, both times wrongly.
 
-`GetInfo()`'s `S.ObjectPlayer` used to be the second group. It is gone from the object model, but not by becoming a push: it is a value the caller sends where it likes, so it moved to a factory instead — `PlayerInfoView` out of the object, `ObjectInfoPackets.Player(view)` naming the bytes. That is ADR-0009's shape and its own ADR, 0014.
+First it said the sites were blocked because that whole `@`-command block was being lifted into `Server/MirEnvir/GmCommands.cs`. In the end the GM work built a *separate* management surface — a loopback socket with its own actions — and deliberately kept the `@` commands, because the panel's fallback path injects them as chat. The block stayed exactly where it was, and converted in place:
 
-The distinction matters for the next person: what is left is *blocked*, and it is the kind of blocked that resolves itself — it is not waiting for a decision, it is moving to another file. Everything else in this ADR is done.
+- **The announcement** became a `SpeechView`, which taught the world context a second `BroadcastToAll`. That is the one view in the game whose recipient set is everybody online, and only the world knows who that is, so the loop belongs there — the map-level `BroadcastView` had no equivalent at world scope until this.
+- **The two awakening refreshes** became `ItemEffect.RefreshedTo(this, item)`. `Refreshed(item)` would have gone nowhere: ADR-0011's rule is that `EmitEffects` sends to the effect's recipient and never to the call target, which is exactly the bug this ADR's own migration hit once already in `ReplaceWeddingRing`.
+- **The gold and the two sizes** needed nothing new but one name: `GoldSpent` and `StorageSizeView` already existed, and only `InventorySizeView` had to be added beside its storage sibling.
+
+Two lessons, because both cost a wrong guess that sat in this document for several batches:
+
+1. "That file is being edited" is not "those lines are being edited" — see the `NewHero` section above. The edit regions have to be checked, not assumed.
+2. "That block is moving" is not "that block will move". A plan on another work line is not a fact about this one. Four of the five sites were already covered by seams this ADR had built for other reasons; only the announcement needed a new one, and it needed one because of what it is, not because of where it lives.

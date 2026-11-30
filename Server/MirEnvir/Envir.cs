@@ -231,6 +231,13 @@ namespace Server.MirEnvir
             Broadcast(packet);
         }
 
+        public void BroadcastToAll(SpeechView view)
+        {
+            if (view == null) return;
+
+            for (var i = 0; i < Players.Count; i++) ViewPresenter.Speech(Players[i], view);
+        }
+
         public bool DragonActive => DragonSystem != null;
 
         public MonsterObject DragonLinkedMonster => DragonSystem?.LinkedMonster;

@@ -48,6 +48,12 @@ namespace Server.MirObjects
         public System.DateTime ExpiryTime { get; init; }
     }
 
+    /// <summary>The bag got wider. It has no expiry, so unlike the storage beside it this is one number.</summary>
+    public sealed class InventorySizeView
+    {
+        public int Size { get; init; }
+    }
+
     /// <summary>The mailbox list, as the client draws it.</summary>
     public sealed class MailView
     {

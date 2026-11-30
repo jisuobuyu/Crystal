@@ -7,23 +7,17 @@ namespace Crystal.Tests
     /// The object model decides what happened; the seams decide what the client is told
     /// (docs/adr/0010, 0011 and 0013). This is the ratchet on that boundary: <c>PlayerObject</c> may
     /// only name the packet types listed below, and every entry has to still be needed, so the list
-    /// is only ever able to shrink.
+    /// is only ever able to shrink. It is empty now, which is the point of having it.
     /// </summary>
     public class PacketConstructionTests
     {
         /// <summary>
-        /// Packet types still built in <c>PlayerObject</c>, and why each one is still there. Remove an
-        /// entry the moment its site is gone — the staleness check fails otherwise, which is what
-        /// keeps this list honest.
+        /// Packet types still built in <c>PlayerObject</c>, and why each one is still there. There are
+        /// none: the last five were the GM dispatcher's, and they went to <c>SpeechView</c>,
+        /// <c>ItemEffect</c>s and two size views. An entry added here is a debt, and the staleness
+        /// check fails the moment the site it excuses is gone.
         /// </summary>
-        private static readonly Dictionary<string, string> StillBuiltHere = new Dictionary<string, string>
-        {
-            ["Chat"] = "the GM dispatcher's server announcement; that method is moving to GmCommands.cs",
-            ["RefreshItem"] = "the GM dispatcher's item refresh; same move",
-            ["LoseGold"] = "the GM dispatcher's inventory shrink; same move",
-            ["ResizeInventory"] = "the GM dispatcher's inventory shrink; same move",
-            ["ResizeStorage"] = "the GM dispatcher's storage shrink; same move",
-        };
+        private static readonly Dictionary<string, string> StillBuiltHere = new Dictionary<string, string>();
 
         [Fact]
         public void PlayerObjectBuildsOnlyThePacketsTheBoundaryNames()

@@ -56,6 +56,14 @@ namespace Server.MirNetwork
             });
         }
 
+        /// <summary>The bag got wider, which a bought expansion does and nothing else does.</summary>
+        public static void InventorySize(PlayerObject told, InventorySizeView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.ResizeInventory { Size = view.Size });
+        }
+
         /// <summary>The mailbox list.</summary>
         public static void Mail(PlayerObject told, MailView view)
         {

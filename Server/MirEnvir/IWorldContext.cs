@@ -100,6 +100,13 @@ namespace Server.MirEnvir
         /// <summary>A message to everyone online.</summary>
         void BroadcastToAll(Packet packet);
 
+        /// <summary>
+        /// A line of chat to everyone online, as a view. The recipient rule is the packet overload's —
+        /// the same list, in the same order — because the presenter sends per player and only the
+        /// world knows which players there are.
+        /// </summary>
+        void BroadcastToAll(SpeechView view);
+
         /// <summary>How many live objects match, without handing out the object list.</summary>
         int CountMapObjects(Func<MapObject, bool> match);
 
