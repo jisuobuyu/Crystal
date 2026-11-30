@@ -55,6 +55,21 @@ namespace Server.MirObjects
     }
 
     /// <summary>
+    /// Somebody's fishing line: the rod's owner draws it, and so does everyone standing near them.
+    /// That is why it is a view and not a packet built on the spot — the same drawing goes to a set
+    /// of players the object model picks.
+    /// </summary>
+    public sealed class FishingView
+    {
+        public uint ObjectID { get; init; }
+        public bool Fishing { get; init; }
+        public int ProgressPercent { get; init; }
+        public int ChancePercent { get; init; }
+        public System.Drawing.Point FishingPoint { get; init; }
+        public bool FoundFish { get; init; }
+    }
+
+    /// <summary>
     /// The lover line on the relationship window. The same four fields describe three different
     /// situations — nobody, somebody offline, somebody online and standing on a map — and the empty
     /// strings are how the client is told which one it is.

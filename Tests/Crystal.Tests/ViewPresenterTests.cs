@@ -1,3 +1,4 @@
+using System.Drawing;
 using Server.MirDatabase;
 using Server.MirNetwork;
 using Server.MirObjects;
@@ -142,6 +143,43 @@ namespace Crystal.Tests
             Assert.Equal(40, packet.Level);
             Assert.True(packet.Online);
             Assert.Equal(1234, packet.MenteeEXP);
+        }
+
+        /// <summary>
+        /// The fishing line is the one view that also goes to bystanders. The same drawing reaches
+        /// both the angler and whoever is standing near — one call per recipient, from the object
+        /// model, because who sees it is its decision.
+        /// </summary>
+        [Fact]
+        public void TheFishingLineReachesTheAnglerAndTheBystander()
+        {
+            var angler = Headless.Player(1, "Angler");
+            var bystander = Headless.Player(2, "Bystander");
+
+            var view = new FishingView
+            {
+                ObjectID = 7,
+                Fishing = true,
+                ProgressPercent = 42,
+                ChancePercent = 10,
+                FishingPoint = new Point(3, 4),
+                FoundFish = true
+            };
+
+            ViewPresenter.Fishing(angler, view);
+            ViewPresenter.Fishing(bystander, view);
+
+            foreach (var side in new[] { angler, bystander })
+            {
+                var packet = Assert.Single(side.Packets.OfType<S.FishingUpdate>());
+
+                Assert.Equal(7u, packet.ObjectID);
+                Assert.True(packet.Fishing);
+                Assert.Equal(42, packet.ProgressPercent);
+                Assert.Equal(10, packet.ChancePercent);
+                Assert.Equal(new Point(3, 4), packet.FishingPoint);
+                Assert.True(packet.FoundFish);
+            }
         }
     }
 }

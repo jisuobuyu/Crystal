@@ -1370,7 +1370,7 @@ namespace Server.MirObjects
             GetObjects();
 
             Fishing = false;
-            Enqueue(GetFishInfo());
+            EmitView(BuildFishingView());
             GroupMemberMapNameChanged();
             GetPlayerLocation();
         }
@@ -1429,7 +1429,7 @@ namespace Server.MirObjects
 
             InSafeZone = true;
             Fishing = false;
-            Enqueue(GetFishInfo());
+            EmitView(BuildFishingView());
             GroupMemberMapNameChanged();
             GetPlayerLocation();
         }
@@ -1468,7 +1468,7 @@ namespace Server.MirObjects
             CheckConquest();
 
             Fishing = false;
-            Enqueue(GetFishInfo());
+            EmitView(BuildFishingView());
 
             if (mapChanged)
             {
@@ -4741,7 +4741,7 @@ namespace Server.MirObjects
 
             if (Globals.FishingRodShapes.Contains(OldLooks_Weapon) != Globals.FishingRodShapes.Contains(Looks_Weapon))
             {
-                Enqueue(GetFishInfo());
+                EmitView(BuildFishingView());
             }
         }
         public override Packet GetInfo()
@@ -10306,6 +10306,11 @@ namespace Server.MirObjects
             ViewPresenter.Mentor(this, view);
         }
 
+        protected void EmitView(FishingView view)
+        {
+            ViewPresenter.Fishing(this, view);
+        }
+
         public void TradeUnlock()
         {
             TradeLocked = false;
@@ -10622,7 +10627,7 @@ namespace Server.MirObjects
             {
                 if (!Fishing)
                 {
-                    Enqueue(GetFishInfo());
+                    EmitView(BuildFishingView());
                     return;
                 }
 
@@ -10700,8 +10705,10 @@ namespace Server.MirObjects
                 FishFirstFound = false;
             }
 
-            Enqueue(GetFishInfo());
-            Broadcast(GetFishInfo());
+            var fishingLine = BuildFishingView();
+
+            EmitView(fishingLine);
+            BroadcastView(fishingLine);
 
             if (FishingAutocast && !cast && !cancel)
             {
@@ -10756,24 +10763,28 @@ namespace Server.MirObjects
 
             FishingTime = Context.Time + FishingDelay;
 
-            Enqueue(GetFishInfo());
+            EmitView(BuildFishingView());
 
             if (FishingProgress > 100)
             {
                 FishingCast(false);
             }
         }
-        Packet GetFishInfo()
+        /// <summary>
+        /// The fishing line as it stands now. It also rolls the progress figure forward, which is why
+        /// it is a builder rather than a property read.
+        /// </summary>
+        FishingView BuildFishingView()
         {
             FishingProgress = _fishCounter > 0 ? (int)(((decimal)_fishCounter / FishingProgressMax) * 100) : 0;
 
-            return new S.FishingUpdate
+            return new FishingView
             {
                 ObjectID = ObjectID,
                 Fishing = Fishing,
                 ProgressPercent = FishingProgress,
-                FishingPoint = Functions.PointMove(CurrentLocation, Direction, 3),
                 ChancePercent = FishingChance,
+                FishingPoint = Functions.PointMove(CurrentLocation, Direction, 3),
                 FoundFish = FishFound
             };
         }

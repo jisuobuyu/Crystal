@@ -1,6 +1,7 @@
 using System.Drawing;
 ﻿using Server.MirDatabase;
 using Server.MirEnvir;
+using Server.MirNetwork;
 using Server.MirObjects.Monsters;
 using S = ServerPackets;
 using Server.MirObjects.Combat;
@@ -422,6 +423,25 @@ namespace Server.MirObjects
 
                 if (Functions.InRange(CurrentLocation, player.CurrentLocation, Globals.DataRange))
                     player.Enqueue(p);
+            }
+        }
+
+        /// <summary>
+        /// The same walk for a view: everybody in range is sent the same drawing, and the packet that
+        /// carries it stays in the presenter. The object model picks who; the seam picks bytes. See
+        /// docs/adr/0013-views-are-pushed.md.
+        /// </summary>
+        public void BroadcastView(FishingView view)
+        {
+            if (view == null || CurrentMap == null) return;
+
+            for (int i = CurrentMap.Players.Count - 1; i >= 0; i--)
+            {
+                PlayerObject player = CurrentMap.Players[i];
+                if (player == this) continue;
+
+                if (Functions.InRange(CurrentLocation, player.CurrentLocation, Globals.DataRange))
+                    ViewPresenter.Fishing(player, view);
             }
         }
 

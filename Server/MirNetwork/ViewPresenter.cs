@@ -64,6 +64,25 @@ namespace Server.MirNetwork
             told.Enqueue(new S.ReceiveMail { Mail = view.Mail });
         }
 
+        /// <summary>
+        /// Somebody's fishing line. The object model calls this once per player who should see it —
+        /// the rod's owner and everybody in range — because who sees it is its call, not this one's.
+        /// </summary>
+        public static void Fishing(PlayerObject told, FishingView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.FishingUpdate
+            {
+                ObjectID = view.ObjectID,
+                Fishing = view.Fishing,
+                ProgressPercent = view.ProgressPercent,
+                ChancePercent = view.ChancePercent,
+                FishingPoint = view.FishingPoint,
+                FoundFish = view.FoundFish
+            });
+        }
+
         /// <summary>The lover line, which is also how each side learns the other is online.</summary>
         public static void Lover(PlayerObject told, LoverView view)
         {

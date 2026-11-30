@@ -65,3 +65,11 @@ Two things the code had to be careful about:
 
 - **Three shapes, one record.** The lover line says "nobody" (empty name, zero days), "somebody offline" (name, empty map) or "somebody online" (name, map title) — the empty strings *are* the discriminator. Collapsing that into an enum would have been tidier and would have moved a wire detail into the domain. The record keeps the strings and the seam copies them.
 - **The recipient is sometimes the other player.** `LogoutRelationship` and `LogoutMentor` tell *the other side* that somebody went offline. Those stay `player.EmitView(...)` — the same shape the `player.Enqueue(...)` had — because a view has no `Recipient` field to set. Who hears it was already decided by the domain; this only moves who builds the bytes.
+## The last one with a design question in it: fishing
+
+Fishing was the only view that also went to bystanders, and it is where `Broadcast` had to learn about views. `MapObject.Broadcast(Packet)` walks the players in range; `BroadcastView(FishingView)` walks the same list and calls the presenter per recipient. That split is the point: the object model still owns *who hears it* — the range walk, the `this` skip, the data range — and the seam owns *what bytes*. Nothing about the recipient rule in ADR-0010 had to change, because a view is not queued and not returned; it is sent.
+
+Two details worth keeping:
+
+- The builder mutates. `GetFishInfo` advanced `FishingProgress` before returning the packet, so the view builder had to keep doing that (`BuildFishingView`). A view is data, not a pure function of state, and pretending otherwise would have quietly changed when the progress figure rolls.
+- Two of the seven sites were `Enqueue(x); Broadcast(x)` with two separate calls to the old builder. They now build once and send twice, which is identical on the wire and makes the fact that both sides see the same drawing explicit rather than incidental.
