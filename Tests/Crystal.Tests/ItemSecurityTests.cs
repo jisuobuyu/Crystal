@@ -205,7 +205,16 @@ namespace Crystal.Tests
             mount.Slots[0] = null;
             p.Info.Inventory[1] = Item(4, 1, new ItemInfo { Type = ItemType.Armour, StackSize = 1 });
 
-            p.EquipSlotItem(MirGridType.Inventory, 4, 0, MirGridType.Mount, 1);
+            // The decline itself is the outcome now; the connection builds the echo from it.
+            var declined = p.EquipSlotItem(MirGridType.Inventory, 4, 0, MirGridType.Mount, 1);
+            p.Enqueue(new S.EquipSlotItem
+            {
+                Grid = MirGridType.Inventory,
+                UniqueID = 4,
+                To = 0,
+                GridTo = MirGridType.Mount,
+                Success = declined.Success
+            });
 
             Assert.Null(mount.Slots[0]);
             Assert.NotNull(p.Info.Inventory[1]);

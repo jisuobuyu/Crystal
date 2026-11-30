@@ -2046,7 +2046,18 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            Player.EquipSlotItem(p.Grid, p.UniqueID, p.To, p.GridTo, p.ToUniqueID);
+            var result = Player.EquipSlotItem(p.Grid, p.UniqueID, p.To, p.GridTo, p.ToUniqueID);
+
+            // Every exit used to send this, refusals included, and the client frees the cell on the
+            // flag — so the echo is also the unlock. See docs/adr/0002-item-operations-return-outcomes.md.
+            Player.Enqueue(new S.EquipSlotItem
+            {
+                Grid = p.Grid,
+                UniqueID = p.UniqueID,
+                To = p.To,
+                GridTo = p.GridTo,
+                Success = result.Success
+            });
         }
 
         private void FishingCast(C.FishingCast p)
