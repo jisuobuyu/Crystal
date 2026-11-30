@@ -650,6 +650,24 @@ namespace Server.MirObjects
             }
         }
 
+        /// <summary>The same walk for an item moving in the guild's storage.</summary>
+        public void SendView(GuildStorageItemView view)
+        {
+            if (view == null) return;
+
+            for (int i = 0; i < Ranks.Count; i++)
+            {
+                for (int j = 0; j < Ranks[i].Members.Count; j++)
+                {
+                    PlayerObject player = (PlayerObject)Ranks[i].Members[j].Player;
+                    if (player != null)
+                    {
+                        ViewPresenter.GuildStorageItem(player, view);
+                    }
+                }
+            }
+        }
+
         public void SendItemInfo(UserItem Item)
         {
             for (int i = 0; i < Ranks.Count; i++)

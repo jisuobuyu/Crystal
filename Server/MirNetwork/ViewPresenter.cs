@@ -177,5 +177,28 @@ namespace Server.MirNetwork
                 Amount = view.Amount
             });
         }
+
+        /// <summary>An item moving in the guild's storage, drawn on every member's window.</summary>
+        public static void GuildStorageItem(PlayerObject told, GuildStorageItemView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.GuildStorageItemChange
+            {
+                Type = view.Type,
+                User = view.User,
+                Item = view.Item,
+                To = view.To,
+                From = view.From
+            });
+        }
+
+        /// <summary>The storage grid itself, which only the member who opened it is sent.</summary>
+        public static void GuildStorageList(PlayerObject told, GuildStorageListView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.GuildStorageList { Items = view.Items });
+        }
     }
 }

@@ -83,6 +83,13 @@ namespace Server.MirObjects.Items
         RingIsNotUpgradable,
         NotARing,
         CannotEquipRing,
+
+        NotInGuild,
+        GuildStorageOutsideSafeZone,
+        NoGuildStorageStorePermission,
+        NoGuildStorageRetrievePermission,
+        NoGuildStorageMovePermission,
+        GuildStorageBusy,
         SealedRestricted,
 
         ItemNotFound,

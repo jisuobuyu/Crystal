@@ -1906,7 +1906,13 @@ namespace Server.MirNetwork
         private void GuildStorageItemChange(C.GuildStorageItemChange p)
         {
             if (Stage != GameStage.Game) return;
-            Player.GuildStorageItemChange(p.Type, p.From, p.To);
+
+            var result = Player.GuildStorageItemChange(p.Type, p.From, p.To);
+
+            // The request's own packet is the refusal, not the answer: the three successful moves are
+            // drawn by the guild for every member, and the fourth type is the list request.
+            if (!result.Success && !result.Silent)
+                Player.Enqueue(new S.GuildStorageItemChange { Type = (byte)(3 + p.Type), From = p.From, To = p.To });
         }
         private void GuildWarReturn(C.GuildWarReturn p)
         {

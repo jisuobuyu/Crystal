@@ -260,5 +260,40 @@ namespace Crystal.Tests
             Assert.Equal("Treasurer", packet.Name);
             Assert.Equal(5000u, packet.Amount);
         }
+
+        [Fact]
+        public void AnItemMovingInGuildStorageCarriesBothSlots()
+        {
+            var player = Headless.Player(1, "Guildmate");
+            var stored = new GuildStorageItem();
+
+            ViewPresenter.GuildStorageItem(player, new GuildStorageItemView
+            {
+                Type = 2,
+                User = 7,
+                Item = stored,
+                From = 3,
+                To = 4
+            });
+
+            var packet = Assert.Single(player.Packets.OfType<S.GuildStorageItemChange>());
+
+            Assert.Equal(2, packet.Type);
+            Assert.Equal(7, packet.User);
+            Assert.Same(stored, packet.Item);
+            Assert.Equal(3, packet.From);
+            Assert.Equal(4, packet.To);
+        }
+
+        [Fact]
+        public void TheGuildStorageGridIsTheArrayItWasGiven()
+        {
+            var player = Headless.Player(1, "Guildmate");
+            var grid = new GuildStorageItem[80];
+
+            ViewPresenter.GuildStorageList(player, new GuildStorageListView { Items = grid });
+
+            Assert.Same(grid, Assert.Single(player.Packets.OfType<S.GuildStorageList>()).Items);
+        }
     }
 }

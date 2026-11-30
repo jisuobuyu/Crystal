@@ -9634,21 +9634,18 @@ namespace Server.MirObjects
                 MyGuild.NeedSave = true;
             }
         }
-        public void GuildStorageItemChange(byte type, int from, int to)
+        public OperationResult GuildStorageItemChange(byte type, int from, int to)
         {
-            S.GuildStorageItemChange p = new S.GuildStorageItemChange { Type = (byte)(3 + type), From = from, To = to };
             if ((MyGuild == null) || (MyGuildRank == null))
             {
-                Enqueue(p);
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.NotPartOfGuild), ChatType.System);
-                return;
+                return OperationResult.Fail(ItemActionReason.NotInGuild);
             }
 
             if (!InSafeZone && type != 3)
             {
-                Enqueue(p);
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.GuildStorageOutsideSafezone), ChatType.System);
-                return;
+                return OperationResult.Fail(ItemActionReason.GuildStorageOutsideSafeZone);
             }
 
             switch (type)
@@ -9656,84 +9653,63 @@ namespace Server.MirObjects
                 case 0://store
                     if (!MyGuildRank.Options.HasFlag(GuildRankOptions.CanStoreItem))
                     {
-                        Enqueue(p);
                         ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.NoPermissionGuildStorage), ChatType.System);
-                        return;
+                        return OperationResult.Fail(ItemActionReason.NoGuildStorageStorePermission);
                     }
                     if (from < 0 || from >= Info.Inventory.Length)
-                    {
-                        Enqueue(p);
-                        return;
-                    }
+                        return OperationResult.Fail(ItemActionReason.InvalidStorageSlot);
+
                     if (to < 0 || to >= MyGuild.StoredItems.Length)
-                    {
-                        Enqueue(p);
-                        return;
-                    }
+                        return OperationResult.Fail(ItemActionReason.InvalidStorageSlot);
+
                     if (Info.Inventory[from] == null)
-                    {
-                        Enqueue(p);
-                        return;
-                    }
+                        return OperationResult.Fail(ItemActionReason.ItemNotFound);
+
                     if (Info.Inventory[from].Info.Bind.HasFlag(BindMode.DontStore))
-                    {
-                        Enqueue(p);
-                        return;
-                    }
+                        return OperationResult.Fail(ItemActionReason.BindRestricted);
+
                     if (Info.Inventory[from].RentalInformation != null && Info.Inventory[from].RentalInformation.BindingFlags.HasFlag(BindMode.DontStore))
-                    {
-                        Enqueue(p);
-                        return;
-                    }
+                        return OperationResult.Fail(ItemActionReason.RentalRestricted);
+
                     if (MyGuild.StoredItems[to] != null)
                     {
                         ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.TargetSlotNotEmpty), ChatType.System);
-                        Enqueue(p);
-                        return;
+                        return OperationResult.Fail(ItemActionReason.StorageSlotOccupied);
                     }
                     MyGuild.StoredItems[to] = new GuildStorageItem() { Item = Info.Inventory[from], UserId = Info.Index };
                     Info.Inventory[from] = null;
                     RefreshBagWeight();
                     MyGuild.SendItemInfo(MyGuild.StoredItems[to].Item);
-                    MyGuild.SendServerPacket(new S.GuildStorageItemChange() { Type = 0, User = Info.Index, Item = MyGuild.StoredItems[to], To = to, From = from });
+                    MyGuild.SendView(new GuildStorageItemView { Type = 0, User = Info.Index, Item = MyGuild.StoredItems[to], To = to, From = from });
                     MyGuild.NeedSave = true;
                     break;
                 case 1://retrieve
                     if (!MyGuildRank.Options.HasFlag(GuildRankOptions.CanRetrieveItem))
                     {
-
+                        // Historically this one said its piece in chat and never answered the request.
                         ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.NoPermissionGuildStorageRetrieve), ChatType.System);
-                        return;
+                        return OperationResult.SilentFail(ItemActionReason.NoGuildStorageRetrievePermission);
                     }
                     if (from < 0 || from >= MyGuild.StoredItems.Length)
-                    {
-                        Enqueue(p);
-                        return;
-                    }
+                        return OperationResult.Fail(ItemActionReason.InvalidStorageSlot);
+
                     if (to < 0 || to >= Info.Inventory.Length)
-                    {
-                        Enqueue(p);
-                        return;
-                    }
+                        return OperationResult.Fail(ItemActionReason.InvalidStorageSlot);
+
                     if (Info.Inventory[to] != null)
                     {
                         ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.TargetSlotNotEmpty), ChatType.System);
-                        Enqueue(p);
-                        return;
+                        return OperationResult.Fail(ItemActionReason.StorageSlotOccupied);
                     }
                     if (MyGuild.StoredItems[from] == null)
-                    {
-                        Enqueue(p);
-                        return;
-                    }
+                        return OperationResult.Fail(ItemActionReason.ItemNotFound);
+
                     if (MyGuild.StoredItems[from].Item.Info.Bind.HasFlag(BindMode.DontStore))
-                    {
-                        Enqueue(p);
-                        return;
-                    }
+                        return OperationResult.Fail(ItemActionReason.BindRestricted);
+
                     Info.Inventory[to] = MyGuild.StoredItems[from].Item;
                     MyGuild.StoredItems[from] = null;
-                    MyGuild.SendServerPacket(new S.GuildStorageItemChange() { Type = 1, User = Info.Index, To = to, From = from });
+                    MyGuild.SendView(new GuildStorageItemView { Type = 1, User = Info.Index, To = to, From = from });
                     RefreshBagWeight();
                     MyGuild.NeedSave = true;
                     break;
@@ -9741,30 +9717,21 @@ namespace Server.MirObjects
                     GuildStorageItem q = null;
                     if (!MyGuildRank.Options.HasFlag(GuildRankOptions.CanStoreItem))
                     {
-                        Enqueue(p);
                         ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.NoGuildStorageMovePermission), ChatType.System);
-                        return;
+                        return OperationResult.Fail(ItemActionReason.NoGuildStorageMovePermission);
                     }
                     if (from < 0 || from >= MyGuild.StoredItems.Length)
-                    {
-                        Enqueue(p);
-                        return;
-                    }
+                        return OperationResult.Fail(ItemActionReason.InvalidStorageSlot);
+
                     if (to < 0 || to >= MyGuild.StoredItems.Length)
-                    {
-                        Enqueue(p);
-                        return;
-                    }
+                        return OperationResult.Fail(ItemActionReason.InvalidStorageSlot);
+
                     if (MyGuild.StoredItems[from] == null)
-                    {
-                        Enqueue(p);
-                        return;
-                    }
+                        return OperationResult.Fail(ItemActionReason.ItemNotFound);
+
                     if (MyGuild.StoredItems[from].Item.Info.Bind.HasFlag(BindMode.DontStore))
-                    {
-                        Enqueue(p);
-                        return;
-                    }
+                        return OperationResult.Fail(ItemActionReason.BindRestricted);
+
                     if (MyGuild.StoredItems[to] != null)
                     {
                         q = MyGuild.StoredItems[to];
@@ -9777,11 +9744,12 @@ namespace Server.MirObjects
 
                     if (MyGuild.StoredItems[from] != null) MyGuild.SendItemInfo(MyGuild.StoredItems[from].Item);
 
-                    MyGuild.SendServerPacket(new S.GuildStorageItemChange() { Type = 2, User = Info.Index, Item = MyGuild.StoredItems[to], To = to, From = from });
+                    MyGuild.SendView(new GuildStorageItemView { Type = 2, User = Info.Index, Item = MyGuild.StoredItems[to], To = to, From = from });
                     MyGuild.NeedSave = true;
                     break;
                 case 3://request list
-                    if (!GuildCanRequestItems) return;
+                    if (!GuildCanRequestItems) return OperationResult.SilentFail(ItemActionReason.GuildStorageBusy);
+
                     GuildCanRequestItems = false;
                     for (int i = 0; i < MyGuild.StoredItems.Length; i++)
                     {
@@ -9791,10 +9759,11 @@ namespace Server.MirObjects
                         //CheckItemInfo(item.Info);
                         CheckItem(item);
                     }
-                    Enqueue(new S.GuildStorageList() { Items = MyGuild.StoredItems });
+                    EmitView(new GuildStorageListView { Items = MyGuild.StoredItems });
                     break;
             }
 
+            return OperationResult.Ok();
         }
         public void GuildWarReturn(string Name)
         {
@@ -10344,6 +10313,11 @@ namespace Server.MirObjects
         protected void EmitView(GroupMemberLocationView view)
         {
             ViewPresenter.GroupMemberLocation(this, view);
+        }
+
+        protected void EmitView(GuildStorageListView view)
+        {
+            ViewPresenter.GuildStorageList(this, view);
         }
 
         public void TradeUnlock()

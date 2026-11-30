@@ -154,4 +154,23 @@ namespace Server.MirObjects
 
         public uint Amount { get; init; }
     }
+
+    /// <summary>
+    /// An item moving into, out of or inside the guild's storage. Like the gold one it carries the
+    /// client's own type number, because the three moves share one drawing.
+    /// </summary>
+    public sealed class GuildStorageItemView
+    {
+        public byte Type { get; init; }
+        public int User { get; init; }
+        public GuildStorageItem Item { get; init; }
+        public int To { get; init; }
+        public int From { get; init; }
+    }
+
+    /// <summary>The whole guild storage grid, when a member opens it.</summary>
+    public sealed class GuildStorageListView
+    {
+        public GuildStorageItem[] Items { get; init; }
+    }
 }
