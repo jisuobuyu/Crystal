@@ -86,5 +86,22 @@ namespace Crystal.Tests
             Assert.Empty(actor.Packets);
             Assert.Empty(actor.Chats);
         }
+
+        /// <summary>
+        /// Credit moves on its own line, both ways: the game shop spends it and the game shop pays it.
+        /// The two are separate kinds so a caller cannot confuse a gain with a loss.
+        /// </summary>
+        [Fact]
+        public void CreditMovingEitherWayIsItsOwnPacket()
+        {
+            var actor = Headless.Player();
+
+            ItemEffectPresenter.Apply(actor, OperationResult.Ok(
+                ItemEffect.CreditSpent(actor, 40),
+                ItemEffect.CreditGained(actor, 25)));
+
+            Assert.Equal(40u, Assert.Single(actor.Packets.OfType<S.LoseCredit>()).Credit);
+            Assert.Equal(25u, Assert.Single(actor.Packets.OfType<S.GainedCredit>()).Credit);
+        }
     }
 }

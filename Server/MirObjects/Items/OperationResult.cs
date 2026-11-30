@@ -216,6 +216,7 @@ namespace Server.MirObjects.Items
         DurabilityRestored,
         Equipped,
         CreditSpent,
+        CreditGained,
         GoldSpent,
         MarketMessage,
         AwakeningBroke,
@@ -477,6 +478,10 @@ namespace Server.MirObjects.Items
         /// </summary>
         public static ItemEffect CreditSpent(PlayerObject told, uint amount) =>
             new ItemEffect { Kind = ItemEffectKind.CreditSpent, Recipient = told, Amount = amount };
+
+        /// <summary>Credit arriving, drawn on the same line as credit spent.</summary>
+        public static ItemEffect CreditGained(PlayerObject told, uint amount) =>
+            new ItemEffect { Kind = ItemEffectKind.CreditGained, Recipient = told, Amount = amount };
 
         /// <summary>
         /// A trust merchant told this player something worth a message box, not a chat line. The text

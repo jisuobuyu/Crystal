@@ -3671,7 +3671,7 @@ namespace Server.MirObjects
                                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.ExpandedStorageExpiresOn) + Account.ExpandedStorageExpiryDate.ToString(), ChatType.System);
                                 }
 
-                                Enqueue(new S.LoseGold { Gold = cost });
+                                EmitEffects(ItemEffect.GoldSpent(this, cost));
                                 Enqueue(new S.ResizeStorage { Size = sz, HasExpandedStorage = Account.HasExpandedStorage, ExpiryTime = Account.ExpandedStorageExpiryDate });
                             }
                             else
@@ -4982,7 +4982,7 @@ namespace Server.MirObjects
                 if (temp.Info.NeedIdentify && !temp.Identified)
                 {
                     temp.Identified = true;
-                    Enqueue(new S.RefreshItem { Item = temp });
+                    EmitEffects(ItemEffect.RefreshedTo(this, temp));
                 }
 
                 switch (temp.Info.Type == ItemType.Socket ? temp.Info.Shape : 0)
@@ -5613,7 +5613,7 @@ namespace Server.MirObjects
                             temp.DuraChanged = false;
 
                             ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.WeaponPartiallyRepaired), ChatType.Hint);
-                            Enqueue(new S.ItemRepaired { UniqueID = temp.UniqueID, MaxDura = temp.MaxDura, CurrentDura = temp.CurrentDura });
+                            EmitEffects(ItemEffect.DurabilityRestored(this, temp));
                             break;
                         case 5: //WarGodOil
                             temp = Info.Equipment[(int)EquipmentSlot.Weapon];
@@ -5631,7 +5631,7 @@ namespace Server.MirObjects
                             temp.DuraChanged = false;
 
                             ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.WeaponCompletelyRepaired), ChatType.Hint);
-                            Enqueue(new S.ItemRepaired { UniqueID = temp.UniqueID, MaxDura = temp.MaxDura, CurrentDura = temp.CurrentDura });
+                            EmitEffects(ItemEffect.DurabilityRestored(this, temp));
                             break;
                         case 6: //ResurrectionScroll
                             if (CurrentMap.Info.NoReincarnation)
@@ -5770,7 +5770,7 @@ namespace Server.MirObjects
                     temp.DuraChanged = false;
 
                     ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.MountFed), ChatType.Hint);
-                    Enqueue(new S.ItemRepaired { UniqueID = temp.UniqueID, MaxDura = temp.MaxDura, CurrentDura = temp.CurrentDura });
+                    EmitEffects(ItemEffect.DurabilityRestored(this, temp));
 
                     RefreshStats();
                     break;
@@ -7000,7 +7000,7 @@ namespace Server.MirObjects
 
             if (!ob.Drop(5)) return;
             Account.Gold -= gold;
-            Enqueue(new S.LoseGold { Gold = gold });
+            EmitEffects(ItemEffect.GoldSpent(this, gold));
         }
         public void PickUp()
         {
@@ -7117,7 +7117,7 @@ namespace Server.MirObjects
                 if (CurrentMap.ValidPoint(p))
                 {
                     Account.Gold -= cost;
-                    Enqueue(new S.LoseGold { Gold = cost });
+                    EmitEffects(ItemEffect.GoldSpent(this, cost));
                     Teleport(CurrentMap, p);
                 }
 
@@ -7212,7 +7212,7 @@ namespace Server.MirObjects
 
             Account.Credit += credit;
 
-            Enqueue(new S.GainedCredit { Credit = credit });
+            EmitEffects(ItemEffect.CreditGained(this, credit));
         }
         public void GainItemMail(UserItem item, int reason)
         {

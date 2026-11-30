@@ -222,6 +222,9 @@ namespace Server.MirNetwork
                 case ItemEffectKind.CreditSpent:
                     told.Enqueue(new S.LoseCredit { Credit = effect.Amount });
                     break;
+                case ItemEffectKind.CreditGained:
+                    told.Enqueue(new S.GainedCredit { Credit = effect.Amount });
+                    break;
                 case ItemEffectKind.MarketMessage:
                     told.Enqueue(new S.MarketSuccess { Message = GameLanguage.ServerTextMap.GetLocalization(effect.TextKey, effect.FormatArgs) });
                     break;
