@@ -60,6 +60,13 @@ namespace Server
 
         public static string Language = "English";
 
+        /// <summary>
+        /// One <c>&lt;Language&gt;.json</c> per language, read at start-up and listed by the config
+        /// window. The <c>Gui.*.json</c> files in the same directory are translations of the window,
+        /// not choices. See docs/adr/0006-server-gui-localization.md.
+        /// </summary>
+        public static readonly string LocalizationDirectory = @".\Localization\";
+
         //Network
         public static string IPAddress = "127.0.0.1";
 
@@ -633,15 +640,49 @@ namespace Server
             LoadWorldMap();
             LoadHeroSettings();
 
-            string languageDirectory = @".\Localization\";
-            if (!Directory.Exists(languageDirectory))
+            if (!Directory.Exists(LocalizationDirectory))
             {
-                Directory.CreateDirectory(languageDirectory);
+                Directory.CreateDirectory(LocalizationDirectory);
             }
-            string settingLanguageFile = Path.Combine(languageDirectory, Language + ".json");
+            string settingLanguageFile = Path.Combine(LocalizationDirectory, Language + ".json");
             GameLanguage.ProblemSink = message => Logger.GetLogger(LogType.Server).Error(message);
             GameLanguage.LoadServerLanguage(settingLanguageFile);
 
+        }
+
+        /// <summary>
+        /// The languages the GUI can offer: one <c>&lt;Language&gt;.json</c> per language in
+        /// <paramref name="directory"/>, because the directory is the source of truth for what a
+        /// translation can be loaded from. The configured <paramref name="current"/> is kept even
+        /// when its file is missing, so the current choice can never silently drop out of the list.
+        /// See docs/adr/0006-server-gui-localization.md.
+        /// </summary>
+        public static string[] AvailableLanguages(string directory, string current)
+        {
+            var languages = new List<string>();
+
+            if (!string.IsNullOrEmpty(directory) && Directory.Exists(directory))
+            {
+                foreach (var file in Directory.EnumerateFiles(directory, "*.json"))
+                {
+                    var name = Path.GetFileNameWithoutExtension(file);
+
+                    if (string.IsNullOrEmpty(name)) continue;
+                    if (name.StartsWith("Gui.", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (languages.Exists(existing => string.Equals(existing, name, StringComparison.OrdinalIgnoreCase))) continue;
+
+                    languages.Add(name);
+                }
+
+                languages.Sort(StringComparer.OrdinalIgnoreCase);
+            }
+
+            if (!string.IsNullOrEmpty(current) && !languages.Exists(existing => string.Equals(existing, current, StringComparison.OrdinalIgnoreCase)))
+            {
+                languages.Insert(0, current);
+            }
+
+            return languages.ToArray();
         }
 
         public static void LoadNotice()

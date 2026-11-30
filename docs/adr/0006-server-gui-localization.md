@@ -15,4 +15,15 @@ Every form and the two map gizmos are hooked in their constructors, so all 35 co
 - Strings that code composes at runtime go through `GuiText.T("template {0}", value)`. The template and its translation must keep the same `{n}` placeholders; a test asserts the translation never invents an index the English side lacks.
 - A test walks every designer and code file under `Server.MirForms` and fails when a painted literal has no entry, naming the file and the string; another asserts every constructor calls `GuiText.Apply`, and a third asserts no `MessageBox.Show` still takes a raw literal. Adding a form therefore cannot leave it silently English.
 - Combo-box items and grid cell values are data and stay English. If a combo ever needs translating, its items and every comparison against its `.Text` must move together.
-- `Settings.Language` existed in `Setup.ini` but had no UI control, so switching language still means editing that file. Adding the control is a separate change.
+- `Settings.Language` is now chosen in the config window; see "The control that was missing" below.
+
+## The control that was missing
+
+The last consequence above was the honest one: the GUI could be translated, but the only way to choose a language was to edit `Setup.ini`. `ConfigForm` now has a selector in its first tab.
+
+- **The directory is the list.** `Settings.AvailableLanguages(LocalizationDirectory, Language)` returns one entry per `<Language>.json` and skips the `Gui.<Language>.json` files, which translate the window but are not choices. Dropping a new locale into `Localization\` adds it to the combo without a code change.
+- **The current choice never disappears.** A configured language whose file is missing is still offered, first in the list, so opening the window and pressing Close cannot silently drop it.
+- **It is saved where the rest of the settings are.** Save sets `Settings.Language`; `Settings.Save()` writes it to `Setup.ini` exactly like the other fields on that form.
+- **It says it needs a restart.** The window translates at construction and the content language is loaded in `Settings.Load`, so switching live would have to re-translate open forms and reload every localized table. The note under the combo says the change takes effect after the server restarts, which is the truthful cost.
+
+The part that can be tested was put where it can be tested: `Settings.AvailableLanguages` lives in `Server.Library`, so `LanguageSelectionTests` covers the filtering, the sort and the missing-file fallback without opening a window. The three new captions are in `Gui.Chinese.json`, so the existing locale tests hold them to the same rules as every other label.

@@ -40,6 +40,10 @@
             VPathBrowseButton = new Button();
             VPathTextBox = new TextBox();
             label1 = new Label();
+            gbLanguage = new GroupBox();
+            lblLanguage = new Label();
+            LanguageComboBox = new ComboBox();
+            lblLanguageRestart = new Label();
             tabPage2 = new TabPage();
             gbServerSettings = new GroupBox();
             SaveDelayTextBox = new TextBox();
@@ -166,6 +170,7 @@
             // 
             // tabPage1
             // 
+            tabPage1.Controls.Add(gbLanguage);
             tabPage1.Controls.Add(groupBox1);
             tabPage1.Controls.Add(VersionCheckBox);
             tabPage1.Controls.Add(VPathBrowseButton);
@@ -271,7 +276,49 @@
             label1.Size = new Size(75, 15);
             label1.TabIndex = 0;
             label1.Text = "Version Path:";
-            // 
+            //
+            // gbLanguage
+            //
+            gbLanguage.Controls.Add(lblLanguage);
+            gbLanguage.Controls.Add(LanguageComboBox);
+            gbLanguage.Controls.Add(lblLanguageRestart);
+            gbLanguage.Location = new Point(7, 80);
+            gbLanguage.Margin = new Padding(3, 4, 3, 4);
+            gbLanguage.Name = "gbLanguage";
+            gbLanguage.Padding = new Padding(3, 4, 3, 4);
+            gbLanguage.Size = new Size(460, 96);
+            gbLanguage.TabIndex = 26;
+            gbLanguage.TabStop = false;
+            gbLanguage.Text = "Language";
+            //
+            // lblLanguage
+            //
+            lblLanguage.AutoSize = true;
+            lblLanguage.Location = new Point(11, 27);
+            lblLanguage.Name = "lblLanguage";
+            lblLanguage.Size = new Size(103, 15);
+            lblLanguage.TabIndex = 0;
+            lblLanguage.Text = "Display language:";
+            //
+            // LanguageComboBox
+            //
+            LanguageComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
+            LanguageComboBox.FormattingEnabled = true;
+            LanguageComboBox.Location = new Point(143, 23);
+            LanguageComboBox.Name = "LanguageComboBox";
+            LanguageComboBox.Size = new Size(250, 23);
+            LanguageComboBox.TabIndex = 1;
+            //
+            // lblLanguageRestart
+            //
+            lblLanguageRestart.AutoSize = true;
+            lblLanguageRestart.ForeColor = Color.Gray;
+            lblLanguageRestart.Location = new Point(11, 58);
+            lblLanguageRestart.Name = "lblLanguageRestart";
+            lblLanguageRestart.Size = new Size(244, 15);
+            lblLanguageRestart.TabIndex = 2;
+            lblLanguageRestart.Text = "Takes effect after the server restarts.";
+            //
             // tabPage2
             // 
             tabPage2.Controls.Add(gbServerSettings);
@@ -1215,5 +1262,9 @@
         private GroupBox gbLoginScreen;
         private GroupBox gbCharacterScreen;
         private GroupBox gbGameWorld;
+        private GroupBox gbLanguage;
+        private Label lblLanguage;
+        private ComboBox LanguageComboBox;
+        private Label lblLanguageRestart;
     }
 }

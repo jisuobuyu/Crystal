@@ -53,6 +53,10 @@ namespace Server
             tbRestedBuffLength.Text = Settings.RestedBuffLength.ToString();
             tbRestedExpBonus.Text = Settings.RestedExpBonus.ToString();
             tbMaxRestedBonus.Text = Settings.RestedMaxBonus.ToString();
+
+            var languages = Settings.AvailableLanguages(Settings.LocalizationDirectory, Settings.Language);
+            LanguageComboBox.Items.AddRange(languages);
+            LanguageComboBox.SelectedItem = languages.FirstOrDefault(language => string.Equals(language, Settings.Language, StringComparison.OrdinalIgnoreCase)) ?? Settings.Language;
         }
 
         private void ConfigForm_FormClosed(object sender, FormClosedEventArgs e)
@@ -128,6 +132,9 @@ namespace Server
             Settings.RestedBuffLength = Convert.ToInt32(tbRestedBuffLength.Text);
             Settings.RestedExpBonus = Convert.ToInt32(tbRestedExpBonus.Text);
             Settings.RestedMaxBonus = Convert.ToInt32(tbMaxRestedBonus.Text);
+
+            if (LanguageComboBox.SelectedItem is string language)
+                Settings.Language = language;
         }
 
         private void IPAddressCheck(object sender, EventArgs e)
