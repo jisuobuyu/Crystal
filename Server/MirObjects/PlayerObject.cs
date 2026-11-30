@@ -12495,11 +12495,11 @@ namespace Server.MirObjects
             }
         }
 
-        public void ReplaceWeddingRing(ulong uniqueID)
+        public OperationResult ReplaceWeddingRing(ulong uniqueID)
         {
-            if (Dead) return;
+            if (Dead) return OperationResult.SilentFail(ItemActionReason.PlayerDead);
 
-            if (!IsAtNPC(NPCScript.ReplaceWedRingKey)) return;
+            if (!IsAtNPC(NPCScript.ReplaceWedRingKey)) return OperationResult.SilentFail(ItemActionReason.NotAtNpc);
 
             UserItem temp = null;
             UserItem CurrentRing = Info.Equipment[(int)EquipmentSlot.RingL];
@@ -12507,13 +12507,13 @@ namespace Server.MirObjects
             if (CurrentRing == null)
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.NotWearingUpgradeRing), ChatType.System);
-                return;
+                return OperationResult.Fail(ItemActionReason.NoWeddingRingEquipped);
             }
 
             if (CurrentRing.WeddingRing == -1)
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.NotWearingWeddingRingUpgrade), ChatType.System);
-                return;
+                return OperationResult.Fail(ItemActionReason.RingIsNotUpgradable);
             }
 
             int index = -1;
@@ -12526,7 +12526,7 @@ namespace Server.MirObjects
                 break;
             }
 
-            if (index == -1) return;
+            if (index == -1) return OperationResult.SilentFail(ItemActionReason.ItemNotFound);
 
             temp = Info.Inventory[index];
 
@@ -12534,19 +12534,19 @@ namespace Server.MirObjects
             if (temp.Info.Type != ItemType.Ring)
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CannotReplaceWeddingRing), ChatType.System);
-                return;
+                return OperationResult.Fail(ItemActionReason.NotARing);
             }
 
             if (!CanEquipItem(temp, (int)EquipmentSlot.RingL))
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CannotEquipItemInUse), ChatType.System);
-                return;
+                return OperationResult.Fail(ItemActionReason.CannotEquipRing);
             }
 
             if (temp.Info.Bind.HasFlag(BindMode.NoWeddingRing))
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.CannotUseRingType), ChatType.System);
-                return;
+                return OperationResult.Fail(ItemActionReason.WeddingRingBound);
             }
 
             uint cost = (uint)((Info.Inventory[index].Info.RequiredAmount * 10) * Settings.ReplaceWedRingCost);
@@ -12554,12 +12554,10 @@ namespace Server.MirObjects
             if (cost > Account.Gold)
             {
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.NotEnoughGoldForWeddingRing), ChatType.System);
-                return;
+                return OperationResult.Fail(ItemActionReason.NotEnoughGold);
             }
 
             Account.Gold -= cost;
-            Enqueue(new S.LoseGold { Gold = cost });
-
 
             temp.WeddingRing = Info.Married;
             CurrentRing.WeddingRing = -1;
@@ -12567,11 +12565,13 @@ namespace Server.MirObjects
             Info.Equipment[(int)EquipmentSlot.RingL] = temp;
             Info.Inventory[index] = CurrentRing;
 
-            Enqueue(new S.EquipItem { Grid = MirGridType.Inventory, UniqueID = temp.UniqueID, To = (int)EquipmentSlot.RingL, Success = true });
-
-            Enqueue(new S.RefreshItem { Item = Info.Inventory[index] });
-            Enqueue(new S.RefreshItem { Item = Info.Equipment[(int)EquipmentSlot.RingL] });
-
+            // The swap leaves each item in the other's cell, which the client cannot work out from the
+            // equip alone — hence the two refreshes after it.
+            return OperationResult.Ok(
+                ItemEffect.GoldSpent(this, cost),
+                ItemEffect.Equipped(this, temp, MirGridType.Inventory, (int)EquipmentSlot.RingL),
+                ItemEffect.Refreshed(Info.Inventory[index]),
+                ItemEffect.Refreshed(Info.Equipment[(int)EquipmentSlot.RingL]));
         }
 
         public void MarriageRequest()

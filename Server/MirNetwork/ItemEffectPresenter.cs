@@ -228,6 +228,15 @@ namespace Server.MirNetwork
                 case ItemEffectKind.Awakened:
                     told.Enqueue(new S.Awakening { result = 1, removeID = -1 });
                     break;
+                case ItemEffectKind.Equipped:
+                    told.Enqueue(new S.EquipItem
+                    {
+                        Grid = effect.Grid,
+                        UniqueID = effect.Item.UniqueID,
+                        To = effect.To,
+                        Success = true
+                    });
+                    break;
                 case ItemEffectKind.Refreshed:
                     told.Enqueue(new S.RefreshItem { Item = effect.Item });
                     break;

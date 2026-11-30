@@ -1288,7 +1288,7 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            Player.ReplaceWeddingRing(p.UniqueID);
+            ApplyItemEffects(Player.ReplaceWeddingRing(p.UniqueID));
         }
 
         private void DepositTradeItem(C.DepositTradeItem p)

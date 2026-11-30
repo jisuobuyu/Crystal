@@ -78,6 +78,11 @@ namespace Server.MirObjects.Items
         CannotSellHere,
         RepairRestricted,
         CannotRepairHere,
+
+        NoWeddingRingEquipped,
+        RingIsNotUpgradable,
+        NotARing,
+        CannotEquipRing,
         SealedRestricted,
 
         ItemNotFound,
@@ -202,6 +207,7 @@ namespace Server.MirObjects.Items
         HeroSpawnStateChanged,
         HeroRosterRotated,
         DurabilityRestored,
+        Equipped,
         GoldSpent,
         MarketMessage,
         AwakeningBroke,
@@ -441,6 +447,14 @@ namespace Server.MirObjects.Items
         /// </summary>
         public static ItemEffect DurabilityRestored(PlayerObject told, UserItem item) =>
             new ItemEffect { Kind = ItemEffectKind.DurabilityRestored, Recipient = told, Item = item };
+
+        /// <summary>
+        /// An item moved into an equipment slot and the client has to draw it there. The adapter
+        /// cannot echo the request for this: the request names the item and nothing else, so the slot
+        /// and the grid are the operation's to report. A successful equip, so the flag is always true.
+        /// </summary>
+        public static ItemEffect Equipped(PlayerObject told, UserItem item, MirGridType grid, int to) =>
+            new ItemEffect { Kind = ItemEffectKind.Equipped, Recipient = told, Item = item, Grid = grid, To = to };
 
         /// <summary>
         /// Gold left the purse for a fee the request does not carry — a market listing, for instance.
