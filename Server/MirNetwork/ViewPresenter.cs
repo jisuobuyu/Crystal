@@ -251,6 +251,41 @@ namespace Server.MirNetwork
             });
         }
 
+        /// <summary>
+        /// The guild's own status line. It is per member — the rank name and the options it grants
+        /// differ by rank — so the guild sends it to one member at a time, not to the whole roster.
+        /// </summary>
+        public static void GuildStatus(PlayerObject told, GuildStatusView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.GuildStatus
+            {
+                GuildName = view.GuildName,
+                GuildRankName = view.GuildRankName,
+                Level = view.Level,
+                Experience = view.Experience,
+                MaxExperience = view.MaxExperience,
+                Gold = view.Gold,
+                SparePoints = view.SparePoints,
+                MemberCount = view.MemberCount,
+                MaxMembers = view.MaxMembers,
+                Voting = view.Voting,
+                ItemCount = view.ItemCount,
+                BuffCount = view.BuffCount,
+                MyOptions = view.MyOptions,
+                MyRankId = view.MyRankId
+            });
+        }
+
+        /// <summary>The guild's experience bar moving; every member is told the same number.</summary>
+        public static void GuildExpGain(PlayerObject told, GuildExpGainView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.GuildExpGain { Amount = view.Amount });
+        }
+
         public static void GuildTerritoryPage(PlayerObject told, GuildTerritoryPageView view)
         {
             if (told == null || view == null) return;

@@ -197,7 +197,7 @@ namespace Server.MirObjects
                 }
             }
 
-            SendServerPacket(new ServerPackets.GuildMemberChange() {Name = member.Name, Status = (byte)(New? 2: online? 1: 0)});
+            SendView(new GuildMemberChangeView { Name = member.Name, Status = (byte)(New ? 2 : online ? 1 : 0) });
 
             if (online && !New)
             {
@@ -214,7 +214,7 @@ namespace Server.MirObjects
                 gName += "[" + Conquest.Info.Name + "]";
             }
 
-            member.Enqueue(new ServerPackets.GuildStatus()
+            ViewPresenter.GuildStatus(member, new GuildStatusView
                 {
                     GuildName = gName,
                     GuildRankName = member.MyGuildRank != null? member.MyGuildRank.Name: "",
@@ -330,7 +330,7 @@ namespace Server.MirObjects
             if (player != null)
             {
                 player.MyGuildRank = Ranks[rankIndex];
-                player.Enqueue(new ServerPackets.GuildMemberChange() { Name = self.Info.Name, Status = (byte)8, Ranks = NewRankList });
+                ViewPresenter.GuildMemberChange(player, new GuildMemberChangeView { Name = self.Info.Name, Status = (byte)8, Ranks = NewRankList });
                 player.BroadcastInfo();
             }
 
@@ -339,7 +339,7 @@ namespace Server.MirObjects
                     if ((Ranks[i].Members[j].Player != null) && (Ranks[i].Members[j].Player != Member.Player))
                     {
                         player = (PlayerObject)Ranks[i].Members[j].Player;
-                        player.Enqueue(new ServerPackets.GuildMemberChange() { Name = Member.Name, Status = (byte)5, RankIndex = (byte)MemberRank.Index });
+                        ViewPresenter.GuildMemberChange(player, new GuildMemberChangeView { Name = Member.Name, Status = (byte)5, RankIndex = (byte)MemberRank.Index });
                         player.GuildMembersChanged = true;
                     }
             return true;
@@ -360,7 +360,7 @@ namespace Server.MirObjects
             {
                 NewRank
             };
-            SendServerPacket(new ServerPackets.GuildMemberChange() { Name = Self.Name, Status = (byte)6, Ranks = NewRankList});
+            SendView(new GuildMemberChangeView { Name = Self.Name, Status = (byte)6, Ranks = NewRankList });
             NeedSave = true;
             return true;
         }
@@ -387,7 +387,7 @@ namespace Server.MirObjects
             {
                 Ranks[RankIndex]
             };
-            SendServerPacket(new ServerPackets.GuildMemberChange() { Name = Self.Name, Status = (byte)7, Ranks = NewRankList });
+            SendView(new GuildMemberChangeView { Name = Self.Name, Status = (byte)7, Ranks = NewRankList });
             NeedSave = true;
             return true;
         }
@@ -430,7 +430,7 @@ namespace Server.MirObjects
                     PlayerObject player = (PlayerObject)Ranks[i].Members[j].Player;
                     if (player != null)
                     {
-                        player.Enqueue(new ServerPackets.GuildMemberChange() { Name = Self.Info.Name, Status = (byte)7, Ranks = NewRankList });
+                        ViewPresenter.GuildMemberChange(player, new GuildMemberChangeView { Name = Self.Info.Name, Status = (byte)7, Ranks = NewRankList });
                         player.GuildMembersChanged = true;
                         if (i == RankIndex)
                         {
@@ -559,7 +559,7 @@ namespace Server.MirObjects
                     if ((Ranks[i].Members[j].Player != null) && (Ranks[i].Members[j].Player != formerMember))
                     {
                         PlayerObject player = (PlayerObject)Ranks[i].Members[j].Player;
-                        player.Enqueue(new ServerPackets.GuildMemberChange() { Name = name, Status = (byte)(kickSelf ? 4 : 3) });
+                        ViewPresenter.GuildMemberChange(player, new GuildMemberChangeView { Name = name, Status = (byte)(kickSelf ? 4 : 3) });
                         player.GuildMembersChanged = true;
                     }
                 }
@@ -572,7 +572,7 @@ namespace Server.MirObjects
                 formerMember.MyGuildRank = null;
                 formerMember.ReceiveChat(kickSelf ? GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YouHaveLeftGuild) : GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YouRemovedFromGuild), ChatType.Guild);
                 formerMember.RefreshStats();
-                formerMember.Enqueue(new ServerPackets.GuildStatus() { GuildName = "", GuildRankName = "", MyOptions = (GuildRankOptions)0 });
+                ViewPresenter.GuildStatus(formerMember, new GuildStatusView());
                 formerMember.BroadcastInfo();
             }
         }
@@ -610,80 +610,82 @@ namespace Server.MirObjects
                 }
             }
 
-            SendServerPacket(new ServerPackets.GuildNoticeChange() { update = -1 });
+            SendView(new GuildNoticeView { Update = -1 });
         }
 
-        public void SendServerPacket(Packet p)
+        /// <summary>
+        /// The walk every guild-wide drawing shares: every online member, once. The guild decides who
+        /// hears it and the presenter decides the bytes; a view has no recipient field, so the roster
+        /// has to be walked here, the way <c>MapObject.Broadcast</c> walks a map. See
+        /// docs/adr/0013-views-are-pushed.md.
+        /// </summary>
+        private void SendToMembers(Action<PlayerObject> send)
         {
             for (int i = 0; i < Ranks.Count; i++)
             {
                 for (int j = 0; j < Ranks[i].Members.Count; j++)
                 {
                     PlayerObject player = (PlayerObject)Ranks[i].Members[j].Player;
-                    if (player != null)
-                    {
-                        player.Enqueue(p);
-                    }
+
+                    if (player != null) send(player);
                 }
             }
         }
 
-        /// <summary>
-        /// The same walk for a view: every online member is sent the same drawing, and the packet that
-        /// carries it stays in the presenter. The guild picks who; the seam picks bytes. See
-        /// docs/adr/0013-views-are-pushed.md.
-        /// </summary>
+        /// <summary>Gold moving in or out of the guild's storage.</summary>
         public void SendView(GuildStorageGoldView view)
         {
             if (view == null) return;
 
-            for (int i = 0; i < Ranks.Count; i++)
-            {
-                for (int j = 0; j < Ranks[i].Members.Count; j++)
-                {
-                    PlayerObject player = (PlayerObject)Ranks[i].Members[j].Player;
-                    if (player != null)
-                    {
-                        ViewPresenter.GuildStorageGold(player, view);
-                    }
-                }
-            }
+            SendToMembers(player => ViewPresenter.GuildStorageGold(player, view));
         }
 
-        /// <summary>The same walk for an item moving in the guild's storage.</summary>
+        /// <summary>An item moving in the guild's storage.</summary>
         public void SendView(GuildStorageItemView view)
         {
             if (view == null) return;
 
-            for (int i = 0; i < Ranks.Count; i++)
-            {
-                for (int j = 0; j < Ranks[i].Members.Count; j++)
-                {
-                    PlayerObject player = (PlayerObject)Ranks[i].Members[j].Player;
-                    if (player != null)
-                    {
-                        ViewPresenter.GuildStorageItem(player, view);
-                    }
-                }
-            }
+            SendToMembers(player => ViewPresenter.GuildStorageItem(player, view));
         }
 
-        /// <summary>The same walk for a line of speech in every member's chat window.</summary>
+        /// <summary>A line of speech in every member's chat window.</summary>
         public void SendView(SpeechView view)
         {
             if (view == null) return;
 
-            for (int i = 0; i < Ranks.Count; i++)
-            {
-                for (int j = 0; j < Ranks[i].Members.Count; j++)
-                {
-                    PlayerObject player = (PlayerObject)Ranks[i].Members[j].Player;
-                    if (player != null)
-                    {
-                        ViewPresenter.Speech(player, view);
-                    }
-                }
-            }
+            SendToMembers(player => ViewPresenter.Speech(player, view));
+        }
+
+        /// <summary>A member's entry in the roster changing.</summary>
+        public void SendView(GuildMemberChangeView view)
+        {
+            if (view == null) return;
+
+            SendToMembers(player => ViewPresenter.GuildMemberChange(player, view));
+        }
+
+        /// <summary>The buff window, or the catalogue of buffs that can be bought.</summary>
+        public void SendView(GuildBuffListView view)
+        {
+            if (view == null) return;
+
+            SendToMembers(player => ViewPresenter.GuildBuffList(player, view));
+        }
+
+        /// <summary>The notice changed, or every window should ask for it again.</summary>
+        public void SendView(GuildNoticeView view)
+        {
+            if (view == null) return;
+
+            SendToMembers(player => ViewPresenter.GuildNotice(player, view));
+        }
+
+        /// <summary>The guild's experience bar moved.</summary>
+        public void SendView(GuildExpGainView view)
+        {
+            if (view == null) return;
+
+            SendToMembers(player => ViewPresenter.GuildExpGain(player, view));
         }
 
         public void SendItemInfo(UserItem Item)
@@ -770,7 +772,7 @@ namespace Server.MirObjects
                 if (NextExpUpdate < Context.Time)
                 {
                     NextExpUpdate = Context.Time + 10000;
-                    SendServerPacket(new ServerPackets.GuildExpGain() { Amount = expAmount });
+                    SendView(new GuildExpGainView { Amount = expAmount });
                 }
             }
         }
@@ -882,7 +884,6 @@ namespace Server.MirObjects
                     NeedUpdate = true;
                     BuffList[k].Active = false;
                     UpdatedBuffs.Add(BuffList[k]);
-                    //SendServerPacket(new ServerPackets.RemoveGuildBuff {ObjectID = (uint)BuffList[k].Id});
                 }
             }
 
@@ -890,7 +891,7 @@ namespace Server.MirObjects
             {
                 if (UpdatedBuffs.Count > 0)
                 {
-                    SendServerPacket(new ServerPackets.GuildBuffList { ActiveBuffs = UpdatedBuffs });
+                    SendView(new GuildBuffListView { ActiveBuffs = UpdatedBuffs });
                 }
 
                 RefreshAllStats();
@@ -1025,7 +1026,7 @@ namespace Server.MirObjects
                 {
                     uint activationCost = (uint)info.ActivationCost;
                     Info.Gold -= activationCost;
-                    SendServerPacket(new ServerPackets.GuildStorageGoldChange() { Type = 2, Name = "", Amount = activationCost });
+                    SendView(new GuildStorageGoldView { Type = 2, Amount = activationCost });
                 }
             }
 
@@ -1035,7 +1036,7 @@ namespace Server.MirObjects
                 buff
             };
 
-            SendServerPacket(new ServerPackets.GuildBuffList { ActiveBuffs = NewBuff });
+            SendView(new GuildBuffListView { ActiveBuffs = NewBuff });
 
             //now tell everyone our new sparepoints
             for (int i = 0; i < Ranks.Count; i++)
@@ -1080,8 +1081,8 @@ namespace Server.MirObjects
                 buff
             };
 
-            SendServerPacket(new ServerPackets.GuildBuffList { ActiveBuffs = NewBuff });
-            SendServerPacket(new ServerPackets.GuildStorageGoldChange() { Type = 2, Name = "", Amount = (uint)buff.Info.ActivationCost });
+            SendView(new GuildBuffListView { ActiveBuffs = NewBuff });
+            SendView(new GuildStorageGoldView { Type = 2, Amount = (uint)buff.Info.ActivationCost });
 
             NeedSave = true;
 
@@ -1091,7 +1092,7 @@ namespace Server.MirObjects
         public void RemoveAllBuffs()
         {
             //note this removes them all but doesnt reset the sparepoints!(should make some sort of 'refreshpoints' procedure for that
-            SendServerPacket(new ServerPackets.GuildBuffList {Remove = 1, ActiveBuffs = BuffList});
+            SendView(new GuildBuffListView { Remove = 1, ActiveBuffs = BuffList });
 
             BuffList.Clear();
             RefreshAllStats();

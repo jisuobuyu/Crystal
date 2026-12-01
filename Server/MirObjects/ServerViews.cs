@@ -156,7 +156,7 @@ namespace Server.MirObjects
         public byte Type { get; init; }
 
         /// <summary>Who moved it, when a member did; empty when the guild itself spent it.</summary>
-        public string Name { get; init; }
+        public string Name { get; init; } = string.Empty;
 
         public uint Amount { get; init; }
     }
@@ -195,6 +195,37 @@ namespace Server.MirObjects
         public byte Remove { get; init; }
         public List<GuildBuff> ActiveBuffs { get; init; }
         public List<GuildBuffInfo> GuildBuffs { get; init; }
+    }
+
+    /// <summary>
+    /// The guild's own status line: name, level, experience, gold, and the member's rank with the
+    /// options it grants. It is sent to one member at a time, because the last fields differ by rank.
+    /// </summary>
+    public sealed class GuildStatusView
+    {
+        public string GuildName { get; init; } = string.Empty;
+        public string GuildRankName { get; init; } = string.Empty;
+        public byte Level { get; init; }
+        public long Experience { get; init; }
+        public long MaxExperience { get; init; }
+        public uint Gold { get; init; }
+        public byte SparePoints { get; init; }
+        public int MemberCount { get; init; }
+        public int MaxMembers { get; init; }
+        public bool Voting { get; init; }
+        public byte ItemCount { get; init; }
+        public byte BuffCount { get; init; }
+        public GuildRankOptions MyOptions { get; init; }
+        public int MyRankId { get; init; }
+    }
+
+    /// <summary>
+    /// The guild's experience bar moving. One number, and every member is told the same one, which is
+    /// why this is broadcast while the status line above is not.
+    /// </summary>
+    public sealed class GuildExpGainView
+    {
+        public uint Amount { get; init; }
     }
 
     /// <summary>The guild notice, as the window shows it.</summary>

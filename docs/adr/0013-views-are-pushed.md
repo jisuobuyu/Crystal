@@ -99,3 +99,21 @@ Two lessons, because both cost a wrong guess that sat in this document for sever
 
 1. "That file is being edited" is not "those lines are being edited" — see the `NewHero` section above. The edit regions have to be checked, not assumed.
 2. "That block is moving" is not "that block will move". A plan on another work line is not a fact about this one. Four of the five sites were already covered by seams this ADR had built for other reasons; only the announcement needed a new one, and it needed one because of what it is, not because of where it lives.
+
+## The other class with packets in it: the guild
+
+`PlayerObject` was not the only object that built packets. `GuildObject` built seventeen of its own — the roster entry, the status line, the notice refresh, the experience bar, the buff window, the storage gold — behind a helper called `SendServerPacket(Packet)`, which is the same hole this ADR removed from `PlayerObject`: a method that takes bytes and forwards them to every member. Any caller could hand the guild a packet, and the guild would deliver it without knowing what it was.
+
+The guild is also the second multi-recipient view set, after fishing's bystanders. A drawing that every online member of one guild sees has one recipient rule: walk the roster, one member at a time, skipping the members with no player behind the record. `GuildObject.SendView(view)` owns that walk in one place — a private `SendToMembers(Action<PlayerObject>)` — and the seven overloads are one line each. The walk had already been copy-pasted three times (gold, items, speech) before this batch and would have become seven; the packets were the symptom, and the duplication is what the change is really about.
+
+Two views were missing and were added: `GuildStatusView` (thirteen fields of the status line) and `GuildExpGainView` (one number). Everything else reused what was already there: `GuildMemberChangeView` (seven sites: a member coming online or going offline, a member moved to another rank and the notice the other members get for it, a rank added, its options changed, its name changed, and a member removed), `GuildNoticeView` (the `update = -1` "ask for it again"), `GuildBuffListView` (three: a buff bought, a buff activated, all buffs removed), `GuildStorageGoldView` (the guild itself paying the activation fee), and that same gold view from nine places in the NPC scripts — buying, extending and repairing conquest property spends guild gold, and the script has the guild in hand, so those became `player.MyGuild.SendView(...)`.
+
+The status line is the exception that proves the rule. It carries the member's rank name, the options it grants and its rank id, so two members of one guild are sent different drawings. `SendGuildStatus` therefore builds one view per member and sends it to that member through the presenter; it does not go through `SendView`, because there is no single drawing to broadcast.
+
+`SendServerPacket` is deleted. That is the point of the batch: the class can no longer be handed bytes, so the next change cannot reintroduce the old shape by passing a packet.
+
+One byte changed, and it is a correction rather than a move. `GuildStorageGoldView.Name` had no default while the packet's field defaults to `string.Empty`, so a gold drawing from the guild itself travelled as the null-string encoding (`0xFF`) instead of the empty string the code wrote before views existed. The client reads the name only for the two member-initiated types, so nothing broke; the field defaults to empty now, and a test pins it.
+
+What is left in the class: `S.ColourChanged` in `RefreshStats` is an announcement, not a window. That is the colour family's turn — `S.ColourChanged` is built in one other file and `S.ObjectColourChanged` in three — and the NPC scripts' `GuildNameRequest` and `GuildRequestWar` are "ask the player something" pushes, not state.
+
+The ratchet grew a third list: ten guild window types, whose only namer is `ViewPresenter`, except `GuildStorageItemChange`, whose request echo the connection still builds because the packet carries nothing the request did not (ADR-0008). Tests went from 541 to 546: four on the guild's walk and its status line, one on the gold view's empty name.

@@ -3150,7 +3150,7 @@ namespace Server.MirObjects
                         }
 
                         player.MyGuild.Gold -= (uint)Settings.BuyGTGold;
-                        player.MyGuild.SendServerPacket(new S.GuildStorageGoldChange() { Type = 2, Amount = (uint)Settings.BuyGTGold });
+                        player.MyGuild.SendView(new GuildStorageGoldView { Type = 2, Amount = (uint)Settings.BuyGTGold });
                         player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YouRentedGuildTerritory), ChatType.System);
                         player.MyGuild.GTIndex = GTmap.Index;
                         player.MyGuild.GTRent = DateTime.Now.AddDays(Settings.GTDays);
@@ -3249,7 +3249,7 @@ namespace Server.MirObjects
                         }
 
                         player.MyGuild.Gold -= (uint)Settings.ExtendGT;
-                        player.MyGuild.SendServerPacket(new S.GuildStorageGoldChange() { Type = 2, Amount = (uint)Settings.ExtendGT });
+                        player.MyGuild.SendView(new GuildStorageGoldView { Type = 2, Amount = (uint)Settings.ExtendGT });
 
                         player.MyGuild.GTRent = player.MyGuild.GTRent.AddDays(Settings.GTDays);
                         GTmap.Price = 10000000;
@@ -3284,7 +3284,7 @@ namespace Server.MirObjects
                                 gold = uint.MaxValue - player.MyGuild.Gold;
 
                             player.MyGuild.Gold += gold;
-                            player.MyGuild.SendServerPacket(new S.GuildStorageGoldChange() { Type = 3, Amount = gold });
+                            player.MyGuild.SendView(new GuildStorageGoldView { Type = 3, Amount = gold });
                         }
                         break;
                     case ActionType.TakeGuildGold:
@@ -3294,7 +3294,7 @@ namespace Server.MirObjects
                             if (gold >= player.MyGuild.Gold) gold = player.MyGuild.Gold;
 
                             player.MyGuild.Gold -= gold;
-                            player.MyGuild.SendServerPacket(new S.GuildStorageGoldChange() { Type = 2, Amount = gold });
+                            player.MyGuild.SendView(new GuildStorageGoldView { Type = 2, Amount = gold });
                         }
                         break;
                     case ActionType.GiveCredit:
@@ -4147,7 +4147,7 @@ namespace Server.MirObjects
                                 if (player.MyGuild == null || player.MyGuild.Gold < conquestArcher.GetRepairCost()) return;
 
                                 player.MyGuild.Gold -= conquestArcher.GetRepairCost();
-                                player.MyGuild.SendServerPacket(new S.GuildStorageGoldChange() { Type = 2, Amount = conquestArcher.GetRepairCost() });
+                                player.MyGuild.SendView(new GuildStorageGoldView { Type = 2, Amount = conquestArcher.GetRepairCost() });
 
                                 conquestArcher.Spawn(true);
                             }
@@ -4172,7 +4172,7 @@ namespace Server.MirObjects
                                 if (player.MyGuild == null || player.MyGuild.Gold < conquestGate.GetRepairCost()) return;
 
                                 player.MyGuild.Gold -= (uint)conquestGate.GetRepairCost();
-                                player.MyGuild.SendServerPacket(new S.GuildStorageGoldChange() { Type = 2, Amount = (uint)conquestGate.GetRepairCost() });
+                                player.MyGuild.SendView(new GuildStorageGoldView { Type = 2, Amount = (uint)conquestGate.GetRepairCost() });
 
                                 conquestGate.Repair();
                             }
@@ -4198,7 +4198,7 @@ namespace Server.MirObjects
                                 if (player.MyGuild == null || player.MyGuild.Gold < conquestWall.GetRepairCost()) return;
 
                                 player.MyGuild.Gold -= (uint)conquestWall.GetRepairCost();
-                                player.MyGuild.SendServerPacket(new S.GuildStorageGoldChange() { Type = 2, Amount = (uint)conquestWall.GetRepairCost() });
+                                player.MyGuild.SendView(new GuildStorageGoldView { Type = 2, Amount = (uint)conquestWall.GetRepairCost() });
 
                                 conquestWall.Repair();
                             }
@@ -4228,7 +4228,7 @@ namespace Server.MirObjects
                                 if (player.MyGuild == null || player.MyGuild.Gold < conquestSiege.GetRepairCost()) return;
 
                                 player.MyGuild.Gold -= (uint)conquestSiege.GetRepairCost();
-                                player.MyGuild.SendServerPacket(new S.GuildStorageGoldChange() { Type = 2, Amount = (uint)conquestSiege.GetRepairCost() });
+                                player.MyGuild.SendView(new GuildStorageGoldView { Type = 2, Amount = (uint)conquestSiege.GetRepairCost() });
 
                                 conquestSiege.Repair();
                             }
@@ -4243,7 +4243,7 @@ namespace Server.MirObjects
                             if (player.MyGuild != null && player.MyGuild.Guildindex == conquest.GuildInfo.Owner)
                             {
                                 player.MyGuild.Gold += conquest.GuildInfo.GoldStorage;
-                                player.MyGuild.SendServerPacket(new S.GuildStorageGoldChange() { Type = 3, Amount = conquest.GuildInfo.GoldStorage });
+                                player.MyGuild.SendView(new GuildStorageGoldView { Type = 3, Amount = conquest.GuildInfo.GoldStorage });
                                 conquest.GuildInfo.GoldStorage = 0;
                             }
                         }

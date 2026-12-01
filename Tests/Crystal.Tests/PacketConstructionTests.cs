@@ -197,6 +197,34 @@ namespace Crystal.Tests
         }
 
         /// <summary>
+        /// The guild's windows are views (docs/adr/0013): the roster, the status line, the buff window,
+        /// the notice, the experience bar and both halves of the storage window. They used to be built
+        /// in <c>GuildObject</c> behind a <c>SendServerPacket</c> helper that took a packet, so any
+        /// caller could hand the guild bytes to forward; the helper is gone and only
+        /// <c>ViewPresenter</c> names these types now. <c>MirConnection</c> is the second allowed namer
+        /// of <c>GuildStorageItemChange</c>, for the echo of a move request (docs/adr/0008).
+        /// </summary>
+        [Fact]
+        public void TheGuildWindowsAreOnlyNamedByTheViewPresenter()
+        {
+            var expected = new Dictionary<string, string[]>
+            {
+                ["GuildMemberChange"] = Views,
+                ["GuildStatus"] = Views,
+                ["GuildNoticeChange"] = Views,
+                ["GuildExpGain"] = Views,
+                ["GuildBuffList"] = Views,
+                ["GuildStorageGoldChange"] = Views,
+                ["GuildStorageItemChange"] = new[] { "ViewPresenter.cs", "MirConnection.cs" },
+                ["GuildStorageList"] = Views,
+                ["GuildInvite"] = Views,
+                ["GuildTerritoryPage"] = Views,
+            };
+
+            AssertNamedOnlyBy(expected);
+        }
+
+        /// <summary>
         /// Fails when a file names one of <paramref name="expected"/> that the list does not allow, and
         /// when an allowed file stops naming one. One entry per file and type: the family has one seam,
         /// and this is where it says which file that is.
@@ -232,6 +260,7 @@ namespace Crystal.Tests
         private static readonly string[] Action = { "ActionPackets.cs" };
         private static readonly string[] Presence = { "PresencePackets.cs" };
         private static readonly string[] ItemEffects = { "ItemEffectPresenter.cs" };
+        private static readonly string[] Views = { "ViewPresenter.cs" };
 
         /// <summary>
         /// Every <c>new S.X</c> in the file, with comments stripped so that a commented-out site does
