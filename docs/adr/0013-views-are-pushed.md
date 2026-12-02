@@ -33,7 +33,7 @@ They share three properties that make `OperationResult` the wrong carrier:
 
 - `OperationResult` never grows a view field, and `ItemEffect` stays a description of what happened to items and money. This is the whole point: the failure mode being avoided is `ItemEffect` becoming a union of every feature's payload.
 - An operation that refreshes a view on its way through does not have to return it. `MarketSearch` is called by six market operations to rebuild the listing; each of them keeps returning its own outcome, and the refreshed window goes out where it always did.
-- Views are not testable end-to-end from a headless player unless the state they project can be built (a search with listings, a mailbox with letters). The seam itself is testable and is: `ViewPresenterTests` asserts that a view becomes the packet that carries it. What stays untested is the projection — which was untested before too.
+- The seam is testable and is: `ViewPresenterTests` asserts that a view becomes the packet that carries it. The projection was the other half, and this ADR recorded it as untested for a reason that turned out to be wrong; see "The projections, tested" at the end.
 - Multi-recipient views get no new machinery. The object model already decides who is in range (`Broadcast`), and a view send is one call per recipient: the domain owns *who hears it*, the seam owns *what bytes*. ADR-0010's recipient rule is unchanged and unnecessary here, because nothing is queued or returned.
 - The migration order is by payload risk, not by packet count: views whose payload is a list (market, mail, storage) first, then the four-field status lines (mentor, lover), then fishing, which is the only one that also needs the broadcast split.
 
@@ -117,3 +117,15 @@ One byte changed, and it is a correction rather than a move. `GuildStorageGoldVi
 What is left in the class: `S.ColourChanged` in `RefreshStats` is an announcement, not a window. That is the colour family's turn — `S.ColourChanged` is built in one other file and `S.ObjectColourChanged` in three — and the NPC scripts' `GuildNameRequest` and `GuildRequestWar` are "ask the player something" pushes, not state.
 
 The ratchet grew a third list: ten guild window types, whose only namer is `ViewPresenter`, except `GuildStorageItemChange`, whose request echo the connection still builds because the packet carries nothing the request did not (ADR-0008). Tests went from 541 to 546: four on the guild's walk and its status line, one on the gold view's empty name.
+
+## The projections, tested
+
+This ADR left the projection untested because its state looked hard to build headlessly — "a search with listings, a mailbox with letters". The state is ordinary server state, and these tests already run against the server's own world context: auctions go into `Envir.Main`, letters into `CharacterInfo.Mail`, a spouse or mentor into the character list and the player list. `ViewProjectionTests` now builds each state and asserts what the builder makes of it:
+
+- **The market window** is the first page of the search, and its page count is the whole search's, not the page's; the next page starts where the first ended; the filter is applied before pagination, so a filtered search can fit on one page.
+- **The mailbox** is the tail of the box — the newest `Settings.MailCapacity` letters — and each letter carries the mail's item list by reference and the flags the client draws, with the "new mail" prompt cleared once the screen has the box.
+- **The lover line's three situations** are one record whose empty strings do the discriminating: nobody has an empty name and map, an offline lover has a name and an empty map, an online one adds the map title.
+- **The mentor line** reports the mentor's level and whether they are online, plus the mentee experience.
+- What is still untested is projection under concurrent change — every case drives one change at a time — and the client-side drawing of any view, which this repo has no harness for.
+
+Tests went from 608 to 615: three on the market window, one on the mailbox, two on the lover line, one on the mentor line.
