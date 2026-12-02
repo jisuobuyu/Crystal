@@ -821,15 +821,15 @@ namespace Server.MirNetwork
             told.Enqueue(new S.ObjectHarvested { ObjectID = view.ObjectID, Location = view.Location, Direction = view.Direction });
         }
 
+        /// <summary>
+        /// A pet's nudge. It names the body now: the packet always carried an object id and the client
+        /// looks it up, so the zero this call used to send was a turn nobody drew.
+        /// </summary>
         public static void PetTurn(PlayerObject told, PetTurnView view)
         {
             if (told == null || view == null) return;
 
-            // The zero is the wire this call has always sent: the packet has never carried an id here,
-            // and the gap is recorded rather than fixed (docs/adr/0013, and 0008's rule for behaviour
-            // changes with no test to hold them). The presenter spells the zero out instead of leaving
-            // it as a default.
-            told.Enqueue(ActionPackets.Turn(0, view.Direction, view.Location));
+            told.Enqueue(ActionPackets.Turn(view.ObjectID, view.Direction, view.Location));
         }
 
         /// <summary>

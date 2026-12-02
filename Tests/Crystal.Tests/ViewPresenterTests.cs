@@ -529,5 +529,21 @@ namespace Crystal.Tests
             Assert.Equal(MirDirection.Right, packet.Direction);
         }
 
+        /// <summary>
+        /// A pet's nudge names the body it is turning. The call site used to send a zero, and the
+        /// client's ObjectTurn looks the id up — so the turn was drawn by nobody.
+        /// </summary>
+        [Fact]
+        public void APetTurnNamesTheBody()
+        {
+            var player = Headless.Player(1, "Watcher");
+
+            ViewPresenter.PetTurn(player, new PetTurnView { ObjectID = 17, Direction = MirDirection.Left, Location = new Point(2, 3) });
+
+            var packet = Assert.Single(player.Packets.OfType<S.ObjectTurn>());
+            Assert.Equal(17u, packet.ObjectID);
+            Assert.Equal(MirDirection.Left, packet.Direction);
+            Assert.Equal(new Point(2, 3), packet.Location);
+        }
     }
 }

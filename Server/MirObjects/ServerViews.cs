@@ -715,12 +715,13 @@ namespace Server.MirObjects
     }
 
     /// <summary>
-    /// A pet turning. The packet has an ObjectID field that this call has never filled in, so the
-    /// view does not carry one either: the behaviour is preserved, and the gap is named here rather
-    /// than hidden behind a zero.
+    /// A pet turning on the spot — the nudge it makes when it cannot follow its master somewhere.
+    /// The packet has always carried an object id; this view did not, so both call sites sent a
+    /// zero and the client, which looks the id up, drew nothing. The id is part of the view now.
     /// </summary>
     public sealed class PetTurnView
     {
+        public uint ObjectID { get; init; }
         public System.Drawing.Point Location { get; init; }
         public MirDirection Direction { get; init; }
     }

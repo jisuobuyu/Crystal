@@ -1325,9 +1325,9 @@ namespace Server.MirObjects
                 Target = null;
                 PMode = PetMode.None;
 
-                // A pet that cannot follow still sends its turn with a zero id, exactly as it always
-                // has; see the PetTurnView comment beside ViewPresenter.PetTurn.
-                Broadcast(ActionPackets.Turn(0, Direction, CurrentLocation));
+                // The pet turns where it is told to wait; it names itself, because the client looks the
+                // id up and used to have nothing to draw for the zero this sent.
+                Broadcast(ActionPackets.Turn(ObjectID, Direction, CurrentLocation));
 
                 return;
             }

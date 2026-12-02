@@ -1503,7 +1503,7 @@ namespace Server.MirObjects
                     pet.PMode = PetMode.None;
 
                     // small visual nudge
-                    pet.BroadcastView(new PetTurnView { Direction = pet.Direction, Location = pet.CurrentLocation });
+                    pet.BroadcastView(new PetTurnView { ObjectID = pet.ObjectID, Direction = pet.Direction, Location = pet.CurrentLocation });
                     restrictedPetFound = true;
                 }
 
