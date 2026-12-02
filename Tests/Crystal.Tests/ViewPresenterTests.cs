@@ -426,6 +426,53 @@ namespace Crystal.Tests
         }
 
         /// <summary>
+        /// A spawned hero, as its owner's window draws it. The packet owns copies of both grids, so the
+        /// presenter copies — the hero's live arrays must not become the packet's.
+        /// </summary>
+        [Fact]
+        public void TheSpawnedHeroIsCopiedIntoThePacket()
+        {
+            var player = Headless.Player(1, "Owner");
+            var inventory = new UserItem[3];
+            var equipment = new UserItem[2];
+            var magics = new List<ClientMagic> { new ClientMagic() };
+
+            inventory[2] = new UserItem(new ItemInfo { Name = "Potion", Type = ItemType.Potion });
+
+            ViewPresenter.HeroInformation(player, new HeroInformationView
+            {
+                ObjectID = 5,
+                Name = "Hero",
+                Level = 30,
+                HP = 70,
+                MP = 20,
+                Experience = 900,
+                MaxExperience = 1_000,
+                Inventory = inventory,
+                Equipment = equipment,
+                Magics = magics,
+                AutoPot = true,
+                AutoHPPercent = 40,
+                HPItemIndex = 3
+            });
+
+            var packet = Assert.Single(player.Packets.OfType<S.HeroInformation>());
+
+            Assert.Equal(5u, packet.ObjectID);
+            Assert.Equal("Hero", packet.Name);
+            Assert.Equal((ushort)30, packet.Level);
+            Assert.Equal(70, packet.HP);
+            Assert.True(packet.AutoPot);
+            Assert.Equal((byte)40, packet.AutoHPPercent);
+            Assert.Equal(3, packet.HPItemIndex);
+
+            Assert.NotSame(inventory, packet.Inventory);
+            Assert.NotSame(equipment, packet.Equipment);
+            Assert.Same(inventory[2], packet.Inventory[2]);
+            Assert.Same(magics[0], Assert.Single(packet.Magics));
+        }
+
+        /// <summary>
         /// Both item grids after a script moved something between them. The packet owns copies of the
         /// arrays, so the presenter copies — the script's live grids must not become the packet's.
         /// </summary>

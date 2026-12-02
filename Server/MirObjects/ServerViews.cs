@@ -571,6 +571,34 @@ namespace Server.MirObjects
         public int StorageIndex { get; init; }
     }
 
+    /// <summary>
+    /// A spawned hero as its owner's window draws it: identity, the two bars, the experience bar, both
+    /// item grids, the spell list and the auto-potion settings. It is a drawing of state rather than an
+    /// answer, so it is a view (docs/adr/0013); the presenter copies the grids and the spell list into
+    /// the packet, which is what the hero used to do before sending it.
+    /// </summary>
+    public sealed class HeroInformationView
+    {
+        public uint ObjectID { get; init; }
+        public string Name { get; init; }
+        public MirClass Class { get; init; }
+        public MirGender Gender { get; init; }
+        public ushort Level { get; init; }
+        public byte Hair { get; init; }
+        public int HP { get; init; }
+        public int MP { get; init; }
+        public long Experience { get; init; }
+        public long MaxExperience { get; init; }
+        public UserItem[] Inventory { get; init; }
+        public UserItem[] Equipment { get; init; }
+        public List<ClientMagic> Magics { get; init; } = new List<ClientMagic>();
+        public bool AutoPot { get; init; }
+        public byte AutoHPPercent { get; init; }
+        public byte AutoMPPercent { get; init; }
+        public int HPItemIndex { get; init; }
+        public int MPItemIndex { get; init; }
+    }
+
     /// <summary>A shop's stock, which the NPC dialog draws as a list with a price rate.</summary>
     public sealed class NPCGoodsView
     {

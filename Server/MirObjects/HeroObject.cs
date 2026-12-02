@@ -637,11 +637,11 @@ namespace Server.MirObjects
         {
             base.LevelUp();
 
-            Owner.Enqueue(new S.HeroLevelChanged { Level = Level, Experience = Experience, MaxExperience = MaxExperience });
+            Owner.Enqueue(StatPackets.HeroLevel(Level, Experience, MaxExperience));
         }
         protected override void SendHealthChanged()
         {
-            Owner.Enqueue(new S.HeroHealthChanged { HP = HP, MP = MP });
+            Owner.Enqueue(StatPackets.HeroHealth(HP, MP));
             base.SendHealthChanged();
             BroadcastManaChange();
         }
@@ -680,7 +680,7 @@ namespace Server.MirObjects
 
         public void BroadcastManaChange()
         {
-            Packet p = new S.ObjectMana { ObjectID = ObjectID, Percent = PercentMana };
+            Packet p = StatPackets.Mana(ObjectID, PercentMana);
             Owner.Enqueue(p);
         }
 
@@ -1119,7 +1119,7 @@ namespace Server.MirObjects
 
             Experience += amount;
 
-            Owner.Enqueue(new S.GainHeroExperience { Amount = amount });
+            Owner.Enqueue(StatPackets.HeroExperience(amount));
 
             if (Experience < MaxExperience) return;
             if (Level >= ushort.MaxValue) return;
@@ -1145,7 +1145,7 @@ namespace Server.MirObjects
         private void SendInfo()
         {
             GetItemInfo();
-            S.HeroInformation packet = new S.HeroInformation
+            var view = new HeroInformationView
             {
                 ObjectID = ObjectID,
                 Name = Name,
@@ -1160,8 +1160,8 @@ namespace Server.MirObjects
                 Experience = Experience,
                 MaxExperience = MaxExperience,
 
-                Inventory = new UserItem[Info.Inventory.Length],
-                Equipment = new UserItem[Info.Equipment.Length],
+                Inventory = Info.Inventory,
+                Equipment = Info.Equipment,
 
                 AutoPot = AutoPot,
                 AutoHPPercent = AutoHPPercent,
@@ -1171,12 +1171,9 @@ namespace Server.MirObjects
             };
 
             for (int i = 0; i < Info.Magics.Count; i++)
-                packet.Magics.Add(Info.Magics[i].CreateClientMagic());
+                view.Magics.Add(Info.Magics[i].CreateClientMagic());
 
-            Info.Inventory.CopyTo(packet.Inventory, 0);
-            Info.Equipment.CopyTo(packet.Equipment, 0);
-
-            Owner.Enqueue(packet);
+            ViewPresenter.HeroInformation(Owner, view);
 
             SendBaseStats();
         }
@@ -1210,7 +1207,7 @@ namespace Server.MirObjects
         }
         protected override void SendBaseStats()
         {
-            Owner.Enqueue(new S.HeroBaseStatsInfo { Stats = Settings.HeroBaseStats[(byte)Class] });
+            Owner.Enqueue(StatPackets.HeroBaseStats(Settings.HeroBaseStats[(byte)Class]));
         }
 
         protected override void RefreshLevelStats()

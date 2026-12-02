@@ -211,3 +211,39 @@ now `NpcPackets`, and the batch needed one new *view* rather than a one-to-one m
   (`HealthChanged` and its siblings), the dialogue-free effect broadcasts (`ObjectPoisoned`, `Roll`,
   `DamageIndicator`, `MapEffect`), and the handful of one-off sites that the previous batch recorded
   as deliberately left (`MapChanged`, `Revived`, `RemoveMagic`, `ResizeInventory`).
+
+## The body's numbers
+
+Ten types, ten sites: the health and mana bars, the level-up effect, the experience a hero just earned,
+the class stat tables and — the odd one out — the whole spawned hero.
+
+- **Own copy and observer copy are different packets again.** `S.HealthChanged` is the body's own
+  bar, with no object id; `S.ObjectHealth` is what an observer draws, with the object, its percentage
+  and the resurrection countdown. `S.ObjectMana` is the observer's mana percent; the hero's bars are
+  `S.HeroHealthChanged` and `S.ObjectMana` again, drawn in its owner's window. `StatPackets` names
+  them; which client hears which is still decided by `Enqueue`, `Owner.Enqueue` and
+  `Broadcast` where it always was.
+- **`ObjectHealthPacket` stays a value.** ADR-0009 made it one so six call sites could choose their own
+  recipient; the helper is one line over `StatPackets.ObjectHealth` now, and the pattern is intact.
+- **The whole spawned hero is a view.** `S.HeroInformation` carries identity, both item grids, the
+  spell list and the auto-potion settings; the hero used to assemble it and copy the grids into it.
+  That is a drawing of state (ADR-0013), so it became `HeroInformationView` and
+  `ViewPresenter.HeroInformation`, which copies the grids and the spell list into the packet. It is
+  the same split the NPC batch made for the bag-and-equipment redraw.
+- **The class stat tables travel by reference.** `Settings.ClassBaseStats` and `HeroBaseStats` are the
+  settings' own tables and the client keeps the one it is handed; the presenter passes the reference
+  through rather than copying, and a test says so.
+
+### Consequences
+
+- Ten object-model sites converted. Nine types joined the ratchet's naming table as `StatPackets`, the
+  tenth as `ViewPresenter`.
+- The object model is down to 33 `new S.*` constructions.
+- The wire is unchanged: same packets, same fields, same recipients, and the hero's grids are still
+  copies in the packet.
+- Tests went from 577 to 584: five on the stat presenter, one on the hero view's copies, the new
+  ratchet list.
+- What is left is 33 sites, none of them a family in the ADR-0015 sense: combat-effect broadcasts
+  (`ObjectPoisoned`, `Roll`, `DamageIndicator`, `MapEffect`, `ObjectEffect`), a few hero-panel
+  refreshes, and the sites the earlier batches recorded as deliberately left (`MapChanged`,
+  `Revived`, `RemoveMagic`, `ResizeInventory`).

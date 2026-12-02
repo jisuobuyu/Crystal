@@ -1161,7 +1161,7 @@ namespace Server.MirObjects
         /// </summary>
         public Packet ObjectHealthPacket(byte expire)
         {
-            return new S.ObjectHealth { ObjectID = ObjectID, Percent = PercentHealth, Expire = expire };
+            return StatPackets.ObjectHealth(ObjectID, PercentHealth, expire);
         }
 
         /// <summary>A spell effect anchored on this object, as a value the caller sends.</summary>

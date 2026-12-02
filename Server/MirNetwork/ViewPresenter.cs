@@ -659,6 +659,42 @@ namespace Server.MirNetwork
             told.Enqueue(new S.NewHeroInfo { Info = view.Info, StorageIndex = view.StorageIndex });
         }
 
+        /// <summary>
+        /// A spawned hero, as its owner's window draws it. Both grids and the spell list are copied
+        /// into the packet: its arrays are its own, and the hero's live ones must not become them.
+        /// </summary>
+        public static void HeroInformation(PlayerObject told, HeroInformationView view)
+        {
+            if (told == null || view == null) return;
+
+            var packet = new S.HeroInformation
+            {
+                ObjectID = view.ObjectID,
+                Name = view.Name ?? string.Empty,
+                Class = view.Class,
+                Gender = view.Gender,
+                Level = view.Level,
+                Hair = view.Hair,
+                HP = view.HP,
+                MP = view.MP,
+                Experience = view.Experience,
+                MaxExperience = view.MaxExperience,
+                Inventory = new UserItem[view.Inventory.Length],
+                Equipment = new UserItem[view.Equipment.Length],
+                AutoPot = view.AutoPot,
+                AutoHPPercent = view.AutoHPPercent,
+                AutoMPPercent = view.AutoMPPercent,
+                HPItemIndex = view.HPItemIndex,
+                MPItemIndex = view.MPItemIndex
+            };
+
+            view.Inventory.CopyTo(packet.Inventory, 0);
+            view.Equipment.CopyTo(packet.Equipment, 0);
+            packet.Magics.AddRange(view.Magics);
+
+            told.Enqueue(packet);
+        }
+
         public static void NPCGoods(PlayerObject told, NPCGoodsView view)
         {
             if (told == null || view == null) return;

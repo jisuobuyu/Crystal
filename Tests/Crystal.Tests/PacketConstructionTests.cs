@@ -342,6 +342,32 @@ namespace Crystal.Tests
         }
 
         /// <summary>
+        /// The body's numbers: the health and mana bars (the body's own copy and an observer's copy are
+        /// different packets), the level-up effect, the experience a hero just earned and the class
+        /// stat table. The spawned hero's whole drawing is a view instead (docs/adr/0013), because it
+        /// carries grids and a spell list rather than a figure.
+        /// </summary>
+        [Fact]
+        public void TheStatPacketsAreOnlyNamedByStatPackets()
+        {
+            var expected = new Dictionary<string, string[]>
+            {
+                ["HealthChanged"] = Stats,
+                ["ObjectHealth"] = Stats,
+                ["HeroHealthChanged"] = Stats,
+                ["HeroLevelChanged"] = Stats,
+                ["BaseStatsInfo"] = Stats,
+                ["HeroBaseStatsInfo"] = Stats,
+                ["ObjectMana"] = Stats,
+                ["GainHeroExperience"] = Stats,
+                ["ObjectLeveled"] = Stats,
+                ["HeroInformation"] = Views,
+            };
+
+            AssertNamedOnlyBy(expected);
+        }
+
+        /// <summary>
         /// Fails when a file names one of <paramref name="expected"/> that the list does not allow, and
         /// when an allowed file stops naming one. One entry per file and type: the family has one seam,
         /// and this is where it says which file that is.
@@ -381,6 +407,7 @@ namespace Crystal.Tests
         private static readonly string[] State = { "StatePackets.cs" };
         private static readonly string[] Appearance = { "AppearancePackets.cs" };
         private static readonly string[] Npc = { "NpcPackets.cs" };
+        private static readonly string[] Stats = { "StatPackets.cs" };
 
         /// <summary>
         /// Every <c>new S.X</c> in the file, with comments stripped so that a commented-out site does

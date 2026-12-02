@@ -925,7 +925,7 @@ namespace Server.MirObjects
             SetHP(Stats[Stat.HP]);
             SetMP(Stats[Stat.MP]);
             
-            Broadcast(new S.ObjectLeveled { ObjectID = ObjectID });          
+            Broadcast(StatPackets.Leveled(ObjectID));
         }
         public virtual Color GetNameColour(HumanObject human)
         {
@@ -962,7 +962,7 @@ namespace Server.MirObjects
         }
         protected virtual void SendHealthChanged()
         {
-            Enqueue(new S.HealthChanged { HP = HP, MP = MP });
+            Enqueue(StatPackets.Health(HP, MP));
             BroadcastHealthChange();
         }
         protected void SetMP(int amount)
@@ -1668,7 +1668,7 @@ namespace Server.MirObjects
 
         protected virtual void SendBaseStats()
         {
-            Enqueue(new S.BaseStatsInfo { Stats = Settings.ClassBaseStats[(byte)Class] });
+            Enqueue(StatPackets.BaseStats(Settings.ClassBaseStats[(byte)Class]));
         }
 
         #region Refresh Stats

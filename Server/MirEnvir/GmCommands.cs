@@ -880,7 +880,7 @@ namespace Server.MirEnvir
                 Experience = player.Experience,
                 MaxExperience = player.MaxExperience,
             });
-            player.Enqueue(new S.HealthChanged { HP = player.HP, MP = player.MP });
+            player.Enqueue(StatPackets.Health(player.HP, player.MP));
         }
 
         static JsonElement ParseParams(JsonElement args)
