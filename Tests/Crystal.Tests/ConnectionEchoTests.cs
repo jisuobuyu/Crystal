@@ -4,6 +4,7 @@ using ClientPackets;
 using Server;
 using C = ClientPackets;
 using Server.MirDatabase;
+using Server.MirEnvir;
 using Server.MirNetwork;
 using Server.MirObjects;
 using Server.MirObjects.Items;
@@ -23,7 +24,8 @@ namespace Crystal.Tests
     /// the same one-line shape: the request's fields plus the success flag, answered whether or not the
     /// move was allowed, and they are covered here too. The item mutators ADR-0002 moved — merge, split,
     /// combine, equip and unequip — follow the last block. Unequip is also the one family whose refusal
-    /// was sometimes silent, and that test pins both sides of it.
+    /// was sometimes silent, and that test pins both sides of it. The outgoing echoes come last: a drop,
+    /// a sale, a consignment and a delete, each of which only repeats what the request said.
     /// </summary>
     [Collection("Envir")]
     public class ConnectionEchoTests
@@ -495,6 +497,159 @@ namespace Crystal.Tests
             Receive(connection, new C.RemoveItem { Grid = MirGridType.Inventory, UniqueID = 7, To = -1 });
 
             Assert.Equal(2, player.Packets.OfType<S.RemoveItem>().Count());
+        }
+
+        /// <summary>
+        /// A shop script at index 0, which is what <c>SellItem</c> looks up. Dispose to take it out:
+        /// the script table is process-wide.
+        /// </summary>
+        private static IDisposable Shop()
+        {
+            var script = Headless.Script();
+            script.Types = new List<ItemType>();
+
+            Envir.Main.Scripts[0] = script;
+
+            return new Registration(() => Envir.Main.Scripts.Remove(0));
+        }
+
+        private sealed class Registration : IDisposable
+        {
+            private readonly Action _undo;
+
+            public Registration(Action undo)
+            {
+                _undo = undo;
+            }
+
+            public void Dispose()
+            {
+                _undo();
+            }
+        }
+
+        [Fact]
+        public void ADropEchoCarriesTheItemAndTheCount()
+        {
+            var player = Connected(out var connection);
+
+            using var arena = Headless.Arena(player);
+
+            // The map a spawned item is announced on is the arena's, whose constructor was skipped —
+            // give it the list a real map would have so the drop's broadcast has somebody to walk.
+            player.CurrentMap.Players = new List<PlayerObject> { player };
+
+            var item = Potion(21, 5, new ItemInfo { Name = "Potion", Type = ItemType.Potion, StackSize = 100 });
+            player.Info.Inventory[0] = item;
+
+            Receive(connection, new C.DropItem { UniqueID = 21, Count = 2, HeroInventory = false });
+
+            var dropped = Assert.Single(player.Packets.OfType<S.DropItem>());
+            Assert.Equal(21ul, dropped.UniqueID);
+            Assert.Equal((ushort)2, dropped.Count);
+            Assert.False(dropped.HeroItem);
+            Assert.True(dropped.Success);
+            Assert.Equal((ushort)3, item.Count);
+
+            // An item that is not in the bag is refused, and the request is still answered.
+            Receive(connection, new C.DropItem { UniqueID = 99, Count = 1, HeroInventory = false });
+
+            var refused = player.Packets.OfType<S.DropItem>().Last();
+            Assert.False(refused.Success);
+        }
+
+        [Fact]
+        public void ASellEchoCarriesTheItemAndTheCount()
+        {
+            using var shop = Shop();
+
+            var player = Connected(out var connection);
+            Headless.AtNPC(player, NPCScript.BuySellKey);
+
+            var item = Potion(21, 1, new ItemInfo { Name = "Sword", Type = ItemType.Weapon, Price = 100, StackSize = 1 });
+            player.Info.Inventory[0] = item;
+
+            Receive(connection, new C.SellItem { UniqueID = 21, Count = 1 });
+
+            var sold = Assert.Single(player.Packets.OfType<S.SellItem>());
+            Assert.Equal(21ul, sold.UniqueID);
+            Assert.Equal((ushort)1, sold.Count);
+            Assert.True(sold.Success);
+            Assert.Null(player.Info.Inventory[0]);
+
+            // A count of zero is refused, and the refusal is answered so the client can free the cell.
+            Receive(connection, new C.SellItem { UniqueID = 21, Count = 0 });
+
+            var refused = player.Packets.OfType<S.SellItem>().Last();
+            Assert.False(refused.Success);
+        }
+
+        [Fact]
+        public void AConsignEchoCarriesTheItemOnly()
+        {
+            var player = Connected(out var connection);
+            Headless.AtNPC(player, NPCScript.MarketKey);
+
+            var item = Potion(21, 1, new ItemInfo { Name = "Sword", Type = ItemType.Weapon, Price = 100, StackSize = 1 });
+            player.Info.Inventory[0] = item;
+            player.Account.Gold = 100_000;
+
+            try
+            {
+                Receive(connection, new C.ConsignItem
+                {
+                    UniqueID = 21,
+                    Price = Globals.MinConsignment,
+                    Type = MarketPanelType.Consign
+                });
+
+                var consigned = Assert.Single(player.Packets.OfType<S.ConsignItem>());
+                Assert.Equal(21ul, consigned.UniqueID);
+                Assert.True(consigned.Success);
+                Assert.Null(player.Info.Inventory[0]);
+                Assert.Equal(100_000u - Globals.ConsignmentCost, player.Account.Gold);
+
+                // A price outside the allowed range is refused, and answered.
+                Receive(connection, new C.ConsignItem
+                {
+                    UniqueID = 21,
+                    Price = Globals.MinConsignment - 1,
+                    Type = MarketPanelType.Consign
+                });
+
+                Assert.False(player.Packets.OfType<S.ConsignItem>().Last().Success);
+            }
+            finally
+            {
+                // The listing the successful consignment created is process-wide, like every auction.
+                var auction = player.Account.Auctions.Last?.Value;
+
+                if (auction != null) Envir.Main.RemoveAuction(auction);
+
+                while (player.Account.Auctions.Count > 0) player.Account.Auctions.RemoveFirst();
+            }
+        }
+
+        [Fact]
+        public void ADeleteEchoCarriesTheRequestEvenThoughItHasNoVerdict()
+        {
+            var player = Connected(out var connection);
+
+            player.Info.Inventory[0] = Potion(21, 5, new ItemInfo { Name = "Potion", Type = ItemType.Potion, StackSize = 100 });
+
+            Receive(connection, new C.DeleteItem { UniqueID = 21, Count = 5 });
+
+            var deleted = Assert.Single(player.Packets.OfType<S.DeleteItem>());
+            Assert.Equal(21ul, deleted.UniqueID);
+            Assert.Equal((ushort)5, deleted.Count);
+            Assert.Null(player.Info.Inventory[0]);
+
+            // The packet carries no verdict, so an item that was not there is answered the same way.
+            Receive(connection, new C.DeleteItem { UniqueID = 99, Count = 1 });
+
+            var second = player.Packets.OfType<S.DeleteItem>().Last();
+            Assert.Equal(99ul, second.UniqueID);
+            Assert.Equal((ushort)1, second.Count);
         }
     }
 }
