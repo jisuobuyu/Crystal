@@ -52,3 +52,43 @@ The next naming batch took the seven packets that report combat and life state: 
 - The helpers grew optional parameters ADR-0007 deliberately withheld. That is not a contradiction: its reason was "the helper does not expose parameters nobody else needs", and the direct constructions were the somebody.
 - `ObjectWalkPacket()` and `ObjectRunPacket()` are gone; `BroadcastWalk()` and `BroadcastRun()` replace them, so the object model never holds a walk packet it could send somewhere else by mistake.
 - 151 `new S.*` constructions remain in the object model — 86 fewer than before the announcement, presence, movement and life-state families. ADR-0009's plan still applies: one packet at a time, recipient rule untouched.
+
+## The state family, and the end of the hero's forwarding list
+
+The last family the object model still named itself was a body's own state: a buff arriving, leaving
+or pausing, channeling, the elemental orbs, a transform, the binding-shot marker, a delayed explosion
+that was defused, and a magic's cooldown. Nine types became `StatePackets`; the tenth, the magic
+level-up, already had a `MagicLeveledView` and a presenter arm, so it went there.
+
+- **The presenter returns a value, not a send.** These announcements travel twice from one site — the
+  body's own copy, then a range broadcast — and the two copies are not always identical: the
+  elemental orb's broadcast copy says `Casted` and the caster's own does not. So `StatePackets`
+  builds the packet the way `ActionPackets` does and the object model sends it, which also means
+  `Buff.ToClientBuff()` is called once per announce rather than once per recipient set.
+- **The body's own copy needed a recipient, not a packet type.** This is where the family met
+  ADR-0016: `HumanObject.Enqueue` reaches a player's connection, but a hero has none, and
+  `HeroObject.Enqueue` forwarded only a hand-picked list of types to the owner. Every type on that
+  list is in this batch — the four buff packets, `MagicDelay` and `MagicLeveled` — so the
+  self-copies now go through `EnqueueClient`, which names `ClientPlayer` (a player itself, a hero's
+  owner). With nothing left to forward, `HeroObject.Enqueue` is deleted.
+- **Two sites relied on the list's absence, and are left alone.** `HeroObject.UseItem` sends
+  `S.ResizeInventory` through `Enqueue` and the NPC script sends `S.RemoveMagic` to
+  `player.Hero`; both were silently dropped before this batch and are silently dropped now — the
+  deletion of the override changes neither, because neither type was ever on the list. Fixing the
+  second one is not a move: the client's `RemoveMagic` handler removes from the *player's* spell
+  list (it has no field to say whose list it means), so forwarding it would delete the wrong entry.
+  That is a new packet or a new field, which is a behaviour change and a separate decision.
+
+## Consequences
+
+- The object model names none of these ten types any more; `StatePackets` is the only file that names
+  the nine, and `ViewPresenter` the tenth. `PacketConstructionTests` gained the fifth entry in its
+  naming table, so the list cannot rot.
+- 20 `new S.*` sites in the object model became presenter calls (19 state packets plus the
+  `MagicLeveled` in `HumanObject`), and one more in `GmCommands` went through the existing view.
+  The object model is down to 96 constructions.
+- `HeroObject.Enqueue` is gone. A hero has no connection of its own, and everything it says now names
+  who hears it: the item echoes through `ClientPlayer` (ADR-0016), the state family through
+  `EnqueueClient`, and the rest is broadcast to the players in range.
+- The wire is unchanged: same packets, same fields, same recipients. The two silently-dropped sites
+  above are the only places a packet still goes nowhere, and they are recorded rather than altered.

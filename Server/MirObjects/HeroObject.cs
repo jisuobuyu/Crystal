@@ -168,28 +168,10 @@ namespace Server.MirObjects
             Grade = (byte)Context.Random.Next(4);
         }
 
-        /// <summary>
-        /// A hero has no connection of its own, so a packet handed to this object has to be forwarded
-        /// to its owner. Only the buffs and the use-item echo still arrive this way; the item echoes
-        /// name the owner themselves, which is what <see cref="ClientPlayer"/> is for. See
-        /// docs/adr/0016-a-bag-has-one-client.md.
-        /// </summary>
-        public override void Enqueue(Packet p) 
-        {
-            if (p == null) return;
-
-            switch ((ServerPacketIds)p.Index)
-            {
-                case ServerPacketIds.AddBuff:
-                case ServerPacketIds.RemoveBuff:
-                case ServerPacketIds.PauseBuff:
-                case ServerPacketIds.MagicDelay:
-                case ServerPacketIds.MagicLeveled:
-                case ServerPacketIds.UseItem:
-                    Owner.Enqueue(p);
-                    break;
-            }
-        }
+        // There used to be an Enqueue override here that forwarded a hand-picked list of packet types
+        // to Owner, because a hero has no connection of its own. Every type on that list names the
+        // owner itself now — the item echoes through ClientPlayer (ADR-0016) and the state family
+        // through EnqueueClient (ADR-0015) — so the list was a trap with no entries left in it.
 
         /// <summary>The owner's window is the one that draws this hero's bag and equipment.</summary>
         public override PlayerObject ClientPlayer => Owner;

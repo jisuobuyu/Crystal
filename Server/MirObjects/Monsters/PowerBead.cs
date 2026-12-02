@@ -2,6 +2,7 @@ using System.Drawing;
 ﻿using Server.MirDatabase;
 using Server.MirEnvir;
 using S = ServerPackets;
+using Server.MirNetwork;
 
 namespace Server.MirObjects.Monsters
 {
@@ -122,7 +123,7 @@ namespace Server.MirObjects.Monsters
                         target.ExplosionInflictedTime = 0;
                         target.ExplosionInflictedStage = 0;
 
-                        target.Broadcast(new S.RemoveDelayedExplosion { ObjectID = target.ObjectID });
+                        target.Broadcast(StatePackets.DelayedExplosionRemoved(target.ObjectID));
                     }
 
                     target.PoisonList.Clear();

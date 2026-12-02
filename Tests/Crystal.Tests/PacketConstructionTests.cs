@@ -225,6 +225,33 @@ namespace Crystal.Tests
         }
 
         /// <summary>
+        /// The state family — the buffs on a body, its channel, its elemental orbs, a transform, the
+        /// binding-shot marker, a defused delayed explosion and a magic's cooldown — was the last
+        /// family the object model named itself. <c>StatePackets</c> names it now, and the magic
+        /// level-up goes through the view that already existed (docs/adr/0015). The body's own copy
+        /// names its client, which is why <c>HeroObject.Enqueue</c>'s forwarding list could be deleted.
+        /// </summary>
+        [Fact]
+        public void TheStateFamilyIsOnlyNamedByItsPresenters()
+        {
+            var expected = new Dictionary<string, string[]>
+            {
+                ["AddBuff"] = State,
+                ["RemoveBuff"] = State,
+                ["PauseBuff"] = State,
+                ["SetElemental"] = State,
+                ["SetConcentration"] = State,
+                ["TransformUpdate"] = State,
+                ["SetBindingShot"] = State,
+                ["RemoveDelayedExplosion"] = State,
+                ["MagicDelay"] = State,
+                ["MagicLeveled"] = Views,
+            };
+
+            AssertNamedOnlyBy(expected);
+        }
+
+        /// <summary>
         /// Fails when a file names one of <paramref name="expected"/> that the list does not allow, and
         /// when an allowed file stops naming one. One entry per file and type: the family has one seam,
         /// and this is where it says which file that is.
@@ -261,6 +288,7 @@ namespace Crystal.Tests
         private static readonly string[] Presence = { "PresencePackets.cs" };
         private static readonly string[] ItemEffects = { "ItemEffectPresenter.cs" };
         private static readonly string[] Views = { "ViewPresenter.cs" };
+        private static readonly string[] State = { "StatePackets.cs" };
 
         /// <summary>
         /// Every <c>new S.X</c> in the file, with comments stripped so that a commented-out site does

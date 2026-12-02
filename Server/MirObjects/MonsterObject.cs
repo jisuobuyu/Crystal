@@ -1611,7 +1611,7 @@ namespace Server.MirObjects
 
                 if (buff.Info.Visible)
                 {
-                    Broadcast(new S.RemoveBuff { Type = buff.Type, ObjectID = ObjectID });
+                    Broadcast(StatePackets.RemoveBuff(buff.Type, ObjectID));
                 }
 
                 switch (buff.Type)
@@ -2797,10 +2797,7 @@ namespace Server.MirObjects
         {
             Buff b = base.AddBuff(type, owner, duration, stats, refreshStats, updateOnly, values);
 
-            var packet = new S.AddBuff
-            {
-                Buff = b.ToClientBuff(),
-            };
+            var packet = StatePackets.AddBuff(b);
 
             if (b.Info.Visible) Broadcast(packet);
 

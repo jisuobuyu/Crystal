@@ -3,6 +3,7 @@ using System.Text.Json;
 using Server.MirDatabase;
 using Server.MirObjects;
 using S = ServerPackets;
+using Server.MirNetwork;
 
 namespace Server.MirEnvir
 {
@@ -535,7 +536,7 @@ namespace Server.MirEnvir
             if (magic != null)
             {
                 magic.Level = level;
-                player.Enqueue(new S.MagicLeveled
+                ViewPresenter.MagicLeveled(player, new MagicLeveledView
                 {
                     ObjectID = player.ObjectID,
                     Spell = spell,

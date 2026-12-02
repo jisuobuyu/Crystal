@@ -527,11 +527,11 @@ namespace Server.MirObjects
                 if ((buff.ExpireTime > 0 || buff.StackType == BuffStackType.Infinite) && !buff.FlagForRemoval) continue;
 
                 Buffs.RemoveAt(i);
-                Enqueue(new S.RemoveBuff { Type = buff.Type, ObjectID = ObjectID });
+                EnqueueClient(StatePackets.RemoveBuff(buff.Type, ObjectID));
 
                 if (buff.Info.Visible)
                 {
-                    Broadcast(new S.RemoveBuff { Type = buff.Type, ObjectID = ObjectID });
+                    Broadcast(StatePackets.RemoveBuff(buff.Type, ObjectID));
                 }
 
                 switch (buff.Type)
@@ -2307,7 +2307,7 @@ namespace Server.MirObjects
 
             if (Old_TransformType != TransformType)
             {
-                Broadcast(new S.TransformUpdate { ObjectID = ObjectID, TransformType = TransformType });
+                Broadcast(StatePackets.Transformation(ObjectID, TransformType));
             }
         }
         public void BroadcastColourChange()
@@ -3766,8 +3766,8 @@ namespace Server.MirObjects
         }
         public void UpdateConcentration(bool concentrating, bool interrupted)
         {
-            Enqueue(new S.SetConcentration { ObjectID = ObjectID, Enabled = concentrating, Interrupted = interrupted });
-            Broadcast(new S.SetConcentration { ObjectID = ObjectID, Enabled = concentrating, Interrupted = interrupted });
+            EnqueueClient(StatePackets.Concentration(ObjectID, concentrating, interrupted));
+            Broadcast(StatePackets.Concentration(ObjectID, concentrating, interrupted));
         }
         private bool ElementalShot(MapObject target, UserMagic magic)
         {
@@ -3845,8 +3845,8 @@ namespace Server.MirObjects
                 if (Settings.GatherOrbsPerLevel)//Meditation Orbs per level
                     if (meditateLevel == 3)
                     {
-                        Enqueue(new S.SetElemental { ObjectID = ObjectID, Enabled = true, Value = (uint)Settings.OrbsExpList[0], ElementType = 1, ExpLast = (uint)maxOrbs });
-                        Broadcast(new S.SetElemental { ObjectID = ObjectID, Enabled = true, Casted = true, Value = (uint)Settings.OrbsExpList[0], ElementType = 1, ExpLast = (uint)maxOrbs });
+                        EnqueueClient(StatePackets.Elemental(ObjectID, true, false, (uint)Settings.OrbsExpList[0], 1, (uint)maxOrbs));
+                        Broadcast(StatePackets.Elemental(ObjectID, true, true, (uint)Settings.OrbsExpList[0], 1, (uint)maxOrbs));
                         ElementsLevel = (int)Settings.OrbsExpList[1];
                         orbType = 2;
                     }
@@ -3875,8 +3875,8 @@ namespace Server.MirObjects
                 }
             }
 
-            Enqueue(new S.SetElemental { ObjectID = ObjectID, Enabled = HasElemental, Value = (uint)ElementsLevel, ElementType = (uint)orbType, ExpLast = (uint)maxOrbs });
-            Broadcast(new S.SetElemental { ObjectID = ObjectID, Enabled = HasElemental, Casted = cast, Value = (uint)ElementsLevel, ElementType = (uint)orbType, ExpLast = (uint)maxOrbs });
+            EnqueueClient(StatePackets.Elemental(ObjectID, HasElemental, false, (uint)ElementsLevel, (uint)orbType, (uint)maxOrbs));
+            Broadcast(StatePackets.Elemental(ObjectID, HasElemental, cast, (uint)ElementsLevel, (uint)orbType, (uint)maxOrbs));
         }
         public int GetElementalOrbCount()
         {
@@ -6235,10 +6235,10 @@ namespace Server.MirObjects
 
                         if (target.ObjectID == ObjectID)
                         {
-                            Enqueue(new S.RemoveDelayedExplosion { ObjectID = target.ObjectID });
+                            EnqueueClient(StatePackets.DelayedExplosionRemoved(target.ObjectID));
                         }
 
-                        target.Broadcast(new S.RemoveDelayedExplosion { ObjectID = target.ObjectID });
+                        target.Broadcast(StatePackets.DelayedExplosionRemoved(target.ObjectID));
                     }
 
                     target.PoisonList.Clear();
@@ -6511,7 +6511,7 @@ namespace Server.MirObjects
 
                     //only the centertarget holds the effect
                     centerTarget.BindingShotCenter = true;
-                    centerTarget.Broadcast(new S.SetBindingShot { ObjectID = centerTarget.ObjectID, Enabled = true, Value = value });
+                    centerTarget.Broadcast(StatePackets.BindingShot(centerTarget.ObjectID, true, value));
 
                     LevelMagic(magic);
                     break;
@@ -6942,10 +6942,10 @@ namespace Server.MirObjects
             if (oldLevel != magic.Level)
             {
                 long delay = magic.GetDelay();
-                Enqueue(new S.MagicDelay { ObjectID = ObjectID, Spell = magic.Spell, Delay = delay });
+                EnqueueClient(StatePackets.MagicDelay(ObjectID, magic.Spell, delay));
             }
 
-            Enqueue(new S.MagicLeveled { ObjectID = ObjectID, Spell = magic.Spell, Level = magic.Level, Experience = magic.Experience });
+            ViewPresenter.MagicLeveled(ClientPlayer, new MagicLeveledView { ObjectID = ObjectID, Spell = magic.Spell, Level = magic.Level, Experience = magic.Experience });
 
         }
         public virtual bool MagicTeleport(UserMagic magic)
@@ -7469,9 +7469,9 @@ namespace Server.MirObjects
                     break;
             }
 
-            var packet = new S.AddBuff { Buff = b.ToClientBuff() };
+            var packet = StatePackets.AddBuff(b);
 
-            Enqueue(packet);
+            EnqueueClient(packet);
 
             if (b.Info.Visible)
             {
@@ -7492,7 +7492,7 @@ namespace Server.MirObjects
 
             base.PauseBuff(b);
 
-            Enqueue(new S.PauseBuff { Type = b.Type, ObjectID = ObjectID, Paused = true });
+            EnqueueClient(StatePackets.PauseBuff(b.Type, ObjectID, true));
         }
 
         public override void UnpauseBuff(Buff b)
@@ -7501,7 +7501,7 @@ namespace Server.MirObjects
 
             base.UnpauseBuff(b);
 
-            Enqueue(new S.PauseBuff { Type = b.Type, ObjectID = ObjectID, Paused = false });
+            EnqueueClient(StatePackets.PauseBuff(b.Type, ObjectID, false));
         }
         protected int GetCurrentStatCount(UserItem gem, UserItem item)
         {
@@ -8386,6 +8386,18 @@ namespace Server.MirObjects
         /// docs/adr/0016-a-bag-has-one-client.md.
         /// </summary>
         public virtual PlayerObject ClientPlayer => this as PlayerObject;
+
+        /// <summary>
+        /// The body's own copy of an announcement. A player hears it on its own connection; a hero
+        /// has no connection, and its owner's window is where the body is drawn, so the copy goes
+        /// there instead of through <see cref="Enqueue"/> — whose hero override forwarded only a
+        /// hand-picked list of packet types and silently dropped anything new. See
+        /// docs/adr/0016-a-bag-has-one-client.md.
+        /// </summary>
+        protected void EnqueueClient(Packet p)
+        {
+            ClientPlayer?.Enqueue(p);
+        }
 
         /// <summary>
         /// Applies effects that have no caller to return to. The lifecycle paths — logging out,
