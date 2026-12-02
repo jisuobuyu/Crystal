@@ -25,7 +25,8 @@ namespace Crystal.Tests
     /// move was allowed, and they are covered here too. The item mutators ADR-0002 moved — merge, split,
     /// combine, equip and unequip — follow the last block. Unequip is also the one family whose refusal
     /// was sometimes silent, and that test pins both sides of it. The outgoing echoes come last: a drop,
-    /// a sale, a consignment and a delete, each of which only repeats what the request said.
+    /// a sale, a consignment and a delete, each of which only repeats what the request said, and the
+    /// player/hero bag and hero-panel echoes, where the same rule is checked for the hero's grids.
     /// </summary>
     [Collection("Envir")]
     public class ConnectionEchoTests
@@ -628,6 +629,93 @@ namespace Crystal.Tests
 
                 while (player.Account.Auctions.Count > 0) player.Account.Auctions.RemoveFirst();
             }
+        }
+
+        /// <summary>
+        /// A player with a spawned hero, built without the constructors that would make a whole
+        /// character: the two bags, the stats the transfer rule reads and the settings the hero panel
+        /// echoes.
+        /// </summary>
+        private static void WithHero(TestPlayer player, out HeroObject hero)
+        {
+            var heroInfo = (HeroInfo)RuntimeHelpers.GetUninitializedObject(typeof(HeroInfo));
+
+            heroInfo.Magics = new List<UserMagic>();
+            heroInfo.Inventory = new UserItem[10];
+            heroInfo.Equipment = new UserItem[14];
+            heroInfo.AutoPot = true;
+
+            player.Info.Heroes = new[] { heroInfo };
+            player.CurrentHero = heroInfo;
+
+            hero = (HeroObject)RuntimeHelpers.GetUninitializedObject(typeof(HeroObject));
+            hero.Info = heroInfo;
+            hero.HInfo = heroInfo;
+            hero.Owner = player;
+            hero.Stats = new Stats { [Stat.BagWeight] = 1_000 };
+
+            player.Hero = hero;
+        }
+
+        [Fact]
+        public void AHeroBagEchoCarriesTheSlotsAndTheOutcome()
+        {
+            var player = Connected(out var connection);
+            WithHero(player, out var hero);
+
+            var item = Item(7);
+            hero.Info.Inventory[2] = item;
+
+            Receive(connection, new C.TakeBackHeroItem { From = 2, To = 4 });
+
+            var taken = Assert.Single(player.Packets.OfType<S.TakeBackHeroItem>());
+            Assert.Equal(2, taken.From);
+            Assert.Equal(4, taken.To);
+            Assert.True(taken.Success);
+            Assert.Same(item, player.Info.Inventory[4]);
+
+            // An empty hero slot is refused, and the request is still answered.
+            Receive(connection, new C.TakeBackHeroItem { From = 3, To = 5 });
+
+            var refused = player.Packets.OfType<S.TakeBackHeroItem>().Last();
+            Assert.Equal(3, refused.From);
+            Assert.False(refused.Success);
+
+            // And the other direction: the player's bag to the hero's.
+            player.Info.Inventory[0] = Item(8);
+
+            Receive(connection, new C.TransferHeroItem { From = 0, To = 1 });
+
+            var transferred = Assert.Single(player.Packets.OfType<S.TransferHeroItem>());
+            Assert.Equal(0, transferred.From);
+            Assert.Equal(1, transferred.To);
+            Assert.True(transferred.Success);
+            Assert.NotNull(hero.Info.Inventory[1]);
+
+            Receive(connection, new C.TransferHeroItem { From = 2, To = 3 });
+
+            Assert.False(player.Packets.OfType<S.TransferHeroItem>().Last().Success);
+        }
+
+        [Fact]
+        public void AHeroSettingEchoCarriesTheRequestOnlyWhenAHeroIsThere()
+        {
+            var player = Connected(out var connection);
+            WithHero(player, out var hero);
+
+            Receive(connection, new C.SetAutoPotValue { Stat = Stat.HP, Value = 60 });
+
+            var echo = Assert.Single(player.Packets.OfType<S.SetAutoPotValue>());
+            Assert.Equal(Stat.HP, echo.Stat);
+            Assert.Equal(60u, echo.Value);
+            Assert.Equal(60, hero.HInfo.AutoHPPercent);
+
+            // No hero is one of the refusals that was always silent, so the adapter answers nothing.
+            var lone = Connected(out var loneConnection);
+
+            Receive(loneConnection, new C.SetAutoPotValue { Stat = Stat.HP, Value = 60 });
+
+            Assert.Empty(lone.Packets.OfType<S.SetAutoPotValue>());
         }
 
         [Fact]
