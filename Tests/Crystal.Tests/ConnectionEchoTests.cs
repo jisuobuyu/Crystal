@@ -739,5 +739,68 @@ namespace Crystal.Tests
             Assert.Equal(99ul, second.UniqueID);
             Assert.Equal((ushort)1, second.Count);
         }
+
+        [Fact]
+        public void AUseEchoCarriesTheItemTheGridAndTheOutcome()
+        {
+            var player = Connected(out var connection);
+            Headless.AtNPC(player, NPCScript.MarketKey);
+
+            var potion = new UserItem(new ItemInfo { Name = "Potion", Type = ItemType.Potion, StackSize = 100 })
+            { UniqueID = 21, Count = 3 };
+            potion.Info.Stats[Stat.HP] = 50;
+
+            player.Info.Inventory[0] = potion;
+
+            Receive(connection, new C.UseItem { Grid = MirGridType.Inventory, UniqueID = 21 });
+
+            var used = Assert.Single(player.Packets.OfType<S.UseItem>());
+            Assert.Equal(21ul, used.UniqueID);
+            Assert.Equal(MirGridType.Inventory, used.Grid);
+            Assert.True(used.Success);
+            Assert.Equal((ushort)2, potion.Count);
+
+            // An item that is not in the bag is refused, and the receipt still unlocks the cell.
+            Receive(connection, new C.UseItem { Grid = MirGridType.Inventory, UniqueID = 99 });
+
+            var refused = player.Packets.OfType<S.UseItem>().Last();
+            Assert.Equal(99ul, refused.UniqueID);
+            Assert.False(refused.Success);
+        }
+
+        [Fact]
+        public void ARefineMoveEchoCarriesTheSlotsInBothDirections()
+        {
+            var player = Connected(out var connection);
+            Headless.AtNPC(player, NPCScript.RefineKey);
+
+            var item = Item(7);
+            player.Info.Inventory[0] = item;
+
+            Receive(connection, new C.DepositRefineItem { From = 0, To = 1 });
+
+            var deposited = Assert.Single(player.Packets.OfType<S.DepositRefineItem>());
+            Assert.Equal(0, deposited.From);
+            Assert.Equal(1, deposited.To);
+            Assert.True(deposited.Success);
+            Assert.Same(item, player.Info.Refine[1]);
+
+            Receive(connection, new C.RetrieveRefineItem { From = 1, To = 3 });
+
+            var retrieved = Assert.Single(player.Packets.OfType<S.RetrieveRefineItem>());
+            Assert.Equal(1, retrieved.From);
+            Assert.Equal(3, retrieved.To);
+            Assert.True(retrieved.Success);
+            Assert.Same(item, player.Info.Inventory[3]);
+
+            // An empty source slot is refused, and the request is still answered.
+            Receive(connection, new C.DepositRefineItem { From = 2, To = 4 });
+
+            Assert.False(player.Packets.OfType<S.DepositRefineItem>().Last().Success);
+
+            Receive(connection, new C.RetrieveRefineItem { From = 2, To = 5 });
+
+            Assert.False(player.Packets.OfType<S.RetrieveRefineItem>().Last().Success);
+        }
     }
 }
