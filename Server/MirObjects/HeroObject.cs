@@ -244,11 +244,7 @@ namespace Server.MirObjects
 
             if (player is PlayerObject viewer)
             {
-                viewer.Enqueue(new S.ObjectColourChanged
-                {
-                    ObjectID = ObjectID,
-                    NameColour = viewer.GetNameColour(this)
-                });
+                viewer.Enqueue(AppearancePackets.ObjectColourChanged(ObjectID, viewer.GetNameColour(this)));
             }
         }
 

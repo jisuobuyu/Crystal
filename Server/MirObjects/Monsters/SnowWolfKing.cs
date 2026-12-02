@@ -1,6 +1,7 @@
 ﻿using Server.MirDatabase;
 using Server.MirEnvir;
 using S = ServerPackets;
+using Server.MirNetwork;
 
 namespace Server.MirObjects.Monsters
 {
@@ -193,7 +194,7 @@ namespace Server.MirObjects.Monsters
                         mob.TameTime = Context.Time + (Settings.Minute * 60);
                     }
 
-                    mob.Broadcast(new S.ObjectName { ObjectID = mob.ObjectID, Name = mob.Name });
+                    mob.Broadcast(AppearancePackets.ObjectName(mob.ObjectID, mob.Name));
                 }
             }
 

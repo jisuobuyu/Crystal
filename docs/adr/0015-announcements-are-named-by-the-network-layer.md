@@ -146,3 +146,30 @@ pass does not "fix" them by routing them to `ClientPlayer`.
 - The wire is unchanged except for one: a hero's spell toggle now arrives, which is the fix above.
 - The object model is down to 80 `new S.*` constructions.
 - Tests went from 554 to 562: four presenter arms, two effects, the hero toggle and the new ratchet.
+
+## How a body is labelled
+
+One family was left that is about a body without being about what it does: the colour its name is
+drawn in, the name itself, and the guild line beside it. Four types, nine sites, and a new small
+`AppearancePackets`.
+
+- **Two colours, one figure, two packets.** `S.ColourChanged` is the body's own copy and carries no
+  object id, because the client already knows which body it is; `S.ObjectColourChanged` is an
+  observer's copy and does carry one. They are not the same packet sent twice: the colour is computed
+  by the *observer* — `player.GetNameColour(object)` draws a war enemy differently from a guildmate —
+  so the presenter has two methods while the per-observer loop stays in `BroadcastColourChange`.
+- **The rename packets are broadcast where they always were.** A pet released by its master or whose
+  tame ran out, Snow Wolf King releasing its slaves, and a guild name refreshed during a conquest:
+  `S.ObjectName` and `S.ObjectGuildNameChanged`, built by the presenter and sent by the code that owns
+  the range walk.
+- **Both names default to empty rather than null in the presenter.** They are written length-prefixed,
+  so a null would travel as the null-string encoding instead of the empty one — the same detail the
+  guild gold view ran into (ADR-0013). A test pins it, because this is the kind of byte nobody looks at
+  until a client parses it.
+
+### Consequences
+
+- `AppearancePackets` is the only namer of the four types; the ratchet's seventh list says so.
+- The object model is down to 71 `new S.*` constructions.
+- The wire is unchanged: same packets, same recipients, and the observer still computes its own colour.
+- Tests went from 562 to 568: four field mappings, the empty-name encoding, and the new ratchet list.

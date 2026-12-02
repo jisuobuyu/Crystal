@@ -279,6 +279,26 @@ namespace Crystal.Tests
         }
 
         /// <summary>
+        /// How an object is labelled — the name colour (the body's own copy and an observer's copy are
+        /// two packets), the name, and the guild line beside it. A body renames itself when a pet is
+        /// tamed or released and recolours itself when a war starts or ends; both used to be built in
+        /// the object model.
+        /// </summary>
+        [Fact]
+        public void TheLabelPacketsAreOnlyNamedByAppearancePackets()
+        {
+            var expected = new Dictionary<string, string[]>
+            {
+                ["ColourChanged"] = Appearance,
+                ["ObjectColourChanged"] = Appearance,
+                ["ObjectName"] = Appearance,
+                ["ObjectGuildNameChanged"] = Appearance,
+            };
+
+            AssertNamedOnlyBy(expected);
+        }
+
+        /// <summary>
         /// Fails when a file names one of <paramref name="expected"/> that the list does not allow, and
         /// when an allowed file stops naming one. One entry per file and type: the family has one seam,
         /// and this is where it says which file that is.
@@ -316,6 +336,7 @@ namespace Crystal.Tests
         private static readonly string[] ItemEffects = { "ItemEffectPresenter.cs" };
         private static readonly string[] Views = { "ViewPresenter.cs" };
         private static readonly string[] State = { "StatePackets.cs" };
+        private static readonly string[] Appearance = { "AppearancePackets.cs" };
 
         /// <summary>
         /// Every <c>new S.X</c> in the file, with comments stripped so that a commented-out site does

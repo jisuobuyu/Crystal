@@ -897,7 +897,7 @@ namespace Server.MirObjects
 
             NameColour = colour;
 
-            Broadcast(new S.ObjectColourChanged { ObjectID = ObjectID, NameColour = NameColour });
+            Broadcast(AppearancePackets.ObjectColourChanged(ObjectID, NameColour));
         }
 
         public void SetHP(int amount)
@@ -1200,7 +1200,7 @@ namespace Server.MirObjects
             {
                 Master.Pets.Remove(this);
                 Master = null;
-                Broadcast(new S.ObjectName { ObjectID = ObjectID, Name = Name });
+                Broadcast(AppearancePackets.ObjectName(ObjectID, Name));
             }
 
             ProcessAI();

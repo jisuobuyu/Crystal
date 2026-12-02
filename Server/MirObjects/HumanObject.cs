@@ -944,7 +944,7 @@ namespace Server.MirObjects
 
             NameColour = colour;
 
-            if (notifyOwner) Enqueue(new S.ColourChanged { NameColour = NameColour });
+            if (notifyOwner) Enqueue(AppearancePackets.ColourChanged(NameColour));
 
             BroadcastColourChange();
         }
@@ -2320,7 +2320,7 @@ namespace Server.MirObjects
                 if (player == this) continue;
 
                 if (Functions.InRange(CurrentLocation, player.CurrentLocation, Globals.DataRange))
-                    player.Enqueue(new S.ObjectColourChanged { ObjectID = ObjectID, NameColour = player.GetNameColour(this) });
+                    player.Enqueue(AppearancePackets.ObjectColourChanged(ObjectID, player.GetNameColour(this)));
             }
         }
         public virtual void GainExp(uint amount) { }
@@ -4068,7 +4068,7 @@ namespace Server.MirObjects
                 target.TameTime = Context.Time + (Settings.Minute * 60);
             }
 
-            target.Broadcast(new S.ObjectName { ObjectID = target.ObjectID, Name = target.Name });
+            target.Broadcast(AppearancePackets.ObjectName(target.ObjectID, target.Name));
         }
         private void HellFire(UserMagic magic)
         {

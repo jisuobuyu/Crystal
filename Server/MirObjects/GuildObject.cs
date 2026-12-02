@@ -809,7 +809,7 @@ namespace Server.MirObjects
                     if (player != null)
                     {
                         //player.Enqueue(player.GetInfoEx(player));
-                        player.Enqueue(new ServerPackets.ColourChanged { NameColour = player.GetNameColour(player) });
+                        player.Enqueue(AppearancePackets.ColourChanged(player.GetNameColour(player)));
                         player.BroadcastInfo();
                     }
                 }

@@ -1,6 +1,7 @@
 using System.Drawing;
 ﻿using Server.MirEnvir;
 using Server.MirDatabase;
+using Server.MirNetwork;
 
 namespace Server.MirObjects
 {
@@ -645,7 +646,6 @@ namespace Server.MirObjects
         public void UpdatePlayers(GuildObject tempGuild)
         {
             PlayerObject player = null;
-            Packet p;
 
             for (int i = 0; i < tempGuild.Ranks.Count; i++)
                 for (int j = 0; j < tempGuild.Ranks[i].Members.Count; j++)
@@ -654,8 +654,7 @@ namespace Server.MirObjects
                     if (player != null)
                     {
                         tempGuild.SendGuildStatus(player);
-                        p = new ServerPackets.ObjectGuildNameChanged { ObjectID = player.ObjectID, GuildName = player.MyGuild.GetName()};
-                        BroadcastGuildName(player, p);
+                        BroadcastGuildName(player, AppearancePackets.ObjectGuildNameChanged(player.ObjectID, player.MyGuild.GetName()));
                     }
                 }
         }
