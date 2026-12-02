@@ -2625,7 +2625,7 @@ namespace Server.MirEnvir
                         if (Time >= userTime)
                         {
                             userTime = Time + Settings.Minute * 5;
-                            Broadcast(new S.Chat
+                            BroadcastToAll(new SpeechView
                             {
                                 Message = GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.OnlinePlayers), Players.Count),
                                 Type = ChatType.Hint
@@ -2635,7 +2635,7 @@ namespace Server.MirEnvir
                         if (LineMessages.Count > 0 && Time >= lineMessageTime)
                         {
                             lineMessageTime = Time + Settings.Minute * Settings.LineMessageTimer;
-                            Broadcast(new S.Chat
+                            BroadcastToAll(new SpeechView
                             {
                                 Message = LineMessages[Random.Next(LineMessages.Count)],
                                 Type = ChatType.LineMessage

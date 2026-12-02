@@ -92,3 +92,57 @@ level-up, already had a `MagicLeveledView` and a presenter arm, so it went there
   `EnqueueClient`, and the rest is broadcast to the players in range.
 - The wire is unchanged: same packets, same fields, same recipients. The two silently-dropped sites
   above are the only places a packet still goes nowhere, and they are recorded rather than altered.
+
+## The leftovers where the seam already existed
+
+After four batches the list of types the object model still built had a shape worth naming: seven of
+them had a presenter arm already. Those were never design questions — just sites that were missed —
+so they converted without a decision, and the value of the batch is that it closes them:
+
+- **`S.Chat` (4).** Three NPC script `GlobalMessage` actions use the world context's
+  `BroadcastToAll(SpeechView)`, which ADR-0013 added for the GM announcement. The mass-revive shout in
+  `HumanObject` builds one `SpeechView` and hands it to each player inside double range — the range is
+  still the object model's. Four more chat broadcasts *outside* the object model — the web panel's
+  `/broadcast`, the world's online-count and line-message timers, and the GM panel's broadcast — went
+  the same way, which is why `S.Chat` now has exactly one namer.
+- **`S.ObjectChat` (1).** An NPC's random speech over its head is `BroadcastView(ObjectSpeechView)`;
+  the overload already existed beside the fishing one.
+- **`S.SpellToggle` (3).** FlamingSword expiring, Slaying triggering, FlamingSword starting. These are
+  self-copies, so they name `ClientPlayer` — and that makes this a fix, not only a move: the client's
+  handler has an `p.ObjectID == Hero?.ObjectID` branch, so it has always been ready to draw a hero's
+  toggle, but the hero's forwarding list never carried the packet. A hero's Slaying and FlamingSword
+  state never reached its owner's screen. ADR-0016 recorded that the list was a trap; this is one place
+  it was also simply wrong.
+- **`S.SendMemberLocation` (3).** One per group member plus one for the body that asked. The asker is a
+  player by construction — `GetPlayerLocation` returns early without a group, and only players join
+  groups — so `ClientPlayer` is correct here rather than convenient.
+- **`S.LoseGold` (3) and `S.LoseCredit` (1).** NPC script gold and credit takes, as
+  `ItemEffect.GoldSpent`/`CreditSpent`, which have existed since the trade and game-shop work.
+  `MirConnection` still builds the echo of a gold *offer*, which is the adapter's job (ADR-0008).
+- **`S.UpdateHeroSpawnState` (1).** A hero dying, through `ItemEffect.HeroSpawnState`, which already
+  existed for the player's own spawn states.
+
+### What was deliberately left, and why it is not the same
+
+Four types still look like leftovers and are not, because the drawing means something different in an
+owner's window:
+
+- `S.MapChanged` (2, in `HumanObject.Revive` and `Teleport`): the client switches *the player's* map
+  on it. A hero's copy would move the owner's view.
+- `S.Revived` (1, same places): the client clears `User`'s death state and has no hero branch.
+- `S.ResizeInventory` (1, `HeroObject.UseItem`): the client resizes the player's bag.
+- `S.RemoveMagic` (3): the client removes from `User.Magics`, and the packet has no field saying whose
+  list it means. The hero's copy has always been dropped and forwarding it would delete the wrong
+  entry — a new packet or a new field is a behaviour change, not a move.
+
+All four were silently dropped before this batch, still are, and are written down here so the next
+pass does not "fix" them by routing them to `ClientPlayer`.
+
+### Consequences
+
+- Twenty sites converted: sixteen in the object model and four chat broadcasts outside it. Seven more
+  types joined the ratchet's naming table; `S.Chat` and `S.ObjectChat` are named by `ViewPresenter`
+  alone, and `S.LoseGold` by `ItemEffectPresenter` plus the connection's echo.
+- The wire is unchanged except for one: a hero's spell toggle now arrives, which is the fix above.
+- The object model is down to 80 `new S.*` constructions.
+- Tests went from 554 to 562: four presenter arms, two effects, the hero toggle and the new ratchet.

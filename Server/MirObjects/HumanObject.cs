@@ -282,7 +282,7 @@ namespace Server.MirObjects
             if (FlamingSword && Context.Time >= FlamingSwordTime)
             {
                 FlamingSword = false;
-                Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.FlamingSword, CanUse = false });
+                ViewPresenter.SpellToggle(ClientPlayer, new SpellToggleView { ObjectID = ObjectID, Spell = Spell.FlamingSword, CanUse = false });
             }
 
             if (CounterAttack && Context.Time >= CounterAttackTime)
@@ -2696,10 +2696,10 @@ namespace Server.MirObjects
                 
                 if (member.CurrentMap.Info.BigMap <= 0) continue;
                   
-                member.Enqueue(new S.SendMemberLocation { MemberName = Name, MemberLocation = CurrentLocation });
-                Enqueue(new S.SendMemberLocation { MemberName = member.Name, MemberLocation = member.CurrentLocation });
+                ViewPresenter.GroupMemberLocation(member, new GroupMemberLocationView { MemberName = Name, MemberLocation = CurrentLocation });
+                ViewPresenter.GroupMemberLocation(ClientPlayer, new GroupMemberLocationView { MemberName = member.Name, MemberLocation = member.CurrentLocation });
             }
-            Enqueue(new S.SendMemberLocation { MemberName = Name, MemberLocation = CurrentLocation });
+            ViewPresenter.GroupMemberLocation(ClientPlayer, new GroupMemberLocationView { MemberName = Name, MemberLocation = CurrentLocation });
         }
 
 
@@ -2930,7 +2930,7 @@ namespace Server.MirObjects
                 if (magic != null && Context.Random.Next(12) <= magic.Level)
                 {
                     Slaying = true;
-                    Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.Slaying, CanUse = Slaying });
+                    ViewPresenter.SpellToggle(ClientPlayer, new SpellToggleView { ObjectID = ObjectID, Spell = Spell.Slaying, CanUse = Slaying });
                 }
             }
 
@@ -4642,12 +4642,12 @@ namespace Server.MirObjects
                     Show = true,
                     CurrentMap = CurrentMap,
                 };
-                Packet p = new S.Chat { Message = GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerReviveTarget), Name, target.Name), Type = ChatType.Shout };
+                SpeechView shout = new SpeechView { Message = GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PlayerReviveTarget), Name, target.Name), Type = ChatType.Shout };
 
                 for (int i = 0; i < CurrentMap.Players.Count; i++)
                 {
                     if (!Functions.InRange(CurrentLocation, CurrentMap.Players[i].CurrentLocation, Globals.DataRange * 2)) continue;
-                    CurrentMap.Players[i].Enqueue(p);
+                    ViewPresenter.Speech(CurrentMap.Players[i], shout);
                 }
 
                 CurrentMap.AddObject(ob);
@@ -8482,7 +8482,7 @@ namespace Server.MirObjects
 
                     FlamingSword = true;
                     FlamingSwordTime = Context.Time + 10000;
-                    Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.FlamingSword, CanUse = true });
+                    ViewPresenter.SpellToggle(ClientPlayer, new SpellToggleView { ObjectID = ObjectID, Spell = Spell.FlamingSword, CanUse = true });
                     ChangeMP(-cost);
                     break;
                 case Spell.CounterAttack:

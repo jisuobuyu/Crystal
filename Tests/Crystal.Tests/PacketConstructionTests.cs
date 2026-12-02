@@ -252,6 +252,33 @@ namespace Crystal.Tests
         }
 
         /// <summary>
+        /// The last leftovers where the seam already existed and the object model was still building
+        /// its own copy: a chat line, speech over a body, a spell toggle, a group member's location,
+        /// gold or credit leaving the purse, and the hero's spawn state. No presenter needed a new arm
+        /// for any of them — which is the point: these were never design questions, just sites that
+        /// were missed. The spell toggle is a fix as well: the client has had a Hero branch for it as
+        /// long as the packet has existed, and the hero's forwarding list never carried it.
+        /// <c>MirConnection</c> is the second allowed namer of <c>LoseGold</c>, for the echo of a gold
+        /// offer (docs/adr/0008).
+        /// </summary>
+        [Fact]
+        public void TheLeftoverTypesAreOnlyNamedByTheirPresenters()
+        {
+            var expected = new Dictionary<string, string[]>
+            {
+                ["Chat"] = Views,
+                ["ObjectChat"] = Views,
+                ["SpellToggle"] = Views,
+                ["SendMemberLocation"] = Views,
+                ["LoseGold"] = new[] { "ItemEffectPresenter.cs", "MirConnection.cs" },
+                ["LoseCredit"] = ItemEffects,
+                ["UpdateHeroSpawnState"] = ItemEffects,
+            };
+
+            AssertNamedOnlyBy(expected);
+        }
+
+        /// <summary>
         /// Fails when a file names one of <paramref name="expected"/> that the list does not allow, and
         /// when an allowed file stops naming one. One entry per file and type: the family has one seam,
         /// and this is where it says which file that is.

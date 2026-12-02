@@ -425,5 +425,26 @@ namespace Crystal.Tests
                 }
             }
         }
+        /// <summary>
+        /// A hero's spell toggle is drawn in its owner's window, and the client has had a Hero branch
+        /// for this packet as long as the packet has existed — but the hero's forwarding list never
+        /// carried it, so it never arrived. The type names the owner now.
+        /// </summary>
+        [Fact]
+        public void AHerosSpellToggleReachesItsOwner()
+        {
+            var player = WithHero(out _);
+
+            ViewPresenter.SpellToggle(player.Hero.ClientPlayer, new SpellToggleView
+            {
+                ObjectID = player.Hero.ObjectID,
+                Spell = Spell.FlamingSword,
+                CanUse = true
+            });
+
+            var packet = Assert.Single(player.Packets.OfType<S.SpellToggle>());
+            Assert.Equal(Spell.FlamingSword, packet.Spell);
+            Assert.True(packet.CanUse);
+        }
     }
 }

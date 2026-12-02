@@ -378,5 +378,63 @@ namespace Crystal.Tests
 
             Assert.Same(finished, Assert.Single(player.Packets.OfType<S.CompleteQuest>()).CompletedQuests);
         }
+
+        /// <summary>
+        /// A chat line is text and a channel; the body it came from is not in the packet, because a
+        /// chat line is drawn in the window rather than over anybody's head.
+        /// </summary>
+        [Fact]
+        public void AChatLineCarriesItsTextAndItsChannel()
+        {
+            var player = Headless.Player(1, "Listener");
+
+            ViewPresenter.Speech(player, new SpeechView { Message = "hello", Type = ChatType.Shout });
+
+            var packet = Assert.Single(player.Packets.OfType<S.Chat>());
+            Assert.Equal("hello", packet.Message);
+            Assert.Equal(ChatType.Shout, packet.Type);
+        }
+
+        /// <summary>The same words drawn over a body do carry the body, which is the only difference.</summary>
+        [Fact]
+        public void OverHeadSpeechNamesTheBody()
+        {
+            var player = Headless.Player(1, "Listener");
+
+            ViewPresenter.ObjectSpeech(player, new ObjectSpeechView { ObjectID = 9, Text = "hm", Type = ChatType.Normal });
+
+            var packet = Assert.Single(player.Packets.OfType<S.ObjectChat>());
+            Assert.Equal(9u, packet.ObjectID);
+            Assert.Equal("hm", packet.Text);
+        }
+
+        /// <summary>
+        /// A spell toggle names the body it belongs to, which is how the client knows whether to draw
+        /// it on the player or on the hero; the spell and its new state are the rest of it.
+        /// </summary>
+        [Fact]
+        public void ASpellToggleNamesTheBodyAndItsSpell()
+        {
+            var player = Headless.Player(1, "Warrior");
+
+            ViewPresenter.SpellToggle(player, new SpellToggleView { ObjectID = 5, Spell = Spell.Slaying, CanUse = true });
+
+            var packet = Assert.Single(player.Packets.OfType<S.SpellToggle>());
+            Assert.Equal(5u, packet.ObjectID);
+            Assert.Equal(Spell.Slaying, packet.Spell);
+            Assert.True(packet.CanUse);
+        }
+
+        [Fact]
+        public void AGroupMemberLocationIsTheNameAndTheCell()
+        {
+            var player = Headless.Player(1, "Member");
+
+            ViewPresenter.GroupMemberLocation(player, new GroupMemberLocationView { MemberName = "Other", MemberLocation = new Point(3, 4) });
+
+            var packet = Assert.Single(player.Packets.OfType<S.SendMemberLocation>());
+            Assert.Equal("Other", packet.MemberName);
+            Assert.Equal(new Point(3, 4), packet.MemberLocation);
+        }
     }
 }

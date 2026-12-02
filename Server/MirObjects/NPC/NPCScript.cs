@@ -1219,7 +1219,7 @@ namespace Server.MirObjects
             else
             {
                 player.Account.Gold -= cost;
-                player.Enqueue(new S.LoseGold { Gold = cost });
+                ItemEffectPresenter.Apply(ItemEffect.GoldSpent(player, cost));
 
                 if (callingNPC != null && callingNPC.Conq != null)
                 {
@@ -1461,7 +1461,7 @@ namespace Server.MirObjects
 
             //Take Gold
             player.Account.Gold -= (uint)totalCost;
-            player.Enqueue(new S.LoseGold { Gold = (uint)totalCost });
+            ItemEffectPresenter.Apply(ItemEffect.GoldSpent(player, (uint)totalCost));
 
             if (Context.Random.Next(100) >= recipe.Chance + player.Stats[Stat.CraftRatePercent])
             {

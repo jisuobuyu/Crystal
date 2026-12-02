@@ -199,7 +199,7 @@ namespace Server.MirObjects
 
                     var speech = Speech.OrderBy(x => x.GetWeight(Context.Random, maxWeight)).Last();
 
-                    Broadcast(new S.ObjectChat { ObjectID = this.ObjectID, Text = $"{Info.Name.Split('_')[0]}:{speech.Message}", Type = ChatType.Normal });
+                    BroadcastView(new ObjectSpeechView { ObjectID = this.ObjectID, Text = $"{Info.Name.Split('_')[0]}:{speech.Message}", Type = ChatType.Normal });
                 }
             }
         }

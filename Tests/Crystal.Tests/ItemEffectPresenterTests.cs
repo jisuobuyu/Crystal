@@ -154,5 +154,26 @@ namespace Crystal.Tests
 
             Assert.Empty(actor.Chats);
         }
+        /// <summary>Gold leaving or entering the purse is its own line, on the same seam as items.</summary>
+        [Fact]
+        public void GoldLeavingThePurseIsItsOwnPacket()
+        {
+            var actor = Headless.Player();
+
+            ItemEffectPresenter.Apply(ItemEffect.GoldSpent(actor, 40));
+
+            Assert.Equal(40u, Assert.Single(actor.Packets.OfType<S.LoseGold>()).Gold);
+        }
+
+        /// <summary>The hero's spawn state is an effect rather than a window: it says what happened.</summary>
+        [Fact]
+        public void AHeroSpawnStateChangeCarriesTheState()
+        {
+            var actor = Headless.Player();
+
+            ItemEffectPresenter.Apply(ItemEffect.HeroSpawnState(actor, HeroSpawnState.Dead));
+
+            Assert.Equal(HeroSpawnState.Dead, Assert.Single(actor.Packets.OfType<S.UpdateHeroSpawnState>()).State);
+        }
     }
 }

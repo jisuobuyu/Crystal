@@ -2970,7 +2970,6 @@ namespace Server.MirObjects
                 string tempString = string.Empty;
                 int tempInt;
                 byte tempByte;
-                Packet p;
 
                 MonsterInfo monInfo;
 
@@ -2988,8 +2987,7 @@ namespace Server.MirObjects
                     case ActionType.GlobalMessage:
                         if (!Enum.TryParse(param[1], true, out chatType)) return;
 
-                        p = new S.Chat { Message = param[0], Type = chatType };
-                        Context.BroadcastToAll(p);
+                        Context.BroadcastToAll(new SpeechView { Message = param[0], Type = chatType });
                         break;
 
                     case ActionType.Break:
@@ -3273,7 +3271,7 @@ namespace Server.MirObjects
                             if (gold >= player.Account.Gold) gold = player.Account.Gold;
 
                             player.Account.Gold -= gold;
-                            player.Enqueue(new S.LoseGold { Gold = gold });
+                            ItemEffectPresenter.Apply(ItemEffect.GoldSpent(player, gold));
                         }
                         break;
                     case ActionType.GiveGuildGold:
@@ -3315,7 +3313,7 @@ namespace Server.MirObjects
                             if (credit >= player.Account.Credit) credit = player.Account.Credit;
 
                             player.Account.Credit -= credit;
-                            player.Enqueue(new S.LoseCredit { Credit = credit });
+                            ItemEffectPresenter.Apply(ItemEffect.CreditSpent(player, credit));
                         }
                         break;
 
@@ -3653,8 +3651,7 @@ namespace Server.MirObjects
                         {
                             if (!Enum.TryParse(param[1], true, out ChatType chatType)) return;
 
-                            var p = new S.Chat { Message = param[0], Type = chatType };
-                            Context.BroadcastToAll(p);
+                            Context.BroadcastToAll(new SpeechView { Message = param[0], Type = chatType });
                         }
                         break;
 
@@ -4794,8 +4791,7 @@ namespace Server.MirObjects
                         {
                             if (!Enum.TryParse(param[1], true, out ChatType chatType)) return;
 
-                            var p = new S.Chat { Message = param[0], Type = chatType };
-                            Context.BroadcastToAll(p);
+                            Context.BroadcastToAll(new SpeechView { Message = param[0], Type = chatType });
                         }
                         break;
 

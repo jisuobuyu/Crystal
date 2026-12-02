@@ -1,5 +1,6 @@
 ﻿using System.Net;
 using Server.MirEnvir;
+using Server.MirObjects;
 using S = ServerPackets;
 
 namespace Server.Library.Utils
@@ -77,7 +78,7 @@ namespace Server.Library.Utils
                             WriteResponse(response, "short");
                             return;
                         }
-                        Envir.Main.Broadcast(new S.Chat
+                        Envir.Main.BroadcastToAll(new SpeechView
                         {
                             Message = msg.Trim(),
                             Type = ChatType.Shout2

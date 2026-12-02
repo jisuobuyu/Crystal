@@ -491,7 +491,7 @@ namespace Server.MirEnvir
         {
             var message = GetString(p, "message");
             if (string.IsNullOrEmpty(message)) throw new GmException("缺少广播内容");
-            Envir.Main.Broadcast(new S.Chat { Message = message, Type = ChatType.System });
+            Envir.Main.BroadcastToAll(new SpeechView { Message = message, Type = ChatType.System });
             return new { message = "已广播" };
         }
 

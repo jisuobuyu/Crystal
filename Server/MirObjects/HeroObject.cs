@@ -4,6 +4,7 @@ using Server.MirEnvir;
 using Server.MirNetwork;
 using S = ServerPackets;
 using Server.MirObjects.Monsters;
+using Server.MirObjects.Items;
 
 namespace Server.MirObjects
 {
@@ -613,7 +614,7 @@ namespace Server.MirObjects
             MarkDead();
 
             Broadcast(PresencePackets.Died(this));
-            Owner.Enqueue(new S.UpdateHeroSpawnState { State = HeroSpawnState.Dead });
+            EmitEffects(ItemEffect.HeroSpawnState(ClientPlayer, HeroSpawnState.Dead));
 
             ClearOnDeathEffects();
         }
