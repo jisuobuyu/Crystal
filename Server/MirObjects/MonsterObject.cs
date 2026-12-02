@@ -1544,7 +1544,7 @@ namespace Server.MirObjects
             if (type == CurrentPoison) return;
 
             CurrentPoison = type;
-            Broadcast(new S.ObjectPoisoned { ObjectID = ObjectID, Poison = type });
+            Broadcast(StatePackets.ObjectPoisoned(ObjectID, type));
         }
 
         private bool ProcessDelayedExplosion(Poison poison)

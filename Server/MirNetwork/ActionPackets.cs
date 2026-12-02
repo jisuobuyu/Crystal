@@ -213,5 +213,23 @@ namespace Server.MirNetwork
                 SecondaryTargetIDs = secondaryTargetIds ?? new List<uint>(),
             };
         }
+
+        /// <summary>The pushed player's own client, which has no object id to go on.</summary>
+        public static Packet PushedSelf(Point location, MirDirection direction)
+        {
+            return new S.Pushed { Location = location, Direction = direction };
+        }
+
+        /// <summary>The attacker's own client being told a ranged attack went out.</summary>
+        public static Packet RangedSelf(uint targetId, Point target, Spell spell)
+        {
+            return new S.RangeAttack { TargetID = targetId, Target = target, Spell = spell };
+        }
+
+        /// <summary>A body sitting down, or standing back up.</summary>
+        public static Packet SitDown(uint objectId, Point location, MirDirection direction, bool sitting)
+        {
+            return new S.ObjectSitDown { ObjectID = objectId, Location = location, Direction = direction, Sitting = sitting };
+        }
     }
 }

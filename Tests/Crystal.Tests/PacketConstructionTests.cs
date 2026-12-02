@@ -160,6 +160,9 @@ namespace Crystal.Tests
                 ["ObjectMagic"] = Action,
                 ["Magic"] = Action,
                 ["MagicCast"] = Action,
+                ["Pushed"] = Action,
+                ["RangeAttack"] = Action,
+                ["ObjectSitDown"] = Action,
                 ["ObjectDied"] = Presence,
                 ["ObjectRevived"] = Presence,
                 ["UserLocation"] = Presence,
@@ -168,6 +171,7 @@ namespace Crystal.Tests
                 ["ObjectHide"] = Presence,
                 ["ObjectTeleportIn"] = Presence,
                 ["ObjectTeleportOut"] = Presence,
+                ["ObjectHidden"] = Presence,
             };
 
             AssertNamedOnlyBy(expected);
@@ -293,6 +297,7 @@ namespace Crystal.Tests
                 ["ObjectColourChanged"] = Appearance,
                 ["ObjectName"] = Appearance,
                 ["ObjectGuildNameChanged"] = Appearance,
+                ["ObjectLevelEffects"] = Appearance,
             };
 
             AssertNamedOnlyBy(expected);
@@ -335,6 +340,7 @@ namespace Crystal.Tests
                 ["HeroCreateRequest"] = Npc,
                 ["OpenBrowser"] = Npc,
                 ["PlaySound"] = Npc,
+                ["Roll"] = Npc,
                 ["UserSlotsRefresh"] = Views,
             };
 
@@ -362,6 +368,28 @@ namespace Crystal.Tests
                 ["GainHeroExperience"] = Stats,
                 ["ObjectLeveled"] = Stats,
                 ["HeroInformation"] = Views,
+            };
+
+            AssertNamedOnlyBy(expected);
+        }
+
+        /// <summary>
+        /// The effects drawn in the world — on a body, over a cell, a floating damage figure, a
+        /// projectile — and the finished pick swing, which is a view because it draws a body becoming a
+        /// skeleton. Sorting the last broadcasts by what they are put these in two new places rather
+        /// than one: the drawings are `EffectPackets`, the skeleton is a view (docs/adr/0013).
+        /// </summary>
+        [Fact]
+        public void TheEffectDrawingsAreOnlyNamedByEffectPackets()
+        {
+            var expected = new Dictionary<string, string[]>
+            {
+                ["ObjectEffect"] = Effects,
+                ["MapEffect"] = Effects,
+                ["DamageIndicator"] = Effects,
+                ["ObjectProjectile"] = Effects,
+                ["ObjectHarvest"] = Views,
+                ["ObjectHarvested"] = Views,
             };
 
             AssertNamedOnlyBy(expected);
@@ -408,6 +436,7 @@ namespace Crystal.Tests
         private static readonly string[] Appearance = { "AppearancePackets.cs" };
         private static readonly string[] Npc = { "NpcPackets.cs" };
         private static readonly string[] Stats = { "StatPackets.cs" };
+        private static readonly string[] Effects = { "EffectPackets.cs" };
 
         /// <summary>
         /// Every <c>new S.X</c> in the file, with comments stripped so that a commented-out site does

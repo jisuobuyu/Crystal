@@ -96,5 +96,18 @@ namespace Crystal.Tests
             Assert.Equal((ushort)12, packet.Image);
             Assert.Equal(Color.Gold, packet.Colour);
         }
+
+        /// <summary>The dice dialog says which roll, where to continue, and what came up.</summary>
+        [Fact]
+        public void TheDiceRollCarriesItsPageAndNumber()
+        {
+            var packet = Assert.IsType<S.Roll>(NpcPackets.Roll(1, "[@@yut]", 5, true));
+
+            Assert.Equal(1, packet.Type);
+            Assert.Equal("[@@yut]", packet.Page);
+            Assert.Equal(5, packet.Result);
+            Assert.True(packet.AutoRoll);
+        }
+
     }
 }

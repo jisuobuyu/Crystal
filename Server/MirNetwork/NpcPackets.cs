@@ -155,5 +155,11 @@ namespace Server.MirNetwork
         {
             return new S.NPCImageUpdate { ObjectID = objectId, Image = image, Colour = colour };
         }
+
+        /// <summary>The dice-roll dialog: which roll, the page to continue to, and the number rolled.</summary>
+        public static Packet Roll(int type, string page, int result, bool autoRoll)
+        {
+            return new S.Roll { Type = type, Page = page, Result = result, AutoRoll = autoRoll };
+        }
     }
 }

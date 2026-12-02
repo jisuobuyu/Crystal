@@ -100,7 +100,7 @@ namespace Server.MirObjects
             {
                 if (_hidden == value) return;
                 _hidden = value;
-                CurrentMap.Broadcast(new S.ObjectHidden { ObjectID = ObjectID, Hidden = value }, CurrentLocation);
+                CurrentMap.Broadcast(PresencePackets.Hidden(ObjectID, value), CurrentLocation);
             }
         }
 
@@ -488,7 +488,24 @@ namespace Server.MirObjects
                 if (Functions.InRange(CurrentLocation, player.CurrentLocation, Globals.DataRange))
                     ViewPresenter.ObjectHarvest(player, view);
             }
-        }        /// <summary>The same walk for a door opening.</summary>
+        }
+
+        /// <summary>The same walk for the finished pick swing, which draws a skeleton instead.</summary>
+        public void BroadcastView(ObjectHarvestedView view)
+        {
+            if (view == null || CurrentMap == null) return;
+
+            for (int i = CurrentMap.Players.Count - 1; i >= 0; i--)
+            {
+                PlayerObject player = CurrentMap.Players[i];
+                if (player == this) continue;
+
+                if (Functions.InRange(CurrentLocation, player.CurrentLocation, Globals.DataRange))
+                    ViewPresenter.ObjectHarvested(player, view);
+            }
+        }
+
+        /// <summary>The same walk for a door opening.</summary>
         public void BroadcastView(DoorView view)
         {
             if (view == null || CurrentMap == null) return;
@@ -1099,7 +1116,7 @@ namespace Server.MirObjects
 
         public void BroadcastDamageIndicator(DamageType type, int damage = 0)
         {
-            Packet p = new S.DamageIndicator { ObjectID = ObjectID, Damage = damage, Type = type };
+            Packet p = EffectPackets.DamageIndicator(ObjectID, type, damage);
 
             if (Race == ObjectType.Player)
             {
@@ -1167,7 +1184,7 @@ namespace Server.MirObjects
         /// <summary>A spell effect anchored on this object, as a value the caller sends.</summary>
         public Packet ObjectEffectPacket(SpellEffect effect, uint effectType = 0, uint time = 0, uint delayTime = 0)
         {
-            return new S.ObjectEffect { ObjectID = ObjectID, Effect = effect, EffectType = effectType, Time = time, DelayTime = delayTime };
+            return EffectPackets.ObjectEffect(ObjectID, effect, effectType, time, delayTime);
         }
 
         /// <summary>This object being hit. A zero attacker means "no attacker", as in a trap.</summary>
@@ -1276,7 +1293,7 @@ namespace Server.MirObjects
                 if (this is PlayerObject)
                 {
                     var player = (PlayerObject)this;
-                    player.Enqueue(new S.InTrapRock { Trapped = value });
+                    player.Enqueue(StatePackets.InTrapRock(value));
                 }
             }
             get

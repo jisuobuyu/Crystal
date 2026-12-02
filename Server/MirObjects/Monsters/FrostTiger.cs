@@ -1,5 +1,6 @@
 ﻿using Server.MirDatabase;
 using S = ServerPackets;
+using Server.MirNetwork;
 
 namespace Server.MirObjects.Monsters
 {
@@ -23,7 +24,7 @@ namespace Server.MirObjects.Monsters
                 if (_sitting == value) return;
                 _sitting = value;
                 Hidden = value;
-                CurrentMap.Broadcast(new S.ObjectSitDown { ObjectID = ObjectID, Location = CurrentLocation, Direction = Direction, Sitting = value }, CurrentLocation);
+                CurrentMap.Broadcast(ActionPackets.SitDown(ObjectID, CurrentLocation, Direction, value), CurrentLocation);
             }
         }
 

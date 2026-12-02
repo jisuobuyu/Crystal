@@ -1,6 +1,7 @@
 using System.Drawing;
 using Server.MirNetwork;
 using Xunit;
+using S = ServerPackets;
 
 namespace Crystal.Tests
 {
@@ -207,5 +208,31 @@ namespace Crystal.Tests
         }
 
         private static TestMapObject NewObject() => new TestMapObject(new FakeWorldContext());
+
+        /// <summary>The pushed player and the ranged attacker hear their own copies, which have no object id.</summary>
+        [Fact]
+        public void TheBodysOwnPushAndRangeAttackCarryNoObjectId()
+        {
+            var pushed = Assert.IsType<S.Pushed>(ActionPackets.PushedSelf(new Point(3, 4), MirDirection.Up));
+            Assert.Equal(new Point(3, 4), pushed.Location);
+            Assert.Equal(MirDirection.Up, pushed.Direction);
+
+            var ranged = Assert.IsType<S.RangeAttack>(ActionPackets.RangedSelf(7, new Point(5, 6), Spell.FireBall));
+            Assert.Equal(7u, ranged.TargetID);
+            Assert.Equal(new Point(5, 6), ranged.Target);
+            Assert.Equal(Spell.FireBall, ranged.Spell);
+        }
+
+        [Fact]
+        public void SittingDownNamesTheBody()
+        {
+            var packet = Assert.IsType<S.ObjectSitDown>(ActionPackets.SitDown(9, new Point(1, 2), MirDirection.Left, true));
+
+            Assert.Equal(9u, packet.ObjectID);
+            Assert.Equal(new Point(1, 2), packet.Location);
+            Assert.Equal(MirDirection.Left, packet.Direction);
+            Assert.True(packet.Sitting);
+        }
+
     }
 }

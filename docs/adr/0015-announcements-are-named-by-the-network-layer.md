@@ -247,3 +247,41 @@ the class stat tables and — the odd one out — the whole spawned hero.
   (`ObjectPoisoned`, `Roll`, `DamageIndicator`, `MapEffect`, `ObjectEffect`), a few hero-panel
   refreshes, and the sites the earlier batches recorded as deliberately left (`MapChanged`,
   `Revived`, `RemoveMagic`, `ResizeInventory`).
+
+## The last broadcasts, sorted by what they are
+
+The seventeen sites that were left after the bodies' numbers belong together, but not in one family:
+sorting them by what they are put them into six places, five of which already existed.
+
+- **Poison is a body state.** `S.Poisoned` is the body's own copy, `S.ObjectPoisoned` the observers'
+  copy carrying the object; they went to `StatePackets` with the buffs. Trap rock, which is a flag the
+  player's own client draws around them, went the same way.
+- **Hiding is presence.** `S.ObjectHidden` says whether an observer draws the body at all — the body is
+  still there — so it joined `PresencePackets`.
+- **The level effect is appearance.** `S.ObjectLevelEffects` is the aura or wings drawn around a body;
+  it joined `AppearancePackets`.
+- **A push, a ranged attack and sitting down are actions.** `S.Pushed` and `S.RangeAttack` are the
+  player's own copies and carry no object id, exactly like `S.UserDash`; `S.ObjectSitDown` names the
+  body. They went to `ActionPackets`.
+- **The die roll is NPC dialogue.** `S.Roll` carries the page a script continues to; it joined
+  `NpcPackets`.
+- **The drawings got a presenter of their own.** `S.ObjectEffect`, `S.MapEffect`, `S.DamageIndicator`
+  and `S.ObjectProjectile` are not about a body's state or its action: they are effects drawn in the
+  world. Nothing owned them, so `EffectPackets` does. `ObjectEffectPacket` stays a value (ADR-0009) and
+  is now one line over `EffectPackets.ObjectEffect`.
+- **The finished harvest is a sibling view.** The pick swing was already an `ObjectHarvestView`; the end
+  of it draws the body becoming a skeleton, which is a different packet with the same three fields. That
+  is a second view type rather than a flag on the first, the same call ADR-0013 made for the storage
+  size and the fishing line.
+
+### Consequences
+
+- 17 object-model sites converted; the naming table grew by twelve types across five presenters and the
+  views list, with one new presenter.
+- The object model is down to 16 `new S.*` constructions. What is left is no longer a family: eleven
+  types, of which four are the sites the earlier batches recorded as deliberately not routed to
+  `ClientPlayer` (`MapChanged`, `Revived`, `RemoveMagic`, `ResizeInventory`).
+- The wire is unchanged: same packets, same fields, same recipients — including the effect packet that
+  stays a value and the harvest view that carries the same three fields as its sibling.
+- Tests went from 584 to 597: four on `EffectPackets`, and one field mapping each for the poison, trap
+  rock, hiding, the two self-copies, sitting down, the level effect, the die roll and the harvest view.

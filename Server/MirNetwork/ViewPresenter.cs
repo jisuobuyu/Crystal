@@ -813,6 +813,14 @@ namespace Server.MirNetwork
             told.Enqueue(new S.ObjectHarvest { ObjectID = view.ObjectID, Location = view.Location, Direction = view.Direction });
         }
 
+        /// <summary>The pick swing's finish: the body is a skeleton now, which is its own drawing.</summary>
+        public static void ObjectHarvested(PlayerObject told, ObjectHarvestedView view)
+        {
+            if (told == null || view == null) return;
+
+            told.Enqueue(new S.ObjectHarvested { ObjectID = view.ObjectID, Location = view.Location, Direction = view.Direction });
+        }
+
         public static void PetTurn(PlayerObject told, PetTurnView view)
         {
             if (told == null || view == null) return;

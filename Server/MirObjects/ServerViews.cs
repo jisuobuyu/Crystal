@@ -704,6 +704,17 @@ namespace Server.MirObjects
     }
 
     /// <summary>
+    /// The pick swing finished and the body became a skeleton. Same three fields as the swing itself,
+    /// but a different drawing — which is why it is its own view rather than a flag on that one.
+    /// </summary>
+    public sealed class ObjectHarvestedView
+    {
+        public uint ObjectID { get; init; }
+        public System.Drawing.Point Location { get; init; }
+        public MirDirection Direction { get; init; }
+    }
+
+    /// <summary>
     /// A pet turning. The packet has an ObjectID field that this call has never filled in, so the
     /// view does not carry one either: the behaviour is preserved, and the gap is named here rather
     /// than hidden behind a zero.

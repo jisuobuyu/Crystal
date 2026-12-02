@@ -3980,7 +3980,7 @@ namespace Server.MirObjects
                     case ActionType.RefreshEffects:
                         {
                             player.SetLevelEffects();
-                            var p = new S.ObjectLevelEffects { ObjectID = player.ObjectID, LevelEffects = player.LevelEffects };
+                            var p = AppearancePackets.ObjectLevelEffects(player.ObjectID, player.LevelEffects);
                             player.Enqueue(p);
                             player.Broadcast(p);
                         }
@@ -4566,7 +4566,7 @@ namespace Server.MirObjects
 
                             var result = Context.Random.Next(1, 7);
 
-                            S.Roll p = new S.Roll { Type = 0, Page = param[0], AutoRoll = autoRoll, Result = result };
+                            var p = NpcPackets.Roll(0, param[0], result, autoRoll);
 
                             player.NPCData["NPCRollResult"] = result;
                             player.Enqueue(p);
@@ -4578,7 +4578,7 @@ namespace Server.MirObjects
 
                             var result = Context.Random.Next(1, 7);
 
-                            S.Roll p = new S.Roll { Type = 1, Page = param[0], AutoRoll = autoRoll, Result = result };
+                            var p = NpcPackets.Roll(1, param[0], result, autoRoll);
 
                             player.NPCData["NPCRollResult"] = result;
                             player.Enqueue(p);

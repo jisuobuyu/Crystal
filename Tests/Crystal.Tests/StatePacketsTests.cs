@@ -144,5 +144,25 @@ namespace Crystal.Tests
             Assert.True(packet.Enabled);
             Assert.False(packet.Interrupted);
         }
+
+        /// <summary>The poisons are a body's state, so they live with the buffs; own copy and observers' copy differ only in the object id.</summary>
+        [Fact]
+        public void ThePoisonIsToldToTheBodyAndToObservers()
+        {
+            Assert.Equal(PoisonType.Green, Assert.IsType<S.Poisoned>(StatePackets.Poisoned(PoisonType.Green)).Poison);
+
+            var seen = Assert.IsType<S.ObjectPoisoned>(StatePackets.ObjectPoisoned(4, PoisonType.Red));
+            Assert.Equal(4u, seen.ObjectID);
+            Assert.Equal(PoisonType.Red, seen.Poison);
+        }
+
+        /// <summary>Trap rock is a flag the player's own client draws around them.</summary>
+        [Fact]
+        public void TrapRockIsAFlag()
+        {
+            Assert.True(Assert.IsType<S.InTrapRock>(StatePackets.InTrapRock(true)).Trapped);
+            Assert.False(Assert.IsType<S.InTrapRock>(StatePackets.InTrapRock(false)).Trapped);
+        }
+
     }
 }

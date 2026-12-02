@@ -506,5 +506,28 @@ namespace Crystal.Tests
             Assert.Equal("Other", packet.MemberName);
             Assert.Equal(new Point(3, 4), packet.MemberLocation);
         }
+
+        /// <summary>
+        /// The finished pick swing draws the body becoming a skeleton rather than swinging, so it is a
+        /// sibling view of the swing and not a flag on it.
+        /// </summary>
+        [Fact]
+        public void TheFinishedHarvestIsDrawnAsASkeleton()
+        {
+            var player = Headless.Player(1, "Miner");
+
+            ViewPresenter.ObjectHarvested(player, new ObjectHarvestedView
+            {
+                ObjectID = 3,
+                Location = new Point(4, 5),
+                Direction = MirDirection.Right
+            });
+
+            var packet = Assert.Single(player.Packets.OfType<S.ObjectHarvested>());
+            Assert.Equal(3u, packet.ObjectID);
+            Assert.Equal(new Point(4, 5), packet.Location);
+            Assert.Equal(MirDirection.Right, packet.Direction);
+        }
+
     }
 }

@@ -40,5 +40,11 @@ namespace Server.MirNetwork
         {
             return new S.ObjectGuildNameChanged { ObjectID = objectId, GuildName = guildName ?? string.Empty };
         }
+
+        /// <summary>The level effect drawn around a body — wings, an aura, a rebirth mark.</summary>
+        public static Packet ObjectLevelEffects(uint objectId, LevelEffects levelEffects)
+        {
+            return new S.ObjectLevelEffects { ObjectID = objectId, LevelEffects = levelEffects };
+        }
     }
 }

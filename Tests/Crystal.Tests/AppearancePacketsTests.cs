@@ -59,5 +59,16 @@ namespace Crystal.Tests
             Assert.Equal(string.Empty, Assert.IsType<S.ObjectName>(AppearancePackets.ObjectName(1, null)).Name);
             Assert.Equal(string.Empty, Assert.IsType<S.ObjectGuildNameChanged>(AppearancePackets.ObjectGuildNameChanged(1, null)).GuildName);
         }
+
+        /// <summary>The level effect is drawn around a body, so it names one.</summary>
+        [Fact]
+        public void TheLevelEffectNamesTheBody()
+        {
+            var packet = Assert.IsType<S.ObjectLevelEffects>(AppearancePackets.ObjectLevelEffects(8, LevelEffects.Mist));
+
+            Assert.Equal(8u, packet.ObjectID);
+            Assert.Equal(LevelEffects.Mist, packet.LevelEffects);
+        }
+
     }
 }

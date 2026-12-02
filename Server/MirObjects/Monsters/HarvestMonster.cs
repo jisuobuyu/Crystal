@@ -42,7 +42,7 @@ namespace Server.MirObjects.Monsters
                 {
                     Harvested = true;
                     _drops = null;
-                    Broadcast(new S.ObjectHarvested { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                    BroadcastView(new ObjectHarvestedView { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
                 }
                 else player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YouCannotCarryAnymore), ChatType.System);
 
@@ -87,7 +87,7 @@ namespace Server.MirObjects.Monsters
                 player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.NothingWasFound), ChatType.System);
                 Harvested = true;
                 _drops = null;
-                Broadcast(new S.ObjectHarvested { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                BroadcastView(new ObjectHarvestedView { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
             }
 
             return true;

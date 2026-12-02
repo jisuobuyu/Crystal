@@ -78,5 +78,23 @@ namespace Server.MirNetwork
         {
             return new S.MagicDelay { ObjectID = objectId, Spell = spell, Delay = delay };
         }
+
+        /// <summary>This body's own client being told which poisons are on it.</summary>
+        public static Packet Poisoned(PoisonType poison)
+        {
+            return new S.Poisoned { Poison = poison };
+        }
+
+        /// <summary>The observer's copy of the same figure.</summary>
+        public static Packet ObjectPoisoned(uint objectId, PoisonType poison)
+        {
+            return new S.ObjectPoisoned { ObjectID = objectId, Poison = poison };
+        }
+
+        /// <summary>Whether the player is sealed inside trap rock, which the client draws around them.</summary>
+        public static Packet InTrapRock(bool trapped)
+        {
+            return new S.InTrapRock { Trapped = trapped };
+        }
     }
 }

@@ -60,5 +60,11 @@ namespace Server.MirNetwork
         {
             return new S.ObjectRevived { ObjectID = ob.ObjectID, Effect = effect };
         }
+
+        /// <summary>Whether an observer draws this body at all.</summary>
+        public static Packet Hidden(uint objectId, bool hidden)
+        {
+            return new S.ObjectHidden { ObjectID = objectId, Hidden = hidden };
+        }
     }
 }

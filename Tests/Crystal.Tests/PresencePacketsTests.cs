@@ -1,6 +1,7 @@
 using System.Drawing;
 using Server.MirNetwork;
 using Xunit;
+using S = ServerPackets;
 
 namespace Crystal.Tests
 {
@@ -64,5 +65,17 @@ namespace Crystal.Tests
             Assert.True(Assert.IsType<ServerPackets.ObjectRevived>(PresencePackets.Revived(body, true)).Effect);
             Assert.False(Assert.IsType<ServerPackets.ObjectRevived>(PresencePackets.Revived(body, false)).Effect);
         }
+
+        /// <summary>Hiding is a flag on the observer's copy: the object stays in the world, it is just not drawn.</summary>
+        [Fact]
+        public void HidingIsAFlagOnTheObserversCopy()
+        {
+            var hidden = Assert.IsType<S.ObjectHidden>(PresencePackets.Hidden(6, true));
+            Assert.Equal(6u, hidden.ObjectID);
+            Assert.True(hidden.Hidden);
+
+            Assert.False(Assert.IsType<S.ObjectHidden>(PresencePackets.Hidden(6, false)).Hidden);
+        }
+
     }
 }

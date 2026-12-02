@@ -803,8 +803,8 @@ namespace Server.MirObjects
 
             if (type == CurrentPoison) return;
 
-            Enqueue(new S.Poisoned { Poison = type });
-            Broadcast(new S.ObjectPoisoned { ObjectID = ObjectID, Poison = type });
+            Enqueue(StatePackets.Poisoned(type));
+            Broadcast(StatePackets.ObjectPoisoned(ObjectID, type));
 
             CurrentPoison = type;
         }
@@ -2641,7 +2641,7 @@ namespace Server.MirObjects
 
                 Moved();
 
-                Enqueue(new S.Pushed { Direction = Direction, Location = CurrentLocation });
+                Enqueue(ActionPackets.PushedSelf(CurrentLocation, Direction));
                 Broadcast(ActionPackets.Pushed(this));
                 GetPlayerLocation();
                 result++;
@@ -2800,7 +2800,7 @@ namespace Server.MirObjects
             else
                 targetID = 0;
 
-            Enqueue(new S.RangeAttack { TargetID = targetID, Target = location, Spell = spell });
+            Enqueue(ActionPackets.RangedSelf(targetID, location, spell));
             BroadcastRangeAttack(targetID, spell: spell, target: location);
 
             AttackTime = Context.Time + AttackSpeed;
@@ -5793,7 +5793,7 @@ namespace Server.MirObjects
             }
             else
             {
-                CurrentMap.Broadcast(new S.ObjectProjectile { Spell = magic.Info.Spell, Source = source.ObjectID, Destination = target.ObjectID }, source.CurrentLocation);
+                CurrentMap.Broadcast(EffectPackets.ObjectProjectile(magic.Info.Spell, source.ObjectID, target.ObjectID), source.CurrentLocation);
             }
 
             DelayedAction action = new DelayedAction(DelayedType.Magic, Context.Time + delay, magic, damage, target, target.CurrentLocation, bounce);
@@ -6736,7 +6736,7 @@ namespace Server.MirObjects
         {
             MapObject target = (MapObject)data[0];
             if (target == null) return;
-            target.Broadcast(new S.MapEffect { Effect = SpellEffect.Mine, Location = target.CurrentLocation, Value = (byte)Direction });
+            target.Broadcast(EffectPackets.MapEffect(target.CurrentLocation, SpellEffect.Mine, (byte)Direction));
             //target.Broadcast(target.ObjectEffectPacket(SpellEffect.Mine));
             if ((byte)target.Direction < 6)
                 target.Direction++;
