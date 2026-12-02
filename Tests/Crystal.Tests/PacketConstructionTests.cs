@@ -299,6 +299,49 @@ namespace Crystal.Tests
         }
 
         /// <summary>
+        /// The packets an NPC script uses to talk to one client: its panels (which mostly carry nothing
+        /// but themselves), the input box, a page of dialogue, the two commands it can issue, and the
+        /// NPC's own portrait update. They were twenty-four separate one-line constructions in the
+        /// script interpreter. The bag-and-equipment redraw that goes with them is a view instead
+        /// (docs/adr/0013), and `ParcelCollected` is also answered by the connection's echo of the
+        /// collect request (docs/adr/0008).
+        /// </summary>
+        [Fact]
+        public void TheNpcDialoguePacketsAreOnlyNamedByNpcPackets()
+        {
+            var expected = new Dictionary<string, string[]>
+            {
+                ["NPCSell"] = Npc,
+                ["NPCRefine"] = Npc,
+                ["NPCRepair"] = Npc,
+                ["NPCSRepair"] = Npc,
+                ["NPCCheckRefine"] = Npc,
+                ["NPCStorage"] = Npc,
+                ["NPCConsign"] = Npc,
+                ["NPCReplaceWedRing"] = Npc,
+                ["NPCRequestInput"] = Npc,
+                ["NPCResponse"] = Npc,
+                ["NPCAwakening"] = Npc,
+                ["NPCDisassemble"] = Npc,
+                ["NPCDowngrade"] = Npc,
+                ["NPCReset"] = Npc,
+                ["NPCPearlGoods"] = Npc,
+                ["NPCImageUpdate"] = Npc,
+                ["CraftItem"] = Npc,
+                ["MailSendRequest"] = Npc,
+                ["ParcelCollected"] = new[] { "NpcPackets.cs", "MirConnection.cs" },
+                ["GuildNameRequest"] = Npc,
+                ["GuildRequestWar"] = Npc,
+                ["HeroCreateRequest"] = Npc,
+                ["OpenBrowser"] = Npc,
+                ["PlaySound"] = Npc,
+                ["UserSlotsRefresh"] = Views,
+            };
+
+            AssertNamedOnlyBy(expected);
+        }
+
+        /// <summary>
         /// Fails when a file names one of <paramref name="expected"/> that the list does not allow, and
         /// when an allowed file stops naming one. One entry per file and type: the family has one seam,
         /// and this is where it says which file that is.
@@ -337,6 +380,7 @@ namespace Crystal.Tests
         private static readonly string[] Views = { "ViewPresenter.cs" };
         private static readonly string[] State = { "StatePackets.cs" };
         private static readonly string[] Appearance = { "AppearancePackets.cs" };
+        private static readonly string[] Npc = { "NpcPackets.cs" };
 
         /// <summary>
         /// Every <c>new S.X</c> in the file, with comments stripped so that a commented-out site does

@@ -48,6 +48,16 @@ namespace Server.MirObjects
         public System.DateTime ExpiryTime { get; init; }
     }
 
+    /// <summary>
+    /// Both item grids at once, rewritten wholesale — an NPC script can move things between the bag
+    /// and the equipment, and the client redraws every cell from the two arrays.
+    /// </summary>
+    public sealed class UserSlotsView
+    {
+        public UserItem[] Inventory { get; init; }
+        public UserItem[] Equipment { get; init; }
+    }
+
     /// <summary>The bag got wider. It has no expiry, so unlike the storage beside it this is one number.</summary>
     public sealed class InventorySizeView
     {

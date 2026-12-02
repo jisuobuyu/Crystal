@@ -56,6 +56,26 @@ namespace Server.MirNetwork
             });
         }
 
+        /// <summary>
+        /// Both grids after a script moved something between them. The presenter copies into the
+        /// packet's own arrays, which is what the script used to do before sending it.
+        /// </summary>
+        public static void UserSlots(PlayerObject told, UserSlotsView view)
+        {
+            if (told == null || view == null) return;
+
+            var packet = new S.UserSlotsRefresh
+            {
+                Inventory = new UserItem[view.Inventory.Length],
+                Equipment = new UserItem[view.Equipment.Length]
+            };
+
+            view.Inventory.CopyTo(packet.Inventory, 0);
+            view.Equipment.CopyTo(packet.Equipment, 0);
+
+            told.Enqueue(packet);
+        }
+
         /// <summary>The bag got wider, which a bought expansion does and nothing else does.</summary>
         public static void InventorySize(PlayerObject told, InventorySizeView view)
         {

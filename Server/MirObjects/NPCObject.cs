@@ -339,12 +339,7 @@ namespace Server.MirObjects
 
         public Packet GetUpdateInfo()
         {
-            return new S.NPCImageUpdate
-            {
-                ObjectID = ObjectID,
-                Image = Info.Image,
-                Colour = Info.Colour
-            };
+            return NpcPackets.ImageUpdate(ObjectID, Info.Image, Info.Colour);
         }
 
 

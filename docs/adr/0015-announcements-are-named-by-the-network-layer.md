@@ -173,3 +173,41 @@ drawn in, the name itself, and the guild line beside it. Four types, nine sites,
 - The object model is down to 71 `new S.*` constructions.
 - The wire is unchanged: same packets, same recipients, and the observer still computes its own colour.
 - Tests went from 562 to 568: four field mappings, the empty-name encoding, and the new ratchet list.
+
+## The NPC's side of the conversation
+
+The script interpreter spoke to the client in twenty-four different packet types, each constructed
+inline in `ProcessSpecial` — plus three more in the segment interpreter and the NPC object. They are
+now `NpcPackets`, and the batch needed one new *view* rather than a one-to-one mapping for one of them.
+
+- **Twenty-four types, one per thing a script can say.** Most panels carry nothing but themselves
+  (`Sell`, `Storage`, `Consign`, `Awakening`, …) and are one-line methods. Four carry a figure
+  (`Repair`, `SRepair` and `ReplaceWeddingRing` a rate, `Refine` a rate and whether a job is already
+  on the table). One carries a stock list (`PearlGoods`). Two carry the dialogue itself
+  (`NPCRequestInput`'s page name, `NPCResponse`'s lines). Two are commands rather than panels
+  (`OpenBrowser`, `PlaySound`). Five are answers to something the client asked or is about to ask
+  (`CraftItem`, `ParcelCollected`, `GuildNameRequest`, `GuildRequestWar`, `HeroCreateRequest`).
+- **The bag-and-equipment redraw is a view, not an NPC packet.** The `UnequipItem` action moves items
+  between the grids and then sends the whole of both; the script used to build the packet and copy the
+  arrays into it. That is a drawing of state (ADR-0013), so it became `UserSlotsView` and
+  `ViewPresenter.UserSlots`, which does the copying the script did. A test pins that the packet gets
+  copies rather than the live grids.
+- **The NPC's own portrait update went with them.** `NPCObject.GetUpdateInfo` built
+  `S.NPCImageUpdate`; it is one call now. It is not dialogue, but it is the only packet that object
+  names, and a presenter with one method of its own would have been a worse home.
+- **`ParcelCollected` has two namers on purpose.** The script answering "there is nothing to collect"
+  and the connection echoing the collect request (ADR-0008) build the same packet from the same two
+  fields.
+
+### Consequences
+
+- 28 object-model sites converted, twenty-four types added to the ratchet's naming table — its largest
+  single list.
+- The object model is down to 43 `new S.*` constructions, from 167 counted the way ADR-0016 describes.
+- The wire is unchanged: same packets, same fields, the same single recipient; the dialogue page is
+  still the list the script collected.
+- Tests went from 568 to 577: seven on the NPC presenter, one on the slot copies, the new ratchet list.
+- What is left in the object model is no longer in families: the body's stat lines
+  (`HealthChanged` and its siblings), the dialogue-free effect broadcasts (`ObjectPoisoned`, `Roll`,
+  `DamageIndicator`, `MapEffect`), and the handful of one-off sites that the previous batch recorded
+  as deliberately left (`MapChanged`, `Revived`, `RemoveMagic`, `ResizeInventory`).

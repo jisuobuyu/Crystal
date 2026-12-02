@@ -4335,7 +4335,7 @@ namespace Server.MirObjects
                         break;
                     case ActionType.OpenBrowser:
                         {
-                            player.Enqueue(new S.OpenBrowser { Url = param[0] });
+                            player.Enqueue(NpcPackets.OpenBrowser(param[0]));
                         }
                         break;
                     case ActionType.GetRandomText:
@@ -4357,7 +4357,7 @@ namespace Server.MirObjects
                     case ActionType.PlaySound:
                         {
                             if (!int.TryParse(param[0], out int soundID)) return;
-                            player.Enqueue(new S.PlaySound { Sound = soundID });
+                            player.Enqueue(NpcPackets.PlaySound(soundID));
                         }
                         break;
 
@@ -4424,16 +4424,11 @@ namespace Server.MirObjects
                                 }
                             }
 
-                            S.UserSlotsRefresh packet = new S.UserSlotsRefresh
+                            ViewPresenter.UserSlots(player, new UserSlotsView
                             {
-                                Inventory = new UserItem[player.Info.Inventory.Length],
-                                Equipment = new UserItem[player.Info.Equipment.Length],
-                            };
-
-                            player.Info.Inventory.CopyTo(packet.Inventory, 0);
-                            player.Info.Equipment.CopyTo(packet.Equipment, 0);
-
-                            player.Enqueue(packet);
+                                Inventory = player.Info.Inventory,
+                                Equipment = player.Info.Equipment
+                            });
 
                             player.RefreshStats();
                         }

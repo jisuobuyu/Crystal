@@ -869,7 +869,7 @@ namespace Server.MirObjects
             if (key.StartsWith("[@@") && !player.NPCData.TryGetValue("NPCInputStr", out object _npcInputStr))
             {
                 //send off packet to request input
-                player.Enqueue(new S.NPCRequestInput { NPCID = player.NPCObjectID, PageName = key });
+                player.Enqueue(NpcPackets.RequestInput(player.NPCObjectID, key));
                 return;
             }
 
@@ -900,7 +900,7 @@ namespace Server.MirObjects
 
         private void Response(PlayerObject player, NPCPage page)
         {
-            player.Enqueue(new S.NPCResponse { Page = player.NPCSpeech });
+            player.Enqueue(NpcPackets.Response(player.NPCSpeech));
 
             ProcessSpecial(player, page);
         }
@@ -954,7 +954,7 @@ namespace Server.MirObjects
 
                     if (key == BuySellKey)
                     {
-                        player.Enqueue(new S.NPCSell());
+                        player.Enqueue(NpcPackets.Sell());
                     }
                     break;
                 case BuyNewKey:
@@ -968,17 +968,17 @@ namespace Server.MirObjects
 
                     if (key == BuySellNewKey)
                     {
-                        player.Enqueue(new S.NPCSell());
+                        player.Enqueue(NpcPackets.Sell());
                     }
                     break;
                 case SellKey:
-                    player.Enqueue(new S.NPCSell());
+                    player.Enqueue(NpcPackets.Sell());
                     break;
                 case RepairKey:
-                    player.Enqueue(new S.NPCRepair { Rate = PriceRate(player) });
+                    player.Enqueue(NpcPackets.Repair(PriceRate(player)));
                     break;
                 case SRepairKey:
-                    player.Enqueue(new S.NPCSRepair { Rate = PriceRate(player) });
+                    player.Enqueue(NpcPackets.SRepair(PriceRate(player)));
                     break;
                 case CraftKey:
                     for (int i = 0; i < CraftGoods.Count; i++)
@@ -990,25 +990,25 @@ namespace Server.MirObjects
                     if (player.Info.CurrentRefine != null)
                     {
                         player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YouAreRefiningItem), ChatType.System);
-                        player.Enqueue(new S.NPCRefine { Rate = (Settings.RefineCost), Refining = true });
+                        player.Enqueue(NpcPackets.Refine(Settings.RefineCost, true));
                         break;
                     }
                     else
-                        player.Enqueue(new S.NPCRefine { Rate = (Settings.RefineCost), Refining = false });
+                        player.Enqueue(NpcPackets.Refine(Settings.RefineCost, false));
                     break;
                 case RefineCheckKey:
-                    player.Enqueue(new S.NPCCheckRefine());
+                    player.Enqueue(NpcPackets.CheckRefine());
                     break;
                 case RefineCollectKey:
                     ItemEffectPresenter.Apply(player, player.CollectRefine());
                     break;
                 case ReplaceWedRingKey:
-                    player.Enqueue(new S.NPCReplaceWedRing { Rate = Settings.ReplaceWedRingCost });
+                    player.Enqueue(NpcPackets.ReplaceWeddingRing(Settings.ReplaceWedRingCost));
                     break;
                 case StorageKey:
                     player.ResetStorageUnlock();
                     player.SendStorage();
-                    player.Enqueue(new S.NPCStorage());
+                    player.Enqueue(NpcPackets.Storage());
                     break;
                 case BuyBackKey:
                     {
@@ -1047,7 +1047,7 @@ namespace Server.MirObjects
                     }
                     break;
                 case ConsignKey:
-                    player.Enqueue(new S.NPCConsign());
+                    player.Enqueue(NpcPackets.Consign());
                     break;
                 case MarketKey:
                     player.UserMatch = false;
@@ -1061,7 +1061,7 @@ namespace Server.MirObjects
                     else if (player.MyGuild == null)
                     {
                         player.CanCreateGuild = true;
-                        player.Enqueue(new S.GuildNameRequest());
+                        player.Enqueue(NpcPackets.GuildNameRequest());
                     }
                     else
                         player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YouAreInGuild), ChatType.System);
@@ -1074,7 +1074,7 @@ namespace Server.MirObjects
                             player.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.YouMustBeLeaderToRequestWar), ChatType.System);
                             return;
                         }
-                        player.Enqueue(new S.GuildRequestWar());
+                        player.Enqueue(NpcPackets.GuildRequestWar());
                     }
                     else
                     {
@@ -1082,7 +1082,7 @@ namespace Server.MirObjects
                     }
                     break;
                 case SendParcelKey:
-                    player.Enqueue(new S.MailSendRequest());
+                    player.Enqueue(NpcPackets.MailSendRequest());
                     break;
                 case CollectParcelKey:
 
@@ -1099,26 +1099,26 @@ namespace Server.MirObjects
                             if (mail.Parcel) mail.Collected = true;
                         }
                     }
-                    player.Enqueue(new S.ParcelCollected { Result = result });
+                    player.Enqueue(NpcPackets.ParcelCollected(result));
                     player.GetMail();
                     break;
                 case AwakeningKey:
-                    player.Enqueue(new S.NPCAwakening());
+                    player.Enqueue(NpcPackets.Awakening());
                     break;
                 case DisassembleKey:
-                    player.Enqueue(new S.NPCDisassemble());
+                    player.Enqueue(NpcPackets.Disassemble());
                     break;
                 case DowngradeKey:
-                    player.Enqueue(new S.NPCDowngrade());
+                    player.Enqueue(NpcPackets.Downgrade());
                     break;
                 case ResetKey:
-                    player.Enqueue(new S.NPCReset());
+                    player.Enqueue(NpcPackets.Reset());
                     break;
                 case PearlBuyKey:
                     for (int i = 0; i < Goods.Count; i++)
                         player.CheckItem(Goods[i]);
 
-                    player.Enqueue(new S.NPCPearlGoods { List = Goods, Rate = PriceRate(player), Type = PanelType.Buy });
+                    player.Enqueue(NpcPackets.PearlGoods(Goods, PriceRate(player), PanelType.Buy));
                     break;
                 case HeroCreateKey:
                     if (player.Info.Level < Settings.Hero_RequiredLevel)
@@ -1127,10 +1127,7 @@ namespace Server.MirObjects
                         break;
                     }
                     player.CanCreateHero = true;
-                    player.Enqueue(new S.HeroCreateRequest()
-                    {
-                        CanCreateClass = Settings.Hero_CanCreateClass
-                    });
+                    player.Enqueue(NpcPackets.HeroCreateRequest(Settings.Hero_CanCreateClass));
                     break;
                 case HeroManageKey:
                     player.ManageHeroes();
@@ -1256,7 +1253,6 @@ namespace Server.MirObjects
         }
         public void Craft(PlayerObject player, ulong index, ushort count, int[] slots)
         {
-            S.CraftItem p = new S.CraftItem();
 
             RecipeInfo recipe = null;
 
@@ -1271,7 +1267,7 @@ namespace Server.MirObjects
                 slots.Any(slot => slot < 0 || slot >= player.Info.Inventory.Length) ||
                 slots.Distinct().Count() != slots.Length)
             {
-                player.Enqueue(p);
+                player.Enqueue(NpcPackets.CraftItem(false));
                 return;
             }
 
@@ -1279,14 +1275,14 @@ namespace Server.MirObjects
 
             if (goods == null || goods.Count == 0 || count == 0 || count > goods.Info.StackSize)
             {
-                player.Enqueue(p);
+                player.Enqueue(NpcPackets.CraftItem(false));
                 return;
             }
 
             ulong totalCost = (ulong)recipe.Gold * count;
             if (totalCost > player.Account.Gold)
             {
-                player.Enqueue(p);
+                player.Enqueue(NpcPackets.CraftItem(false));
                 return;
             }
 
@@ -1334,7 +1330,7 @@ namespace Server.MirObjects
             {
                 if (ingredient.Count * count > ingredient.Info.StackSize)
                 {
-                    player.Enqueue(p);
+                    player.Enqueue(NpcPackets.CraftItem(false));
                     return;
                 }
 
@@ -1379,13 +1375,13 @@ namespace Server.MirObjects
 
             if (!hasItems || usedSlots.Count != (recipe.Tools.Count + recipe.Ingredients.Count))
             {
-                player.Enqueue(p);
+                player.Enqueue(NpcPackets.CraftItem(false));
                 return;
             }
 
             if (count > (goods.Info.StackSize / goods.Count) || count < 1)
             {
-                player.Enqueue(p);
+                player.Enqueue(NpcPackets.CraftItem(false));
                 return;
             }
 
@@ -1394,7 +1390,7 @@ namespace Server.MirObjects
 
             if (!player.CanGainItem(craftedItem))
             {
-                player.Enqueue(p);
+                player.Enqueue(NpcPackets.CraftItem(false));
                 return;
             }
 
@@ -1473,8 +1469,7 @@ namespace Server.MirObjects
                 player.GainItem(craftedItem);
             }
 
-            p.Success = true;
-            player.Enqueue(p);
+            player.Enqueue(NpcPackets.CraftItem(true));
         }
     }
 

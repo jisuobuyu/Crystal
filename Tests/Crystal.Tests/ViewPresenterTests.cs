@@ -425,6 +425,29 @@ namespace Crystal.Tests
             Assert.True(packet.CanUse);
         }
 
+        /// <summary>
+        /// Both item grids after a script moved something between them. The packet owns copies of the
+        /// arrays, so the presenter copies — the script's live grids must not become the packet's.
+        /// </summary>
+        [Fact]
+        public void TheUserSlotsAreCopiedIntoThePacket()
+        {
+            var player = Headless.Player(1, "Moved");
+            var inventory = new UserItem[4];
+            var equipment = new UserItem[2];
+
+            inventory[1] = new UserItem(new ItemInfo { Name = "Sword", Type = ItemType.Weapon });
+
+            ViewPresenter.UserSlots(player, new UserSlotsView { Inventory = inventory, Equipment = equipment });
+
+            var packet = Assert.Single(player.Packets.OfType<S.UserSlotsRefresh>());
+
+            Assert.NotSame(inventory, packet.Inventory);
+            Assert.NotSame(equipment, packet.Equipment);
+            Assert.Same(inventory[1], packet.Inventory[1]);
+            Assert.Equal(2, packet.Equipment.Length);
+        }
+
         [Fact]
         public void AGroupMemberLocationIsTheNameAndTheCell()
         {
