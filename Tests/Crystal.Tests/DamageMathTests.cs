@@ -103,5 +103,46 @@ namespace Crystal.Tests
         {
             Assert.True(DamageMath.ApplyCritical(int.MaxValue, 100, 1) < 0);
         }
+
+        /// <summary>
+        /// The Holy bonus is added in int and clamped afterwards, exactly as the inline expression
+        /// did — so an addition past the int range wraps before the clamp sees it. Preserved, not
+        /// fixed; see docs/adr/0003-damage-arithmetic-as-a-pure-module.md.
+        /// </summary>
+        [Theory]
+        [InlineData(100, 0, 100)]
+        [InlineData(100, 5, 105)]
+        [InlineData(0, 5, 5)]
+        [InlineData(int.MaxValue - 1, 1, int.MaxValue)]
+        public void AddHolyBonus_AddsAndClamps(int damage, int holy, int expected)
+        {
+            Assert.Equal(expected, DamageMath.AddHolyBonus(damage, holy));
+        }
+
+        [Fact]
+        public void AddHolyBonus_PreservesTheOverflowThatHappensBeforeTheClamp()
+        {
+            Assert.True(DamageMath.AddHolyBonus(int.MaxValue, 1) < 0);
+        }
+
+        /// <summary>
+        /// A shared shield loses sixty units of remaining time per point of damage that got past the
+        /// armour. The figure is clamped to the int range because a buff's remaining time is an int.
+        /// </summary>
+        [Theory]
+        [InlineData(10_000L, 10, 0, 9_400)]
+        [InlineData(10_000L, 0, 0, 10_000)]
+        [InlineData(0L, 100, 0, -6_000)]
+        [InlineData(0L, 100, 100, 0)]
+        public void ShortenShield_TakesSixtyPerPointThatGotPast(long expireTime, int damage, int armour, int expected)
+        {
+            Assert.Equal(expected, DamageMath.ShortenShield(expireTime, damage, armour));
+        }
+
+        [Fact]
+        public void ShortenShield_ClampsAtTheIntBoundary()
+        {
+            Assert.Equal(int.MaxValue, DamageMath.ShortenShield(long.MaxValue, 0, 0));
+        }
     }
 }

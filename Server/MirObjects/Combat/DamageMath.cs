@@ -50,5 +50,26 @@ namespace Server.MirObjects.Combat
 
             return Math.Min(int.MaxValue, damage + bonus);
         }
+
+        /// <summary>
+        /// The Holy stat's bonus against the undead, added to a damage base. The addition stays in
+        /// <c>int</c> and the clamp comes after it, exactly as the inline expression did — so an
+        /// addition that overflows wraps before the clamp sees it. Preserved, not fixed; see
+        /// docs/adr/0003-damage-arithmetic-as-a-pure-module.md.
+        /// </summary>
+        public static int AddHolyBonus(int damage, int holy)
+        {
+            return Math.Min(int.MaxValue, damage + holy);
+        }
+
+        /// <summary>
+        /// How much of a shared buff's remaining time a hit takes off: sixty units per point of
+        /// damage that got past the armour, clamped at <see cref="int.MaxValue"/>. This was
+        /// <c>MapObject.ShortenShield</c>, used by the magic shield and the elemental barrier.
+        /// </summary>
+        public static int ShortenShield(long expireTime, int damage, int armour)
+        {
+            return (int)Math.Min(int.MaxValue, expireTime - ((damage - armour) * 60));
+        }
     }
 }

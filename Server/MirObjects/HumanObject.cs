@@ -3039,7 +3039,7 @@ namespace Server.MirObjects
                 //Only undead targets
                 if (ob.Undead)
                 {
-                    damageBase = Math.Min(int.MaxValue, damageBase + Stats[Stat.Holy]);
+                    damageBase = DamageMath.AddHolyBonus(damageBase, Stats[Stat.Holy]);
                     damageFinal = damageBase;//incase we're not using skills
                 }
 
@@ -7162,13 +7162,13 @@ namespace Server.MirObjects
 
             if (HasBuff(BuffType.MagicShield, out Buff magicShield))
             {
-                var duration = ShortenShield(magicShield.ExpireTime, damage, armour);
+                var duration = DamageMath.ShortenShield(magicShield.ExpireTime, damage, armour);
                 AddBuff(BuffType.MagicShield, this, duration, null);
             }
 
             if (HasBuff(BuffType.ElementalBarrier, out Buff elementalBarrier))
             {
-                var duration = ShortenShield(elementalBarrier.ExpireTime, damage, armour);
+                var duration = DamageMath.ShortenShield(elementalBarrier.ExpireTime, damage, armour);
                 AddBuff(BuffType.ElementalBarrier, this, duration, null);
             }
 
@@ -7257,13 +7257,13 @@ namespace Server.MirObjects
 
             if (HasBuff(BuffType.MagicShield, out Buff magicShield))
             {
-                var duration = ShortenShield(magicShield.ExpireTime, damage, armour);
+                var duration = DamageMath.ShortenShield(magicShield.ExpireTime, damage, armour);
                 AddBuff(BuffType.MagicShield, this, duration, null);
             }
 
             if (HasBuff(BuffType.ElementalBarrier, out Buff elementalBarrier))
             {
-                var duration = ShortenShield(elementalBarrier.ExpireTime, damage, armour);
+                var duration = DamageMath.ShortenShield(elementalBarrier.ExpireTime, damage, armour);
                 AddBuff(BuffType.ElementalBarrier, this, duration, null);
             }
 
@@ -7339,13 +7339,13 @@ namespace Server.MirObjects
 
             if (HasBuff(BuffType.MagicShield, out Buff magicShield))
             {
-                var duration = ShortenShield(magicShield.ExpireTime, damage, armour);
+                var duration = DamageMath.ShortenShield(magicShield.ExpireTime, damage, armour);
                 AddBuff(BuffType.MagicShield, this, duration, null);
             }
 
             if (HasBuff(BuffType.ElementalBarrier, out Buff elementalBarrier))
             {
-                var duration = ShortenShield(elementalBarrier.ExpireTime, damage, armour);
+                var duration = DamageMath.ShortenShield(elementalBarrier.ExpireTime, damage, armour);
                 AddBuff(BuffType.ElementalBarrier, this, duration, null);
             }
 
