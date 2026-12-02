@@ -19,6 +19,9 @@ namespace Crystal.Tests
     /// was the outcome they are built from. This drives the dispatch itself, with a connection that has
     /// no socket and a player whose <c>Enqueue</c> records; the alternative, giving the adapter a shape
     /// that can be called without a socket, is the seam ADR-0002 and ADR-0008 deliberately kept here.
+    /// The move echoes ADR-0008 describes — <c>MoveItem</c>, the storage pair and the trade pair — are
+    /// the same one-line shape: the request's fields plus the success flag, answered whether or not the
+    /// move was allowed, and they are covered here too.
     /// </summary>
     [Collection("Envir")]
     public class ConnectionEchoTests
@@ -187,6 +190,137 @@ namespace Crystal.Tests
             var refused = owner.Packets.OfType<S.ItemRentalLock>().Last();
             Assert.False(refused.Success);
             Assert.False(refused.ItemLocked);
+        }
+
+        [Fact]
+        public void AMoveEchoCarriesTheGridAndBothSlots()
+        {
+            var player = Connected(out var connection);
+            var item = Item(7);
+
+            player.Info.Inventory[0] = item;
+
+            Receive(connection, new C.MoveItem { Grid = MirGridType.Inventory, From = 0, To = 1 });
+
+            var moved = Assert.Single(player.Packets.OfType<S.MoveItem>());
+            Assert.Equal(MirGridType.Inventory, moved.Grid);
+            Assert.Equal(0, moved.From);
+            Assert.Equal(1, moved.To);
+            Assert.True(moved.Success);
+            Assert.Same(item, player.Info.Inventory[1]);
+
+            // An empty slot is refused, and the adapter answers the request either way.
+            Receive(connection, new C.MoveItem { Grid = MirGridType.Inventory, From = 2, To = 3 });
+
+            var refused = player.Packets.OfType<S.MoveItem>().Last();
+            Assert.Equal(2, refused.From);
+            Assert.False(refused.Success);
+        }
+
+        [Fact]
+        public void AStoreEchoCarriesTheBagAndStorageSlots()
+        {
+            var player = Connected(out var connection);
+            var item = Item(7);
+
+            Headless.AtNPC(player, NPCScript.StorageKey);
+            player.Info.Inventory[0] = item;
+
+            Receive(connection, new C.StoreItem { From = 0, To = 5 });
+
+            var stored = Assert.Single(player.Packets.OfType<S.StoreItem>());
+            Assert.Equal(0, stored.From);
+            Assert.Equal(5, stored.To);
+            Assert.True(stored.Success);
+            Assert.Same(item, player.Account.Storage[5]);
+
+            Receive(connection, new C.StoreItem { From = 1, To = 6 });
+
+            var refused = player.Packets.OfType<S.StoreItem>().Last();
+            Assert.Equal(1, refused.From);
+            Assert.False(refused.Success);
+        }
+
+        [Fact]
+        public void ATakeBackEchoCarriesTheStorageAndBagSlots()
+        {
+            var player = Connected(out var connection);
+            var item = Item(7);
+
+            Headless.AtNPC(player, NPCScript.StorageKey);
+            player.Account.Storage[4] = item;
+
+            Receive(connection, new C.TakeBackItem { From = 4, To = 2 });
+
+            var taken = Assert.Single(player.Packets.OfType<S.TakeBackItem>());
+            Assert.Equal(4, taken.From);
+            Assert.Equal(2, taken.To);
+            Assert.True(taken.Success);
+            Assert.Same(item, player.Info.Inventory[2]);
+
+            Receive(connection, new C.TakeBackItem { From = 6, To = 3 });
+
+            var refused = player.Packets.OfType<S.TakeBackItem>().Last();
+            Assert.Equal(6, refused.From);
+            Assert.False(refused.Success);
+        }
+
+        private static void Trading(TestPlayer player)
+        {
+            var other = Headless.Player(2, "Other");
+
+            player.TradePartner = other;
+            other.TradePartner = player;
+
+            Headless.Facing(player, other);
+        }
+
+        [Fact]
+        public void ADepositTradeEchoCarriesTheSlotsEvenWhenTheMoveIsRefused()
+        {
+            var holder = Connected(out var connection);
+            Trading(holder);
+
+            var item = Item(7);
+            holder.Info.Inventory[0] = item;
+
+            Receive(connection, new C.DepositTradeItem { From = 0, To = 0 });
+
+            var deposited = Assert.Single(holder.Packets.OfType<S.DepositTradeItem>());
+            Assert.Equal(0, deposited.From);
+            Assert.Equal(0, deposited.To);
+            Assert.True(deposited.Success);
+            Assert.Same(item, holder.Info.Trade[0]);
+
+            Receive(connection, new C.DepositTradeItem { From = 1, To = 1 });
+
+            var refused = holder.Packets.OfType<S.DepositTradeItem>().Last();
+            Assert.Equal(1, refused.From);
+            Assert.False(refused.Success);
+        }
+
+        [Fact]
+        public void ARetrieveTradeEchoCarriesTheSlotsEvenWhenTheMoveIsRefused()
+        {
+            var holder = Connected(out var connection);
+            Trading(holder);
+
+            var item = Item(7);
+            holder.Info.Trade[0] = item;
+
+            Receive(connection, new C.RetrieveTradeItem { From = 0, To = 3 });
+
+            var retrieved = Assert.Single(holder.Packets.OfType<S.RetrieveTradeItem>());
+            Assert.Equal(0, retrieved.From);
+            Assert.Equal(3, retrieved.To);
+            Assert.True(retrieved.Success);
+            Assert.Same(item, holder.Info.Inventory[3]);
+
+            Receive(connection, new C.RetrieveTradeItem { From = 1, To = 4 });
+
+            var refused = holder.Packets.OfType<S.RetrieveTradeItem>().Last();
+            Assert.Equal(1, refused.From);
+            Assert.False(refused.Success);
         }
     }
 }

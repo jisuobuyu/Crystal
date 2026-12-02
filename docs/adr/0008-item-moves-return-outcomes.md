@@ -14,6 +14,8 @@ ApplyItemEffects(result);
 
 That is why this change adds no `ItemEffectKind`. Inventing a "moved" effect would have carried `From` and `To` back to a caller that already had them — the same argument ADR-0002 used to reject a payload of affected item references. These four moves produce no effect at all today; `ApplyItemEffects` is called anyway so a future hint has one home.
 
+These echoes, and `MoveItem`'s, are pinned by `ConnectionEchoTests`: it drives the connection's dispatch with no socket, and asserts that each reply carries the request's slots and the outcome flag, answering a refused move as well as an allowed one.
+
 The storage pair also had a duplication worth naming. `ResolveStorageAccess()` already answers "is the stash window open, is the player standing at the right merchant, is the password satisfied" and its comment claimed it was "used by every item operation" — but `StoreItem` and `TakeBackItem` still repeated those three checks inline. They now call it, so the comment is true.
 
 `TradeGold` followed, and it is the last member of the cluster that fits this shape. It offers gold to the other player and had three silent refusals — no partner, an amount below one or above the player's balance, and a running total that would overflow a `uint`. It now returns `OperationResult`, its rule is `ItemTradeRules.CheckGoldDeposit`, and the adapter sends the two packets:
