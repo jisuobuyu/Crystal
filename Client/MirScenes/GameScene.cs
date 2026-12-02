@@ -4896,8 +4896,11 @@ namespace Client.MirScenes
 
         private void RemoveMagic(S.RemoveMagic p)
         {
-            User.Magics.RemoveAt(p.PlaceId);
-            User.RefreshStats();
+            UserObject actor = p.Hero ? Hero : User;
+            if (actor == null) return;
+
+            actor.Magics.RemoveAt(p.PlaceId);
+            actor.RefreshStats();
             foreach (SkillBarDialog Bar in SkillBarDialogs)
             {
                 Bar.Update();

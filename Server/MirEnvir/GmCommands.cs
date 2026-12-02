@@ -335,11 +335,9 @@ namespace Server.MirEnvir
 
         static object ResetSkills(PlayerObject player)
         {
-            var count = player.Info.Magics.Count;
-            player.Info.Magics.Clear();
+            var count = player.ClearMagics();
             player.RefreshStats();
-            // There is no "spell removed" packet, so the client keeps its list until relog.
-            return new { message = $"已清空 {count} 个技能（重新登录后客户端列表才会同步）" };
+            return new { message = $"已清空 {count} 个技能" };
         }
 
         static object ReadContent() => new

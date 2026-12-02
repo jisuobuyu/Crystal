@@ -77,7 +77,9 @@ level-up, already had a `MagicLeveledView` and a presenter arm, so it went there
   deletion of the override changes neither, because neither type was ever on the list. Fixing the
   second one is not a move: the client's `RemoveMagic` handler removes from the *player's* spell
   list (it has no field to say whose list it means), so forwarding it would delete the wrong entry.
-  That is a new packet or a new field, which is a behaviour change and a separate decision.
+  That is a new packet or a new field, which is a behaviour change and a separate decision. **It got
+  that field later**: ADR-0017 added the flag and restored the hero's send. The bag line is the only
+  one of the two still gone.
 
 ## Consequences
 
@@ -131,12 +133,14 @@ owner's window:
   on it. A hero's copy would move the owner's view.
 - `S.Revived` (1, same places): the client clears `User`'s death state and has no hero branch.
 - `S.ResizeInventory` (1, `HeroObject.UseItem`): the client resizes the player's bag.
-- `S.RemoveMagic` (3): the client removes from `User.Magics`, and the packet has no field saying whose
-  list it means. The hero's copy has always been dropped and forwarding it would delete the wrong
-  entry — a new packet or a new field is a behaviour change, not a move.
+- `S.RemoveMagic` (3): the client removes from `User.Magics`, and the packet had no field saying whose
+  list it means. The hero's copy was dropped and forwarding it would delete the wrong entry — a new
+  field is a behaviour change, not a move. **It has that field now**: ADR-0017 added a `Hero` flag and
+  every removal goes through `HumanObject.RemoveMagicAt`, so a hero's spell leaves its owner's window
+  too. This is the one of the four that has since left the list.
 
-All four were silently dropped before this batch, still are, and are written down here so the next
-pass does not "fix" them by routing them to `ClientPlayer`.
+All of them were silently dropped before this batch and were written down here so the next pass would
+not "fix" them by routing them to `ClientPlayer`. Three still are; the spell removal is not.
 
 ### Consequences
 
@@ -297,15 +301,16 @@ The last sixteen sites fell into four kinds, and one of them was not a migration
   deliberately *not* `ClientPlayer`: the latter is the client that draws the body, and for a hero that is
   its owner's — the right recipient for a repair (the client finds those in the hero's grids too) and the
   wrong one for a map change (it would move the owner's screen).
-- **The player-only drawings.** `S.MapChanged` (two sites), `S.Revived` and `S.RemoveMagic` now go through
+- **The player-only drawings.** `S.MapChanged` (two sites), `S.Revived` and `S.RemoveMagic` went through
   `ViewPresenter` with `PlayerSelf`, which is null for a hero. The two map-change sites use the view
   builder that moved down from `PlayerObject` (it only reads the map), so all four map-change sites in
-  the tree send one record — the same reason `EmitEffects` moved in ADR-0016.
-- **Two sends were already dead and are deleted.** `HeroObject.UseItem` enqueued `S.ResizeInventory` for
-  a hero, and the guild-spell-removal script enqueued `S.RemoveMagic` on the hero. Both were dropped by
-  the hero's (now gone) forwarding list, and neither could ever be drawn: the client's handlers resize the
-  *player's* bag and delete from the *player's* spell list. Routing them to `ClientPlayer` would have
-  changed the wrong grid, so they are gone, with a comment saying why.
+  the tree send one record — the same reason `EmitEffects` moved in ADR-0016. ADR-0017 later moved the
+  spell removal off this list: it names whose book it means now, so both bodies use the same path.
+- **Two sends were already dead and were deleted.** `HeroObject.UseItem` enqueued `S.ResizeInventory`
+  for a hero, and the guild-spell-removal script enqueued `S.RemoveMagic` on the hero. Both were dropped
+  by the hero's (now gone) forwarding list. The removal could not be drawn because the packet did not
+  say whose list it meant; ADR-0017 gave it that field and restored the send. The bag line stays gone:
+  routing it to `ClientPlayer` would resize the wrong grid.
 - **The use receipt stays a value.** `S.UseItem` is asked for from the object model because the hero's use
   has an internal caller — the auto-potion path — that no adapter can echo for (ADR-0002's internal-caller
   trap, again). `ItemEffectPresenter.ItemUsed` names it, and the connection still builds the player's own
@@ -326,6 +331,8 @@ has exactly one presenter, plus the connection's request echoes where ADR-0008 p
   when this ADR's first batch started, and the ratchet keeps it there.
 - The wire is unchanged throughout, except the two recorded fixes — a hero's spell toggle now arrives and
   a hero's item echo reaches its owner — and one byte in the guild gold view.
+- Since then, ADR-0017 gave `S.RemoveMagic` the book flag this ADR asked for: the wire grew one byte
+  there, and a hero's spell leaving a book now reaches its owner's window.
 - Tests ended at 603.
 - What this ADR set out to do — name the bytes outside the object model — is done. What it did not do:
   give the object model an intent layer (considered and rejected for this family in the first batch), or

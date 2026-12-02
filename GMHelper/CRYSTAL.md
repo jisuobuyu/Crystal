@@ -64,7 +64,7 @@ S→C {"t":"reply","id":1,"ok":false,"error":{"message":"level 超出范围"}}
 | `teleport` / `map_move` | `Teleport(map, point)`，坐标可省略 |
 | `heal` / `revive` | 回满 HP/MP、复活 |
 | `read_equipment` / `read_inventory` / `read_storage` | 遍历装备/背包/仓库；同时给出面板三种页面各自期望的结构（`equipment` / `equipment_inventory` / `storage_inventory`） |
-| `learn_skill` / `unlock_all_skills` / `reset_skills` | 学技能（按 ID 或英文名）、按职业解锁全技能、清空技能（客户端列表需重登同步） |
+| `learn_skill` / `unlock_all_skills` / `reset_skills` | 学技能（按 ID 或英文名）、按职业解锁全技能、清空技能 |
 | `clear_monsters` | 清理周围 N 格或整张地图的怪物（`radius=0`） |
 | `recall_pets` | 把宠物传送到角色身边 |
 | `give_bundle` | 一次生成多种物品（最多 40 条） |

@@ -2225,6 +2225,33 @@ namespace Server.MirObjects
         {
             Enqueue(magic.GetInfo(false));
         }
+
+        /// <summary>
+        /// Drops the spell at this place from the book and tells the client that draws the book: the
+        /// player itself, or a hero's owner. The packet names the book as well as the place, because
+        /// both books live behind one connection. See
+        /// docs/adr/0017-the-spell-list-says-whose-book.md.
+        /// </summary>
+        public void RemoveMagicAt(int index)
+        {
+            Info.Magics.RemoveAt(index);
+
+            if (ClientPlayer == null) return;
+
+            ViewPresenter.MagicRemoved(ClientPlayer, new MagicRemovedView { PlaceId = index, Hero = this is HeroObject });
+        }
+
+        /// <summary>Empties the book, telling the client as each entry leaves, and returns how many did.</summary>
+        public int ClearMagics()
+        {
+            var count = Info.Magics.Count;
+
+            for (var i = count - 1; i >= 0; i--)
+                RemoveMagicAt(i);
+
+            return count;
+        }
+
         private void RemoveTempSkills(IEnumerable<string> skillsToRemove)
         {
             foreach (var skill in skillsToRemove)
@@ -2235,8 +2262,7 @@ namespace Server.MirObjects
                 {
                     if (!Info.Magics[i].IsTempSpell || Info.Magics[i].Spell != spelltype) continue;
 
-                    Info.Magics.RemoveAt(i);
-                    if (PlayerSelf != null) ViewPresenter.MagicRemoved(PlayerSelf, new MagicRemovedView { PlaceId = i });
+                    RemoveMagicAt(i);
                 }
             }
         }
@@ -8351,9 +8377,11 @@ namespace Server.MirObjects
         /// <summary>
         /// The player this body is, or null for a hero. It is not <see cref="ClientPlayer"/>: that is
         /// the client that *draws* the body, and for a hero it is the owner's. This one is for the
-        /// drawings that mean the player's own screen — a map change, a removal from the player's
-        /// spell list, an inventory resize — where a hero has nothing to draw and the owner's screen
-        /// must not be moved. See docs/adr/0015-announcements-are-named-by-the-network-layer.md.
+        /// drawings that mean the player's own screen — a map change, an inventory resize — where a
+        /// hero has nothing to draw and the owner's screen must not be moved. A spell leaving the book
+        /// used to be on that list; it names whose book it means now, so both bodies can use it. See
+        /// docs/adr/0015-announcements-are-named-by-the-network-layer.md and
+        /// docs/adr/0017-the-spell-list-says-whose-book.md.
         /// </summary>
         public PlayerObject PlayerSelf => this as PlayerObject;
 

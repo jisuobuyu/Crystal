@@ -4085,8 +4085,7 @@ namespace Server.MirObjects
                         {
                             if (player.Info.Magics[i].Spell != skill1) continue;
 
-                            player.Info.Magics.RemoveAt(i);
-                            player.EmitView(new MagicRemovedView { PlaceId = i });
+                            player.RemoveMagicAt(i);
                             removed = true;
                         }
 

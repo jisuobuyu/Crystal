@@ -545,5 +545,22 @@ namespace Crystal.Tests
             Assert.Equal(MirDirection.Left, packet.Direction);
             Assert.Equal(new Point(2, 3), packet.Location);
         }
+
+        /// <summary>
+        /// A spell removal carries the place it held and whose book it came from: the connection owns
+        /// the player's book and, at most, the hero's. See
+        /// docs/adr/0017-the-spell-list-says-whose-book.md.
+        /// </summary>
+        [Fact]
+        public void TheSpellRemovalCarriesTheBookItLeft()
+        {
+            var player = Headless.Player(1, "Caster");
+
+            ViewPresenter.MagicRemoved(player, new MagicRemovedView { PlaceId = 3, Hero = true });
+
+            var removal = Assert.Single(player.Packets.OfType<S.RemoveMagic>());
+            Assert.Equal(3, removal.PlaceId);
+            Assert.True(removal.Hero);
+        }
     }
 }

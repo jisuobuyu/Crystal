@@ -475,7 +475,7 @@ namespace Server.MirNetwork
         {
             if (told == null || view == null) return;
 
-            told.Enqueue(new S.RemoveMagic { PlaceId = view.PlaceId });
+            told.Enqueue(new S.RemoveMagic { PlaceId = view.PlaceId, Hero = view.Hero });
         }
 
         public static void QuestItemGained(PlayerObject told, QuestItemGainedView view)

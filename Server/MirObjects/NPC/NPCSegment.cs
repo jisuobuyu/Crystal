@@ -3686,8 +3686,7 @@ namespace Server.MirObjects
                             {
                                 if (player.Info.Magics[j].Spell != skill) continue;
 
-                                player.Info.Magics.RemoveAt(j);
-                                ViewPresenter.MagicRemoved(player, new MagicRemovedView { PlaceId = j });
+                                player.RemoveMagicAt(j);
                             }
                         }
                         break;
@@ -4671,10 +4670,7 @@ namespace Server.MirObjects
                             {
                                 if (player.Hero.Info.Magics[j].Spell != skill) continue;
 
-                                player.Hero.Info.Magics.RemoveAt(j);
-                                // The client's RemoveMagic handler removes from the player's own spell list —
-                                // it has no field saying whose list it means — so a hero's spell can only be dropped
-                                // from the server's list. The packet used to be enqueued here and dropped; see ADR-0015.
+                                player.Hero.RemoveMagicAt(j);
                             }
                         }
                         break;

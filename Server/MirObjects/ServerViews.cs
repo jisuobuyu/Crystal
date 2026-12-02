@@ -405,10 +405,14 @@ namespace Server.MirObjects
         public bool Allow { get; init; }
     }
 
-    /// <summary>A spell leaving somebody's book, which another player's window has to drop.</summary>
+    /// <summary>
+    /// A spell leaving a book: the place it held, and whose book it was. A player's book is drawn in
+    /// the player's own window; a hero's is drawn in its owner's.
+    /// </summary>
     public sealed class MagicRemovedView
     {
         public int PlaceId { get; init; }
+        public bool Hero { get; init; }
     }
 
     /// <summary>A quest item arriving, which goes into the quest bag rather than the inventory.</summary>
