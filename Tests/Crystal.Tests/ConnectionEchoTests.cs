@@ -21,7 +21,9 @@ namespace Crystal.Tests
     /// that can be called without a socket, is the seam ADR-0002 and ADR-0008 deliberately kept here.
     /// The move echoes ADR-0008 describes — <c>MoveItem</c>, the storage pair and the trade pair — are
     /// the same one-line shape: the request's fields plus the success flag, answered whether or not the
-    /// move was allowed, and they are covered here too.
+    /// move was allowed, and they are covered here too. The item mutators ADR-0002 moved — merge, split,
+    /// combine, equip and unequip — follow the last block. Unequip is also the one family whose refusal
+    /// was sometimes silent, and that test pins both sides of it.
     /// </summary>
     [Collection("Envir")]
     public class ConnectionEchoTests
@@ -321,6 +323,178 @@ namespace Crystal.Tests
             var refused = holder.Packets.OfType<S.RetrieveTradeItem>().Last();
             Assert.Equal(1, refused.From);
             Assert.False(refused.Success);
+        }
+
+        private static UserItem Potion(ulong id, ushort count, ItemInfo info)
+        {
+            return new UserItem(info) { UniqueID = id, Count = count };
+        }
+
+        private static UserItem Weapon(ulong id)
+        {
+            return new UserItem(new ItemInfo { Name = "Sword", Type = ItemType.Weapon, Weight = 0 })
+            { UniqueID = id, MaxDura = 1_000, CurrentDura = 500 };
+        }
+
+        [Fact]
+        public void AMergeEchoCarriesBothItemsAndTheirGrids()
+        {
+            var player = Connected(out var connection);
+            var info = new ItemInfo { Name = "Potion", Type = ItemType.Potion, StackSize = 100 };
+
+            player.Info.Inventory[0] = Potion(1, 40, info);
+            player.Info.Inventory[1] = Potion(2, 20, info);
+
+            Receive(connection, new C.MergeItem
+            {
+                GridFrom = MirGridType.Inventory,
+                GridTo = MirGridType.Inventory,
+                IDFrom = 1,
+                IDTo = 2
+            });
+
+            var merged = Assert.Single(player.Packets.OfType<S.MergeItem>());
+            Assert.Equal(MirGridType.Inventory, merged.GridFrom);
+            Assert.Equal(MirGridType.Inventory, merged.GridTo);
+            Assert.Equal(1ul, merged.IDFrom);
+            Assert.Equal(2ul, merged.IDTo);
+            Assert.True(merged.Success);
+            Assert.Equal((ushort)60, player.Info.Inventory[1].Count);
+
+            // Merging an item with itself is refused, and the request is still answered.
+            Receive(connection, new C.MergeItem
+            {
+                GridFrom = MirGridType.Inventory,
+                GridTo = MirGridType.Inventory,
+                IDFrom = 2,
+                IDTo = 2
+            });
+
+            var refused = player.Packets.OfType<S.MergeItem>().Last();
+            Assert.Equal(2ul, refused.IDTo);
+            Assert.False(refused.Success);
+        }
+
+        [Fact]
+        public void ASplitEchoCarriesTheItemTheGridAndTheCount()
+        {
+            var player = Connected(out var connection);
+            var info = new ItemInfo { Name = "Potion", Type = ItemType.Potion, StackSize = 100 };
+
+            player.Info.Inventory[0] = Potion(1, 60, info);
+
+            Receive(connection, new C.SplitItem { Grid = MirGridType.Inventory, UniqueID = 1, Count = 20 });
+
+            var split = Assert.Single(player.Packets.OfType<S.SplitItem1>());
+            Assert.Equal(MirGridType.Inventory, split.Grid);
+            Assert.Equal(1ul, split.UniqueID);
+            Assert.Equal((ushort)20, split.Count);
+            Assert.True(split.Success);
+
+            // More than the stack holds is refused, and answered.
+            Receive(connection, new C.SplitItem { Grid = MirGridType.Inventory, UniqueID = 1, Count = 500 });
+
+            var refused = player.Packets.OfType<S.SplitItem1>().Last();
+            Assert.Equal((ushort)500, refused.Count);
+            Assert.False(refused.Success);
+        }
+
+        [Fact]
+        public void ACombineEchoCarriesTheGemAndTheTarget()
+        {
+            var player = Connected(out var connection);
+
+            var gem = new UserItem(new ItemInfo { Name = "BoneHammer", Type = ItemType.Gem, Shape = 1 })
+            { UniqueID = 1 };
+
+            var weapon = Weapon(2);
+
+            player.Info.Inventory[0] = gem;
+            player.Info.Inventory[1] = weapon;
+
+            Receive(connection, new C.CombineItem { Grid = MirGridType.Inventory, IDFrom = 1, IDTo = 2 });
+
+            var combined = Assert.Single(player.Packets.OfType<S.CombineItem>());
+            Assert.Equal(MirGridType.Inventory, combined.Grid);
+            Assert.Equal(1ul, combined.IDFrom);
+            Assert.Equal(2ul, combined.IDTo);
+            Assert.True(combined.Success);
+            Assert.False(combined.Destroy);
+            Assert.Equal((ushort)1_000, weapon.CurrentDura);
+
+            // A non-gem source is refused, and answered without claiming the target was destroyed.
+            player.Info.Inventory[2] = Weapon(3);
+
+            Receive(connection, new C.CombineItem { Grid = MirGridType.Inventory, IDFrom = 3, IDTo = 2 });
+
+            var refused = player.Packets.OfType<S.CombineItem>().Last();
+            Assert.Equal(3ul, refused.IDFrom);
+            Assert.False(refused.Success);
+            Assert.False(refused.Destroy);
+        }
+
+        [Fact]
+        public void AnEquipEchoCarriesTheItemAndTheSlot()
+        {
+            var player = Connected(out var connection);
+            var weapon = Weapon(7);
+
+            player.Info.Inventory[0] = weapon;
+
+            Receive(connection, new C.EquipItem
+            {
+                Grid = MirGridType.Inventory,
+                UniqueID = 7,
+                To = (int)EquipmentSlot.Weapon
+            });
+
+            var equipped = Assert.Single(player.Packets.OfType<S.EquipItem>());
+            Assert.Equal(MirGridType.Inventory, equipped.Grid);
+            Assert.Equal(7ul, equipped.UniqueID);
+            Assert.Equal((int)EquipmentSlot.Weapon, equipped.To);
+            Assert.True(equipped.Success);
+            Assert.Same(weapon, player.Info.Equipment[(int)EquipmentSlot.Weapon]);
+
+            Receive(connection, new C.EquipItem
+            {
+                Grid = MirGridType.Inventory,
+                UniqueID = 99,
+                To = (int)EquipmentSlot.Weapon
+            });
+
+            var refused = player.Packets.OfType<S.EquipItem>().Last();
+            Assert.Equal(99ul, refused.UniqueID);
+            Assert.False(refused.Success);
+        }
+
+        [Fact]
+        public void AnUnequipEchoAnswersUnlessTheRefusalWasAlwaysSilent()
+        {
+            var player = Connected(out var connection);
+            var weapon = Weapon(7);
+
+            player.Info.Equipment[(int)EquipmentSlot.Weapon] = weapon;
+
+            Receive(connection, new C.RemoveItem { Grid = MirGridType.Inventory, UniqueID = 7, To = 3 });
+
+            var removed = Assert.Single(player.Packets.OfType<S.RemoveItem>());
+            Assert.Equal(MirGridType.Inventory, removed.Grid);
+            Assert.Equal(7ul, removed.UniqueID);
+            Assert.Equal(3, removed.To);
+            Assert.True(removed.Success);
+            Assert.Same(weapon, player.Info.Inventory[3]);
+
+            // One occupied slot is a refusal, and refusals like it were always answered.
+            player.Info.Equipment[(int)EquipmentSlot.Weapon] = weapon;
+
+            Receive(connection, new C.RemoveItem { Grid = MirGridType.Inventory, UniqueID = 7, To = 3 });
+
+            Assert.False(player.Packets.OfType<S.RemoveItem>().Last().Success);
+
+            // A destination slot that is not a slot was one of the three refusals that sent nothing.
+            Receive(connection, new C.RemoveItem { Grid = MirGridType.Inventory, UniqueID = 7, To = -1 });
+
+            Assert.Equal(2, player.Packets.OfType<S.RemoveItem>().Count());
         }
     }
 }
