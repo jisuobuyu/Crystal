@@ -370,7 +370,7 @@ namespace Server.MirObjects
                     item = Info.Equipment[i];
                     if (item == null || !item.DuraChanged) continue; // || item.Info.Type == ItemType.Mount
                     item.DuraChanged = false;
-                    Enqueue(new S.DuraChanged { UniqueID = item.UniqueID, CurrentDura = item.CurrentDura });
+                    EmitDurabilityChanged(item);
                 }
             }
 
@@ -435,7 +435,7 @@ namespace Server.MirObjects
 
                 SetHP(Stats[Stat.HP]);
                 item.CurrentDura = (ushort)(item.CurrentDura - 1000);
-                Enqueue(new S.DuraChanged { UniqueID = item.UniqueID, CurrentDura = item.CurrentDura });
+                EmitDurabilityChanged(item);
                 RefreshStats();
                 ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(message), ChatType.System);
 
@@ -1647,22 +1647,9 @@ namespace Server.MirObjects
 
             CurrentMap.AddObject(this);
 
-            Enqueue(new S.MapChanged
-            {
-                MapIndex = CurrentMap.Info.Index,
-                FileName = CurrentMap.Info.FileName,
-                Title = CurrentMap.Info.Title,
-                Weather = CurrentMap.Info.WeatherParticles,
-                MiniMap = CurrentMap.Info.MiniMap,
-                BigMap = CurrentMap.Info.BigMap,
-                Lights = CurrentMap.Info.Light,
-                Location = CurrentLocation,
-                Direction = Direction,
-                MapDarkLight = CurrentMap.Info.MapDarkLight,
-                Music = CurrentMap.Info.Music
-            });
+            if (PlayerSelf != null) ViewPresenter.MapChanged(PlayerSelf, BuildMapChangedView());
 
-            Enqueue(new S.Revived());
+            if (PlayerSelf != null) ViewPresenter.Revived(PlayerSelf, new RevivedView());
             BroadcastRevived(effect);
         }
 
@@ -2249,7 +2236,7 @@ namespace Server.MirObjects
                     if (!Info.Magics[i].IsTempSpell || Info.Magics[i].Spell != spelltype) continue;
 
                     Info.Magics.RemoveAt(i);
-                    Enqueue(new S.RemoveMagic { PlaceId = i });
+                    if (PlayerSelf != null) ViewPresenter.MagicRemoved(PlayerSelf, new MagicRemovedView { PlaceId = i });
                 }
             }
         }
@@ -6273,7 +6260,7 @@ namespace Server.MirObjects
 
                     if (ReincarnationReady)
                     {
-                        ReincarnationTarget.Enqueue(new S.RequestReincarnation { });
+                        ReincarnationTarget.Enqueue(ActionPackets.ReincarnationRequested());
                         LevelMagic(magic);
                     }
                     break;
@@ -6961,20 +6948,7 @@ namespace Server.MirObjects
 
             if (!base.Teleport(temp, location, effects)) return false;
 
-            Enqueue(new S.MapChanged
-            {
-                MapIndex = CurrentMap.Info.Index,
-                FileName = CurrentMap.Info.FileName,
-                Title = CurrentMap.Info.Title,
-                Weather = CurrentMap.Info.WeatherParticles,
-                MiniMap = CurrentMap.Info.MiniMap,
-                BigMap = CurrentMap.Info.BigMap,
-                Lights = CurrentMap.Info.Light,
-                Location = CurrentLocation,
-                Direction = Direction,
-                MapDarkLight = CurrentMap.Info.MapDarkLight,
-                Music = CurrentMap.Info.Music
-            });
+            if (PlayerSelf != null) ViewPresenter.MapChanged(PlayerSelf, BuildMapChangedView());
 
             if (effects) Enqueue(PresencePackets.TeleportIn(ObjectID, effectnumber));
 
@@ -7006,24 +6980,11 @@ namespace Server.MirObjects
         }
         private Packet GetMountInfo()
         {
-            return new S.MountUpdate
-            {
-                ObjectID = ObjectID,
-                RidingMount = RidingMount,
-                MountType = Mount.MountType
-            };
+            return AppearancePackets.MountUpdate(ObjectID, Mount.MountType, RidingMount);
         }
         protected Packet GetUpdateInfo()
         {
-            return new S.PlayerUpdate
-            {
-                ObjectID = ObjectID,
-                Weapon = Looks_Weapon,
-                WeaponEffect = Looks_WeaponEffect,
-                Armour = Looks_Armour,
-                Light = Light,
-                WingEffect = Looks_Wings
-            };
+            return AppearancePackets.PlayerUpdate(ObjectID, Looks_Weapon, Looks_WeaponEffect, Looks_Armour, Light, Looks_Wings);
         }
         protected virtual void UpdateLooks(short OldLooks_Weapon)
         {
@@ -7725,7 +7686,7 @@ namespace Server.MirObjects
             item.DuraChanged = true;
 
             if (item.CurrentDura > 0 && isChanged != true) return;
-            Enqueue(new S.DuraChanged { UniqueID = item.UniqueID, CurrentDura = item.CurrentDura });
+            EmitDurabilityChanged(item);
 
             item.DuraChanged = false;
             RefreshStats();
@@ -8388,6 +8349,37 @@ namespace Server.MirObjects
         public virtual PlayerObject ClientPlayer => this as PlayerObject;
 
         /// <summary>
+        /// The player this body is, or null for a hero. It is not <see cref="ClientPlayer"/>: that is
+        /// the client that *draws* the body, and for a hero it is the owner's. This one is for the
+        /// drawings that mean the player's own screen — a map change, a removal from the player's
+        /// spell list, an inventory resize — where a hero has nothing to draw and the owner's screen
+        /// must not be moved. See docs/adr/0015-announcements-are-named-by-the-network-layer.md.
+        /// </summary>
+        public PlayerObject PlayerSelf => this as PlayerObject;
+
+        /// <summary>
+        /// The screen after a map change. Four places send the same eleven fields, so the list lives
+        /// here once. See docs/adr/0013-views-are-pushed.md.
+        /// </summary>
+        protected MapChangedView BuildMapChangedView()
+        {
+            return new MapChangedView
+            {
+                MapIndex = CurrentMap.Info.Index,
+                FileName = CurrentMap.Info.FileName,
+                Title = CurrentMap.Info.Title,
+                Weather = CurrentMap.Info.WeatherParticles,
+                MiniMap = CurrentMap.Info.MiniMap,
+                BigMap = CurrentMap.Info.BigMap,
+                Lights = CurrentMap.Info.Light,
+                Location = CurrentLocation,
+                Direction = Direction,
+                MapDarkLight = CurrentMap.Info.MapDarkLight,
+                Music = CurrentMap.Info.Music
+            };
+        }
+
+        /// <summary>
         /// The body's own copy of an announcement. A player hears it on its own connection; a hero
         /// has no connection, and its owner's window is where the body is drawn, so the copy goes
         /// there instead of through <see cref="Enqueue"/> — whose hero override forwarded only a
@@ -8431,6 +8423,18 @@ namespace Server.MirObjects
         /// <summary>A worn or fed item's durability went back up.</summary>
         protected void EmitDurabilityRestored(UserItem item) =>
             EmitEffects(ItemEffect.DurabilityRestored(ClientPlayer, item));
+
+        /// <summary>
+        /// One figure on the body: the item's current durability after wear, or a partial repair. It
+        /// goes to the player itself and never to a hero's owner, because the client looks the figure
+        /// up in the player's own grids — unlike the repairs, which it also finds in the hero's.
+        /// </summary>
+        protected void EmitDurabilityChanged(UserItem item)
+        {
+            if (PlayerSelf == null) return;
+
+            EmitEffects(ItemEffect.DurabilityChanged(PlayerSelf, item));
+        }
 
         /// <summary>An item arrived in the bag.</summary>
         protected void EmitItemGained(UserItem item) =>

@@ -6,53 +6,38 @@ namespace Crystal.Tests
 {
     /// <summary>
     /// The object model decides what happened; the seams decide what the client is told
-    /// (docs/adr/0010, 0011 and 0013). This is the ratchet on that boundary: <c>PlayerObject</c> may
-    /// only name the packet types listed below, and every entry has to still be needed, so the list
-    /// is only ever able to shrink. It is empty now, which is the point of having it. The two checks
-    /// at the end make the other direction stick: a family's packet types are named only in the seam
-    /// that owns them, and in the files the list allows.
+    /// (docs/adr/0010, 0011 and 0013). This is the ratchet on that boundary. The first check is the
+    /// whole-tree one: nothing under <c>Server/MirObjects</c> builds an outgoing packet. The rest make
+    /// the other direction stick — a family's packet types are named only in the seam that owns them,
+    /// and in the files its list allows.
     /// </summary>
     public class PacketConstructionTests
     {
         /// <summary>
-        /// Packet types still built in <c>PlayerObject</c>, and why each one is still there. There are
-        /// none: the last five were the GM dispatcher's, and they went to <c>SpeechView</c>,
-        /// <c>ItemEffect</c>s and two size views. An entry added here is a debt, and the staleness
-        /// check fails the moment the site it excuses is gone.
+        /// The end of the migration ADR-0015 describes: no file under <c>Server/MirObjects</c> builds an
+        /// outgoing packet at all. The object model says what happened and who hears it; the presenters
+        /// in <c>Server/MirNetwork</c> name the bytes. This is checked over the whole object-model tree
+        /// rather than file by file, so a new class gets the same rule for free.
         /// </summary>
-        private static readonly Dictionary<string, string> StillBuiltHere = new Dictionary<string, string>();
-
         [Fact]
-        public void PlayerObjectBuildsOnlyThePacketsTheBoundaryNames()
+        public void TheObjectModelNamesNoPacketAtAll()
         {
-            var built = BuiltPacketTypes();
-
-            var unexpected = built
-                .Where(type => !StillBuiltHere.ContainsKey(type))
-                .OrderBy(type => type, StringComparer.Ordinal)
+            var offenders = Directory
+                .EnumerateFiles(Path.Combine(Root(), "Server", "MirObjects"), "*.cs", SearchOption.AllDirectories)
+                .SelectMany(file => Regex
+                    .Matches(CodeIn(file), @"new\s+(?:S|ServerPackets)\.([A-Za-z_][A-Za-z0-9_]*)")
+                    .Cast<Match>()
+                    .Select(match => Path.GetFileName(file) + " (" + match.Groups[1].Value + ")"))
+                .OrderBy(entry => entry, StringComparer.Ordinal)
                 .ToList();
 
-            Assert.True(unexpected.Count == 0,
-                "PlayerObject builds packets that the boundary does not list. Return an outcome or push a " +
-                "view instead (docs/adr/0013-views-are-pushed.md):\n" + string.Join("\n", unexpected));
-        }
-
-        [Fact]
-        public void TheBoundaryListHasNoStaleEntries()
-        {
-            var built = BuiltPacketTypes();
-
-            var stale = StillBuiltHere.Keys
-                .Where(type => !built.Contains(type))
-                .OrderBy(type => type, StringComparer.Ordinal)
-                .ToList();
-
-            Assert.True(stale.Count == 0,
-                "these packet types are no longer built in PlayerObject; delete their entries:\n" +
-                string.Join("\n", stale));
+            Assert.True(offenders.Count == 0,
+                "the object model builds packets; name the bytes in a presenter instead " +
+                "(docs/adr/0015-announcements-are-named-by-the-network-layer.md):\n" + string.Join("\n", offenders));
         }
 
         /// <summary>
+        /// The monsters the client draws with the player packet used to build it by hand, twelve times.        /// <summary>
         /// The monsters the client draws with the player packet used to build it by hand, twelve times.
         /// They publish a <c>PlayerInfoView</c> now and <c>ObjectInfoPackets</c> names the bytes, so
         /// this keeps the next one from starting a new copy. See docs/adr/0014-getinfo-stays-a-value.md.
@@ -163,6 +148,9 @@ namespace Crystal.Tests
                 ["Pushed"] = Action,
                 ["RangeAttack"] = Action,
                 ["ObjectSitDown"] = Action,
+                ["RequestReincarnation"] = Action,
+                ["CancelReincarnation"] = Action,
+                ["IntelligentCreaturePickup"] = Action,
                 ["ObjectDied"] = Presence,
                 ["ObjectRevived"] = Presence,
                 ["UserLocation"] = Presence,
@@ -192,6 +180,8 @@ namespace Crystal.Tests
             var expected = new Dictionary<string, string[]>
             {
                 ["DeleteItem"] = new[] { "ItemEffectPresenter.cs", "MirConnection.cs" },
+                ["DuraChanged"] = ItemEffects,
+                ["UseItem"] = new[] { "ItemEffectPresenter.cs", "MirConnection.cs" },
                 ["RefreshItem"] = ItemEffects,
                 ["ItemRepaired"] = ItemEffects,
                 ["GainedItem"] = ItemEffects,
@@ -298,6 +288,8 @@ namespace Crystal.Tests
                 ["ObjectName"] = Appearance,
                 ["ObjectGuildNameChanged"] = Appearance,
                 ["ObjectLevelEffects"] = Appearance,
+                ["MountUpdate"] = Appearance,
+                ["PlayerUpdate"] = Appearance,
             };
 
             AssertNamedOnlyBy(expected);
@@ -342,6 +334,10 @@ namespace Crystal.Tests
                 ["PlaySound"] = Npc,
                 ["Roll"] = Npc,
                 ["UserSlotsRefresh"] = Views,
+                ["MapChanged"] = Views,
+                ["Revived"] = Views,
+                ["RemoveMagic"] = Views,
+                ["ResizeInventory"] = Views,
             };
 
             AssertNamedOnlyBy(expected);
@@ -439,19 +435,6 @@ namespace Crystal.Tests
         private static readonly string[] Effects = { "EffectPackets.cs" };
 
         /// <summary>
-        /// Every <c>new S.X</c> in the file, with comments stripped so that a commented-out site does
-        /// not count as a live one.
-        /// </summary>
-        private static HashSet<string> BuiltPacketTypes()
-        {
-            var code = CodeIn(Source());
-
-            return new HashSet<string>(Regex.Matches(code, @"new\s+(?:S|ServerPackets)\.([A-Za-z_][A-Za-z0-9_]*)")
-                .Cast<Match>()
-                .Select(match => match.Groups[1].Value));
-        }
-
-        /// <summary>
         /// The file with its comments stripped — line and block alike, and not the <c>//</c> inside a
         /// string literal — so a commented-out site does not count as a live one. Block comments
         /// matter here: the one recipe the object model keeps for breaking a mining pick is spelled
@@ -524,11 +507,6 @@ namespace Crystal.Tests
             }
 
             return code.ToString();
-        }
-
-        private static string Source()
-        {
-            return Path.Combine(Root(), "Server", "MirObjects", "PlayerObject.cs");
         }
 
         private static string Root()

@@ -41,6 +41,17 @@ namespace Server.MirNetwork
         }
 
         /// <summary>
+        /// The receipt for a use request: the client locked a potion cell and this unlocks it, then
+        /// draws the item one shorter. It is an echo of the request rather than an effect, which is
+        /// why it is a value — but the hero's use has an internal caller (auto-potion) that has no
+        /// adapter to echo it for, so the object model asks for it here instead of naming the packet.
+        /// </summary>
+        public static Packet ItemUsed(ulong uniqueId, MirGridType grid, bool success)
+        {
+            return new S.UseItem { UniqueID = uniqueId, Grid = grid, Success = success };
+        }
+
+        /// <summary>
         /// The trust merchant's failure code for a reason. The numbers are a wire contract whose other
         /// half is the client's own switch, so they live here and not in the object model. Several
         /// reasons can share a code: the domain distinguishes rules the client has one sentence for.
@@ -212,6 +223,9 @@ namespace Server.MirNetwork
                     break;
                 case ItemEffectKind.HeroRosterRotated:
                     told.Enqueue(new S.ChangeHero { FromIndex = effect.To });
+                    break;
+                case ItemEffectKind.DurabilityChanged:
+                    told.Enqueue(new S.DuraChanged { UniqueID = effect.Item.UniqueID, CurrentDura = effect.Item.CurrentDura });
                     break;
                 case ItemEffectKind.DurabilityRestored:
                     told.Enqueue(new S.ItemRepaired

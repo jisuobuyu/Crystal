@@ -2,6 +2,7 @@ using System.Drawing;
 ﻿using Server.MirDatabase;
 using Server.MirEnvir;
 using S = ServerPackets;
+using Server.MirNetwork;
 
 namespace Server.MirObjects
 {
@@ -626,7 +627,7 @@ namespace Server.MirObjects
                     if (item.Item.Info.Grade == ItemGrade.Mythical || item.Item.Info.Grade == ItemGrade.Legendary || item.Item.Info.Grade == ItemGrade.Heroic)
                     {
                         Master.ReceiveChat(GameLanguage.ServerTextMap.GetLocalization((ServerTextKeys.PetPickedUp), item.Item.FriendlyName), ChatType.Hint);
-                        ((PlayerObject)Master).Enqueue(new S.IntelligentCreaturePickup { ObjectID = ObjectID });
+                        ((PlayerObject)Master).Enqueue(ActionPackets.CreaturePickup(ObjectID));
                     }
 
                     ((PlayerObject)Master).GainItem(item.Item);

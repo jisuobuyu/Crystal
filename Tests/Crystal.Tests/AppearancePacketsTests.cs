@@ -70,5 +70,30 @@ namespace Crystal.Tests
             Assert.Equal(LevelEffects.Mist, packet.LevelEffects);
         }
 
+
+        /// <summary>The mount and the worn-gear update are the two figures an observer redraws a body with.</summary>
+        [Fact]
+        public void TheMountUpdateNamesTheBodyAndTheMount()
+        {
+            var packet = Assert.IsType<S.MountUpdate>(AppearancePackets.MountUpdate(3, 5, true));
+
+            Assert.Equal(3u, packet.ObjectID);
+            Assert.Equal((short)5, packet.MountType);
+            Assert.True(packet.RidingMount);
+        }
+
+        [Fact]
+        public void TheWornGearUpdateNamesTheBodyAndWhatItWears()
+        {
+            var packet = Assert.IsType<S.PlayerUpdate>(AppearancePackets.PlayerUpdate(3, 10, 2, 4, 7, 1));
+
+            Assert.Equal(3u, packet.ObjectID);
+            Assert.Equal((short)10, packet.Weapon);
+            Assert.Equal((short)2, packet.WeaponEffect);
+            Assert.Equal((short)4, packet.Armour);
+            Assert.Equal((byte)7, packet.Light);
+            Assert.Equal((byte)1, packet.WingEffect);
+        }
+
     }
 }

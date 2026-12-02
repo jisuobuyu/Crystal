@@ -10384,28 +10384,6 @@ EmitView(new UnlockHeroAutoPotView());
         protected void EmitView(HeroCreationView view) => ViewPresenter.HeroCreation(this, view);
         protected void EmitView(InventorySizeView view) => ViewPresenter.InventorySize(this, view);
 
-        /// <summary>
-        /// The screen after a map change. Two places sent the same eleven fields, so the list lives
-        /// here once. See docs/adr/0013-views-are-pushed.md.
-        /// </summary>
-        MapChangedView BuildMapChangedView()
-        {
-            return new MapChangedView
-            {
-                MapIndex = CurrentMap.Info.Index,
-                FileName = CurrentMap.Info.FileName,
-                Title = CurrentMap.Info.Title,
-                Weather = CurrentMap.Info.WeatherParticles,
-                MiniMap = CurrentMap.Info.MiniMap,
-                BigMap = CurrentMap.Info.BigMap,
-                Lights = CurrentMap.Info.Light,
-                Location = CurrentLocation,
-                Direction = Direction,
-                MapDarkLight = CurrentMap.Info.MapDarkLight,
-                Music = CurrentMap.Info.Music
-            };
-        }
-
         public void TradeUnlock()
         {
             TradeLocked = false;

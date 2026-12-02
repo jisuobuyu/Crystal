@@ -78,5 +78,25 @@ namespace Crystal.Tests
             Assert.Equal(31ul, Assert.Single(player.Packets.OfType<S.GainedItem>()).Item.UniqueID);
             Assert.Single(hero.Info.Inventory, item => item != null && item.UniqueID == 31);
         }
+
+        /// <summary>
+        /// The durability figure goes to the player itself: the client looks the item up in the player's
+        /// own grids, so the helper that emits it is skipped for a hero rather than routed to its owner.
+        /// </summary>
+        [Fact]
+        public void AnItemsDurabilityFigureReachesThePlayer()
+        {
+            var player = Headless.Player();
+            var item = Item(51);
+            item.CurrentDura = 1_000;
+            item.MaxDura = 5_000;
+
+            player.DamageItem(item, 40, true);
+
+            var packet = Assert.Single(player.Packets.OfType<S.DuraChanged>());
+            Assert.Equal(51ul, packet.UniqueID);
+            Assert.Equal((ushort)960, packet.CurrentDura);
+        }
+
     }
 }

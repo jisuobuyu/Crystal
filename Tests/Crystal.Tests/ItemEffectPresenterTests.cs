@@ -175,5 +175,41 @@ namespace Crystal.Tests
 
             Assert.Equal(HeroSpawnState.Dead, Assert.Single(actor.Packets.OfType<S.UpdateHeroSpawnState>()).State);
         }
+
+        /// <summary>
+        /// The durability figure the tick sends: the item's current value only. It is not the shop's
+        /// repair echo, which also carries the maximum.
+        /// </summary>
+        [Fact]
+        public void OneDurabilityFigureIsItsOwnPacket()
+        {
+            var actor = Headless.Player();
+            var item = Item();
+            item.UniqueID = 31;
+            item.CurrentDura = 900;
+            item.MaxDura = 5_000;
+
+            ItemEffectPresenter.Apply(ItemEffect.DurabilityChanged(actor, item));
+
+            var packet = Assert.Single(actor.Packets.OfType<S.DuraChanged>());
+            Assert.Equal(31ul, packet.UniqueID);
+            Assert.Equal((ushort)900, packet.CurrentDura);
+        }
+
+        /// <summary>
+        /// The receipt of a use request: the client unlocks the cell it locked and draws the item one
+        /// shorter. The hero path asks the presenter for the value because it has an internal caller.
+        /// </summary>
+        [Fact]
+        public void AUseReceiptCarriesTheRequestAndTheVerdict()
+        {
+            var ok = Assert.IsType<S.UseItem>(ItemEffectPresenter.ItemUsed(40, MirGridType.HeroInventory, true));
+            Assert.Equal(40ul, ok.UniqueID);
+            Assert.Equal(MirGridType.HeroInventory, ok.Grid);
+            Assert.True(ok.Success);
+
+            Assert.False(Assert.IsType<S.UseItem>(ItemEffectPresenter.ItemUsed(40, MirGridType.HeroInventory, false)).Success);
+        }
+
     }
 }

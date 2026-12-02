@@ -231,5 +231,23 @@ namespace Server.MirNetwork
         {
             return new S.ObjectSitDown { ObjectID = objectId, Location = location, Direction = direction, Sitting = sitting };
         }
+
+        /// <summary>The target of a reincarnation is asked to accept it.</summary>
+        public static Packet ReincarnationRequested()
+        {
+            return new S.RequestReincarnation();
+        }
+
+        /// <summary>The reincarnation spell ended without the target accepting.</summary>
+        public static Packet ReincarnationCancelled()
+        {
+            return new S.CancelReincarnation();
+        }
+
+        /// <summary>A summoned creature picked something up, drawn on its body.</summary>
+        public static Packet CreaturePickup(uint objectId)
+        {
+            return new S.IntelligentCreaturePickup { ObjectID = objectId };
+        }
     }
 }

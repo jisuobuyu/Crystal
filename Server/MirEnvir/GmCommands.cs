@@ -4,6 +4,7 @@ using Server.MirDatabase;
 using Server.MirObjects;
 using S = ServerPackets;
 using Server.MirNetwork;
+using Server.MirObjects.Items;
 
 namespace Server.MirEnvir
 {
@@ -363,7 +364,7 @@ namespace Server.MirEnvir
                 if (item.CurrentDura >= item.MaxDura) return;
                 item.CurrentDura = item.MaxDura;
                 repaired++;
-                if (equipped) player.Enqueue(new S.DuraChanged { UniqueID = item.UniqueID, CurrentDura = item.CurrentDura });
+                if (equipped) ItemEffectPresenter.Apply(ItemEffect.DurabilityChanged(player, item));
             }
             foreach (var item in player.Info.Equipment) Fix(item, true);
             foreach (var item in player.Info.Inventory) Fix(item, false);

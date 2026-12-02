@@ -532,7 +532,7 @@ namespace Server.MirObjects
             if (Spell == Spell.Reincarnation && Caster != null && Caster.Node != null)
             {
                 ((HumanObject)Caster).ActiveReincarnation = false;
-                ((HumanObject)Caster).Enqueue(new S.CancelReincarnation { });
+                ((HumanObject)Caster).Enqueue(ActionPackets.ReincarnationCancelled());
             }
 
             if (Spell == Spell.ExplosiveTrap && Caster != null)

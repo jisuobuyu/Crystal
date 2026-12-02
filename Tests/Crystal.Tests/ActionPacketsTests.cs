@@ -234,5 +234,20 @@ namespace Crystal.Tests
             Assert.True(packet.Sitting);
         }
 
+
+        /// <summary>The reincarnation request and its cancellation are both telling a client what happened next in a spell.</summary>
+        [Fact]
+        public void TheReincarnationPairArePlainNotifications()
+        {
+            Assert.IsType<S.RequestReincarnation>(ActionPackets.ReincarnationRequested());
+            Assert.IsType<S.CancelReincarnation>(ActionPackets.ReincarnationCancelled());
+        }
+
+        [Fact]
+        public void APetPickupNamesTheCreature()
+        {
+            Assert.Equal(12u, Assert.IsType<S.IntelligentCreaturePickup>(ActionPackets.CreaturePickup(12)).ObjectID);
+        }
+
     }
 }

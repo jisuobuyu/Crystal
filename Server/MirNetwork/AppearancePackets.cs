@@ -46,5 +46,25 @@ namespace Server.MirNetwork
         {
             return new S.ObjectLevelEffects { ObjectID = objectId, LevelEffects = levelEffects };
         }
+
+        /// <summary>The mount a body is riding, or that it dismounted.</summary>
+        public static Packet MountUpdate(uint objectId, short mountType, bool ridingMount)
+        {
+            return new S.MountUpdate { ObjectID = objectId, MountType = mountType, RidingMount = ridingMount };
+        }
+
+        /// <summary>What a body is drawn wearing: weapon, armour, light and wing effect.</summary>
+        public static Packet PlayerUpdate(uint objectId, short weapon, short weaponEffect, short armour, byte light, byte wingEffect)
+        {
+            return new S.PlayerUpdate
+            {
+                ObjectID = objectId,
+                Weapon = weapon,
+                WeaponEffect = weaponEffect,
+                Armour = armour,
+                Light = light,
+                WingEffect = wingEffect
+            };
+        }
     }
 }

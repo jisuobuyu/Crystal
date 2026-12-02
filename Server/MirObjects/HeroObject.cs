@@ -300,7 +300,7 @@ namespace Server.MirObjects
         public override MapObject DefaultMagicTarget => Owner;
         public override void UseItem(ulong id)
         {
-            S.UseItem p = new S.UseItem { UniqueID = id, Grid = MirGridType.HeroInventory, Success = false };
+            Packet p = ItemEffectPresenter.ItemUsed(id, MirGridType.HeroInventory, false);
 
             UserItem item = null;
             int index = -1;
@@ -466,8 +466,10 @@ namespace Server.MirObjects
                                 Owner.Enqueue(p);
                                 return;
                             }
-                            Enqueue(new S.ResizeInventory { Size = Info.ResizeInventory() });
-                            ReceiveChat(GameLanguage.ServerTextMap.GetLocalization(ServerTextKeys.HeroInventoryIncreased), ChatType.System);
+                            // A hero's bag cannot be resized on screen: the client's ResizeInventory handler
+                            // resizes the player's own bag. The line used to be enqueued and dropped; it is gone
+                            // rather than routed to the owner, which would resize the wrong grid. See ADR-0015.
+                            Info.ResizeInventory();
                             Owner.Enqueue(p);
                             break;
                     }
@@ -588,8 +590,7 @@ namespace Server.MirObjects
 
             Report?.ItemChanged(item, 1, 1);
 
-            p.Success = true;
-            Owner.Enqueue(p);
+            Owner.Enqueue(ItemEffectPresenter.ItemUsed(id, MirGridType.HeroInventory, true));
         }
         public override void Die()
         {

@@ -285,3 +285,49 @@ sorting them by what they are put them into six places, five of which already ex
   stays a value and the harvest view that carries the same three fields as its sibling.
 - Tests went from 584 to 597: four on `EffectPackets`, and one field mapping each for the poison, trap
   rock, hiding, the two self-copies, sitting down, the level effect, the die roll and the harvest view.
+
+## The end: the object model names no packet
+
+The last sixteen sites fell into four kinds, and one of them was not a migration at all.
+
+- **The durability figure.** `S.DuraChanged` (three sites) became `ItemEffectKind.DurabilityChanged` — an
+  item figure like the repairs beside it, but only the current value. Unlike the repairs it goes to the
+  player itself and never to a hero's owner: the client looks the figure up in the player's own grids, so
+  a hero's change has nowhere to be drawn. That is what `HumanObject.PlayerSelf` is for, and it is
+  deliberately *not* `ClientPlayer`: the latter is the client that draws the body, and for a hero that is
+  its owner's — the right recipient for a repair (the client finds those in the hero's grids too) and the
+  wrong one for a map change (it would move the owner's screen).
+- **The player-only drawings.** `S.MapChanged` (two sites), `S.Revived` and `S.RemoveMagic` now go through
+  `ViewPresenter` with `PlayerSelf`, which is null for a hero. The two map-change sites use the view
+  builder that moved down from `PlayerObject` (it only reads the map), so all four map-change sites in
+  the tree send one record — the same reason `EmitEffects` moved in ADR-0016.
+- **Two sends were already dead and are deleted.** `HeroObject.UseItem` enqueued `S.ResizeInventory` for
+  a hero, and the guild-spell-removal script enqueued `S.RemoveMagic` on the hero. Both were dropped by
+  the hero's (now gone) forwarding list, and neither could ever be drawn: the client's handlers resize the
+  *player's* bag and delete from the *player's* spell list. Routing them to `ClientPlayer` would have
+  changed the wrong grid, so they are gone, with a comment saying why.
+- **The use receipt stays a value.** `S.UseItem` is asked for from the object model because the hero's use
+  has an internal caller — the auto-potion path — that no adapter can echo for (ADR-0002's internal-caller
+  trap, again). `ItemEffectPresenter.ItemUsed` names it, and the connection still builds the player's own
+  echo (ADR-0008). Two namers, two callers, one packet.
+- **The one-offs** went where they belong: the reincarnation request and cancellation and the pet pickup
+  to `ActionPackets`, the mount and worn-gear updates to `AppearancePackets`.
+
+### The ratchet
+
+`PacketConstructionTests`'s first check is no longer per file. It scans every file under
+`Server/MirObjects` and fails on any `new S.*` at all — the check the earlier allow-list made for
+`PlayerObject`, applied to the whole object model. The per-family lists remain, so a packet family still
+has exactly one presenter, plus the connection's request echoes where ADR-0008 put them.
+
+### Result
+
+- **The object model builds no outgoing packet.** `new S.*` under `Server/MirObjects` is zero, from 167
+  when this ADR's first batch started, and the ratchet keeps it there.
+- The wire is unchanged throughout, except the two recorded fixes — a hero's spell toggle now arrives and
+  a hero's item echo reaches its owner — and one byte in the guild gold view.
+- Tests ended at 603.
+- What this ADR set out to do — name the bytes outside the object model — is done. What it did not do:
+  give the object model an intent layer (considered and rejected for this family in the first batch), or
+  make the domain independent of the network. It still calls `Enqueue`/`Broadcast` to say who hears
+  something, which is ADR-0010's rule and not this one's to change.

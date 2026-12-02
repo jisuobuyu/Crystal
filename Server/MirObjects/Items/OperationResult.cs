@@ -220,6 +220,7 @@ namespace Server.MirObjects.Items
         HeroSpawnStateChanged,
         HeroRosterRotated,
         DurabilityRestored,
+        DurabilityChanged,
         Equipped,
         CreditSpent,
         CreditGained,
@@ -354,6 +355,15 @@ namespace Server.MirObjects.Items
         /// </summary>
         public static ItemEffect Gained(PlayerObject told, UserItem item) =>
             new ItemEffect { Kind = ItemEffectKind.Gained, Recipient = told, Item = item };
+
+        /// <summary>
+        /// One figure on the body: the item's current durability after wear or a repair that only
+        /// restores a little. It is not <see cref="DurabilityRestored"/> because that one also sends
+        /// the maximum and is the shop's answer; this is the tick's, and the client only moves the
+        /// current figure.
+        /// </summary>
+        public static ItemEffect DurabilityChanged(PlayerObject told, UserItem item) =>
+            new ItemEffect { Kind = ItemEffectKind.DurabilityChanged, Recipient = told, Item = item };
 
         /// <summary>The rental is off; both sides close the window.</summary>
         public static ItemEffect RentalCancelled(PlayerObject told) =>
